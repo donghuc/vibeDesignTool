@@ -1,0 +1,45 @@
+# vibeDesignTool
+
+A Mac desktop app in which designers prototype on real product screens by prompting an AI agent. Screens are rendered by real SwiftUI components from the design system.
+
+Status: phase 0 (spikes). Nothing here is the app yet.
+
+## Read first
+
+| File | What it is |
+|---|---|
+| `docs/brief.md` | What we are building and why |
+| `docs/tasks.md` | The work, by phase |
+| `docs/formats.md` | Examples of the four file formats |
+| `docs/context.md` | Decisions, open questions and findings |
+
+## What is here
+
+| Path | What it is |
+|---|---|
+| `player/` | The SwiftUI Player (Xcode project) and `run.sh` |
+| `tools/token-generator/` | Spike: resolves the token stack and generates Swift |
+| `scripts/check-token-refs.py` | Checks the token files for broken references |
+
+## Build and run the Player
+
+```bash
+bash player/run.sh
+```
+
+Builds, installs into the Simulator, launches and screenshots. Results are written to `player/out/`. The simulator is the UDID in `player/simulator-udid.txt`, or the first booted one.
+
+To create the comparison simulator (393 x 852, matching the Figma frames):
+
+```bash
+xcrun simctl create "vdt-iPhone16" "iPhone 16" com.apple.CoreSimulator.SimRuntime.iOS-26-5 > player/simulator-udid.txt
+```
+
+## Regenerate tokens
+
+The token files live outside this repo for now, in `../DS Token repo/`.
+
+```bash
+python3 tools/token-generator/generate.py "../DS Token repo/headless"
+python3 scripts/check-token-refs.py "../DS Token repo/headless"
+```

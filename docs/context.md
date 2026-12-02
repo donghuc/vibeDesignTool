@@ -1,0 +1,276 @@
+# vibeDesignTool: context and decisions
+
+Running record of what has been decided, what is still open, and what was found in reviews.
+
+- What we are building: `brief.md`.
+- Work to do, including tasks waiting on DesignOps: `tasks.md`.
+- Open questions and provisional decisions: only here, under "Open".
+
+Last updated: 2026-12-02
+
+## Goal
+
+A desktop tool for the design team (about 6 designers, several PMs, all on Mac) to prototype on real product screens with AI.
+
+**Success measure:** designers can prototype pixel-perfect screens and flows. Xcode build is optional.
+
+Why not Claude Design or Figma Make: output is not precise or repeatable enough for production quality, and the workflow is generic, not ours.
+
+## Decided
+
+### Product and scope
+- Independent app. Troupe is a reference only; borrow what works (CLI runner, message queue, ImageGen canvas).
+- Agents run through each designer's own Claude or Codex CLI subscription.
+- Native prototypes in SwiftUI. No web replica of the UI.
+- First product: KinSense (2.0 design, Strazee brand). Pyffe stays on Claude Design and the old DS repo, untouched.
+- Hien builds the SwiftUI components and pre-built screens himself with agents; DesignOps maintains the library.
+- No Apple Developer account and no TestFlight. Xcode installed on designers' Macs is acceptable.
+
+### Core approach: screen files rendered by a Player
+- The agent writes a small declarative screen file (a tree of components with props and a small action vocabulary), never Swift, during exploration.
+- A prebuilt SwiftUI Player renders screen files instantly, with no compile per change.
+- A validator rejects unknown components, unknown prop values, wrong product and cross-product use before anything reaches the canvas.
+- Build is optional and exports real SwiftUI for custom logic, animation or handoff.
+- A flow is a file listing screens and the links between them.
+
+### Design system rules
+- Sources of truth, by scope (Hien, 2026-12-02):
+  - Seed: the foundation is first built from the cloned production token repo in `DS Token repo/headless`.
+  - After that, inside the app, the foundation is the source of truth for tokens and global components.
+  - Screen-level components and product screens: Figma is the source of truth.
+  - Drift between Figma and the foundation is flagged.
+- Sync is always one-way: Figma -> production token repo -> our foundation. Nothing flows back.
+- The app never touches the design system (DS). It is locked: prebuilt tokens and global components only.
+- Product customisation is accepted and handled in the product's own scope, in one of two ways (Hien, 2026-12-02):
+  - Same foundation, customised: the product keeps an override in its own scope. Overrides are never managed at DS level.
+  - Completely different foundation: a product local component.
+- The app resolves what to use: the DS, plus the product's overrides, plus the product's local components.
+- The test (confirmed): same parts and props with different values is an override; different parts, props or behaviour is a local component.
+- When Figma shows a customised global component, it is flagged and DesignOps chooses: record a product override, register a local component, or fix Figma.
+- `strazee-override.json` is KinSense's own override, not part of the DS, even though it is delivered in the token repo. On sync it is placed in KinSense's scope. The Strazee brand file itself stays in the DS with the other brands.
+- KChat: Hien's direction is that it is handled like KinSense, in its own scope. How its tokens are modelled is open after reviewing its token files; see Open.
+- Overrides are applied by key before references are resolved, so an override can target any layer (KinSense's replaces the primitive black ramp).
+- A component reaches the foundation only through the same one-way path: added to the design system in Figma, exported, then synced.
+- The token check gains a second part: compare Figma variable values against the repo and report differences. Example already seen: Figma has a circle radius of 9898 in one collection; the repo has 9999.
+- On import, a difference caused by a token value is reported as token drift, separately from screen drift, so the comparison against Figma's image stays readable.
+- Local components are allowed if registered: manifest entry, Figma source node, SwiftUI implementation, owner.
+- Figma import never maps to the "nearest" DS component. Drift is flagged and rebuilt from primitives. Hardcoded values are kept as literals and shown as warnings.
+- A primitive-built block that recurs is the signal to promote it to a registered component.
+- One product must never use another product's components.
+
+### Freestyle mode
+- Same screen files and Player, with a relaxed validator: any values, anything built from primitives.
+- Labelled on the canvas, set per screen, system mode is the default.
+- A "conform" report lists what the screen uses that the system lacks. Part of the first version of freestyle.
+- Limited to primitives. Custom drawing or animation belongs under Build.
+
+### Structure
+- One code repo: `donghuc/vibeDesignTool` (private). Folders: app, player, design-system, schema, tools.
+- Designers' projects live in a separate location.
+- Inside a product: `library/` (DesignOps, read-only for designers) and `projects/` (designers' explorations). Pulling a screen copies it into a project and records its source.
+- Design system layers: `foundation` (primitives and token structure) → `systems/headless` (shared components) → `products/<name>`.
+- Components start in the product folder and are promoted only when a second product needs them.
+- A product declares what it extends, its platforms, its Figma files and its token stack.
+
+### Tokens
+- The production token repo is brought in as it is and never edited in our repo. Product overrides live in the product's folder, not in the DS.
+- A product's tokens are an ordered stack of files where later files win. For KinSense: primitive → strazee brand → color-mode → component (DS, locked), then KinSense's own overrides (product scope): `strazee-override.json` and its component overrides.
+- A resolver and linter reads the stack, reports broken references and generates Swift per product and colour mode.
+- SwiftUI components read their numbers from component tokens, not hardcoded values.
+
+### App shell and rendering
+- Desktop shell: Electron, with the Player as a separate native piece.
+- Rendering: iOS Simulator first. A Mac build of the Player is kept open as an option.
+- The app talks to a renderer through three requests (render snapshot, start live session, which component is at this point), so renderers can be swapped or added per platform.
+- Canvas: every screen is a snapshot; one screen at a time is live and interactive.
+- Decision point after the first vertical slice: compare Simulator and Mac Player on pixel difference against Figma, prompt-to-snapshot time, and feel of the live frame.
+
+### Layout and working loop
+- Layout: left = product switcher, library and projects; centre = canvas; right = chat. The design system pane is a separate view.
+- Canvas objects: screen frame, variant group, flow, reference card, comment pin.
+- Loop: pull, select, prompt, branch, compare, connect, hand off.
+- Selection sets the chat's scope: nothing = project, a frame = that screen, a component = that component, several frames = all of them.
+- A prompt edits in place, with full undo history per frame. Branching into a variant is an explicit action.
+- A small inspector allows direct edits without prompting: text, component variant or state, icon. Layout changes stay prompt-only.
+- Hand-off options: export to Figma, PDF, or a zip file.
+- Library screens are organised by area, then screen, then state. State (empty, loading, error, role) is first-class. Each screen records its Figma node, role, verified status and last sync. Search and tags cut across; flows are listed separately.
+- Tools such as Image Creation have three access points: a tools area in the left rail, from a selected image slot, and from chat. Tool output is saved to the project's assets.
+- Context with one chat per project: each turn gets an assembled context (product rules, selection, project notes, recent turns plus a summary; the agent reads other files on demand). Messages are tagged with the selection so chat can be filtered per screen. Project notes are readable and editable by designers. A context inspector shows what was sent.
+- Implementation details such as the UI library are proposed in the architecture document for Hien to veto, not decided one by one in discussion.
+
+### Token check outcome (2026-12-02)
+- 59 of 61 broken references fixed by DesignOps. Primitives were restructured to `unit.border.radius` and `unit.border.width`, matching Figma variable names.
+- The remaining 2 (`font.family.subheading` in `typography.json`) are kept as they are; nothing is added to the brand files. Hien's decision.
+- Consequence for our generator: it needs its own rule for this reference, defined in our override layer, not in the token repo.
+- 112 empty values in `component.json` remain; treated as "not set".
+
+### File formats (the contract)
+- Four file types, all JSON: product file, component manifest entry, screen file, flow file.
+- Product file: what it extends, platforms, Figma files, ordered token stack.
+- Manifest entry per component: name, product, platforms, status, owner, Figma node and name, token key, description, props, slots, events. Prop types are limited to text, number, boolean, enum, icon, image, token.
+- The manifest generates the validator rules, the agent's component list, the Player registry check, the inspector controls and the Figma variant mapping.
+- Screen file: schema version, screen, state, product, platform, mode, source, sample `data`, and a `body` tree of nodes with `id`, `use`, props, children. Primitives (stack, text, image, icon, shape, spacer, scroll) use the same node shape.
+- Token or literal is visible in the value: `"spacing.12"` is a token, `13` is a literal (warning in system mode, allowed in freestyle).
+- In-screen actions: present, dismiss, set, toggle, emit.
+- Comments and undo history are stored beside the screen file, not inside it.
+- Navigation lives in the flow file. A screen only emits named events; the flow decides where they go.
+- Each state is a complete screen file, not a patch on a default. The tool shows differences between sibling states and offers to apply a change to all states.
+- Sample data and repetition (`each`, `{item.name}`) are part of the format.
+- Component names are written like `MemberCard`; the Figma name and token key are recorded in the manifest.
+
+### Agent loop
+- One turn: the app assembles context, starts the designer's CLI in the project folder, the agent edits screen files directly and runs the validator itself, the app validates again independently, then the Player renders. If still invalid after a couple of retries, the frame keeps its previous version and the chat says what failed.
+- The chat reports what changed from the file difference, not from the agent's summary.
+- Agent permissions: write inside the current project only; read the library. Shell network access is blocked. Allowed: the `vdt` commands, and the MCP servers configured in the designer's own agent. Nothing else can be run.
+- Turn kinds: edit, create, variant, batch, question. Messages sent while the agent is busy are queued.
+- Edits apply immediately, with undo. No preview-and-accept step.
+- Changes outside the selection are kept but flagged, with one click to revert that part.
+- Claude and Codex are both supported from the first version, to test context management and tool calls against two CLIs early (Hien's experience from Troupe: adding the second agent later is hard). Both must pass the same conformance tests, run against fake CLIs.
+- The app owns continuity, so a project can switch agents between turns.
+- The agent reaches tools through the app's own command (for example `vdt validate`, `vdt image`, `vdt reference`), not through MCP. Both CLIs use it the same way; the app does the real work behind the command under its own permissions.
+- Local tools (validate, image generation) go through the app's command. External services (Figma, Mobbin) go through the MCP servers each designer has configured in their own agent; see Figma below. This reverses an earlier idea that the app would fetch from Figma itself.
+
+### Design principle for the app's own interface
+- Show, don't tell. Early Troupe had too much explanatory interface and text; real products are not like that.
+- Consequences: changes, drift, warnings and comparisons are shown on the canvas (highlights, markers, overlays), not described in text. Chat replies stay short. No instructional copy. Diagnostic views such as the context inspector are kept out of the designers' way.
+
+### Figma
+- The app talks to Figma through the Figma MCP that each designer has configured in their own agent. The CLI inherits the agent's configured tools and connectors (Hien's experience from Troupe).
+- The app has no MCP or connector setup screen. Settings has a page that lists the MCP servers available to each agent.
+- Qualgo is on the Figma Organization plan; everyone has a full seat.
+- Code Connect is not used. The mapping between Figma components and our components lives in our manifest (each entry records its Figma node and name). Figma MCP calls that offer Code Connect are made with it disabled.
+- Import: fetch the frame's layer tree, classify each layer by rule (registered instance, modified instance, unregistered instance, auto-layout frame, frame without layout, bound value, unbound value, icon), agent pass for naming and sample data, validate, compare against Figma's image, report drift.
+- Export to Figma lands in a separate explorations file or page, never the product's source file. An exported frame remembers its screen file, so re-export updates it.
+- PDF: one screen per page with name and state; flows in order. Zip: screen files, assets, rendered images, plus SwiftUI if built.
+- Image comparison against Figma gates the library's "verified" status (provisional; see Open).
+
+### Plan (confirmed 2026-12-02)
+- First slice: the KinSense "Map view - caregiver" screen, end to end.
+- Phase 0, spikes: Player in the Simulator; Figma through MCP (structured tree out, real instances in); an agent turn on both CLIs including a Figma call from Codex; token generator for Strazee light mode.
+- Phase 1: 1a foundation, 1b the components the map screen needs, 1c the screen. Each step is checked against Figma before the next.
+- Foundation (1a) contains: generated Swift tokens, theme switching, bundled fonts, icons with a build step, layout primitives, and specimen screens compared against the Figma Foundation pages.
+- Phase 2 core loop; 3 point and inspect; 4 library and Figma import; 5 flows and hand-off; 6 extras (freestyle, Mobbin, image tool, Build); 7 team rollout.
+- Component and screen build-out for KinSense runs alongside from phase 1.
+- After rollout: KChat with a web renderer, phone viewing, review links, shared environment.
+- Dark mode is left for later. Tokens for dark exist with matching keys.
+- Designer-facing import stays in phase 4. A rough import with no interface is built in phase 1 as a helper for drafting screen files.
+- The brief is `docs/brief.md`; the task breakdown is `docs/tasks.md`.
+
+### KinSense icons: decisions
+- Weather icons are KinSense-only and are treated as registered local components.
+- `icon/24/terms-/-agreement` will be renamed in Figma.
+- `messages` has a filled style only; no outline is needed.
+- Only `apple` and `google` keep their own colours. All other icons take the colour of the component they sit in.
+- A product's icons are a stack: the system library first, then the product's own.
+- Naming in screen files: `icon/24/notifications/filled` becomes `notifications.filled`; size comes from the component.
+
+### Local setup and build loop
+- The code repo is cloned to `vibeDesignTool/repo/` inside the project folder. `docs/` and `scripts/` live in the repo (moved 2026-12-02); `DS Token repo/`, `reviews/` and `references/` stay outside it.
+- Claude writes files; Hien runs git (commit and push). Git is not run from Claude's shell.
+- Claude's shell on the Mac is a Linux environment without Xcode, so it cannot build. Loop: Claude writes Swift, Hien runs one script that builds, installs, launches and screenshots, and the script saves the build log and screenshot where Claude can read them.
+- Practices carried over from the earlier Xcode prototype (Kudo): pin the simulator by UDID, never by name; a synchronised source folder so new files need no project edits; launch arguments that open a given screen directly; a change is done only when a screenshot shows it; DerivedData stays outside the project.
+- Hien's Mac: Xcode 27.0. Simulators installed on 2026-12-02: iPhone 17 Pro (iOS 26.4) and iPhone 17 (iOS 26.5).
+- Player Xcode project (created 2026-12-02): `repo/player/Player/Player.xcodeproj`, sources in `repo/player/Player/Player/` as a synchronised folder. Target `Player`; the shared scheme is still named `MyApp`. It is a multiplatform target (iPhone, iPad, Mac, visionOS), so the Mac build of the Player comes from the same project. Minimum iOS 18.6. Bundle ID is Xcode's placeholder.
+- `repo/player/run.sh` builds, installs, launches and screenshots, writing results to `repo/player/out/`. First run on 2026-12-02 succeeded: 6 second build, app launched on iPhone 17 (iOS 26.5), screenshot 1206 x 2622 pixels, which is 402 x 874 points at 3x.
+- Scheme renamed to `Player`.
+- For comparison against 393 x 852 Figma frames, a dedicated simulator is used: iPhone 16 on iOS 26.5, with its UDID in `repo/player/simulator-udid.txt` (per machine, not in git).
+- KinSense Figma frames are 393 x 852. The comparison needs a render at exactly that size, so the simulator device or the Player's snapshot size must match.
+
+### What designers set up
+- Designers never create or open an Xcode project. The project setup done on 2026-12-02 is the maintainer's one-time setup.
+- A designer's Mac needs Xcode installed and opened once (licence and components), plus one iOS Simulator runtime. Nothing else by hand.
+- The Player reaches designers prebuilt. On first launch the desktop app checks for Xcode and a runtime, creates its own simulator device, installs the Player and starts it.
+- When library components change, the maintainer rebuilds the Player and it ships with the library update. Designers do not build.
+- To verify in spike S1: a Player built on one Mac installs and runs in another Mac's Simulator (task S1-6). Fallback: the app builds the Player in the background on the designer's Mac.
+
+### Spike S4 result: token generator (2026-12-02)
+- Answer: yes. The KinSense stack resolves and the generated Swift compiles and renders in the Simulator.
+- Resolved for light mode: 153 of 153 semantic colours, 120 brand ramp colours, 23 spacing values, 14 radii, 32 text styles. No unresolved references.
+- 21 of 21 values checked against Figma variables from the map screen match, including colours that depend on KinSense's override of the black ramp.
+- The generator rule for `font.family.subheading` (treated as the heading family) works without touching the token files.
+- Spike code: `repo/tools/token-generator/generate.py` (Python, throwaway). Output: `repo/player/Player/Player/Generated/Tokens.swift`.
+- Possible drift to check: heading letter spacing is -2% in the tokens; Figma reported -1 for `heading/m/semibold` (unit uncertain).
+
+### Fonts
+- Brygada 1918 and Hanken Grotesk are under the SIL Open Font License 1.1 (licence files read from the google/fonts repository). Both are bundled as variable fonts in `repo/player/Player/Player/Fonts/`, with their licence files beside them.
+- Family names in the font files match the token values exactly. Weight ranges: Brygada 1918 400 to 700; Hanken Grotesk 100 to 900.
+- Fonts are registered at app start in code, so no Info.plist entry is needed and the same code works for the Mac build.
+- Verified in the Simulator on 2026-12-02: 4 font files registered; headings render in Brygada 1918 and body in Hanken Grotesk; the variable fonts respond to weight (500, 600, 700 and 400, 500, 600 are visibly distinct) through SwiftUI's standard weight setting.
+
+### KChat (later)
+- KChat's product file lists its own token files directly (option A), not overrides on Headless. Its token list varies by platform: `brand-mobile.json` for iOS, `brand-desktop.json` for desktop.
+- `chat-bar` and `sidebar` living in the Headless component tokens and not in KChat's is intended.
+- KChat's primitives are meant to differ from Headless (four Headless-only keys, three green shades). KChat keeps its own primitive file.
+- Own design system file, forked from Headless and linked by copy, not by library subscription.
+- Shares token structure and naming with Headless; has its own components and extra tokens.
+- Modelled as a product on the shared DS, with its own overrides and local components (same model as KinSense).
+- Has iOS and Android apps, plus a desktop app built on Electron with a separate desktop DS file.
+- Desktop screens need a web renderer; mobile first.
+
+## Open
+
+The only list of open questions and provisional decisions. Pending work is in `tasks.md`.
+
+1. Image comparison as the gate for "verified": provisional until seen in the real app.
+2. Figma through MCP, answered by spike S2: can it return a structured layer tree and place real component instances; can Codex call MCP tools without its unrestricted mode.
+3. Simulator or Mac build of the Player for the canvas: decided after the first slice (task M-6).
+4. The generator's rule for `font.family.subheading`, which the token repo leaves undefined. Proposed: a rule in the token generator treats it as the heading family. No override file.
+5. How production turns tokens into code beyond pulling the JSON.
+6. Viewing prototypes on a phone, and review links: deferred.
+
+## Findings from reviews
+
+### Old DS repo (`donghuc/headless-design-system`)
+- Web only (HTML, CSS, JS). Outdated: lists KinSense as blue with Zalando Sans and has no Strazee mode.
+- Useful as a model for docs: each component has a `.d.ts` and a `.prompt.md`; `PROTOTYPING.md` holds the team's rules.
+
+### KinSense 2.0 screen "Map view - caregiver" (node 27673:113341)
+- Lime brand, Brygada 1918 headings, Hanken Grotesk body. About ten components.
+- Mostly variable-bound. Flags: primitives used beside semantic tokens, duplicate variables for one value, two circle radii (9999 and 9898), blue avatar colour, "1 member" above two cards.
+- Layer structure not inspected: the Figma tool stopped to ask about Code Connect.
+
+### KinSense icons (Figma page "Icons & Illustration", node 27376:127090)
+- "Icons" section: 44 components named `icon/24/<name>` with optional `/filled` or `/outline`. One size (24). Six icons have both styles; `messages` has filled only.
+- "Weather" section: 13 icons at 48, from the Streamline Plump set. They are plain frames, not components, and four share the name "Sun-Cloud Streamline Plump".
+- One name contains a slash inside it: `icon/24/terms-/-agreement`.
+- Likely multicolour, to confirm: `apple`, `google`, and the five face icons.
+- The map screen also uses icons not on this page (chevron, close, copy), so KinSense draws on the Headless icon library as well. A product needs more than one icon source.
+- The Figma MCP's metadata call returned a full layer tree here (names, types, sizes), though not variant properties or variables.
+
+### KChat design system file
+- Same page layout and Foundation page ID as Headless. Collections: Primitive, Brand, Color Mode.
+- Adds `brand-alt` in-between steps, `font/size/hint-*`, monospace family.
+- Has desktop components (`ds-d-*`) and pages for Tree View, Table, Sidebar, Tooltip, Popover, Scrollbar.
+
+### KChat token files (`DS Token repo/kchat`)
+- A complete, separate token set with the same file layout and layers as Headless: primitive, color-mode, component, typography, effect, text-scale, plus two brand files split by platform (`brand-mobile.json`, `brand-desktop.json`).
+- Strict per-layer check: 2 broken references (see primitive below); otherwise clean.
+- Compared with Headless:
+  - primitive: after KChat's primitives were renamed on 2026-12-02 to match Headless (`unit.border.radius`, `unit.border.width`), 377 shared keys, 374 with the same value. Headless has four extra keys (radius 32 and 40, sizing 18 and 72); three green shades (850, 900, 950) differ in value.
+  - The rename left 2 broken references in `kchat/component.json`, both `unit.border-radius.24` in the bottom sheet's top corners.
+  - text-scale: identical. effect: identical except one Headless-only token.
+  - typography: KChat is a subset (106 of 136); 89 values the same.
+  - color-mode: 414 shared keys, 331 with the same value; 94 KChat-only, including a `fea` group; 38 Headless-only.
+  - component: KChat has 22 components, Headless 25 (Headless adds chat-bar, sidebar, radio-button-alt). 1,266 shared keys, 1,064 with the same value; 214 KChat-only; 715 Headless-only.
+  - brand: KChat's brand files have 207 keys against 306 in a Headless brand; 198 shared. Font family is `system`.
+- Mobile and desktop brand files have the same keys and differ in 23 values, mainly the neutral ramp and some dark-mode colours.
+
+### Production token repo (`DS Token repo/headless`)
+- Token source JSON only. Exported by DesignOps using AI. Dev team pulls it into the production repo.
+- Layers: primitive (381 values), 5 brands (306 each, identical keys), color-mode light and dark (226 each), component (1,981 values, 25 components), typography, effect, text-scale. `animation.json` is empty by design.
+- Custom format: bare dotted references whose prefix depends on the file; mixed value syntax (`#070806, 0.15`, `wrap-content`, `0.5 * viewport-height`, empty strings).
+- `strazee-override.json` replaces the primitive black ramp with `#070806`, so overrides can reach any layer.
+- Component tokens are global; a brand cannot change a component's padding or size today.
+- Coverage is partial against the Figma file (25 components).
+
+## Links
+
+| What | Where |
+|---|---|
+| Code repo | https://github.com/donghuc/vibeDesignTool |
+| Old DS repo | https://github.com/donghuc/headless-design-system |
+| Troupe | https://github.com/donghuc/troupe |
+| Headless DS (Figma) | file `HopREkS8bhWTD5FZ9OH0cj` |
+| KinSense app 2.0 (Figma) | file `9bZr7WmE3EjEGAye9R6ZdU` |
+| KChat Design System (Figma) | file `x9Nb2RjbO3jFUMHJTCxiVU` |
+| Token repo clone | `DS Token repo/headless` |

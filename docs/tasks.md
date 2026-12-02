@@ -1,0 +1,202 @@
+# vibeDesignTool: task breakdown
+
+Version 1, 2026-12-02. Follows `brief.md`. Phases 0 and 1 are broken into tasks; later phases are listed as work packages and will be broken down when the phase before them ends, because the spikes can change them.
+
+Sizes are relative: S (hours), M (a day or two), L (several days). They are guesses, not commitments.
+
+Status: `[ ]` not started, `[~]` in progress, `[x]` done.
+
+## Before phase 0
+
+| ID | Task | Owner | Size |
+|---|---|---|---|
+| P-1 | [x] Clone `donghuc/vibeDesignTool` locally and create the top-level folders from the brief | Hien | S |
+| P-2 | [ ] Add the production token repo to the code repo as a read-only copy, with a sync command | Hien | S |
+| P-3 | [ ] Rename `icon/24/terms-/-agreement` in Figma | DesignOps | S |
+| P-4 | [ ] Give the 13 weather icons unique names for registration (four are currently "Sun-Cloud Streamline Plump") | DesignOps | S |
+| P-5 | [x] Check the licences of Brygada 1918 and Hanken Grotesk for bundling | Hien | S |
+| P-6 | [x] Confirm Xcode and an iOS Simulator runtime are installed on Hien's Mac; note the versions | Hien | S |
+| P-7 | [ ] Fix 2 broken references in `kchat/component.json`: `unit.border-radius.24` to `unit.border.radius.24` (bottom sheet top corners) | DesignOps | S |
+
+## Phase 0: spikes
+
+Each spike ends with a short note in `reviews/` giving the answer, the evidence and what it changes. Throwaway code is fine.
+
+### S1. Player in the Simulator
+
+Question: can a prebuilt SwiftUI app render a screen file and return images fast enough, and can the live screen sit inside the app window?
+
+| ID | Task | Size |
+|---|---|---|
+| S1-1 | [ ] Minimal SwiftUI Player that reads a hand-written screen file with three hardcoded components and renders it | M |
+| S1-2 | [x] Build it once for the Simulator; install and launch it from a script without opening Xcode | S |
+| S1-3 | [ ] Send a screen file from the Mac to the running Player and get a PNG back; measure time for 1 and for 20 screens | M |
+| S1-4 | [ ] Ask the Player which component is at a tapped point; return its node id | S |
+| S1-5 | [ ] Try showing the live screen inside an Electron window; record how it feels and what breaks | M |
+| S1-6 | [ ] Copy the built Player.app to a second Mac and install it into that Mac's Simulator without building; confirm it runs | S |
+
+Done when: timings and a recommendation for the live frame are written down.
+
+### S2. Figma through MCP
+
+Question: can the MCP return a structured layer tree and place real component instances?
+
+| ID | Task | Size |
+|---|---|---|
+| S2-1 | [ ] For the map screen (node 27673:113341), get every layer's component, variant properties, text overrides and bound variables through the MCP, with Code Connect disabled | M |
+| S2-2 | [ ] Place three instances of library components with chosen variants into a scratch Figma file through the MCP | M |
+| S2-3 | [ ] Fetch Figma's own image of the frame at 1x, 2x and 3x | S |
+| S2-4 | [ ] Repeat S2-1 from the Claude CLI and from the Codex CLI in their restricted modes | M |
+
+Done when: each of the four has a yes or no, with the failing case described. If S2-1 or S2-2 is no, the fallback is a small Figma plugin.
+
+### S3. Agent turn on both CLIs
+
+Question: can both CLIs do a confined, validated edit, and how do they differ?
+
+| ID | Task | Size |
+|---|---|---|
+| S3-1 | [ ] A stub `vdt validate` command that accepts or rejects a screen file | S |
+| S3-2 | [ ] Run Claude headless in a folder: edit one screen file, run the validator, stop. Capture the output stream | M |
+| S3-3 | [ ] Same with Codex | M |
+| S3-4 | [ ] Confine each to the folder and to the one command; confirm that writing elsewhere and running other commands are refused | M |
+| S3-5 | [ ] Resume a session for a follow-up on each CLI; then switch CLI mid-project using only assembled context | M |
+| S3-6 | [ ] Write down the differences: session, instructions file, permissions, output format | S |
+
+Done when: a table of differences exists and a first adapter interface is sketched from it.
+
+### S4. Token generator
+
+Question: can the token stack be resolved and turned into Swift?
+
+| ID | Task | Size |
+|---|---|---|
+| S4-1 | [x] Write the grammar for token values: hex, hex with alpha, reference with alpha, px, percent, number, keywords, expressions, empty | S |
+| S4-2 | [x] Resolver for an ordered stack; resolve the KinSense stack for light mode | M |
+| S4-3 | [x] Rule for references the repo leaves undefined (`font.family.subheading`), as a generator rule | S |
+| S4-4 | [x] Generate Swift for colours, spacing, radius and text styles; compile it | M |
+| S4-5 | [x] Spot-check ten generated values against the map screen's Figma variables | S |
+
+Done when: generated Swift compiles and the spot-check passes.
+
+### Phase 0 review
+
+| ID | Task | Size |
+|---|---|---|
+| R0-1 | [ ] Read the four notes together; update `brief.md` risks and `context.md`; adjust phase 1 tasks | S |
+
+## Phase 1: the slice
+
+### 1a. Foundation
+
+| ID | Task | Size |
+|---|---|---|
+| F-1 | [ ] Write the four file formats in `schema/` with one valid example each | M |
+| F-2 | [ ] KinSense product file: extends, platform, Figma files, token stack, icon sources | S |
+| F-3 | [ ] Token generator, full set: colours, spacing, sizing, radius, border width, text styles, shadows, opacity | L |
+| F-4 | [ ] Token linter as part of the generator: broken references, key parity across brands, declared extensions | M |
+| F-4b | [ ] Token drift check: compare Figma variable values against the token repo and report differences. The repo wins | M |
+| F-5 | [ ] Theme switching in SwiftUI for product and colour mode (light only for now) | M |
+| F-6 | [ ] Bundle fonts; confirm text metrics against Figma for each text style | M |
+| F-7 | [ ] Icon export and build: 44 KinSense icons, 13 weather icons, and the Headless icons the map screen uses. Template colour for all except `apple` and `google` | M |
+| F-8 | [ ] Layout primitives in SwiftUI: stack, text, image, icon, shape, spacer, scroll | L |
+| F-9 | [ ] Player proper: reads a screen file, resolves components from a registry, renders, returns snapshots, answers hit-tests | L |
+| F-10 | [ ] Validator: schema generated from the manifest; system and freestyle modes; errors and warnings | L |
+| F-11 | [ ] Specimen screen files: colour, type, spacing, radius, shadow, icons | M |
+| F-12 | [ ] Comparison tool: render versus Figma image, difference score and overlay image | M |
+| F-13 | [ ] Compare specimens against the Figma Foundation pages; fix until they match | M |
+
+Done when: every specimen matches its Figma page within the agreed difference.
+
+### 1b. Components for the map screen
+
+For each component: manifest entry, component tokens (from `component.json` or a KinSense override), SwiftUI implementation, a specimen screen showing its variants, comparison against Figma.
+
+| ID | Component | Size |
+|---|---|---|
+| C-1 | [ ] Avatar (48, 56; image and initials) | M |
+| C-2 | [ ] Badge (status) | S |
+| C-3 | [ ] Button (white, large, with icon) | M |
+| C-4 | [ ] Icon button, round and square | M |
+| C-5 | [ ] Family selector pill | M |
+| C-6 | [ ] Map canvas (image-backed) | S |
+| C-7 | [ ] Map pin with avatar and badge | M |
+| C-8 | [ ] Sheet with handle and tinted background | L |
+| C-9 | [ ] Section heading | S |
+| C-10 | [ ] Member card, with optional status row and dismiss | L |
+| C-11 | [ ] Invite-code card | M |
+
+The exact list is confirmed against the Figma layer tree from S2-1.
+
+Done when: each component's specimen matches Figma for the variants the map screen uses.
+
+### 1c. The screen
+
+| ID | Task | Size |
+|---|---|---|
+| M-1 | [ ] Rough import helper, no interface: Figma layer tree to a draft screen file | M |
+| M-2 | [ ] Map screen file, `home/map-view@caregiver.default`, with sample data | M |
+| M-3 | [ ] Compare against Figma; fix components or tokens until it matches | L |
+| M-4 | [ ] Two more states of the same screen, to test "each state is a complete file" | M |
+| M-5 | [ ] Mac build of the Player; compare with the Simulator on pixel difference, time to snapshot, and feel of the live frame | L |
+| M-6 | [ ] Decide Simulator or Mac Player for the canvas; record in `context.md` | S |
+
+Done when: the map screen matches Figma and the renderer decision is recorded.
+
+## Phases 2 to 7: work packages
+
+Broken into tasks at the start of each phase.
+
+### Phase 2: core loop
+- App shell: left rail, canvas, chat, design system view placeholder.
+- Product switcher; library browser; projects as folders.
+- Canvas: frames from snapshots, arrange, zoom, variant groups.
+- Agent adapters for Claude and Codex behind one interface; conformance tests against fake CLIs.
+- Context assembly: product rules, selection, project notes, recent turns with summary.
+- Turn pipeline: edit, self-validate, re-validate, render; retries; keep previous version on failure.
+- Edit in place with undo history per frame; explicit branch to variant.
+- Changes shown on the frame: highlight and before/after.
+- Message queue; turn kinds (edit, create, variant, batch, question).
+- Settings: agents and their MCP servers, with readiness.
+
+### Phase 3: point and inspect
+- Live frame; component selection by hit-test; selection chip in chat.
+- Scoped edits; out-of-selection changes outlined with revert.
+- Inspector: text, variant, state, icon, generated from the manifest.
+- Comment pins on frames and components.
+- Chat filtered by selected frame.
+
+### Phase 4: library and Figma import
+- Library organised by area, screen and state, with search and tags.
+- Screen metadata: Figma node, role, verified, last synced.
+- Import: classification rules, agent pass, drift markers on the frame, candidate-component counts.
+- Comparison overlay; "verified" status.
+- Design system pane: tokens, components, icons, specimens.
+- Sibling-state differences and "apply to all states".
+
+### Phase 5: flows and hand-off
+- Flow files; arrows on the canvas; play mode.
+- Export to Figma into an explorations file, with update on re-export.
+- Export to PDF and zip.
+
+### Phase 6: extras
+- Freestyle mode with its visual treatment and conform report.
+- Reference cards; Mobbin through the agent's MCP.
+- Image creation tool: left rail, image slot, chat.
+- Build: generate SwiftUI for a screen or flow.
+
+### Phase 7: team rollout
+- Packaging and install guide, including Xcode and Simulator setup.
+- Shared projects through git.
+- A short guide for designers; a maintenance guide for DesignOps.
+- First real exploration by each designer; collect what breaks.
+
+## Running alongside from phase 1: KinSense library
+
+| ID | Task | Owner |
+|---|---|---|
+| L-1 | [ ] List every KinSense 2.0 screen by area, screen and state | DesignOps |
+| L-2 | [ ] Rank components by how many screens use them; build in that order | Hien |
+| L-3 | [ ] Register local components and weather icons as KinSense product assets | DesignOps |
+| L-4 | [ ] Pre-built screens, verified against Figma, area by area | Hien, DesignOps |
+| L-5 | [ ] Run the token check after every token export | DesignOps |

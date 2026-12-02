@@ -1,0 +1,341 @@
+#!/usr/bin/env python3
+"""Spike S4: resolve a product's token stack and generate Swift.
+
+Usage (from the repo root):
+    python3 tools/token-generator/generate.py "../DS Token repo/headless"
+
+Scope of the spike: KinSense, light mode. Colours, spacing, radius, text styles.
+Writes:
+    player/Player/Player/Generated/Tokens.swift
+    tools/token-generator/out/resolved-kinsense-light.json
+    tools/token-generator/out/report.md
+"""
+import json, os, re, sys
+
+ROOT = sys.argv[1] if len(sys.argv) > 1 else "../DS Token repo/headless"
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+OUT_DIR = os.path.join(HERE, "out")
+SWIFT_OUT = os.path.join(REPO, "player", "Player", "Player", "Generated", "Tokens.swift")
+
+# The product's stack. DS files are locked; overrides belong to the product.
+BRAND = "brand/strazee-brand-tokens.json"
+OVERRIDES = ["brand/strazee-override.json"]
+MODE = "light"
+
+# Rules for references the token repo leaves undefined.
+GENERATOR_RULES = {"font.family.subheading": "font.family.heading"}
+
+
+def load(name):
+    text = open(os.path.join(ROOT, name)).read()
+    return json.loads(text) if text.strip() else {}
+
+
+def merge(base, over):
+    """Apply an override by key. Later wins."""
+    for key, value in over.items():
+        if isinstance(value, dict) and isinstance(base.get(key), dict):
+            merge(base[key], value)
+        else:
+            base[key] = value
+    return base
+
+
+def flat(node, prefix=""):
+    if not isinstance(node, dict):
+        return {prefix: node}
+    out = {}
+    for key, value in node.items():
+        out.update(flat(value, f"{prefix}.{key}" if prefix else key))
+    return out
+
+
+# ---- load the stack -------------------------------------------------------
+primitive_tree = {"primitive": load("primitive.json").get("primitive", {})}
+applied = []
+for name in OVERRIDES:
+    over = load(name)
+    for key in flat(over):
+        applied.append(f"{name}: {key}")
+    merge(primitive_tree, over)
+
+PRIM = flat(primitive_tree["primitive"])          # color.black.a5, unit.spacing.12 ...
+BRAND_T = flat(load(BRAND))                       # font.*, color.*, unit.*
+MODE_T = flat(load("color-mode.json")["color-mode"][MODE])   # sem.*, comp.*
+TYPO = load("typography.json")["typography"]
+SCALE = flat(load("text-scale.json")["text-scale"])          # text.size.*, text.line-height.*
+
+problems = []
+
+# ---- value grammar --------------------------------------------------------
+HEX = re.compile(r"^#([0-9A-Fa-f]{6})([0-9A-Fa-f]{2})?$")
+WITH_ALPHA = re.compile(r"^(.+?),\s*([0-9.]+)$")
+PX = re.compile(r"^(-?[0-9.]+)px$")
+NUM = re.compile(r"^-?[0-9.]+$")
+PCT = re.compile(r"^(-?[0-9.]+)%$")
+
+
+def lookup(ref, current_key, layer):
+    """Find a reference. A brand key may point at a primitive with the same path."""
+    ref = GENERATOR_RULES.get(ref, ref)
+    if layer in ("mode", "component") and ref in MODE_T:
+        return MODE_T[ref], ref, "mode"
+    if ref in BRAND_T and not (layer == "brand" and ref == current_key):
+        return BRAND_T[ref], ref, "brand"
+    if ref in PRIM:
+        return PRIM[ref], ref, "primitive"
+    if ref in SCALE:
+        return SCALE[ref], ref, "scale"
+    return None, ref, None
+
+
+def colour(value, key="", layer="mode", depth=0):
+    """Return (r, g, b, a) in 0..1, or None."""
+    if depth > 12 or not isinstance(value, str) or value == "":
+        return None
+    value = value.strip()
+    m = WITH_ALPHA.match(value)
+    if m:
+        base = colour(m.group(1), key, layer, depth + 1)
+        if base is None:
+            return None
+        return (base[0], base[1], base[2], base[3] * float(m.group(2)))
+    m = HEX.match(value)
+    if m:
+        h = m.group(1)
+        a = int(m.group(2), 16) / 255 if m.group(2) else 1.0
+        return (int(h[0:2], 16) / 255, int(h[2:4], 16) / 255, int(h[4:6], 16) / 255, a)
+    found, ref, where = lookup(value, key, layer)
+    if found is None:
+        problems.append(f"unresolved colour reference `{value}` at `{key}`")
+        return None
+    return colour(found, ref, where, depth + 1)
+
+
+def number(value, key="", layer="brand", depth=0):
+    """Return a float in points, or None."""
+    if depth > 12 or not isinstance(value, str) or value == "":
+        return None
+    value = value.strip()
+    m = PX.match(value)
+    if m:
+        return float(m.group(1))
+    if NUM.match(value):
+        return float(value)
+    found, ref, where = lookup(value, key, layer)
+    if found is None:
+        problems.append(f"unresolved number reference `{value}` at `{key}`")
+        return None
+    return number(found, ref, where, depth + 1)
+
+
+def text(value, key=""):
+    found, ref, where = lookup(value, key, "brand")
+    if found is None:
+        return value if "." not in value else None
+    return found
+
+
+# ---- resolve --------------------------------------------------------------
+sem = {}
+for key, value in MODE_T.items():
+    if key.startswith("sem."):
+        c = colour(value, key, "mode")
+        if c is not None:
+            sem[key] = c
+
+ramps = {}
+for key, value in BRAND_T.items():
+    parts = key.split(".")
+    if parts[0] == "color" and len(parts) == 3 and parts[2].isdigit():
+        c = colour(value, key, "brand")
+        if c is not None:
+            ramps[key] = c
+
+spacing = {k.split(".")[-1]: number(v) for k, v in PRIM.items() if k.startswith("unit.spacing.")}
+radius = {k[len("unit.border.radius."):]: number(v) for k, v in PRIM.items() if k.startswith("unit.border.radius.")}
+
+styles = {}
+
+
+def walk_styles(node, path):
+    if isinstance(node, dict) and "font-size" in node:
+        name = ".".join(path)
+        family = text(node.get("font-family", ""), name)
+        size = number(node.get("font-size", ""), name)
+        line = number(node.get("line-height", ""), name) if node.get("line-height") else None
+        spacing_raw = node.get("letter-spacing")
+        tracking = 0.0
+        if spacing_raw:
+            raw = text(spacing_raw, name) or spacing_raw
+            m = PCT.match(str(raw))
+            if m and size:
+                tracking = size * float(m.group(1)) / 100
+            elif NUM.match(str(raw)):
+                tracking = float(raw)
+        weight = None
+        if node.get("font-weight"):
+            w = text(node["font-weight"], name)
+            weight = int(w) if w and NUM.match(str(w)) else None
+        if family is None or size is None:
+            problems.append(f"text style `{name}` could not be resolved")
+            return
+        styles[name] = {"family": family, "size": size, "lineHeight": line, "tracking": round(tracking, 3), "weight": weight}
+    elif isinstance(node, dict):
+        for k, v in node.items():
+            walk_styles(v, path + [k])
+
+
+walk_styles(TYPO, [])
+
+# ---- checks against Figma (values read from the map screen on 2026-12-02) --
+def hex8(c):
+    return "#" + "".join(f"{round(x * 255):02x}" for x in c[:3]) + (f"{round(c[3] * 255):02x}" if c[3] < 0.999 else "")
+
+EXPECTED_COLOURS = {
+    "sem.text.primary": "#191a16", "sem.text.secondary": "#40423c", "sem.text.tertiary": "#73766e",
+    "sem.surface.cont": "#ffffff", "sem.surface.primary": "#ffffff", "sem.surface.base-alt": "#ffffff",
+    "sem.border.subtle": "#0708060d", "sem.border.base": "#0708061a", "sem.border.boldest": "#191a16",
+    "sem.effect.shadow": "#0708060d", "sem.icon.primary": "#191a16", "sem.surface.alpha-bolder": "#0708061a",
+    "sem.accent.brand.subtle": "#b4e544", "sem.accent.brand.subtlest": "#e9f8bb", "sem.misc.system-bar": "#070806",
+}
+EXPECTED_STYLES = {
+    "heading-m": (24, 32), "subheading-m": (20, 28), "body-l": (18, 26),
+    "body-m": (16, 24), "body-s": (15, 22), "caption-l": (14, 20),
+}
+checks = []
+for key, want in EXPECTED_COLOURS.items():
+    got = hex8(sem[key]) if key in sem else "missing"
+    checks.append((key, want, got, got == want))
+for key, (size, line) in EXPECTED_STYLES.items():
+    s = styles.get(key)
+    got = f"{s['size']:g}/{s['lineHeight']:g}" if s and s["lineHeight"] else "missing"
+    want = f"{size}/{line}"
+    checks.append((f"typography.{key} size/line", want, got, got == want))
+
+# ---- Swift ----------------------------------------------------------------
+def ident(*parts):
+    words = []
+    for part in parts:
+        words += [w for w in re.split(r"[^A-Za-z0-9]+", part) if w]
+    name = words[0].lower() + "".join(w[:1].upper() + w[1:] for w in words[1:])
+    return name if not name[0].isdigit() else "_" + name
+
+
+def swift_colour(c):
+    return f"Color(.sRGB, red: {c[0]:.4f}, green: {c[1]:.4f}, blue: {c[2]:.4f}, opacity: {c[3]:.4f})"
+
+
+def num_ident(prefix, key):
+    return prefix + key.replace(".", "_").replace("-", "_")
+
+
+L = []
+L.append("// GENERATED by tools/token-generator/generate.py. Do not edit.")
+L.append("// Product: kinsense. Brand: strazee. Mode: light.")
+L.append("")
+L.append("import SwiftUI")
+L.append("")
+L.append("struct TokenTextStyle {")
+L.append("    let family: String")
+L.append("    let size: CGFloat")
+L.append("    let lineHeight: CGFloat?")
+L.append("    let tracking: CGFloat")
+L.append("    let weight: Int?")
+L.append("}")
+L.append("")
+L.append("enum SemColor {")
+names = []
+for key in sorted(sem):
+    name = ident(*key.split(".")[1:])
+    names.append((key, name))
+    L.append(f"    static let {name} = {swift_colour(sem[key])}")
+L.append("")
+L.append("    static let all: [(name: String, color: Color)] = [")
+for key, name in names:
+    L.append(f"        (\"{key}\", {name}),")
+L.append("    ]")
+L.append("}")
+L.append("")
+L.append("enum BrandColor {")
+ramp_names = []
+for key in sorted(ramps, key=lambda k: (k.split(".")[1], int(k.split(".")[2]))):
+    name = ident(*key.split(".")[1:])
+    ramp_names.append((key, name))
+    L.append(f"    static let {name} = {swift_colour(ramps[key])}")
+L.append("")
+L.append("    static let all: [(name: String, color: Color)] = [")
+for key, name in ramp_names:
+    L.append(f"        (\"{key}\", {name}),")
+L.append("    ]")
+L.append("}")
+L.append("")
+L.append("enum Spacing {")
+for key in sorted(spacing, key=lambda k: spacing[k]):
+    L.append(f"    static let {num_ident('s', key)}: CGFloat = {spacing[key]:g}")
+L.append("")
+L.append("    static let all: [(name: String, value: CGFloat)] = [")
+for key in sorted(spacing, key=lambda k: spacing[k]):
+    L.append(f"        (\"{key}\", {num_ident('s', key)}),")
+L.append("    ]")
+L.append("}")
+L.append("")
+L.append("enum Radius {")
+for key in sorted(radius, key=lambda k: radius[k]):
+    L.append(f"    static let {num_ident('r', key)}: CGFloat = {radius[key]:g}")
+L.append("")
+L.append("    static let all: [(name: String, value: CGFloat)] = [")
+for key in sorted(radius, key=lambda k: radius[k]):
+    L.append(f"        (\"{key}\", {num_ident('r', key)}),")
+L.append("    ]")
+L.append("}")
+L.append("")
+L.append("enum TextStyles {")
+style_names = []
+for key in styles:
+    s = styles[key]
+    name = ident(*key.split("."))
+    style_names.append((key, name))
+    line = f"{s['lineHeight']:g}" if s["lineHeight"] is not None else "nil"
+    weight = str(s["weight"]) if s["weight"] is not None else "nil"
+    L.append(f"    static let {name} = TokenTextStyle(family: \"{s['family']}\", size: {s['size']:g}, lineHeight: {line}, tracking: {s['tracking']:g}, weight: {weight})")
+L.append("")
+L.append("    static let all: [(name: String, style: TokenTextStyle)] = [")
+for key, name in style_names:
+    L.append(f"        (\"{key}\", {name}),")
+L.append("    ]")
+L.append("}")
+L.append("")
+
+os.makedirs(os.path.dirname(SWIFT_OUT), exist_ok=True)
+os.makedirs(OUT_DIR, exist_ok=True)
+open(SWIFT_OUT, "w").write("\n".join(L))
+
+resolved = {
+    "sem": {k: hex8(v) for k, v in sorted(sem.items())},
+    "ramps": {k: hex8(v) for k, v in sorted(ramps.items())},
+    "spacing": spacing, "radius": radius, "textStyles": styles,
+}
+json.dump(resolved, open(os.path.join(OUT_DIR, "resolved-kinsense-light.json"), "w"), indent=2)
+
+passed = sum(1 for c in checks if c[3])
+R = ["# Token generator spike: report", "",
+     f"- Semantic colours resolved: {len(sem)} of {sum(1 for k in MODE_T if k.startswith('sem.'))}",
+     f"- Brand ramp colours: {len(ramps)}", f"- Spacing: {len(spacing)}", f"- Radius: {len(radius)}",
+     f"- Text styles: {len(styles)}", f"- Overrides applied: {len(applied)} keys from {', '.join(OVERRIDES)}",
+     f"- Generator rules used: {GENERATOR_RULES}", f"- Problems: {len(problems)}", ""]
+R += ["## Check against Figma values", "", f"{passed} of {len(checks)} match.", "",
+      "| Token | Figma | Generated | Match |", "|---|---|---|---|"]
+R += [f"| `{k}` | {w} | {g} | {'yes' if ok else 'NO'} |" for k, w, g, ok in checks]
+if problems:
+    R += ["", "## Problems", ""] + [f"- {p}" for p in sorted(set(problems))]
+open(os.path.join(OUT_DIR, "report.md"), "w").write("\n".join(R) + "\n")
+
+print(f"sem colours {len(sem)}, ramps {len(ramps)}, spacing {len(spacing)}, radius {len(radius)}, styles {len(styles)}")
+print(f"checks: {passed}/{len(checks)} match; problems: {len(set(problems))}")
+for k, w, g, ok in checks:
+    if not ok:
+        print("  MISMATCH", k, "figma", w, "generated", g)
+for p in sorted(set(problems))[:20]:
+    print("  PROBLEM", p)

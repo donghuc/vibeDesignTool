@@ -1,0 +1,8 @@
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+player/out/
+node_modules/
+player/simulator-udid.txt
