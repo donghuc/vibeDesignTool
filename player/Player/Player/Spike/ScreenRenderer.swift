@@ -1,20 +1,49 @@
 // Spike S1: draws a screen file with SwiftUI components.
 // The component registry is the switch in NodeView. Unknown components fail loudly.
+// Every node reports its frame on screen, so a tap can be matched to a node id.
 
 import SwiftUI
 
+/// Node id path -> frame in screen points.
+struct NodeFrameKey: PreferenceKey {
+    static let defaultValue: [String: CGRect] = [:]
+
+    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) {
+        value.merge(nextValue()) { _, new in new }
+    }
+}
+
+/// The scrolling, on-screen version.
 struct ScreenView: View {
     let file: ScreenFile
 
     var body: some View {
-        let context = RenderContext(data: file.data, item: nil)
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                NodeList(nodes: file.body, context: context)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            ScreenBody(file: file)
         }
         .background(SemColor.surfaceBase)
+    }
+}
+
+/// A fixed-size version with no scroll view, for rendering to an image off screen.
+struct SnapshotScreen: View {
+    let file: ScreenFile
+
+    var body: some View {
+        ScreenBody(file: file)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(SemColor.surfaceBase)
+    }
+}
+
+struct ScreenBody: View {
+    let file: ScreenFile
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            NodeList(nodes: file.body, context: RenderContext(data: file.data, item: nil), path: "")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -22,10 +51,11 @@ struct ScreenView: View {
 struct NodeList: View {
     let nodes: [ScreenNode]
     let context: RenderContext
+    let path: String
 
     var body: some View {
         ForEach(expanded) { entry in
-            NodeView(node: entry.node, context: entry.context)
+            NodeView(node: entry.node, context: entry.context, frameID: entry.id)
         }
     }
 
@@ -36,6 +66,7 @@ struct NodeList: View {
     }
 
     private var expanded: [Entry] {
+        let prefix = path.isEmpty ? "" : path + "/"
         var result: [Entry] = []
         for node in nodes {
             if let each = node.each,
@@ -43,10 +74,10 @@ struct NodeList: View {
                 for (index, item) in items.enumerated() {
                     var itemContext = context
                     itemContext.item = item
-                    result.append(Entry(id: "\(node.id)#\(index)", node: node, context: itemContext))
+                    result.append(Entry(id: "\(prefix)\(node.id)#\(index)", node: node, context: itemContext))
                 }
             } else {
-                result.append(Entry(id: node.id, node: node, context: context))
+                result.append(Entry(id: prefix + node.id, node: node, context: context))
             }
         }
         return result
@@ -56,15 +87,21 @@ struct NodeList: View {
 struct NodeView: View {
     let node: ScreenNode
     let context: RenderContext
+    let frameID: String
 
     var body: some View {
         content
+            .background(
+                GeometryReader { geometry in
+                    Color.clear.preference(key: NodeFrameKey.self, value: [frameID: geometry.frame(in: .global)])
+                }
+            )
     }
 
     @ViewBuilder private var content: some View {
         switch node.use {
         case "Stack":
-            StackPrimitive(node: node, context: context)
+            StackPrimitive(node: node, context: context, path: frameID)
         case "Text":
             TextPrimitive(node: node, context: context)
         case "SectionHeading":
@@ -102,6 +139,7 @@ func resolveLength(_ value: JSONValue?) -> CGFloat {
 struct StackPrimitive: View {
     let node: ScreenNode
     let context: RenderContext
+    let path: String
 
     var body: some View {
         let gap = resolveLength(node.props["gap"])
@@ -109,11 +147,11 @@ struct StackPrimitive: View {
         Group {
             if node.props["axis"]?.stringValue == "horizontal" {
                 HStack(alignment: .center, spacing: gap) {
-                    NodeList(nodes: node.children, context: context)
+                    NodeList(nodes: node.children, context: context, path: path)
                 }
             } else {
                 VStack(alignment: .leading, spacing: gap) {
-                    NodeList(nodes: node.children, context: context)
+                    NodeList(nodes: node.children, context: context, path: path)
                 }
             }
         }

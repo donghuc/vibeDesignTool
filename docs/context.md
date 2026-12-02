@@ -197,11 +197,31 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Sample data, `{item.name}` placeholders, `{members.count}` and repetition over a list all work.
 - An unknown component is drawn as a red dashed box naming it, and the rest of the screen still renders.
 - Long names and long statuses are cut off with an ellipsis and do not break the layout.
-- Timing with the crude method (restart the Player per screen): about 0.5 s to launch, 0.2 s until the screen appears, 1.6 to 1.7 s in total including the screenshot. A Player that stays running should be faster; not yet measured.
+- Serve mode: the Player starts once and shows screen files on request through a watched folder. 40 requests in one run, no failures.
+- Timing in serve mode, after the first request (medians, measured inside the Player):
+  - load and parse a screen file: 7 ms
+  - show on screen and report component frames: 39 ms
+  - off-screen snapshot at 393 x 852, 3x: 35 ms
+  - whole request when shown on screen: 83 ms; off-screen only: 42 ms
+- Seen from the Mac side, including the file hand-off: about 0.11 s per shown screen and 0.07 s per off-screen screen. 20 off-screen screens took 1.8 s.
+- The first request after launch is slower (about 0.26 s), and the first off-screen snapshot can take over a second. This is one-time warm-up.
+- Restarting the Player per screen, the earlier crude method, cost about 1.6 s per screen.
+- Component frames: for each shown screen the Player writes every node's frame in screen points, keyed by node id path (for example `content/row#1`). Drawn over the live screenshot, the frames match the components exactly. The app can match a tap to a component itself and draw highlights from this data.
+- Off-screen snapshots work, with the bundled fonts, colours and shadows. They have no status bar and no top inset, so content starts at the top; the live screen starts 59 points down. To compare with Figma frames, which include the status bar, either use the live screenshot or have the Player draw a status bar into the snapshot. Decide in phase 1.
+- The status bar can be set to a fixed time, full battery and full signal. It shows "09:41"; Figma frames show "9:41" (simulator time format).
 - Rendering works with no Simulator window open.
-- Lesson: never wait a fixed time before a screenshot. The Player reports when the screen has appeared and the script waits for that. An earlier run with a fixed 1 s wait produced blank screenshots.
-- Still to do in S1: which component is at a tapped point (S1-4), a Player that stays running and timing for 20 screens (S1-3), the live screen inside an Electron window (S1-5), a second Mac (S1-6).
-- Spike code: `repo/player/Player/Player/Spike/`, screen files in `repo/spikes/s1-player/screens/`, scripts `repo/player/run.sh` and `repo/player/render.sh`.
+- Lessons: never wait a fixed time before a screenshot (the Player reports when a screen has appeared). In SwiftUI, an appear callback must sit inside the view's identity or it fires only once. Xcode 27 needs `import Combine` wherever `ObservableObject` is used.
+- Still to do in S1: the live screen inside an Electron window (S1-5) and a second Mac (S1-6).
+- Spike code: `repo/player/Player/Player/Spike/`, screen files in `repo/spikes/s1-player/screens/`, scripts `repo/player/run.sh`, `render.sh` and `serve-test.sh`.
+
+### Spike S2 so far: Figma through MCP (2026-12-02)
+- The MCP can return a structured layer tree. Its `use_figma` tool runs a read-only script in the file and returned component, variant, properties, overridden fields, bound-variable fields, text styles and slots for all 268 layers of the map screen. Details and scripts: `repo/spikes/s2-figma/`.
+- Tested from Claude's own Figma connection, not yet from the Claude or Codex CLI on a designer's Mac.
+- The map screen is composed from global design system components with slots (`ds-sheet`, `ds-card`, `ds-list-item`, `ds-button`, `ds-badge`, `ds-avatar`, `ds-text`, `ds-input-inline`), not from screen-specific components. The spike's `MemberCard` and `SectionHeading` were wrong guesses; the real "member card" is a `ds-card` whose slot holds a status row and a `ds-list-item`.
+- Slots are a node type in Figma and map directly to slots in our manifest.
+- Drift on this one screen: no auto layout on the top frame, two detached `ds-badge` frames (one holding 24 animation frames), map pins built from loose vectors, three stacked home indicators, and most library instances overriding fills, effects, strokes or radius.
+- `get_screenshot` returns Figma's image at 1x only (393 x 852).
+- Phase 1b's component list has been rewritten from this tree.
 
 ### Fonts
 - Brygada 1918 and Hanken Grotesk are under the SIL Open Font License 1.1 (licence files read from the google/fonts repository). Both are bundled as variable fonts in `repo/player/Player/Player/Fonts/`, with their licence files beside them.
@@ -224,7 +244,7 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 The only list of open questions and provisional decisions. Pending work is in `tasks.md`.
 
 1. Image comparison as the gate for "verified": provisional until seen in the real app.
-2. Figma through MCP, answered by spike S2: can it return a structured layer tree and place real component instances; can Codex call MCP tools without its unrestricted mode.
+2. Figma through MCP, remaining questions for spike S2: can it place real component instances (S2-2); does the read work from the Claude and Codex CLIs in their restricted modes (S2-4); can bound fields be resolved to variable names.
 3. Simulator or Mac build of the Player for the canvas: decided after the first slice (task M-6).
 4. The generator's rule for `font.family.subheading`, which the token repo leaves undefined. Proposed: a rule in the token generator treats it as the heading family. No override file.
 5. How production turns tokens into code beyond pulling the JSON.

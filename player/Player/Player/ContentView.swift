@@ -1,13 +1,16 @@
 import SwiftUI
 
-/// Shows the screen file named by the launch argument `-screenFile <path>`.
-/// Without it, shows the token specimen.
+/// `-serveDir <folder>`: stay running and show screen files on request (see ServeMode.swift).
+/// `-screenFile <path>`: show one screen file.
+/// Neither: show the token specimen.
 ///
 /// `-readyFile <path>`: when the screen has appeared, the Player writes one line to
 /// that file, so a script knows when to take the screenshot and whether loading worked.
 struct ContentView: View {
     var body: some View {
-        if let path = UserDefaults.standard.string(forKey: "screenFile") {
+        if let folder = UserDefaults.standard.string(forKey: "serveDir") {
+            ServeView(directory: folder)
+        } else if let path = UserDefaults.standard.string(forKey: "screenFile") {
             LoadedScreen(path: path)
         } else {
             TokenSpecimenView()
@@ -18,7 +21,6 @@ struct ContentView: View {
 struct LoadedScreen: View {
     let path: String
     private let result: Result<ScreenFile, Error>
-    private static let started = Date()
 
     init(path: String) {
         self.path = path

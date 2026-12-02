@@ -30,8 +30,8 @@ Question: can a prebuilt SwiftUI app render a screen file and return images fast
 |---|---|---|
 | S1-1 | [x] Minimal SwiftUI Player that reads a hand-written screen file with three hardcoded components and renders it | M |
 | S1-2 | [x] Build it once for the Simulator; install and launch it from a script without opening Xcode | S |
-| S1-3 | [~] Send a screen file from the Mac to the running Player and get a PNG back; measure time for 1 and for 20 screens | M |
-| S1-4 | [ ] Ask the Player which component is at a tapped point; return its node id | S |
+| S1-3 | [x] Send a screen file from the Mac to the running Player and get a PNG back; measure time for 1 and for 20 screens | M |
+| S1-4 | [x] Ask the Player which component is at a tapped point; return its node id | S |
 | S1-5 | [ ] Try showing the live screen inside an Electron window; record how it feels and what breaks | M |
 | S1-6 | [ ] Copy the built Player.app to a second Mac and install it into that Mac's Simulator without building; confirm it runs | S |
 
@@ -43,9 +43,9 @@ Question: can the MCP return a structured layer tree and place real component in
 
 | ID | Task | Size |
 |---|---|---|
-| S2-1 | [ ] For the map screen (node 27673:113341), get every layer's component, variant properties, text overrides and bound variables through the MCP, with Code Connect disabled | M |
+| S2-1 | [x] For the map screen (node 27673:113341), get every layer's component, variant properties, text overrides and bound variables through the MCP, with Code Connect disabled | M |
 | S2-2 | [ ] Place three instances of library components with chosen variants into a scratch Figma file through the MCP | M |
-| S2-3 | [ ] Fetch Figma's own image of the frame at 1x, 2x and 3x | S |
+| S2-3 | [~] Fetch Figma's own image of the frame at 1x, 2x and 3x | S |
 | S2-4 | [ ] Repeat S2-1 from the Claude CLI and from the Codex CLI in their restricted modes | M |
 
 Done when: each of the four has a yes or no, with the failing case described. If S2-1 or S2-2 is no, the fallback is a small Figma plugin.
@@ -114,19 +114,20 @@ For each component: manifest entry, component tokens (from `component.json` or a
 
 | ID | Component | Size |
 |---|---|---|
-| C-1 | [ ] Avatar (48, 56; image and initials) | M |
-| C-2 | [ ] Badge (status) | S |
-| C-3 | [ ] Button (white, large, with icon) | M |
-| C-4 | [ ] Icon button, round and square | M |
-| C-5 | [ ] Family selector pill | M |
-| C-6 | [ ] Map canvas (image-backed) | S |
-| C-7 | [ ] Map pin with avatar and badge | M |
-| C-8 | [ ] Sheet with handle and tinted background | L |
-| C-9 | [ ] Section heading | S |
-| C-10 | [ ] Member card, with optional status row and dismiss | L |
-| C-11 | [ ] Invite-code card | M |
+| C-1 | [ ] `ds-button`: text and icon-only, types White-Primary, White-Secondary, Ghost-Secondary, Outline-Secondary, sizes L and XS | L |
+| C-2 | [ ] `ds-badge`: Type=Text, Size=M, Style=Brand, Strong, Square | S |
+| C-3 | [ ] `ds-avatar` (48, 56; image and initials) and `ds-avatar-location` | M |
+| C-4 | [ ] `ds-text` | S |
+| C-5 | [ ] `ds-card`: Style=Shadow, with a content slot | M |
+| C-6 | [ ] `ds-list-item`: Type=Default, with lead slot and middle column | M |
+| C-7 | [ ] `ds-sheet`: Type=Suplementary, with handle and content slot | L |
+| C-8 | [ ] `ds-input-inline`: Size=L | M |
+| C-9 | [ ] `u-status-bar` and `u-bottom` (home indicator) | S |
+| C-10 | [ ] Map canvas (image-backed) and map pin with avatar | M |
+| C-11 | [ ] KinSense overrides for the components above, where the screen's instances differ from the library | M |
 
-The exact list is confirmed against the Figma layer tree from S2-1.
+This list comes from the Figma layer tree (spike S2, `spikes/s2-figma/findings.md`). The screen is composed from global components with slots; "member card" and "invite code card" are compositions in the screen file, not components.
+
 
 Done when: each component's specimen matches Figma for the variants the map screen uses.
 
