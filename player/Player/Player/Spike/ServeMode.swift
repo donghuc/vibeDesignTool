@@ -29,6 +29,9 @@ struct ShownScreen {
 final class ServeModel: ObservableObject {
     @Published var shown: ShownScreen?
     let box = ServeBox()
+    /// Icon packs are kept between requests and read again only when a pack file changes.
+    private var iconPack = IconPack.empty
+    private var iconStamp = ""
 
     @MainActor func run(directory: String) async {
         let folder = URL(fileURLWithPath: directory)
@@ -62,7 +65,14 @@ final class ServeModel: ObservableObject {
                 throw NSError(domain: "Serve", code: 1, userInfo: [NSLocalizedDescriptionKey: "The request needs id, screenFile and outPrefix."])
             }
             outPrefix = prefix
-            let file = try ScreenFile(data: Data(contentsOf: URL(fileURLWithPath: screenPath)))
+            var file = try ScreenFile(data: Data(contentsOf: URL(fileURLWithPath: screenPath)))
+            let iconFiles = IconPack.sourceFiles(forScreenFile: screenPath)
+            let stamp = IconPack.stamp(iconFiles)
+            if stamp != iconStamp {
+                iconPack = IconPack(files: iconFiles)
+                iconStamp = stamp
+            }
+            file.icons = iconPack
             let loaded = Date()
 
             // "show": false asks for the off-screen image only; the screen on display is left alone.
@@ -110,6 +120,8 @@ final class ServeModel: ObservableObject {
             line = "ok id=\(id) shown=\(showOnScreen) frames=\(frames.count) appeared=\(didAppear)"
                 + " loadMs=\(ms(start, loaded)) appearMs=\(ms(loaded, appeared))"
                 + " snapshot=\(snapshot) snapshotMs=\(ms(framesWritten, end)) totalMs=\(ms(start, end))"
+                + " icons=\(file.icons.icons.count) iconsMissing=\(file.missingIcons.joined(separator: ","))"
+                + " iconProblems=\(file.icons.problems.joined(separator: ";"))"
         } catch {
             line = "error \(error.localizedDescription)"
         }

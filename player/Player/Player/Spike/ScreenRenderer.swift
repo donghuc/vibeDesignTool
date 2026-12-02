@@ -26,6 +26,7 @@ struct ScreenView: View {
         }
         .background(SemColor.surfaceBase)
         .ignoresSafeArea(edges: .bottom)
+        .environment(\.iconPack, file.icons)
     }
 }
 
@@ -40,6 +41,7 @@ struct SnapshotScreen: View {
             ScreenBody(file: file, sheets: true)
         }
         .background(SemColor.surfaceBase)
+        .environment(\.iconPack, file.icons)
     }
 }
 

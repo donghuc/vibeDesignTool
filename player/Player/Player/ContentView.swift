@@ -25,8 +25,7 @@ struct LoadedScreen: View {
     init(path: String) {
         self.path = path
         self.result = Result(catching: {
-            let data = try Data(contentsOf: URL(fileURLWithPath: path))
-            return try ScreenFile(data: data)
+            try ScreenFile.load(path: path)
         })
     }
 
@@ -59,6 +58,7 @@ struct LoadedScreen: View {
         switch result {
         case .success(let file):
             line = "ok screen=\(file.screen) state=\(file.state) topLevelNodes=\(file.body.count)"
+                + " icons=\(file.icons.icons.count) iconsMissing=\(file.missingIcons.joined(separator: ","))"
         case .failure(let error):
             line = "error \(error.localizedDescription)"
         }

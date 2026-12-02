@@ -38,6 +38,19 @@ function loadRegistry(dsDir, productName) {
   return { product, registry };
 }
 
+// The product's icon sources, in order; later sources win. Null when no pack has been built.
+function loadIcons(dsDir, product) {
+  const names = new Set();
+  let found = false;
+  for (const source of product.icons || []) {
+    const file = join(dsDir, source, 'icons.json');
+    if (!existsSync(file)) continue;
+    found = true;
+    for (const name of Object.keys(readJSON(file).icons || {})) names.add(name);
+  }
+  return found ? names : null;
+}
+
 function loadTokens() {
   const file = join(REPO, 'tools', 'token-generator', 'out', 'resolved-kinsense-light.json');
   if (!existsSync(file)) return null;
@@ -95,6 +108,7 @@ function validateScreen(file, dsDir, tokens) {
     return issues;
   }
   const { product, registry } = loaded;
+  const icons = loadIcons(dsDir, product);
   if (!(product.platforms || []).includes(screen.platform)) error('platform', `product "${screen.product}" does not list platform "${screen.platform}"`);
 
   const freestyle = screen.mode === 'freestyle';
@@ -146,7 +160,10 @@ function validateScreen(file, dsDir, tokens) {
       case 'icon':
       case 'image':
         if (typeof value !== 'string' || value === '') error(path, `must be the name of an ${def.type}`);
-        else checkText(path, value, item);
+        else {
+          checkText(path, value, item);
+          if (def.type === 'icon' && icons && !value.includes('{') && !icons.has(value)) error(path, `icon "${value}" is not in the product's icon sources`);
+        }
         break;
       case 'length':
         if (typeof value === 'string' && !/^(spacing|radius)\./.test(value)) error(path, `"${value}" is not a spacing or radius token`);

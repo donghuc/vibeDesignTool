@@ -118,3 +118,65 @@ Prop types: text, number, boolean, enum, icon, image, token.
 ```
 
 Navigation lives here. A screen only emits named events; the flow decides where they go.
+
+## 5. Icon pack
+
+One `icons.json` per icon source (`systems/headless/icons`, `products/kinsense/icons`). The product file's `icons` list names the sources; later sources win. The Player reads the packs at run time, so a new or corrected icon needs no Player build.
+
+Source folder:
+
+```
+products/kinsense/icons/
+  svg/icon/24/pro.svg      exported from Figma; path under svg/ = the icon's id = its Figma name
+  svg/weather/fog-cloud.svg
+  colors.json              colour rules, written by hand
+  icons.json               the pack, generated
+  report.md                generated: what was built, what needs attention
+```
+
+Build:
+
+```
+python3 tools/icon-pack/build.py design-system/products/kinsense/icons --tokens tools/token-generator/out/resolved-kinsense-light.json
+```
+
+`colors.json`. The first rule whose `match` fits the icon's id is used. Each colour in the SVG maps to `container` (the colour of the component the icon sits in), a token name, or `keep` (stay literal). `*` covers every colour not listed; without it, unlisted colours are kept.
+
+```json
+{
+  "rules": [
+    { "match": "icon/24/apple", "colors": { "*": "keep" } },
+    { "match": "icon/24/*", "colors": {
+        "#b4e544": "sem.accent.brand.subtle",
+        "#e9f8bb": "sem.accent.brand.subtlest",
+        "#191a16": "sem.border.boldest" } },
+    { "match": "weather/*", "colors": { "*": "keep" } }
+  ]
+}
+```
+
+SVG export drops Figma's variable bindings, which is why the rules exist: they put the token names back. With `--tokens`, the converter stops on a rule that names an unknown token and notes any colour whose token value differs from the exported value.
+
+`icons.json`:
+
+```json
+{
+  "format": "vdt-icons/1",
+  "icons": {
+    "icon/24/pro": {
+      "w": 24, "h": 24,
+      "layers": [
+        { "d": "M 7.7671 8.2367 C 8.6438 7.0677 ... Z", "fill": "sem.accent.brand.subtle" },
+        { "d": "M 7.7671 8.2367 C ... Z", "stroke": "sem.border.boldest", "width": 1.5, "join": "round" }
+      ]
+    }
+  }
+}
+```
+
+- Layers draw in order. Each has one paint: `fill` (optional `rule: "evenodd"`) or `stroke` (`width`, optional `cap`, `join`, `miter`). Optional `opacity`.
+- `d` uses only `M`, `L`, `C`, `Z` with absolute coordinates, separated by spaces. The converter turns every SVG shape, arc, relative command and transform into this form.
+- A colour is `container`, a token name (`sem.*` or `color.*`), or `#rrggbb`.
+- Not supported, and reported per icon instead of drawn wrongly: gradients, masks, filters, images, text. Clip paths other than the icon's own box are ignored with a note.
+- The icon is fitted and centred in the size the component asks for; stroke widths scale with it.
+

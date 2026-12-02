@@ -11,6 +11,15 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 cd "$HERE/.."
 SCREEN="design-system/products/kinsense/screens/home/map-view@caregiver.default.json"
 
+echo "== icon packs"
+if command -v python3 > /dev/null 2>&1; then
+  TOKENS="tools/token-generator/out/resolved-kinsense-light.json"
+  for SOURCE in design-system/systems/headless/icons design-system/products/kinsense/icons; do
+    python3 tools/icon-pack/build.py "$SOURCE" --tokens "$TOKENS" || { echo "FAILED: icon pack $SOURCE"; exit 1; }
+  done
+else
+  echo "python3 not found; using the icon packs as they are"
+fi
 echo "== validate"
 if command -v node > /dev/null 2>&1; then
   node tools/vdt/vdt.mjs validate "$SCREEN" || { echo "FAILED: the screen file does not validate"; exit 1; }

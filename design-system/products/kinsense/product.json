@@ -20,6 +20,7 @@
   ],
   "overrides": [
     "products/kinsense/overrides/strazee-override.json",
+    "products/kinsense/overrides/tokens.json",
     "products/kinsense/overrides/components.json"
   ],
   "icons": [

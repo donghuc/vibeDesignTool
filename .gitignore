@@ -6,3 +6,4 @@ build/
 player/out/
 node_modules/
 player/simulator-udid.txt
+_to_delete/

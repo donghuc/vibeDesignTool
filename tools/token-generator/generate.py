@@ -20,7 +20,8 @@ SWIFT_OUT = os.path.join(REPO, "player", "Player", "Player", "Generated", "Token
 
 # The product's stack. DS files are locked; overrides belong to the product.
 BRAND = "brand/strazee-brand-tokens.json"
-OVERRIDES = ["brand/strazee-override.json"]
+OVERRIDES = ["brand/strazee-override.json"]            # delivered in the token repo, belongs to KinSense
+PRODUCT_OVERRIDES = ["design-system/products/kinsense/overrides/tokens.json"]   # in this repo
 MODE = "light"
 
 # Rules for references the token repo leaves undefined.
@@ -60,10 +61,29 @@ for name in OVERRIDES:
         applied.append(f"{name}: {key}")
     merge(primitive_tree, over)
 
-PRIM = flat(primitive_tree["primitive"])          # color.black.a5, unit.spacing.12 ...
-BRAND_T = flat(load(BRAND))                       # font.*, color.*, unit.*
-MODE_T = flat(load("color-mode.json")["color-mode"][MODE])   # sem.*, comp.*
 TYPO = load("typography.json")["typography"]
+
+# Product overrides in this repo. The top-level key says which layer they change:
+# "primitive" -> primitives; "font", "color", "unit" -> the brand layer; "typography" -> text styles.
+brand_tree = load(BRAND)
+for name in PRODUCT_OVERRIDES:
+    path = os.path.join(REPO, name)
+    if not os.path.exists(path):
+        continue
+    over = json.load(open(path))
+    for key in flat(over):
+        applied.append(f"{name}: {key}")
+    for root, value in over.items():
+        if root == "primitive":
+            merge(primitive_tree, {"primitive": value})
+        elif root in ("font", "color", "unit"):
+            merge(brand_tree, {root: value})
+        elif root == "typography":
+            merge(TYPO, value)
+
+PRIM = flat(primitive_tree["primitive"])          # color.black.a5, unit.spacing.12 ...
+BRAND_T = flat(brand_tree)                        # font.*, color.*, unit.*
+MODE_T = flat(load("color-mode.json")["color-mode"][MODE])   # sem.*, comp.*
 SCALE = flat(load("text-scale.json")["text-scale"])          # text.size.*, text.line-height.*
 
 problems = []
@@ -323,7 +343,7 @@ passed = sum(1 for c in checks if c[3])
 R = ["# Token generator spike: report", "",
      f"- Semantic colours resolved: {len(sem)} of {sum(1 for k in MODE_T if k.startswith('sem.'))}",
      f"- Brand ramp colours: {len(ramps)}", f"- Spacing: {len(spacing)}", f"- Radius: {len(radius)}",
-     f"- Text styles: {len(styles)}", f"- Overrides applied: {len(applied)} keys from {', '.join(OVERRIDES)}",
+     f"- Text styles: {len(styles)}", f"- Overrides applied: {len(applied)} keys from {', '.join(OVERRIDES + PRODUCT_OVERRIDES)}",
      f"- Generator rules used: {GENERATOR_RULES}", f"- Problems: {len(problems)}", ""]
 R += ["## Check against Figma values", "", f"{passed} of {len(checks)} match.", "",
       "| Token | Figma | Generated | Match |", "|---|---|---|---|"]

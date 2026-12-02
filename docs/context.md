@@ -161,7 +161,7 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - First icon batch: the "Full" frame (node 3:3084), 3,144 icons at 24 x 24 = 786 icons in each of four styles (`ic-line`, `ic-line-2t`, `ic-solid`, `ic-solid-2t`), in 20 categories. It has no `icc-` coloured icons, flags or logos; those and the "Fix-02" corrections are outside this batch.
 - Icons ship as one data pack that the Player reads at run time, so a new or corrected icon needs no Player rebuild. Drawing two-tone icons this way is to be checked first.
 - Figma component names are used unchanged as icon ids everywhere (`ic-line-2t-home-01`, `icon/24/notifications/filled`). This replaces the earlier `notifications.filled` renaming.
-- Colour: `ic-` icons take the colour of the component they sit in; `icc-` icons keep their own. KinSense's own icons keep their rule (only `apple` and `google` keep their colours).
+- Colour: `ic-` icons take the colour of the component they sit in; `icc-` icons keep their own. KinSense's own icons: see "Icon pack: built and checked" below, which replaces the earlier rule.
 - Product logos (`logo-kinsense`, `ds-app-icon`) are registered as assets from this file.
 - Icons sync one-way from Figma straight into our foundation through an export step; they are not in the token repo.
 - Illustrations will be added later; the Illustration page is empty for now.
@@ -171,7 +171,7 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Weather icons are KinSense-only and are treated as registered local components.
 - `icon/24/terms-/-agreement` will be renamed in Figma.
 - `messages` has a filled style only; no outline is needed.
-- Only `apple` and `google` keep their own colours. All other icons take the colour of the component they sit in.
+- `apple` and `google` keep their own literal colours. Earlier we recorded that all other KinSense icons take the colour of the component they sit in; Figma shows otherwise (2026-12-02): the `icon/24` icons checked are multi-colour and bound to three tokens. They are drawn with those tokens. See "Icon pack: built and checked".
 - A product's icons are a stack: the system library first, then the product's own.
 - Naming in screen files: Figma names unchanged (see system icons above); size comes from the component.
 
@@ -258,7 +258,7 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - KinSense differences from the library, found by measuring, kept together in `KinSenseOverride` in the Player until the override file is wired in: button radius 12 (icon only) and 16 (text) where the library uses a full pill; sheet radius 32 with a top gradient from #F7FEE7; list item title in brand 950 where the library uses the primary text colour; the "Invite members" button, an Outline-Secondary instance filled #070806 with light text.
 - Token drift confirmed: heading letter spacing is -1% in Figma (`heading/m/semibold`) and -2% in the token repo.
 - The sheet gradient colour #F7FEE7 is a literal in Figma, close to but not equal to brand 50 (#F8FDE7).
-- Icons are SF Symbols stand-ins until the icon pack exists. The close icon on the card is `ic-line-x-mark`.
+- Icons were SF Symbols stand-ins in the first comparison; they are now drawn from icon packs (not yet built and compared on the simulator). The close icon on the card is `ic-line-x-mark`.
 - Figma's image of the sheet is saved at `repo/spikes/compare/sheet-figma-1x.png` (393 x 468, the part visible in the frame).
 - `repo/player/sheet-test.sh` validates the screen file, builds, and renders it in serve mode.
 
@@ -269,6 +269,16 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Text: same fonts, sizes, line positions and widths. Edge differences are mostly resolution, since Figma's image is 1x and ours is 3x scaled down. The heading is visibly tighter in ours: the token says -2% letter spacing, Figma uses -1%. The emoji is larger on iOS than in Figma.
 - Figma's image of a node includes a margin for its shadow (20 points above the sheet here), so images must be aligned before comparing. The comparison tool has to find the offset.
 - Not yet compared: the invite-code card, the map, pins and floating buttons, which are not in the screen file.
+
+### Heading letter spacing (2026-12-02)
+- Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
+- Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.
+- The library's values differ by size: `heading/xxl`, `heading/xl` and `heading/l` use -2%; `heading/m` and `heading/s` use -1%. Subheadings use -1%.
+- The token repo has one letter-spacing value for all headings, -2%, so it matches the three large sizes and not the two small ones. The token structure cannot express a per-size value.
+- On the KinSense "Home" page, all 42 text layers using `heading/m/semibold` have -1%, inherited from the library style. None is overridden locally. 7 layers use `heading/xxl/regular` at -2%.
+- So this is not a KinSense customisation; any product using the library's `heading/m` or `heading/s` styles shows -1% in Figma against -2% in the tokens.
+- For now KinSense carries a per-style override in `design-system/products/kinsense/overrides/tokens.json` (`heading-m` and `heading-s` at -1%), applied by the token generator. A first, broader override (all headings at -1%) was wrong for the large sizes and was replaced.
+- Fix at the source, for DesignOps: give the token repo a letter-spacing value per heading size, or change the library styles to one value.
 
 ### KChat (later)
 - KChat's product file lists its own token files directly (option A), not overrides on Headless. Its token list varies by platform: `brand-mobile.json` for iOS, `brand-desktop.json` for desktop.
@@ -290,6 +300,7 @@ The only list of open questions and provisional decisions. Pending work is in `t
 4. The generator's rule for `font.family.subheading`, which the token repo leaves undefined. Proposed: a rule in the token generator treats it as the heading family. No override file.
 5. How production turns tokens into code beyond pulling the JSON.
 6. Viewing prototypes on a phone, and review links: deferred.
+7. Getting the 3,144 system icons out of Figma into `design-system/systems/headless/icons/svg/`. Options: (a) Hien exports the "Full" frame's icons as SVG from Figma desktop into that folder; (b) reuse the SVG export committed in the old DS repo, if it is the same set; (c) a script with a Figma access token. Proposed: (a).
 
 ## Findings from reviews
 
@@ -301,6 +312,20 @@ The only list of open questions and provisional decisions. Pending work is in `t
 - Lime brand, Brygada 1918 headings, Hanken Grotesk body. About ten components.
 - Mostly variable-bound. Flags: primitives used beside semantic tokens, duplicate variables for one value, two circle radii (9999 and 9898), blue avatar colour, "1 member" above two cards.
 - Layer structure not inspected: the Figma tool stopped to ask about Code Connect.
+
+### Icon pack: built and checked (2026-12-02)
+- Format `vdt-icons/1`, described in `docs/formats.md`. One `icons.json` per icon source, built by `tools/icon-pack/build.py` from `svg/` plus `colors.json`. The Player finds the packs through the product file's `icons` list and reads them at run time; later sources win.
+- Every shape is stored as a path with only M, L, C and Z, so the Player has no SVG reader. Each layer has one paint (a fill or a stroke) and one colour: `container`, a token name, or a literal.
+- Checked for the five icons on the map sheet: drawing the pack data and drawing the original SVG give the same image (0 pixels differing at 240 x 240; image in `spikes/compare/2026-12-02-icons-pack-vs-svg.png`). This checks the converter and the format. The Swift drawing code has not been built yet.
+- Colours in Figma, read from the vectors' variable bindings:
+  - `icon/24/saved-place`, `icon/24/family`, `icon/24/pro`: fills bound to `sem/accent/brand/subtle` and `sem/accent/brand/subtlest`, strokes bound to `sem/border/boldest`. These are multi-colour by design and none of the colours is the container's. The pack stores the three token names, so the icons follow the brand and, later, dark mode.
+  - `ic-line-x-mark` (Headless library): fill bound to `sem/icon/primary`. Stored as `container`.
+  - The weather icon is a plain frame with literal colours `#F3F5F0` and `#192D0C` and no variables. Stored as literals. The values equal `color.neutral.100` and `color.brand.950`; binding them is a DesignOps choice (goes with L-3).
+- Decided (Hien, 2026-12-02): KinSense icons keep their Figma colours. This replaces "only apple and google keep their colours".
+- Built and shown on the simulator (2026-12-02): 5 icons loaded, none missing, build 11 s.
+- Only three of the 44 `icon/24` icons have been read. The rule in `colors.json` maps those three colour values for all `icon/24/*`; any other colour is kept as a literal and shows in the pack's `report.md`.
+- The validator now reports an icon name that is in none of the product's packs. The Player's result line lists `iconsMissing`.
+- Open: how the 3,144 system icons get from Figma to `svg/`. Passing them through the agent as text is not practical (about 6 MB). See Open.
 
 ### KinSense icons (Figma page "Icons & Illustration", node 27376:127090)
 - "Icons" section: 44 components named `icon/24/<name>` with optional `/filled` or `/outline`. One size (24). Six icons have both styles; `messages` has filled only.

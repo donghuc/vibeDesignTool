@@ -35,7 +35,7 @@ Text props may contain placeholders: `{members.count}`, `{item.name}`.
 | `text` | A string, may contain placeholders |
 | `boolean`, `number` | As in JSON |
 | `enum` | One of the manifest's `values`, written exactly as in Figma (`"White-Primary"`) |
-| `icon`, `image` | The asset's name. Icons use their Figma component name unchanged |
+| `icon`, `image` | The asset's name. Icons use their Figma component name unchanged; once a pack is built, a name that is in none of the product's icon sources is an error |
 | `length` | A spacing or radius token (`"spacing.12"`) or a number |
 | `token` | A token from the group the manifest names (`"typography.heading-m"`, `"sem.text.primary"`) |
 

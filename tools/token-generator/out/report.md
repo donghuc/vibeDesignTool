@@ -5,7 +5,7 @@
 - Spacing: 23
 - Radius: 14
 - Text styles: 32
-- Overrides applied: 37 keys from brand/strazee-override.json
+- Overrides applied: 39 keys from brand/strazee-override.json, design-system/products/kinsense/overrides/tokens.json
 - Generator rules used: {'font.family.subheading': 'font.family.heading'}
 - Problems: 0
 

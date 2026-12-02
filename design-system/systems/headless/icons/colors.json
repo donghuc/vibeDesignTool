@@ -1,0 +1,7 @@
+{
+  "note": "Colour rules for the Headless system icons. First matching rule wins. ic- icons take the colour of the component they sit in; icc- icons keep their own colours.",
+  "rules": [
+    { "match": "ic-*", "colors": { "*": "container" } },
+    { "match": "icc-*", "colors": { "*": "keep" } }
+  ]
+}

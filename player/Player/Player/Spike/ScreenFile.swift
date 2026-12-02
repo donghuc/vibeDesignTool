@@ -104,6 +104,32 @@ struct ScreenFile {
     let mode: String
     let data: JSONValue
     let body: [ScreenNode]
+    /// The product's icons. Empty until `load(path:)` or the caller fills it in.
+    var icons = IconPack.empty
+
+    /// Reads a screen file and the icon packs of its product.
+    static func load(path: String) throws -> ScreenFile {
+        var file = try ScreenFile(data: Data(contentsOf: URL(fileURLWithPath: path)))
+        file.icons = IconPack(files: IconPack.sourceFiles(forScreenFile: path))
+        return file
+    }
+
+    /// Icon names used by the screen that are in none of the product's packs.
+    var missingIcons: [String] {
+        var names = Set<String>()
+        func visit(_ node: ScreenNode) {
+            for (key, value) in node.props {
+                let isIconProp = (node.use == "Icon" && key == "name") || key == "icon" || key.hasSuffix("Icon")
+                if isIconProp, case .string(let name) = value, !name.isEmpty, !name.contains("{"), icons.icons[name] == nil {
+                    names.insert(name)
+                }
+            }
+            node.children.forEach(visit)
+            node.slots.values.forEach { $0.forEach(visit) }
+        }
+        body.forEach(visit)
+        return names.sorted()
+    }
 
     init(data raw: Data) throws {
         let root = try JSONDecoder().decode(JSONValue.self, from: raw)

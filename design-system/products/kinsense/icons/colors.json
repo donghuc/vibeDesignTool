@@ -1,0 +1,16 @@
+{
+  "note": "Colour rules for KinSense's own icons. First matching rule wins. The icon/24 colours are the variables the vectors are bound to in Figma (read 2026-12-02 from saved-place, family and pro). Weather icons are plain frames with literal colours in Figma, so they are kept as exported.",
+  "rules": [
+    { "match": "icon/24/apple", "colors": { "*": "keep" } },
+    { "match": "icon/24/google", "colors": { "*": "keep" } },
+    {
+      "match": "icon/24/*",
+      "colors": {
+        "#b4e544": "sem.accent.brand.subtle",
+        "#e9f8bb": "sem.accent.brand.subtlest",
+        "#191a16": "sem.border.boldest"
+      }
+    },
+    { "match": "weather/*", "colors": { "*": "keep" } }
+  ]
+}

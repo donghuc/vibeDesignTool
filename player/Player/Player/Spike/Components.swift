@@ -2,7 +2,7 @@
 // Measurements come from the Figma frame (node 27673:113438), read on 2026-12-02.
 // Where the KinSense screen differs from the library component, the value is in
 // KinSenseOverride below; these will move into KinSense's override file.
-// Icons are SF Symbols stand-ins until the icon pack exists (task F-7).
+// Icons are drawn from the product's icon packs (see IconPack.swift).
 
 import SwiftUI
 
@@ -23,31 +23,6 @@ struct CenterShadow200: ViewModifier {
         content
             .shadow(color: SemColor.effectShadow, radius: 4)
             .shadow(color: SemColor.effectShadow, radius: 2)
-    }
-}
-
-struct IconView: View {
-    let name: String
-    let size: CGFloat
-
-    private static let standIns: [String: String] = [
-        "icon/24/saved-place": "mappin.and.ellipse",
-        "icon/24/family": "person.3",
-        "icon/24/pro": "crown",
-        "ic-line-x-mark": "xmark",
-        "weather/fog-cloud": "cloud.fog",
-    ]
-
-    var body: some View {
-        if let symbol = IconView.standIns[name] {
-            Image(systemName: symbol)
-                .font(.system(size: size * 0.72, weight: .regular))
-                .frame(width: size, height: size)
-        } else {
-            RoundedRectangle(cornerRadius: 2)
-                .stroke(Color.red, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
-                .frame(width: size, height: size)
-        }
     }
 }
 
