@@ -9,7 +9,11 @@ Draft examples of the four file types that form the contract. Component names an
   "product": "kinsense",
   "extends": ["foundation", "headless"],
   "platforms": ["ios"],
-  "figma": { "designSystem": "HopREkS8bhWTD5FZ9OH0cj", "screens": "9bZr7WmE3EjEGAye9R6ZdU" },
+  "figma": {
+    "designSystem": "HopREkS8bhWTD5FZ9OH0cj",
+    "assets": "nZ1yLRrn017WvCj56nrwy4",
+    "screens": "9bZr7WmE3EjEGAye9R6ZdU"
+  },
   "tokens": [
     "primitive.json",
     "brand/strazee-brand-tokens.json",

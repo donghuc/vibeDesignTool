@@ -156,13 +156,24 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Designer-facing import stays in phase 4. A rough import with no interface is built in phase 1 as a helper for drafting screen files.
 - The brief is `docs/brief.md`; the task breakdown is `docs/tasks.md`.
 
+### System icons and assets: decisions (2026-12-02)
+- Media assets live in the Headless Assets Figma file, listed in the product file as `assets`.
+- First icon batch: the "Full" frame (node 3:3084), 3,144 icons at 24 x 24 = 786 icons in each of four styles (`ic-line`, `ic-line-2t`, `ic-solid`, `ic-solid-2t`), in 20 categories. It has no `icc-` coloured icons, flags or logos; those and the "Fix-02" corrections are outside this batch.
+- Icons ship as one data pack that the Player reads at run time, so a new or corrected icon needs no Player rebuild. Drawing two-tone icons this way is to be checked first.
+- Figma component names are used unchanged as icon ids everywhere (`ic-line-2t-home-01`, `icon/24/notifications/filled`). This replaces the earlier `notifications.filled` renaming.
+- Colour: `ic-` icons take the colour of the component they sit in; `icc-` icons keep their own. KinSense's own icons keep their rule (only `apple` and `google` keep their colours).
+- Product logos (`logo-kinsense`, `ds-app-icon`) are registered as assets from this file.
+- Icons sync one-way from Figma straight into our foundation through an export step; they are not in the token repo.
+- Illustrations will be added later; the Illustration page is empty for now.
+- One naming slip in the batch: `ic-solid-face-kids` should be `ic-solid-face-kid` to match its other three styles. No duplicate names.
+
 ### KinSense icons: decisions
 - Weather icons are KinSense-only and are treated as registered local components.
 - `icon/24/terms-/-agreement` will be renamed in Figma.
 - `messages` has a filled style only; no outline is needed.
 - Only `apple` and `google` keep their own colours. All other icons take the colour of the component they sit in.
 - A product's icons are a stack: the system library first, then the product's own.
-- Naming in screen files: `icon/24/notifications/filled` becomes `notifications.filled`; size comes from the component.
+- Naming in screen files: Figma names unchanged (see system icons above); size comes from the component.
 
 ### Local setup and build loop
 - The code repo is cloned to `vibeDesignTool/repo/` inside the project folder. `docs/` and `scripts/` live in the repo (moved 2026-12-02); `DS Token repo/`, `reviews/` and `references/` stay outside it.
@@ -271,6 +282,13 @@ The only list of open questions and provisional decisions. Pending work is in `t
 - Likely multicolour, to confirm: `apple`, `google`, and the five face icons.
 - The map screen also uses icons not on this page (chevron, close, copy), so KinSense draws on the Headless icon library as well. A product needs more than one icon source.
 - The Figma MCP's metadata call returned a full layer tree here (names, types, sizes), though not variant properties or variables.
+
+### Headless Assets file (Figma `nZ1yLRrn017WvCj56nrwy4`), reviewed 2026-12-02
+- A separate Figma file holds media assets; the design system file does not. Pages: "Icon & Logo", "Illustration" (empty), and an archived "Assets" page (not inspected).
+- "Icon & Logo" has 3,449 standalone components, all but one at 24 x 24, plus four component sets: `icc-flag` (260 variants), `logo-kinsense` (6), `ds-app-icon` (2), `ds-headless-logo` (1). The components are published.
+- Naming: `ic-line-*`, `ic-line-2t-*`, `ic-solid-*`, `ic-solid-2t-*` for the four icon styles; `icc-brand-*`, `icc-emoji-*`, `icc-flag` for icons that carry their own colours.
+- A frame named "Fix-02 · corrected library solids (local copies, not published)" holds 89 items: corrections that are not in the published library yet.
+- This is the system icon library the KinSense screens draw on (chevron, close, copy and the swapped icons in `ds-button`).
 
 ### KChat design system file
 - Same page layout and Foundation page ID as Headless. Collections: Primitive, Brand, Color Mode.

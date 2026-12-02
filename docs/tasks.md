@@ -17,6 +17,7 @@ Status: `[ ]` not started, `[~]` in progress, `[x]` done.
 | P-5 | [x] Check the licences of Brygada 1918 and Hanken Grotesk for bundling | Hien | S |
 | P-6 | [x] Confirm Xcode and an iOS Simulator runtime are installed on Hien's Mac; note the versions | Hien | S |
 | P-7 | [ ] Fix 2 broken references in `kchat/component.json`: `unit.border-radius.24` to `unit.border.radius.24` (bottom sheet top corners) | DesignOps | S |
+| P-8 | [ ] Rename `ic-solid-face-kids` to `ic-solid-face-kid` in Headless Assets, to match its other three styles | DesignOps | S |
 
 ## Phase 0: spikes
 
@@ -98,7 +99,7 @@ Done when: generated Swift compiles and the spot-check passes.
 | F-4b | [ ] Token drift check: compare Figma variable values against the token repo and report differences. The repo wins | M |
 | F-5 | [ ] Theme switching in SwiftUI for product and colour mode (light only for now) | M |
 | F-6 | [ ] Bundle fonts; confirm text metrics against Figma for each text style | M |
-| F-7 | [ ] Icon export and build: 44 KinSense icons, 13 weather icons, and the Headless icons the map screen uses. Template colour for all except `apple` and `google` | M |
+| F-7 | [ ] Icon export and build. First batch: the "Full" frame in Headless Assets (node 3:3084), 3,144 icons in four styles, plus KinSense's 44 icons and 13 weather icons. Ship as a data pack the Player reads at run time; check two-tone drawing first. Figma names unchanged as ids. `ic-` takes the container colour; KinSense `apple` and `google` keep their own | L |
 | F-8 | [ ] Layout primitives in SwiftUI: stack, text, image, icon, shape, spacer, scroll | L |
 | F-9 | [ ] Player proper: reads a screen file, resolves components from a registry, renders, returns snapshots, answers hit-tests | L |
 | F-10 | [ ] Validator: schema generated from the manifest; system and freestyle modes; errors and warnings | L |
