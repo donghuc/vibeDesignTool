@@ -7,21 +7,22 @@
   "mode": "system",
   "source": {
     "figma": "27673:113341",
-    "note": "Sheet content only. The map, pins and floating buttons are not in this draft."
+    "note": "Sheet only: actions, heading and member cards. Not yet in this file: the map, pins, floating buttons, and the invite-code card."
   },
   "data": {
     "family": "The Samarins",
     "members": [
       {
-        "name": "Mommy",
+        "name": "Mommy ❤️",
         "status": "Using the phone at work",
         "badge": "Safe",
-        "initials": "M"
+        "weather": "35° Partly cloudy",
+        "initials": "N"
       },
       {
         "name": "Yulia Samarin",
         "status": "Location unavailable",
-        "initials": "Y"
+        "initials": "N"
       }
     ]
   },
@@ -35,99 +36,179 @@
       "buttonDock": false,
       "children": [
         {
-          "id": "content",
+          "id": "actions",
           "use": "Stack",
-          "axis": "vertical",
-          "gap": "spacing.12",
-          "padding": "spacing.16",
+          "axis": "horizontal",
+          "gap": "spacing.8",
+          "paddingBottom": "spacing.8",
           "children": [
             {
-              "id": "actions",
+              "id": "places",
+              "use": "Button",
+              "type": "White-Primary",
+              "size": "L",
+              "iconOnly": true,
+              "leadIcon": "icon/24/saved-place",
+              "on": {
+                "tap": {
+                  "emit": "openPlaces"
+                }
+              }
+            },
+            {
+              "id": "family",
+              "use": "Button",
+              "type": "White-Primary",
+              "size": "L",
+              "iconOnly": true,
+              "leadIcon": "icon/24/family",
+              "on": {
+                "tap": {
+                  "emit": "openFamily"
+                }
+              }
+            },
+            {
+              "id": "gap",
+              "use": "Spacer"
+            },
+            {
+              "id": "upgrade",
+              "use": "Button",
+              "type": "White-Secondary",
+              "size": "L",
+              "label": "Upgrade",
+              "leadIcon": "icon/24/pro",
+              "on": {
+                "tap": {
+                  "emit": "openUpgrade"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "count",
+          "use": "Text",
+          "text": "1 member",
+          "style": "typography.heading-m",
+          "weight": "semibold"
+        },
+        {
+          "id": "first",
+          "use": "Card",
+          "style": "Shadow",
+          "on": {
+            "tap": {
+              "emit": "openMember"
+            }
+          },
+          "children": [
+            {
+              "id": "status",
               "use": "Stack",
               "axis": "horizontal",
-              "gap": "spacing.8",
+              "gap": "spacing.4",
               "children": [
                 {
-                  "id": "places",
-                  "use": "Button",
-                  "type": "White-Primary",
-                  "size": "L",
-                  "iconOnly": true,
-                  "leadIcon": "icon/24/saved-place",
-                  "on": {
-                    "tap": {
-                      "emit": "openPlaces"
-                    }
-                  }
+                  "id": "badge",
+                  "use": "Badge",
+                  "label": "{members.0.badge}",
+                  "type": "Text",
+                  "size": "M",
+                  "style": "Brand",
+                  "strong": true,
+                  "square": true
                 },
                 {
-                  "id": "family",
-                  "use": "Button",
-                  "type": "White-Primary",
-                  "size": "L",
-                  "iconOnly": true,
-                  "leadIcon": "icon/24/family",
-                  "on": {
-                    "tap": {
-                      "emit": "openFamily"
+                  "id": "weather",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "gap": "spacing.8",
+                  "paddingLeading": "spacing.4",
+                  "paddingTrailing": "spacing.4",
+                  "children": [
+                    {
+                      "id": "icon",
+                      "use": "Icon",
+                      "name": "weather/fog-cloud",
+                      "size": 16,
+                      "color": "sem.text.tertiary"
+                    },
+                    {
+                      "id": "label",
+                      "use": "RawText",
+                      "text": "{members.0.weather}",
+                      "style": "typography.caption-l",
+                      "weight": "medium",
+                      "color": "sem.text.tertiary"
                     }
-                  }
+                  ]
                 },
                 {
                   "id": "gap",
                   "use": "Spacer"
                 },
                 {
-                  "id": "upgrade",
+                  "id": "close",
                   "use": "Button",
-                  "type": "White-Secondary",
-                  "size": "L",
-                  "label": "Upgrade",
-                  "leadIcon": "icon/24/pro",
+                  "type": "Ghost-Secondary",
+                  "size": "XS",
+                  "iconOnly": true,
+                  "leadIcon": "ic-line-x-mark",
                   "on": {
                     "tap": {
-                      "emit": "openUpgrade"
+                      "emit": "dismissStatus"
                     }
                   }
                 }
               ]
             },
             {
-              "id": "count",
-              "use": "Text",
-              "text": "{members.count} members",
-              "style": "typography.heading-m",
-              "weight": "semibold"
-            },
-            {
-              "id": "member",
-              "use": "Card",
-              "each": "members",
-              "style": "Shadow",
-              "on": {
-                "tap": {
-                  "emit": "openMember"
-                }
-              },
-              "children": [
-                {
-                  "id": "row",
-                  "use": "ListItem",
-                  "title": "{item.name}",
-                  "subtitle": "{item.status}",
-                  "padding": false,
-                  "slots": {
-                    "lead": [
-                      {
-                        "id": "avatar",
-                        "use": "Avatar",
-                        "size": "56",
-                        "initials": "{item.initials}"
-                      }
-                    ]
+              "id": "row",
+              "use": "ListItem",
+              "title": "{members.0.name}",
+              "subtitle": "{members.0.status}",
+              "padding": false,
+              "slots": {
+                "lead": [
+                  {
+                    "id": "avatar",
+                    "use": "Avatar",
+                    "size": "56",
+                    "initials": "{members.0.initials}"
                   }
-                }
-              ]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "second",
+          "use": "Card",
+          "style": "Shadow",
+          "on": {
+            "tap": {
+              "emit": "openMember"
+            }
+          },
+          "children": [
+            {
+              "id": "row",
+              "use": "ListItem",
+              "title": "{members.1.name}",
+              "subtitle": "{members.1.status}",
+              "padding": false,
+              "slots": {
+                "lead": [
+                  {
+                    "id": "avatar",
+                    "use": "Avatar",
+                    "size": "56",
+                    "initials": "{members.1.initials}"
+                  }
+                ]
+              }
             }
           ]
         }

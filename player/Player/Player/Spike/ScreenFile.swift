@@ -73,6 +73,7 @@ struct ScreenNode: Identifiable {
     let each: String?
     let props: [String: JSONValue]
     let children: [ScreenNode]
+    let slots: [String: [ScreenNode]]
 
     init?(json: JSONValue, fallbackID: String) {
         guard let object = json.objectValue, let use = object["use"]?.stringValue else { return nil }
@@ -80,12 +81,19 @@ struct ScreenNode: Identifiable {
         self.use = use
         self.each = object["each"]?.stringValue
         var props = object
-        for key in ["id", "use", "each", "children", "on"] { props[key] = nil }
+        for key in ["id", "use", "each", "children", "slots", "on"] { props[key] = nil }
         self.props = props
         let rawChildren = object["children"]?.arrayValue ?? []
         self.children = rawChildren.enumerated().compactMap { index, child in
             ScreenNode(json: child, fallbackID: "\(fallbackID).\(index)")
         }
+        var slots: [String: [ScreenNode]] = [:]
+        for (name, content) in object["slots"]?.objectValue ?? [:] {
+            slots[name] = (content.arrayValue ?? []).enumerated().compactMap { index, child in
+                ScreenNode(json: child, fallbackID: "\(fallbackID).\(name).\(index)")
+            }
+        }
+        self.slots = slots
     }
 }
 
@@ -137,6 +145,11 @@ struct RenderContext {
             return item?.value(at: Array(path.dropFirst()))
         }
         return data.value(at: path)
+    }
+
+    func bool(_ props: [String: JSONValue], _ key: String, default fallback: Bool = false) -> Bool {
+        if case .bool(let value)? = props[key] { return value }
+        return fallback
     }
 
     func string(_ props: [String: JSONValue], _ key: String) -> String? {

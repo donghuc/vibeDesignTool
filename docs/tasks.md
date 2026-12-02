@@ -104,7 +104,7 @@ Done when: generated Swift compiles and the spot-check passes.
 | F-9 | [ ] Player proper: reads a screen file, resolves components from a registry, renders, returns snapshots, answers hit-tests | L |
 | F-10 | [~] Validator: schema generated from the manifest; system and freestyle modes; errors and warnings | L |
 | F-11 | [ ] Specimen screen files: colour, type, spacing, radius, shadow, icons | M |
-| F-12 | [ ] Comparison tool: render versus Figma image, difference score and overlay image | M |
+| F-12 | [~] Comparison tool: render versus Figma image, difference score and overlay image | M |
 | F-13 | [ ] Compare specimens against the Figma Foundation pages; fix until they match | M |
 
 Done when: every specimen matches its Figma page within the agreed difference.
@@ -115,13 +115,13 @@ For each component: manifest entry, component tokens (from `component.json` or a
 
 | ID | Component | Size |
 |---|---|---|
-| C-1 | [ ] `ds-button`: text and icon-only, types White-Primary, White-Secondary, Ghost-Secondary, Outline-Secondary, sizes L and XS | L |
-| C-2 | [ ] `ds-badge`: Type=Text, Size=M, Style=Brand, Strong, Square | S |
-| C-3 | [ ] `ds-avatar` (48, 56; image and initials) and `ds-avatar-location` | M |
-| C-4 | [ ] `ds-text` | S |
-| C-5 | [ ] `ds-card`: Style=Shadow, with a content slot | M |
-| C-6 | [ ] `ds-list-item`: Type=Default, with lead slot and middle column | M |
-| C-7 | [ ] `ds-sheet`: Type=Suplementary, with handle and content slot | L |
+| C-1 | [~] `ds-button`: text and icon-only, types White-Primary, White-Secondary, Ghost-Secondary, Outline-Secondary, sizes L and XS | L |
+| C-2 | [~] `ds-badge`: Type=Text, Size=M, Style=Brand, Strong, Square | S |
+| C-3 | [~] `ds-avatar` (48, 56; image and initials) and `ds-avatar-location` | M |
+| C-4 | [~] `ds-text` | S |
+| C-5 | [~] `ds-card`: Style=Shadow, with a content slot | M |
+| C-6 | [~] `ds-list-item`: Type=Default, with lead slot and middle column | M |
+| C-7 | [~] `ds-sheet`: Type=Suplementary, with handle and content slot | L |
 | C-8 | [ ] `ds-input-inline`: Size=L | M |
 | C-9 | [ ] `u-status-bar` and `u-bottom` (home indicator) | S |
 | C-10 | [ ] Map canvas (image-backed) and map pin with avatar | M |

@@ -13,15 +13,19 @@ struct NodeFrameKey: PreferenceKey {
     }
 }
 
-/// The scrolling, on-screen version.
+/// The on-screen version. Top-level sheets sit at the bottom; everything else scrolls behind them.
 struct ScreenView: View {
     let file: ScreenFile
 
     var body: some View {
-        ScrollView {
-            ScreenBody(file: file)
+        ZStack(alignment: .bottom) {
+            ScrollView {
+                ScreenBody(file: file, sheets: false)
+            }
+            ScreenBody(file: file, sheets: true)
         }
         .background(SemColor.surfaceBase)
+        .ignoresSafeArea(edges: .bottom)
     }
 }
 
@@ -30,18 +34,26 @@ struct SnapshotScreen: View {
     let file: ScreenFile
 
     var body: some View {
-        ScreenBody(file: file)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(SemColor.surfaceBase)
+        ZStack(alignment: .bottom) {
+            ScreenBody(file: file, sheets: false)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            ScreenBody(file: file, sheets: true)
+        }
+        .background(SemColor.surfaceBase)
     }
 }
 
 struct ScreenBody: View {
     let file: ScreenFile
+    let sheets: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            NodeList(nodes: file.body, context: RenderContext(data: file.data, item: nil), path: "")
+            NodeList(
+                nodes: file.body.filter { ($0.use == "Sheet") == sheets },
+                context: RenderContext(data: file.data, item: nil),
+                path: ""
+            )
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -102,19 +114,50 @@ struct NodeView: View {
         switch node.use {
         case "Stack":
             StackPrimitive(node: node, context: context, path: frameID)
-        case "Text":
+        case "Spacer":
+            Spacer(minLength: 0)
+        case "RawText":
             TextPrimitive(node: node, context: context)
-        case "SectionHeading":
-            SectionHeading(text: context.string(node.props, "text") ?? "")
-        case "Badge":
-            Badge(label: context.string(node.props, "label") ?? "", tone: context.string(node.props, "tone") ?? "safe")
-        case "MemberCard":
-            MemberCard(
-                name: context.string(node.props, "name") ?? "",
-                status: context.string(node.props, "status"),
-                badge: context.string(node.props, "badge"),
-                weather: context.string(node.props, "weather")
+        case "Icon":
+            IconView(name: context.string(node.props, "name") ?? "", size: resolveLength(node.props["size"]) == 0 ? 24 : resolveLength(node.props["size"]))
+                .foregroundStyle(resolveColor(node.props["color"]) ?? SemColor.iconPrimary)
+        case "Text":
+            DSText(
+                text: context.string(node.props, "text") ?? "",
+                style: resolveTextStyle(node.props["style"]) ?? TextStyles.bodyM,
+                weight: resolveWeight(node.props["weight"])
             )
+        case "Button":
+            DSButton(
+                type: context.string(node.props, "type") ?? "Primary",
+                size: context.string(node.props, "size") ?? "M",
+                label: context.string(node.props, "label"),
+                iconOnly: context.bool(node.props, "iconOnly"),
+                leadIcon: context.string(node.props, "leadIcon"),
+                trailIcon: context.string(node.props, "trailIcon")
+            )
+        case "Badge":
+            DSBadge(label: context.string(node.props, "label") ?? "")
+        case "Avatar":
+            DSAvatar(
+                size: CGFloat(Double(context.string(node.props, "size") ?? "48") ?? 48),
+                initials: context.string(node.props, "initials") ?? ""
+            )
+        case "Card":
+            DSCard {
+                NodeList(nodes: node.children, context: context, path: frameID)
+            }
+        case "ListItem":
+            DSListItem(
+                title: context.string(node.props, "title") ?? "",
+                subtitle: context.string(node.props, "subtitle")
+            ) {
+                NodeList(nodes: node.slots["lead"] ?? [], context: context, path: frameID + "/lead")
+            }
+        case "Sheet":
+            DSSheet {
+                NodeList(nodes: node.children, context: context, path: frameID)
+            }
         default:
             UnknownComponent(name: node.use)
         }
@@ -134,6 +177,28 @@ func resolveLength(_ value: JSONValue?) -> CGFloat {
         return Radius.all.first { $0.name == parts[1] }?.value ?? 0
     }
     return 0
+}
+
+/// "typography.heading-m" -> the generated text style.
+func resolveTextStyle(_ value: JSONValue?) -> TokenTextStyle? {
+    guard let text = value?.stringValue, text.hasPrefix("typography.") else { return nil }
+    let name = String(text.dropFirst("typography.".count))
+    return TextStyles.all.first { $0.name == name }?.style
+}
+
+/// "sem.text.primary" -> the generated colour.
+func resolveColor(_ value: JSONValue?) -> Color? {
+    guard let text = value?.stringValue else { return nil }
+    return SemColor.all.first { $0.name == text }?.color
+}
+
+func resolveWeight(_ value: JSONValue?) -> Font.Weight {
+    switch value?.stringValue {
+    case "medium": return .medium
+    case "semibold": return .semibold
+    case "bold": return .bold
+    default: return .regular
+    }
 }
 
 struct StackPrimitive: View {
@@ -156,6 +221,10 @@ struct StackPrimitive: View {
             }
         }
         .padding(padding)
+        .padding(.top, resolveLength(node.props["paddingTop"]))
+        .padding(.bottom, resolveLength(node.props["paddingBottom"]))
+        .padding(.leading, resolveLength(node.props["paddingLeading"]))
+        .padding(.trailing, resolveLength(node.props["paddingTrailing"]))
     }
 }
 
@@ -164,11 +233,10 @@ struct TextPrimitive: View {
     let context: RenderContext
 
     var body: some View {
-        let name = node.props["style"]?.stringValue ?? "body-m"
-        let style = TextStyles.all.first { $0.name == name }?.style ?? TextStyles.bodyM
+        let style = resolveTextStyle(node.props["style"]) ?? TextStyles.bodyM
         Text(context.string(node.props, "text") ?? "")
-            .tokenText(style, weight: .regular)
-            .foregroundStyle(SemColor.textPrimary)
+            .tokenText(style, weight: resolveWeight(node.props["weight"]))
+            .foregroundStyle(resolveColor(node.props["color"]) ?? SemColor.textPrimary)
     }
 }
 

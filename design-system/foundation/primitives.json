@@ -34,6 +34,18 @@
             "stretch"
           ],
           "default": "start"
+        },
+        "paddingTop": {
+          "type": "length"
+        },
+        "paddingBottom": {
+          "type": "length"
+        },
+        "paddingLeading": {
+          "type": "length"
+        },
+        "paddingTrailing": {
+          "type": "length"
         }
       },
       "children": true,
@@ -60,6 +72,15 @@
         "color": {
           "type": "token",
           "group": "sem"
+        },
+        "weight": {
+          "type": "enum",
+          "values": [
+            "regular",
+            "medium",
+            "semibold",
+            "bold"
+          ]
         }
       },
       "children": false

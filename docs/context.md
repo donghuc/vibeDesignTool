@@ -252,6 +252,24 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - The format rules are in `repo/schema/README.md`. The spike's `MemberCard` and `SectionHeading` screen files now fail validation, as they should.
 - `docs/spike-cli-tasks.md` holds four tests for Hien to run in the Claude and Codex CLIs (spike S3 and the CLI part of S2).
 
+### First real components (2026-12-02)
+- `Button`, `Text`, `Badge`, `Avatar`, `Card`, `ListItem` and `Sheet` are written in the Player from measurements read off the Figma frame (sizes, padding, gaps, radii, fills with their variable names, strokes, shadows, text styles). The Player now supports named slots and bottom-anchored sheets.
+- Bound fields resolve to variable names through the MCP (`sem/surface/base-alt`, `comp/button/white/fill`, `sem/border/base`, `sem/text/primary`).
+- KinSense differences from the library, found by measuring, kept together in `KinSenseOverride` in the Player until the override file is wired in: button radius 12 (icon only) and 16 (text) where the library uses a full pill; sheet radius 32 with a top gradient from #F7FEE7; list item title in brand 950 where the library uses the primary text colour; the "Invite members" button, an Outline-Secondary instance filled #070806 with light text.
+- Token drift confirmed: heading letter spacing is -1% in Figma (`heading/m/semibold`) and -2% in the token repo.
+- The sheet gradient colour #F7FEE7 is a literal in Figma, close to but not equal to brand 50 (#F8FDE7).
+- Icons are SF Symbols stand-ins until the icon pack exists. The close icon on the card is `ic-line-x-mark`.
+- Figma's image of the sheet is saved at `repo/spikes/compare/sheet-figma-1x.png` (393 x 468, the part visible in the frame).
+- `repo/player/sheet-test.sh` validates the screen file, builds, and renders it in serve mode.
+
+### First comparison against Figma: the map sheet (2026-12-02)
+- The components built on the first try. Image: `repo/spikes/compare/2026-12-02-sheet-player-vs-figma.png`.
+- Layout: every component frame reported by the Player matches Figma's position and size, except the first card, which is 128 points tall against Figma's 127, pushing the second card down by 1 point.
+- Pixels, comparing the top 380 points of the sheet at 1x: 6.6% of pixels differ noticeably. Containers, borders, shadows, the gradient, the handle and the badge show no difference. The differences are, in order of size: avatars (initials where Figma has photos), icons (Apple stand-ins), and text edges.
+- Text: same fonts, sizes, line positions and widths. Edge differences are mostly resolution, since Figma's image is 1x and ours is 3x scaled down. The heading is visibly tighter in ours: the token says -2% letter spacing, Figma uses -1%. The emoji is larger on iOS than in Figma.
+- Figma's image of a node includes a margin for its shadow (20 points above the sheet here), so images must be aligned before comparing. The comparison tool has to find the offset.
+- Not yet compared: the invite-code card, the map, pins and floating buttons, which are not in the screen file.
+
 ### KChat (later)
 - KChat's product file lists its own token files directly (option A), not overrides on Headless. Its token list varies by platform: `brand-mobile.json` for iOS, `brand-desktop.json` for desktop.
 - `chat-bar` and `sidebar` living in the Headless component tokens and not in KChat's is intended.
