@@ -44,7 +44,7 @@ Question: can the MCP return a structured layer tree and place real component in
 | ID | Task | Size |
 |---|---|---|
 | S2-1 | [x] For the map screen (node 27673:113341), get every layer's component, variant properties, text overrides and bound variables through the MCP, with Code Connect disabled | M |
-| S2-2 | [ ] Place three instances of library components with chosen variants into a scratch Figma file through the MCP | M |
+| S2-2 | [x] Place three instances of library components with chosen variants into a scratch Figma file through the MCP | M |
 | S2-3 | [~] Fetch Figma's own image of the frame at 1x, 2x and 3x | S |
 | S2-4 | [ ] Repeat S2-1 from the Claude CLI and from the Codex CLI in their restricted modes | M |
 

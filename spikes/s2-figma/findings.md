@@ -51,7 +51,37 @@ Design system components come from a library. KinSense's own icons (`icon/24/...
 
 `get_screenshot` returns the frame at its natural size, 393 x 852. Asking for a larger size returned the same size, so it gives 1x only. Options: compare at 1x by scaling our 3x render down, or try the script route (`node.screenshot` with a scale). Not yet tested.
 
+## S2-2. Can the MCP place real component instances? Yes
+
+Tested in the sandbox file `VibeToolSandbox` (owcqGNGnSW50gsd1bsMH0M), on a new page "S2 spike - instances". Writing is allowed only in this file.
+
+One script placed three instances of published design system components and read their properties back:
+
+| Instance | Variant | What was set |
+|---|---|---|
+| `ds-button` | Button Icon=False, Type=White-Primary, Size=L | Text Label = "The Samarins", Trail = true |
+| `ds-button` | Button Icon=True, Type=White-Primary, Size=L | nothing |
+| `ds-avatar` | Size=48, Square=False, Strong=False | nothing |
+
+They are real instances linked to the library, not copies or flattened shapes.
+
+A second script set the brand: it followed the instances' variable bindings to the library's collections, found the "- Brand" collection, and set its "Strazee" mode on the wrapper frame. The instances then rendered in Hanken Grotesk and Brygada 1918 with the lime brand colour.
+
+How it works, for the export feature:
+
+- `figma.importComponentSetByKeyAsync(key)` with the component set's key, then pick the variant by its name and call `createInstance()`.
+- `instance.setProperties({...})` for text and boolean properties. Property names carry an id suffix, so match on the part before `#`.
+- Load the fonts of an instance's text before setting text, and load every font of the target brand before switching mode.
+- `frame.setExplicitVariableModeForCollection(collection, modeId)` to apply a brand or colour mode to everything inside a frame.
+- Component set keys came from instances in the KinSense file (spike S2-1), so import needs no search step.
+
+Library variable collections seen from the sandbox: Primitive; "- Brand" (Default, Pyffe, Strazee, ShieldNet 360, SkyTrack); "- Color Mode" (Light, Dark); Icon Size; Avatar Color (15 colour modes).
+
+Two observations:
+
+- The plain library button's label is lime in Strazee. On the KinSense screen the same button has dark text, because the instance overrides its fills. This is the "customised global component" case, handled as a KinSense override.
+- The avatar's blue comes from the "Avatar Color" collection, which has a mode per colour. The blue avatar on the map screen is a deliberate colour mode, not a leftover.
+
 ## Still to do
 
-- S2-2: place instances of library components with chosen variants into a scratch file.
 - S2-4: repeat the read from the Claude CLI and the Codex CLI in their restricted modes.

@@ -221,6 +221,9 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Slots are a node type in Figma and map directly to slots in our manifest.
 - Drift on this one screen: no auto layout on the top frame, two detached `ds-badge` frames (one holding 24 animation frames), map pins built from loose vectors, three stacked home indicators, and most library instances overriding fills, effects, strokes or radius.
 - `get_screenshot` returns Figma's image at 1x only (393 x 852).
+- The MCP can place real component instances. In the sandbox file, one script imported `ds-button` and `ds-avatar` by key, created instances of chosen variants and set a text label; a second set the Strazee brand mode on the wrapper frame, and the instances switched to KinSense's fonts and lime colour.
+- Figma writes are allowed only in the sandbox file `VibeToolSandbox` (owcqGNGnSW50gsd1bsMH0M). Never write to the design system file without Hien's consent. Pages in the sandbox may be organised freely.
+- The blue avatar colour on the map screen comes from an "Avatar Color" variable collection with a mode per colour; it is deliberate.
 - Phase 1b's component list has been rewritten from this tree.
 
 ### Fonts
@@ -244,7 +247,7 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 The only list of open questions and provisional decisions. Pending work is in `tasks.md`.
 
 1. Image comparison as the gate for "verified": provisional until seen in the real app.
-2. Figma through MCP, remaining questions for spike S2: can it place real component instances (S2-2); does the read work from the Claude and Codex CLIs in their restricted modes (S2-4); can bound fields be resolved to variable names.
+2. Figma through MCP, remaining question for spike S2: do the read and the write work from the Claude and Codex CLIs in their restricted modes (S2-4). Smaller: can bound fields be resolved to variable names; a sharper Figma image than 1x.
 3. Simulator or Mac build of the Player for the canvas: decided after the first slice (task M-6).
 4. The generator's rule for `font.family.subheading`, which the token repo leaves undefined. Proposed: a rule in the token generator treats it as the heading family. No override file.
 5. How production turns tokens into code beyond pulling the JSON.
