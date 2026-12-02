@@ -1,11 +1,12 @@
 # Icon pack report: design-system/systems/headless/icons
 
-- Icons built: 1
+- Icons built: 3144
 - Files that could not be built: 0
-- Icons needing attention: 0
+- Icons needing attention: 2
 
-## Icons
+## Needs attention
 
-| Icon | Size | Layers | Colours |
-|---|---|---|---|
-| `ic-line-x-mark` | 20 x 20 | 1 | container x1 |
+| Icon | Note |
+|---|---|
+| `ic-solid-2t-face-kid` | more than one colour in the SVG: #000000, #0f131e |
+| `ic-solid-2t-gradient` | second tone is not 40%: opacity 0.4, 0.6, 0.8 |

@@ -4,6 +4,8 @@
 // A pack entry: { "w": 24, "h": 24, "layers": [ ... ] }. Each layer has one paint:
 //   { "d": "M 1 2 L 3 4 C 5 6 7 8 9 10 Z", "fill": <colour>, "rule": "evenodd", "opacity": 0.5 }
 //   { "d": "...", "stroke": <colour>, "width": 1.5, "cap": "round", "join": "round", "miter": 4 }
+// A layer can also be a group, { "opacity": 0.4, "layers": [ ... ] }: its layers are drawn
+// together and then faded as one, so overlapping shapes do not darken (two-tone icons).
 // <colour> is "container" (the colour of the component the icon sits in), a token name
 // ("sem.accent.brand.subtle", "color.brand.400") or a literal "#rrggbb".
 // Path data uses only M, L, C and Z with absolute coordinates, separated by spaces.
@@ -14,6 +16,7 @@ struct IconLayer {
     enum Paint {
         case fill(evenOdd: Bool)
         case stroke(width: CGFloat, cap: CGLineCap, join: CGLineJoin, miter: CGFloat)
+        case group([IconLayer])
     }
 
     let d: String
@@ -22,9 +25,18 @@ struct IconLayer {
     let opacity: Double
 
     init?(json: JSONValue) {
-        guard let object = json.objectValue, let d = object["d"]?.stringValue else { return nil }
-        self.d = d
+        guard let object = json.objectValue else { return nil }
         self.opacity = object["opacity"]?.doubleValue ?? 1
+        if let rawLayers = object["layers"]?.arrayValue {
+            let layers = rawLayers.compactMap { IconLayer(json: $0) }
+            guard layers.count == rawLayers.count else { return nil }
+            self.d = ""
+            self.color = ""
+            self.paint = .group(layers)
+            return
+        }
+        guard let d = object["d"]?.stringValue else { return nil }
+        self.d = d
         if let fill = object["fill"]?.stringValue {
             self.color = fill
             self.paint = .fill(evenOdd: object["rule"]?.stringValue == "evenodd")
@@ -212,17 +224,24 @@ struct IconLayerView: View {
     let transform: CGAffineTransform
 
     var body: some View {
-        let path = layer.path(transform)
-        let style = resolveIconColor(layer.color)
-        Group {
-            switch layer.paint {
-            case .fill(let evenOdd):
-                path.fill(style, style: FillStyle(eoFill: evenOdd))
-            case .stroke(let width, let cap, let join, let miter):
-                path.stroke(style, style: StrokeStyle(lineWidth: width * scale, lineCap: cap, lineJoin: join, miterLimit: miter))
+        switch layer.paint {
+        case .fill(let evenOdd):
+            layer.path(transform)
+                .fill(resolveIconColor(layer.color), style: FillStyle(eoFill: evenOdd))
+                .opacity(layer.opacity)
+        case .stroke(let width, let cap, let join, let miter):
+            layer.path(transform)
+                .stroke(resolveIconColor(layer.color), style: StrokeStyle(lineWidth: width * scale, lineCap: cap, lineJoin: join, miterLimit: miter))
+                .opacity(layer.opacity)
+        case .group(let layers):
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(layers.indices), id: \.self) { index in
+                    IconLayerView(layer: layers[index], scale: scale, transform: transform)
+                }
             }
+            .compositingGroup()
+            .opacity(layer.opacity)
         }
-        .opacity(layer.opacity)
     }
 }
 

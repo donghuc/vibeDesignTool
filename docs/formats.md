@@ -174,6 +174,7 @@ SVG export drops Figma's variable bindings, which is why the rules exist: they p
 }
 ```
 
+- A layer can be a group, `{ "opacity": 0.4, "layers": [ ... ] }`: its layers are drawn together and faded as one, so overlapping shapes do not darken. Two-tone icons use this.
 - Layers draw in order. Each has one paint: `fill` (optional `rule: "evenodd"`) or `stroke` (`width`, optional `cap`, `join`, `miter`). Optional `opacity`.
 - `d` uses only `M`, `L`, `C`, `Z` with absolute coordinates, separated by spaces. The converter turns every SVG shape, arc, relative command and transform into this form.
 - A colour is `container`, a token name (`sem.*` or `color.*`), or `#rrggbb`.

@@ -13,7 +13,8 @@ It writes, in the same folder:
   report.md      what was built and anything that needs attention
 
 Every shape becomes a path that uses only M, L, C and Z with absolute coordinates, so the
-Player needs no SVG reader. Each layer has one paint: a fill or a stroke.
+Player needs no SVG reader. Each layer has one paint: a fill or a stroke. Shapes that share
+one opacity in the SVG (a group) stay together as a group layer, so overlaps do not darken.
 """
 import fnmatch
 import json
@@ -361,9 +362,11 @@ def convert(svg_path, icon_id, rules, tokens, notes):
     rule = rules.rule_for(icon_id)
     if rule is None:
         notes.append("no colour rule matches; colours kept as exported")
-    layers = []
+    top = []
+    seen = set()
 
     def paint(value, kind_counts):
+        seen.add(value)
         stored, kind = Rules.apply(rule, value)
         kind_counts[kind] = kind_counts.get(kind, 0) + 1
         if kind == "token" and tokens is not None and stored not in tokens:
@@ -374,7 +377,7 @@ def convert(svg_path, icon_id, rules, tokens, notes):
 
     kinds = {}
 
-    def walk(el, state, matrix, opacity):
+    def walk(el, state, matrix, opacity, layers):
         tag = el.tag.replace(SVG_NS, "")
         if tag in ("defs", "title", "desc", "metadata", "clipPath"):
             if tag == "clipPath":
@@ -385,7 +388,7 @@ def convert(svg_path, icon_id, rules, tokens, notes):
                     notes.append("has a clip path that is not the icon's own box; the clip is ignored")
             if tag == "defs":
                 for child in el:
-                    walk(child, state, matrix, opacity)
+                    walk(child, state, matrix, opacity, layers)
             return
         at = attributes(el)
         if tag in ("mask", "filter", "linearGradient", "radialGradient", "pattern", "image", "text", "use", "symbol"):
@@ -400,10 +403,18 @@ def convert(svg_path, icon_id, rules, tokens, notes):
             matrix = mat_mul(matrix, parse_transform(at["transform"]))
         own_opacity = float(at.get("opacity", 1))
         if tag in ("svg", "g"):
-            if own_opacity != 1 and len(el) > 1:
-                notes.append("group opacity is applied to each shape separately; overlaps may look darker")
+            if own_opacity != 1:
+                inner = []
+                for child in el:
+                    walk(child, state, matrix, 1.0, inner)
+                if len(inner) == 1 and "layers" not in inner[0]:
+                    inner[0]["opacity"] = round(inner[0].get("opacity", 1) * opacity * own_opacity, 4)
+                    layers.append(inner[0])
+                elif inner:
+                    layers.append({"opacity": round(opacity * own_opacity, 4), "layers": inner})
+                return
             for child in el:
-                walk(child, state, matrix, opacity * own_opacity)
+                walk(child, state, matrix, opacity, layers)
             return
         commands = shape_commands(tag, at)
         if commands is None:
@@ -442,10 +453,15 @@ def convert(svg_path, icon_id, rules, tokens, notes):
                 layer["opacity"] = round(a, 4)
             layers.append(layer)
 
-    walk(root, {}, base, 1.0)
-    if not layers:
+    walk(root, {}, base, 1.0, top)
+    if not top:
         raise ValueError("no drawable shapes")
-    return {"w": round(width, 4), "h": round(height, 4), "layers": layers}, kinds
+    opacities = sorted({l["opacity"] for l in top if "opacity" in l})
+    if any(o != 0.4 for o in opacities) and icon_id.startswith("ic-"):
+        notes.append("second tone is not 40%: opacity " + ", ".join(fmt(o) for o in opacities))
+    if len(seen) > 1 and icon_id.startswith("ic-"):
+        notes.append("more than one colour in the SVG: " + ", ".join(sorted(seen)))
+    return {"w": round(width, 4), "h": round(height, 4), "layers": top}, kinds
 
 
 def main():

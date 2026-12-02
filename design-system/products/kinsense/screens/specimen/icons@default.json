@@ -1,0 +1,244 @@
+{
+  "schema": 1,
+  "product": "kinsense",
+  "platform": "ios",
+  "screen": "specimen/icons",
+  "state": "default",
+  "mode": "freestyle",
+  "data": {},
+  "body": [
+    {
+      "id": "root",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.16",
+      "padding": "spacing.16",
+      "children": [
+        {
+          "id": "row1",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": "spacing.12",
+          "children": [
+            {
+              "id": "i0",
+              "use": "Icon",
+              "name": "ic-line-home-01",
+              "size": 24,
+              "color": "sem.icon.primary"
+            },
+            {
+              "id": "i1",
+              "use": "Icon",
+              "name": "ic-line-2t-home-01",
+              "size": 24,
+              "color": "sem.icon.primary"
+            },
+            {
+              "id": "i2",
+              "use": "Icon",
+              "name": "ic-solid-home-01",
+              "size": 24,
+              "color": "sem.icon.primary"
+            },
+            {
+              "id": "i3",
+              "use": "Icon",
+              "name": "ic-solid-2t-home-01",
+              "size": 24,
+              "color": "sem.icon.primary"
+            },
+            {
+              "id": "i4",
+              "use": "Icon",
+              "name": "ic-line-2t-alert-circle",
+              "size": 24,
+              "color": "sem.icon.primary"
+            },
+            {
+              "id": "i5",
+              "use": "Icon",
+              "name": "ic-solid-2t-bot",
+              "size": 24,
+              "color": "sem.icon.primary"
+            },
+            {
+              "id": "i6",
+              "use": "Icon",
+              "name": "ic-line-2t-calendar-01",
+              "size": 24,
+              "color": "sem.icon.primary"
+            },
+            {
+              "id": "i7",
+              "use": "Icon",
+              "name": "ic-solid-2t-brand-mermaid",
+              "size": 24,
+              "color": "sem.icon.primary"
+            }
+          ]
+        },
+        {
+          "id": "row2",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": "spacing.12",
+          "children": [
+            {
+              "id": "i0",
+              "use": "Icon",
+              "name": "ic-line-home-01",
+              "size": 24,
+              "color": "sem.accent.brand.bold"
+            },
+            {
+              "id": "i1",
+              "use": "Icon",
+              "name": "ic-line-2t-home-01",
+              "size": 24,
+              "color": "sem.accent.brand.bold"
+            },
+            {
+              "id": "i2",
+              "use": "Icon",
+              "name": "ic-solid-home-01",
+              "size": 24,
+              "color": "sem.accent.brand.bold"
+            },
+            {
+              "id": "i3",
+              "use": "Icon",
+              "name": "ic-solid-2t-home-01",
+              "size": 24,
+              "color": "sem.accent.brand.bold"
+            },
+            {
+              "id": "i4",
+              "use": "Icon",
+              "name": "ic-line-2t-alert-circle",
+              "size": 24,
+              "color": "sem.accent.brand.bold"
+            },
+            {
+              "id": "i5",
+              "use": "Icon",
+              "name": "ic-solid-2t-bot",
+              "size": 24,
+              "color": "sem.accent.brand.bold"
+            },
+            {
+              "id": "i6",
+              "use": "Icon",
+              "name": "ic-line-2t-calendar-01",
+              "size": 24,
+              "color": "sem.accent.brand.bold"
+            },
+            {
+              "id": "i7",
+              "use": "Icon",
+              "name": "ic-solid-2t-brand-mermaid",
+              "size": 24,
+              "color": "sem.accent.brand.bold"
+            }
+          ]
+        },
+        {
+          "id": "row3",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": "spacing.12",
+          "children": [
+            {
+              "id": "i0",
+              "use": "Icon",
+              "name": "ic-line-home-01",
+              "size": 32,
+              "color": "sem.text.tertiary"
+            },
+            {
+              "id": "i1",
+              "use": "Icon",
+              "name": "ic-line-2t-home-01",
+              "size": 32,
+              "color": "sem.text.tertiary"
+            },
+            {
+              "id": "i2",
+              "use": "Icon",
+              "name": "ic-solid-home-01",
+              "size": 32,
+              "color": "sem.text.tertiary"
+            },
+            {
+              "id": "i3",
+              "use": "Icon",
+              "name": "ic-solid-2t-home-01",
+              "size": 32,
+              "color": "sem.text.tertiary"
+            },
+            {
+              "id": "i4",
+              "use": "Icon",
+              "name": "ic-line-2t-alert-circle",
+              "size": 32,
+              "color": "sem.text.tertiary"
+            },
+            {
+              "id": "i5",
+              "use": "Icon",
+              "name": "ic-solid-2t-bot",
+              "size": 32,
+              "color": "sem.text.tertiary"
+            },
+            {
+              "id": "i6",
+              "use": "Icon",
+              "name": "ic-line-2t-calendar-01",
+              "size": 32,
+              "color": "sem.text.tertiary"
+            },
+            {
+              "id": "i7",
+              "use": "Icon",
+              "name": "ic-solid-2t-brand-mermaid",
+              "size": 32,
+              "color": "sem.text.tertiary"
+            }
+          ]
+        },
+        {
+          "id": "row4",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": "spacing.12",
+          "children": [
+            {
+              "id": "k0",
+              "use": "Icon",
+              "name": "icon/24/saved-place",
+              "size": 32
+            },
+            {
+              "id": "k1",
+              "use": "Icon",
+              "name": "icon/24/family",
+              "size": 32
+            },
+            {
+              "id": "k2",
+              "use": "Icon",
+              "name": "icon/24/pro",
+              "size": 32
+            },
+            {
+              "id": "k3",
+              "use": "Icon",
+              "name": "weather/fog-cloud",
+              "size": 32
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

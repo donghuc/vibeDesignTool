@@ -300,7 +300,6 @@ The only list of open questions and provisional decisions. Pending work is in `t
 4. The generator's rule for `font.family.subheading`, which the token repo leaves undefined. Proposed: a rule in the token generator treats it as the heading family. No override file.
 5. How production turns tokens into code beyond pulling the JSON.
 6. Viewing prototypes on a phone, and review links: deferred.
-7. Getting the 3,144 system icons out of Figma into `design-system/systems/headless/icons/svg/`. Options: (a) Hien exports the "Full" frame's icons as SVG from Figma desktop into that folder; (b) reuse the SVG export committed in the old DS repo, if it is the same set; (c) a script with a Figma access token. Proposed: (a).
 
 ## Findings from reviews
 
@@ -325,7 +324,11 @@ The only list of open questions and provisional decisions. Pending work is in `t
 - Built and shown on the simulator (2026-12-02): 5 icons loaded, none missing, build 11 s.
 - Only three of the 44 `icon/24` icons have been read. The rule in `colors.json` maps those three colour values for all `icon/24/*`; any other colour is kept as a literal and shows in the pack's `report.md`.
 - The validator now reports an icon name that is in none of the product's packs. The Player's result line lists `iconsMissing`.
-- Open: how the 3,144 system icons get from Figma to `svg/`. Passing them through the agent as text is not practical (about 6 MB). See Open.
+- System icons, first batch (2026-12-02): Hien exported the "Full" frame's layers from Figma desktop as SVG (labels included, 6,284 files, kept in `reviews/figma/icon-export/`); the 3,144 `ic-*` files were copied to `systems/headless/icons/svg/`. 786 names in each of the four styles, the same names in all four. All 3,144 built; `tools/icon-pack/check.py` draws each from the pack and from its SVG and finds 0 that differ. Pack size 5.4 MB.
+- Two-tone icons: the second tone is a group at 40% opacity. The pack keeps it as a group layer so overlapping shapes do not darken. All colours become `container`, so the whole icon takes the component's colour and the second tone is that colour at 40%.
+- Two oddities for DesignOps (task P-10): `ic-solid-2t-face-kid` has three shapes in `black` instead of the icon colour; `ic-solid-2t-gradient` uses 40%, 60% and 80% (probably intended).
+- Passing icons through the agent as text is not practical beyond a handful; export from Figma desktop is the route.
+- Built and viewed on the simulator (2026-12-02): the specimen screen shows the four styles in three colours, two-tone groups fade as one, KinSense icons keep their colours. The Player loads the full pack (3,148 icons) in about 100 ms on the first request and keeps it; later requests take about 5 ms to load.
 
 ### KinSense icons (Figma page "Icons & Illustration", node 27376:127090)
 - "Icons" section: 44 components named `icon/24/<name>` with optional `/filled` or `/outline`. One size (24). Six icons have both styles; `messages` has filled only.
