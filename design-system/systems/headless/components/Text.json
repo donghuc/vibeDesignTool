@@ -1,0 +1,46 @@
+{
+  "name": "Text",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "note": "Props listed are the ones seen on the KinSense map screen; the full property list has not been read from Figma yet.",
+  "figma": {
+    "name": "ds-text",
+    "props": {
+      "state": {
+        "property": "State"
+      }
+    }
+  },
+  "description": "Text in one of the design system's text styles.",
+  "props": {
+    "text": {
+      "type": "text",
+      "required": true
+    },
+    "style": {
+      "type": "token",
+      "group": "typography"
+    },
+    "weight": {
+      "type": "enum",
+      "values": [
+        "regular",
+        "medium",
+        "semibold",
+        "bold"
+      ]
+    },
+    "state": {
+      "type": "enum",
+      "values": [
+        "Neutral"
+      ],
+      "default": "Neutral"
+    }
+  },
+  "children": false
+}

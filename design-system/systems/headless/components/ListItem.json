@@ -1,0 +1,64 @@
+{
+  "name": "ListItem",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "note": "Props listed are the ones seen on the KinSense map screen; the full property list has not been read from Figma yet.",
+  "figma": {
+    "name": "ds-list-item",
+    "props": {
+      "type": {
+        "property": "Type"
+      },
+      "padding": {
+        "property": "Padding"
+      },
+      "disabled": {
+        "property": "Disabled"
+      }
+    },
+    "slots": {
+      "lead": "Slot Lead"
+    }
+  },
+  "description": "A row with a lead slot, a title and a subtitle.",
+  "props": {
+    "title": {
+      "type": "text",
+      "required": true
+    },
+    "subtitle": {
+      "type": "text"
+    },
+    "type": {
+      "type": "enum",
+      "values": [
+        "Default"
+      ]
+    },
+    "padding": {
+      "type": "boolean",
+      "default": true
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "slots": {
+    "lead": {
+      "accepts": [
+        "Avatar",
+        "Icon",
+        "Image"
+      ]
+    }
+  },
+  "events": [
+    "tap"
+  ]
+}

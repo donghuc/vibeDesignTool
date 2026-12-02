@@ -1,0 +1,112 @@
+{
+  "name": "Button",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "ds-button",
+    "key": "32e6d21e575cbbef63176224f55fb89852224690",
+    "props": {
+      "label": {
+        "property": "Text Label"
+      },
+      "type": {
+        "property": "Type"
+      },
+      "size": {
+        "property": "Size"
+      },
+      "iconOnly": {
+        "property": "Button Icon"
+      },
+      "disabled": {
+        "property": "Disabled"
+      },
+      "leadIcon": {
+        "toggle": "Lead",
+        "swap": "Swap Lead"
+      },
+      "trailIcon": {
+        "toggle": "Trail",
+        "swap": "Swap Trail"
+      },
+      "state": {
+        "booleans": {
+          "hover": "Hover",
+          "pressed": "Pressed",
+          "focus": "Focus"
+        }
+      }
+    }
+  },
+  "tokens": "component.button",
+  "description": "A button with a label, optional lead and trail icons, or an icon only.",
+  "props": {
+    "label": {
+      "type": "text"
+    },
+    "type": {
+      "type": "enum",
+      "values": [
+        "Primary",
+        "Primary-Alt",
+        "Secondary",
+        "Ghost-Secondary",
+        "Outline-Primary",
+        "Outline-Secondary",
+        "White-Primary",
+        "White-Secondary",
+        "Critical",
+        "Ghost-Primary",
+        "Ghost-Critical",
+        "Outline-Critical",
+        "White-Critical",
+        "Warning",
+        "Ghost-Warning",
+        "Outline-Warning",
+        "White-Warning"
+      ]
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ]
+    },
+    "iconOnly": {
+      "type": "boolean",
+      "default": false
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false
+    },
+    "leadIcon": {
+      "type": "icon"
+    },
+    "trailIcon": {
+      "type": "icon"
+    },
+    "state": {
+      "type": "enum",
+      "values": [
+        "default",
+        "hover",
+        "pressed",
+        "focus"
+      ],
+      "default": "default"
+    }
+  },
+  "children": false,
+  "events": [
+    "tap"
+  ]
+}

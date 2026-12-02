@@ -1,0 +1,90 @@
+{
+  "name": "Avatar",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "ds-avatar",
+    "key": "5994846fa9781774de5c56ab5b4c612587e0cad9",
+    "props": {
+      "size": {
+        "property": "Size"
+      },
+      "square": {
+        "property": "Square"
+      },
+      "strong": {
+        "property": "Strong"
+      },
+      "initials": {
+        "property": "Text Name"
+      },
+      "image": {
+        "toggle": "Image",
+        "swap": "Swap Image"
+      },
+      "icon": {
+        "toggle": "Icon",
+        "swap": "Swap Icon"
+      },
+      "badgeCorner": {
+        "property": "Badge Corner"
+      },
+      "badgeCenter": {
+        "property": "Badge Center"
+      }
+    }
+  },
+  "tokens": "component.avatar",
+  "description": "A person or group, shown as an image, initials or an icon.",
+  "props": {
+    "size": {
+      "type": "enum",
+      "values": [
+        "16",
+        "20",
+        "24",
+        "32",
+        "40",
+        "48",
+        "56",
+        "64",
+        "72",
+        "80",
+        "96"
+      ]
+    },
+    "square": {
+      "type": "boolean",
+      "default": false
+    },
+    "strong": {
+      "type": "boolean",
+      "default": false
+    },
+    "initials": {
+      "type": "text"
+    },
+    "image": {
+      "type": "image"
+    },
+    "icon": {
+      "type": "icon"
+    },
+    "badgeCorner": {
+      "type": "boolean",
+      "default": false
+    },
+    "badgeCenter": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "events": [
+    "tap"
+  ]
+}

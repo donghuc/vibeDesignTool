@@ -1,0 +1,68 @@
+{
+  "name": "Sheet",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "ds-sheet",
+    "key": "18cf455ea47696e4469c2c3ce12b4f35f5c4d2e6",
+    "props": {
+      "type": {
+        "property": "Type"
+      },
+      "height": {
+        "property": "Height"
+      },
+      "header": {
+        "property": "Header"
+      },
+      "buttonDock": {
+        "property": "Button Dock"
+      },
+      "scrollbar": {
+        "property": "Scrollbar"
+      }
+    },
+    "slots": {
+      "children": "Slot Content"
+    }
+  },
+  "tokens": "component.sheet-bottom",
+  "description": "A bottom sheet with a handle and a content slot.",
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "Modal",
+        "Suplementary"
+      ]
+    },
+    "height": {
+      "type": "enum",
+      "values": [
+        "Hug Content",
+        "Full Screen",
+        "Fixed"
+      ]
+    },
+    "header": {
+      "type": "boolean",
+      "default": true
+    },
+    "buttonDock": {
+      "type": "boolean",
+      "default": true
+    },
+    "scrollbar": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": true,
+  "events": [
+    "dismiss"
+  ]
+}

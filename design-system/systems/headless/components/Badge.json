@@ -1,0 +1,64 @@
+{
+  "name": "Badge",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "note": "Props listed are the ones seen on the KinSense map screen; the full property list has not been read from Figma yet.",
+  "figma": {
+    "name": "ds-badge",
+    "props": {
+      "type": {
+        "property": "Type"
+      },
+      "size": {
+        "property": "Size"
+      },
+      "style": {
+        "property": "Style"
+      },
+      "strong": {
+        "property": "Strong"
+      },
+      "square": {
+        "property": "Square"
+      }
+    }
+  },
+  "tokens": "component.badge",
+  "description": "A small label for a status or a count.",
+  "props": {
+    "label": {
+      "type": "text"
+    },
+    "type": {
+      "type": "enum",
+      "values": [
+        "Text"
+      ]
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "M"
+      ]
+    },
+    "style": {
+      "type": "enum",
+      "values": [
+        "Brand"
+      ]
+    },
+    "strong": {
+      "type": "boolean",
+      "default": false
+    },
+    "square": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false
+}

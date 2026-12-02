@@ -12,6 +12,7 @@ Status: phase 0 (spikes). Nothing here is the app yet.
 | `docs/tasks.md` | The work, by phase |
 | `docs/formats.md` | Examples of the four file formats |
 | `docs/context.md` | Decisions, open questions and findings |
+| `docs/spike-cli-tasks.md` | Tests to run in the Claude and Codex CLIs |
 
 ## What is here
 
@@ -20,6 +21,9 @@ Status: phase 0 (spikes). Nothing here is the app yet.
 | `player/` | The SwiftUI Player (Xcode project) and `run.sh` |
 | `tools/token-generator/` | Spike: resolves the token stack and generates Swift |
 | `scripts/check-token-refs.py` | Checks the token files for broken references |
+| `tools/vdt/` | `vdt validate`: checks screen files against the component manifest |
+| `design-system/` | Product files, component manifest entries, primitives and screen files |
+| `schema/README.md` | The file format rules |
 
 ## Build and run the Player
 

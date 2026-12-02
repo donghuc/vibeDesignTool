@@ -17,7 +17,7 @@ Status: `[ ]` not started, `[~]` in progress, `[x]` done.
 | P-5 | [x] Check the licences of Brygada 1918 and Hanken Grotesk for bundling | Hien | S |
 | P-6 | [x] Confirm Xcode and an iOS Simulator runtime are installed on Hien's Mac; note the versions | Hien | S |
 | P-7 | [ ] Fix 2 broken references in `kchat/component.json`: `unit.border-radius.24` to `unit.border.radius.24` (bottom sheet top corners) | DesignOps | S |
-| P-8 | [ ] Rename `ic-solid-face-kids` to `ic-solid-face-kid` in Headless Assets, to match its other three styles | DesignOps | S |
+| P-8 | [x] Rename `ic-solid-face-kids` to `ic-solid-face-kid` in Headless Assets, to match its other three styles | DesignOps | S |
 
 ## Phase 0: spikes
 
@@ -57,7 +57,7 @@ Question: can both CLIs do a confined, validated edit, and how do they differ?
 
 | ID | Task | Size |
 |---|---|---|
-| S3-1 | [ ] A stub `vdt validate` command that accepts or rejects a screen file | S |
+| S3-1 | [x] A stub `vdt validate` command that accepts or rejects a screen file | S |
 | S3-2 | [ ] Run Claude headless in a folder: edit one screen file, run the validator, stop. Capture the output stream | M |
 | S3-3 | [ ] Same with Codex | M |
 | S3-4 | [ ] Confine each to the folder and to the one command; confirm that writing elsewhere and running other commands are refused | M |
@@ -92,8 +92,8 @@ Done when: generated Swift compiles and the spot-check passes.
 
 | ID | Task | Size |
 |---|---|---|
-| F-1 | [ ] Write the four file formats in `schema/` with one valid example each | M |
-| F-2 | [ ] KinSense product file: extends, platform, Figma files, token stack, icon sources | S |
+| F-1 | [~] Write the four file formats in `schema/` with one valid example each | M |
+| F-2 | [x] KinSense product file: extends, platform, Figma files, token stack, icon sources | S |
 | F-3 | [ ] Token generator, full set: colours, spacing, sizing, radius, border width, text styles, shadows, opacity | L |
 | F-4 | [ ] Token linter as part of the generator: broken references, key parity across brands, declared extensions | M |
 | F-4b | [ ] Token drift check: compare Figma variable values against the token repo and report differences. The repo wins | M |
@@ -102,7 +102,7 @@ Done when: generated Swift compiles and the spot-check passes.
 | F-7 | [ ] Icon export and build. First batch: the "Full" frame in Headless Assets (node 3:3084), 3,144 icons in four styles, plus KinSense's 44 icons and 13 weather icons. Ship as a data pack the Player reads at run time; check two-tone drawing first. Figma names unchanged as ids. `ic-` takes the container colour; KinSense `apple` and `google` keep their own | L |
 | F-8 | [ ] Layout primitives in SwiftUI: stack, text, image, icon, shape, spacer, scroll | L |
 | F-9 | [ ] Player proper: reads a screen file, resolves components from a registry, renders, returns snapshots, answers hit-tests | L |
-| F-10 | [ ] Validator: schema generated from the manifest; system and freestyle modes; errors and warnings | L |
+| F-10 | [~] Validator: schema generated from the manifest; system and freestyle modes; errors and warnings | L |
 | F-11 | [ ] Specimen screen files: colour, type, spacing, radius, shadow, icons | M |
 | F-12 | [ ] Comparison tool: render versus Figma image, difference score and overlay image | M |
 | F-13 | [ ] Compare specimens against the Figma Foundation pages; fix until they match | M |

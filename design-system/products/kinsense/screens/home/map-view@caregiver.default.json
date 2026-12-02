@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "screen": "home/map-view",
+  "state": "caregiver.default",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "27673:113341",
+    "note": "Sheet content only. The map, pins and floating buttons are not in this draft."
+  },
+  "data": {
+    "family": "The Samarins",
+    "members": [
+      {
+        "name": "Mommy",
+        "status": "Using the phone at work",
+        "badge": "Safe",
+        "initials": "M"
+      },
+      {
+        "name": "Yulia Samarin",
+        "status": "Location unavailable",
+        "initials": "Y"
+      }
+    ]
+  },
+  "body": [
+    {
+      "id": "sheet",
+      "use": "Sheet",
+      "type": "Suplementary",
+      "height": "Hug Content",
+      "header": false,
+      "buttonDock": false,
+      "children": [
+        {
+          "id": "content",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.12",
+          "padding": "spacing.16",
+          "children": [
+            {
+              "id": "actions",
+              "use": "Stack",
+              "axis": "horizontal",
+              "gap": "spacing.8",
+              "children": [
+                {
+                  "id": "places",
+                  "use": "Button",
+                  "type": "White-Primary",
+                  "size": "L",
+                  "iconOnly": true,
+                  "leadIcon": "icon/24/saved-place",
+                  "on": {
+                    "tap": {
+                      "emit": "openPlaces"
+                    }
+                  }
+                },
+                {
+                  "id": "family",
+                  "use": "Button",
+                  "type": "White-Primary",
+                  "size": "L",
+                  "iconOnly": true,
+                  "leadIcon": "icon/24/family",
+                  "on": {
+                    "tap": {
+                      "emit": "openFamily"
+                    }
+                  }
+                },
+                {
+                  "id": "gap",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "upgrade",
+                  "use": "Button",
+                  "type": "White-Secondary",
+                  "size": "L",
+                  "label": "Upgrade",
+                  "leadIcon": "icon/24/pro",
+                  "on": {
+                    "tap": {
+                      "emit": "openUpgrade"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "count",
+              "use": "Text",
+              "text": "{members.count} members",
+              "style": "typography.heading-m",
+              "weight": "semibold"
+            },
+            {
+              "id": "member",
+              "use": "Card",
+              "each": "members",
+              "style": "Shadow",
+              "on": {
+                "tap": {
+                  "emit": "openMember"
+                }
+              },
+              "children": [
+                {
+                  "id": "row",
+                  "use": "ListItem",
+                  "title": "{item.name}",
+                  "subtitle": "{item.status}",
+                  "padding": false,
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "avatar",
+                        "use": "Avatar",
+                        "size": "56",
+                        "initials": "{item.initials}"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

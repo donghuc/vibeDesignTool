@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "screen": "test/bad",
+  "state": "default",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "data": {
+    "members": [
+      {
+        "name": "A"
+      },
+      {
+        "name": "B",
+        "status": "x"
+      }
+    ],
+    "title": "Hi"
+  },
+  "body": [
+    {
+      "id": "root",
+      "use": "Stack",
+      "gap": 13,
+      "padding": "spacing.999",
+      "children": [
+        {
+          "id": "b1",
+          "use": "Button",
+          "type": "Purple",
+          "size": "L",
+          "label": "{title}",
+          "colour": "red"
+        },
+        {
+          "id": "b1",
+          "use": "Button",
+          "type": "Primary",
+          "size": "L",
+          "label": "{missing.path}"
+        },
+        {
+          "id": "t",
+          "use": "Text",
+          "style": "typography.heading-m"
+        },
+        {
+          "id": "t2",
+          "use": "Text",
+          "text": "{item.name}",
+          "style": "sem.text.primary"
+        },
+        {
+          "id": "c",
+          "use": "Card",
+          "each": "people",
+          "children": [
+            {
+              "id": "x",
+              "use": "Badge",
+              "label": "ok",
+              "on": {
+                "tap": {
+                  "emit": "go"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "l",
+          "use": "ListItem",
+          "each": "members",
+          "title": "{item.name}",
+          "subtitle": "{item.status}",
+          "slots": {
+            "lead": [
+              {
+                "id": "bad",
+                "use": "Button",
+                "type": "Primary",
+                "size": "S",
+                "label": "no"
+              }
+            ],
+            "trail": []
+          }
+        },
+        {
+          "id": "raw",
+          "use": "RawText",
+          "text": "plain",
+          "color": "#ff0000"
+        },
+        {
+          "id": "s",
+          "use": "Sheet",
+          "type": "Modal",
+          "on": {
+            "dismiss": {
+              "navigate": "home"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

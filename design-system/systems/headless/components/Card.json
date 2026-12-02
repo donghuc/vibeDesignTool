@@ -1,0 +1,42 @@
+{
+  "name": "Card",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "note": "Props listed are the ones seen on the KinSense map screen; the full property list has not been read from Figma yet.",
+  "figma": {
+    "name": "ds-card",
+    "props": {
+      "style": {
+        "property": "Style"
+      },
+      "selected": {
+        "property": "Selected"
+      }
+    },
+    "slots": {
+      "children": "Slot Content"
+    }
+  },
+  "tokens": "component.card",
+  "description": "A container with a content slot.",
+  "props": {
+    "style": {
+      "type": "enum",
+      "values": [
+        "Shadow"
+      ]
+    },
+    "selected": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": true,
+  "events": [
+    "tap"
+  ]
+}

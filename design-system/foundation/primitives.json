@@ -1,0 +1,191 @@
+{
+  "note": "Primitives, available to every product. Layout primitives (Stack, Spacer, Scroll) arrange other nodes and are always fine. The others draw something themselves, so in system mode they are flagged as not in the design system.",
+  "components": [
+    {
+      "name": "Stack",
+      "primitive": true,
+      "platforms": [
+        "ios",
+        "macos",
+        "web"
+      ],
+      "description": "Lays children out in a row or a column.",
+      "props": {
+        "axis": {
+          "type": "enum",
+          "values": [
+            "vertical",
+            "horizontal"
+          ],
+          "default": "vertical"
+        },
+        "gap": {
+          "type": "length"
+        },
+        "padding": {
+          "type": "length"
+        },
+        "align": {
+          "type": "enum",
+          "values": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ],
+          "default": "start"
+        }
+      },
+      "children": true,
+      "layout": true
+    },
+    {
+      "name": "RawText",
+      "primitive": true,
+      "platforms": [
+        "ios",
+        "macos",
+        "web"
+      ],
+      "description": "Text with a text style token.",
+      "props": {
+        "text": {
+          "type": "text",
+          "required": true
+        },
+        "style": {
+          "type": "token",
+          "group": "typography"
+        },
+        "color": {
+          "type": "token",
+          "group": "sem"
+        }
+      },
+      "children": false
+    },
+    {
+      "name": "Image",
+      "primitive": true,
+      "platforms": [
+        "ios",
+        "macos",
+        "web"
+      ],
+      "description": "An image from the project's or product's assets.",
+      "props": {
+        "src": {
+          "type": "image",
+          "required": true
+        },
+        "width": {
+          "type": "length"
+        },
+        "height": {
+          "type": "length"
+        },
+        "radius": {
+          "type": "length"
+        }
+      },
+      "children": false
+    },
+    {
+      "name": "Icon",
+      "primitive": true,
+      "platforms": [
+        "ios",
+        "macos",
+        "web"
+      ],
+      "description": "An icon from the product's icon sources, by its Figma name.",
+      "props": {
+        "name": {
+          "type": "icon",
+          "required": true
+        },
+        "size": {
+          "type": "length"
+        },
+        "color": {
+          "type": "token",
+          "group": "sem"
+        }
+      },
+      "children": false
+    },
+    {
+      "name": "Shape",
+      "primitive": true,
+      "platforms": [
+        "ios",
+        "macos",
+        "web"
+      ],
+      "description": "A rectangle or ellipse with a fill.",
+      "props": {
+        "kind": {
+          "type": "enum",
+          "values": [
+            "rectangle",
+            "ellipse"
+          ],
+          "default": "rectangle"
+        },
+        "fill": {
+          "type": "token",
+          "group": "sem"
+        },
+        "width": {
+          "type": "length"
+        },
+        "height": {
+          "type": "length"
+        },
+        "radius": {
+          "type": "length"
+        }
+      },
+      "children": false
+    },
+    {
+      "name": "Spacer",
+      "primitive": true,
+      "platforms": [
+        "ios",
+        "macos",
+        "web"
+      ],
+      "description": "Flexible empty space.",
+      "props": {
+        "size": {
+          "type": "length"
+        }
+      },
+      "children": false,
+      "layout": true
+    },
+    {
+      "name": "Scroll",
+      "primitive": true,
+      "platforms": [
+        "ios",
+        "macos",
+        "web"
+      ],
+      "description": "Scrolls its children.",
+      "props": {
+        "axis": {
+          "type": "enum",
+          "values": [
+            "vertical",
+            "horizontal"
+          ],
+          "default": "vertical"
+        }
+      },
+      "children": true,
+      "layout": true
+    }
+  ]
+}

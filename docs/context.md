@@ -243,6 +243,15 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Fonts are registered at app start in code, so no Info.plist entry is needed and the same code works for the Mac build.
 - Verified in the Simulator on 2026-12-02: 4 font files registered; headings render in Brygada 1918 and body in Hanken Grotesk; the variable fonts respond to weight (500, 600, 700 and 400, 500, 600 are visibly distinct) through SwiftUI's standard weight setting.
 
+### Formats and validator, first working version (2026-12-02)
+- `tools/vdt/vdt.mjs validate` checks screen files against the product's manifest. Plain Node, no dependencies. It passes the real KinSense sheet screen and reports 13 errors on a deliberately broken fixture.
+- Manifest entries for `Button`, `Sheet` and `Avatar` were written from Figma's own property definitions, read through the MCP; `Badge`, `Card`, `ListItem` and `Text` list only the props seen on the map screen and are marked draft. Manifest drafts can be generated from Figma.
+- Enum values are written exactly as in Figma (`"White-Primary"`). Prop names are ours, and each entry records which Figma property a prop comes from. A Figma boolean plus an instance swap becomes one optional icon prop.
+- Nodes use `children` for a component's default content slot and `slots` for named ones.
+- Layout primitives (`Stack`, `Spacer`, `Scroll`) are never flagged. Drawing primitives (`RawText`, `Image`, `Icon`, `Shape`) are flagged as not in the design system in system mode.
+- The format rules are in `repo/schema/README.md`. The spike's `MemberCard` and `SectionHeading` screen files now fail validation, as they should.
+- `docs/spike-cli-tasks.md` holds four tests for Hien to run in the Claude and Codex CLIs (spike S3 and the CLI part of S2).
+
 ### KChat (later)
 - KChat's product file lists its own token files directly (option A), not overrides on Headless. Its token list varies by platform: `brand-mobile.json` for iOS, `brand-desktop.json` for desktop.
 - `chat-bar` and `sidebar` living in the Headless component tokens and not in KChat's is intended.
