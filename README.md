@@ -27,7 +27,14 @@ Status: phase 0 (spikes). Nothing here is the app yet.
 bash player/run.sh
 ```
 
-Builds, installs into the Simulator, launches and screenshots. Results are written to `player/out/`. The simulator is the UDID in `player/simulator-udid.txt`, or the first booted one.
+Builds, installs into the Simulator, launches and screenshots. Results are written to `player/out/`.
+
+To show screen files in the installed Player without building:
+
+```bash
+bash player/render.sh spikes/s1-player/screens/*.json
+```
+ The simulator is the UDID in `player/simulator-udid.txt`, or the first booted one.
 
 To create the comparison simulator (393 x 852, matching the Figma frames):
 

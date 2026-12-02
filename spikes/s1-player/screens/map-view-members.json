@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "screen": "home/map-view",
+  "state": "caregiver.default",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": { "figma": "27673:113341" },
+
+  "data": {
+    "members": [
+      { "name": "Mommy", "status": "Using the phone at work", "badge": "safe", "weather": "35° Partly cloudy" },
+      { "name": "Yulia Samarin", "status": "Location unavailable", "badge": "none" }
+    ]
+  },
+
+  "body": [
+    { "id": "content", "use": "Stack", "axis": "vertical", "gap": "spacing.16", "padding": "spacing.16", "children": [
+      { "id": "count", "use": "SectionHeading", "text": "{members.count} members" },
+      { "id": "row", "use": "MemberCard", "each": "members",
+        "name": "{item.name}", "status": "{item.status}", "badge": "{item.badge}", "weather": "{item.weather}" }
+    ]}
+  ]
+}

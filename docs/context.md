@@ -191,6 +191,18 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Spike code: `repo/tools/token-generator/generate.py` (Python, throwaway). Output: `repo/player/Player/Player/Generated/Tokens.swift`.
 - Possible drift to check: heading letter spacing is -2% in the tokens; Figma reported -1 for `heading/m/semibold` (unit uncertain).
 
+### Spike S1 so far: Player in the Simulator (2026-12-02)
+- The Player renders a screen file. Two files with the same layout and different sample data (2 members, 5 members) produced two different screens with no build in between.
+- The Player, running in the Simulator, reads a screen file straight from the Mac's disk and can write a small report file back. No file transfer step is needed.
+- Sample data, `{item.name}` placeholders, `{members.count}` and repetition over a list all work.
+- An unknown component is drawn as a red dashed box naming it, and the rest of the screen still renders.
+- Long names and long statuses are cut off with an ellipsis and do not break the layout.
+- Timing with the crude method (restart the Player per screen): about 0.5 s to launch, 0.2 s until the screen appears, 1.6 to 1.7 s in total including the screenshot. A Player that stays running should be faster; not yet measured.
+- Rendering works with no Simulator window open.
+- Lesson: never wait a fixed time before a screenshot. The Player reports when the screen has appeared and the script waits for that. An earlier run with a fixed 1 s wait produced blank screenshots.
+- Still to do in S1: which component is at a tapped point (S1-4), a Player that stays running and timing for 20 screens (S1-3), the live screen inside an Electron window (S1-5), a second Mac (S1-6).
+- Spike code: `repo/player/Player/Player/Spike/`, screen files in `repo/spikes/s1-player/screens/`, scripts `repo/player/run.sh` and `repo/player/render.sh`.
+
 ### Fonts
 - Brygada 1918 and Hanken Grotesk are under the SIL Open Font License 1.1 (licence files read from the google/fonts repository). Both are bundled as variable fonts in `repo/player/Player/Player/Fonts/`, with their licence files beside them.
 - Family names in the font files match the token values exactly. Weight ranges: Brygada 1918 400 to 700; Hanken Grotesk 100 to 900.

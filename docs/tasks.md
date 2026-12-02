@@ -28,9 +28,9 @@ Question: can a prebuilt SwiftUI app render a screen file and return images fast
 
 | ID | Task | Size |
 |---|---|---|
-| S1-1 | [ ] Minimal SwiftUI Player that reads a hand-written screen file with three hardcoded components and renders it | M |
+| S1-1 | [x] Minimal SwiftUI Player that reads a hand-written screen file with three hardcoded components and renders it | M |
 | S1-2 | [x] Build it once for the Simulator; install and launch it from a script without opening Xcode | S |
-| S1-3 | [ ] Send a screen file from the Mac to the running Player and get a PNG back; measure time for 1 and for 20 screens | M |
+| S1-3 | [~] Send a screen file from the Mac to the running Player and get a PNG back; measure time for 1 and for 20 screens | M |
 | S1-4 | [ ] Ask the Player which component is at a tapped point; return its node id | S |
 | S1-5 | [ ] Try showing the live screen inside an Electron window; record how it feels and what breaks | M |
 | S1-6 | [ ] Copy the built Player.app to a second Mac and install it into that Mac's Simulator without building; confirm it runs | S |

@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "screen": "home/map-view",
+  "state": "caregiver.five-members",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "27673:113341"
+  },
+  "data": {
+    "members": [
+      {
+        "name": "Mommy",
+        "status": "Using the phone at work",
+        "badge": "safe",
+        "weather": "35° Partly cloudy"
+      },
+      {
+        "name": "Yulia Samarin",
+        "status": "Location unavailable",
+        "badge": "none"
+      },
+      {
+        "name": "Alexander Maximilian Samarin-Vasquez",
+        "status": "Driving on Nguyen Huu Canh towards Thu Thiem bridge",
+        "badge": "safe"
+      },
+      {
+        "name": "Bo",
+        "status": "At school",
+        "badge": "none"
+      },
+      {
+        "name": "Grandpa",
+        "status": "Phone battery 4%",
+        "badge": "none",
+        "weather": "29° Light rain"
+      }
+    ]
+  },
+  "body": [
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.16",
+      "padding": "spacing.16",
+      "children": [
+        {
+          "id": "count",
+          "use": "SectionHeading",
+          "text": "{members.count} members"
+        },
+        {
+          "id": "row",
+          "use": "MemberCard",
+          "each": "members",
+          "name": "{item.name}",
+          "status": "{item.status}",
+          "badge": "{item.badge}",
+          "weather": "{item.weather}"
+        },
+        {
+          "id": "mystery",
+          "use": "InviteCodeCard",
+          "code": "LHT128"
+        }
+      ]
+    }
+  ]
+}

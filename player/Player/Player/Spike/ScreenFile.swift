@@ -1,0 +1,147 @@
+// Spike S1: reads a screen file (JSON) into a tree of nodes.
+// Throwaway. The real schema is written in task F-1.
+
+import Foundation
+
+enum JSONValue: Decodable {
+    case string(String)
+    case number(Double)
+    case bool(Bool)
+    case array([JSONValue])
+    case object([String: JSONValue])
+    case null
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if container.decodeNil() {
+            self = .null
+        } else if let value = try? container.decode(Bool.self) {
+            self = .bool(value)
+        } else if let value = try? container.decode(Double.self) {
+            self = .number(value)
+        } else if let value = try? container.decode(String.self) {
+            self = .string(value)
+        } else if let value = try? container.decode([JSONValue].self) {
+            self = .array(value)
+        } else {
+            self = .object(try container.decode([String: JSONValue].self))
+        }
+    }
+
+    var stringValue: String? {
+        switch self {
+        case .string(let value): return value
+        case .number(let value):
+            return value == value.rounded() ? String(Int(value)) : String(value)
+        case .bool(let value): return value ? "true" : "false"
+        default: return nil
+        }
+    }
+
+    var arrayValue: [JSONValue]? {
+        if case .array(let value) = self { return value }
+        return nil
+    }
+
+    var objectValue: [String: JSONValue]? {
+        if case .object(let value) = self { return value }
+        return nil
+    }
+
+    /// Follows a dotted path such as "members.count" or "item.name".
+    func value(at path: [String]) -> JSONValue? {
+        guard let first = path.first else { return self }
+        let rest = Array(path.dropFirst())
+        switch self {
+        case .object(let object):
+            return object[first]?.value(at: rest)
+        case .array(let array):
+            if first == "count" { return .number(Double(array.count)) }
+            if let index = Int(first), array.indices.contains(index) {
+                return array[index].value(at: rest)
+            }
+            return nil
+        default:
+            return nil
+        }
+    }
+}
+
+struct ScreenNode: Identifiable {
+    let id: String
+    let use: String
+    let each: String?
+    let props: [String: JSONValue]
+    let children: [ScreenNode]
+
+    init?(json: JSONValue, fallbackID: String) {
+        guard let object = json.objectValue, let use = object["use"]?.stringValue else { return nil }
+        self.id = object["id"]?.stringValue ?? fallbackID
+        self.use = use
+        self.each = object["each"]?.stringValue
+        var props = object
+        for key in ["id", "use", "each", "children", "on"] { props[key] = nil }
+        self.props = props
+        let rawChildren = object["children"]?.arrayValue ?? []
+        self.children = rawChildren.enumerated().compactMap { index, child in
+            ScreenNode(json: child, fallbackID: "\(fallbackID).\(index)")
+        }
+    }
+}
+
+struct ScreenFile {
+    let screen: String
+    let state: String
+    let product: String
+    let mode: String
+    let data: JSONValue
+    let body: [ScreenNode]
+
+    init(data raw: Data) throws {
+        let root = try JSONDecoder().decode(JSONValue.self, from: raw)
+        guard let object = root.objectValue else {
+            throw NSError(domain: "ScreenFile", code: 1, userInfo: [NSLocalizedDescriptionKey: "The file is not a JSON object."])
+        }
+        screen = object["screen"]?.stringValue ?? "untitled"
+        state = object["state"]?.stringValue ?? "default"
+        product = object["product"]?.stringValue ?? ""
+        mode = object["mode"]?.stringValue ?? "system"
+        data = object["data"] ?? .object([:])
+        body = (object["body"]?.arrayValue ?? []).enumerated().compactMap { index, node in
+            ScreenNode(json: node, fallbackID: "node\(index)")
+        }
+    }
+}
+
+/// Values a node can read: the screen's sample data, plus the current item inside a repeat.
+struct RenderContext {
+    let data: JSONValue
+    var item: JSONValue?
+
+    /// Replaces {path} placeholders in a string.
+    func text(_ template: String) -> String {
+        var result = ""
+        var rest = Substring(template)
+        while let open = rest.firstIndex(of: "{"), let close = rest[open...].firstIndex(of: "}") {
+            result.append(contentsOf: rest[..<open])
+            let path = rest[rest.index(after: open)..<close].split(separator: ".").map(String.init)
+            result.append(lookup(path)?.stringValue ?? "")
+            rest = rest[rest.index(after: close)...]
+        }
+        result.append(contentsOf: rest)
+        return result
+    }
+
+    func lookup(_ path: [String]) -> JSONValue? {
+        if path.first == "item" {
+            return item?.value(at: Array(path.dropFirst()))
+        }
+        return data.value(at: path)
+    }
+
+    func string(_ props: [String: JSONValue], _ key: String) -> String? {
+        guard let raw = props[key]?.stringValue else { return nil }
+        let value = text(raw)
+        return value.isEmpty ? nil : value
+    }
+}

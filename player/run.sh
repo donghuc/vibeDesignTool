@@ -79,6 +79,8 @@ if [ ! -d "$APP" ]; then
 fi
 BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist" 2>/dev/null)
 say "app: $APPNAME ($BUNDLE_ID)"
+echo "$BUNDLE_ID" > "$OUT/bundle-id.txt"
+echo "$UDID" > "$OUT/udid.txt"
 
 # 3. Boot, install, launch.
 xcrun simctl boot "$UDID" 2>/dev/null
