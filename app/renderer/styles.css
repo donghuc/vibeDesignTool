@@ -135,3 +135,13 @@ td { word-break: break-word; font-family: ui-monospace, "SF Mono", Menlo, monosp
 @keyframes enter { from { opacity: 0.4; transform: translateX(18px); } to { opacity: 1; transform: none; } }
 .hotspot { position: absolute; pointer-events: none; border-radius: 6px; background: rgba(76, 157, 255, 0.28); outline: 1.5px solid var(--accent); animation: flash 600ms ease-out forwards; }
 @keyframes flash { from { opacity: 1; } to { opacity: 0; } }
+
+/* options */
+.frame.option .device { box-shadow: 0 0 0 1px #5a4bb5, 0 14px 36px rgba(0, 0, 0, 0.5); }
+.frame.option .title { color: #b9aef5; }
+.frame figcaption { max-width: 100%; }
+.frame .state { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.keep { margin-left: auto; border: 1px solid #5a4bb5; border-radius: 999px; background: transparent; color: #b9aef5; font-size: 12px; padding: 1px 12px; }
+.keep:hover { background: #5a4bb5; color: #fff; }
+.frame .state { min-width: 0; flex: 0 1 auto; }
+.frame .title { white-space: nowrap; }

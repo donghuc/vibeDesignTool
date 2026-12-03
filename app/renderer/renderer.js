@@ -73,13 +73,39 @@ function drawCanvas() {
   for (const frame of state.frames) {
     const figure = make('figure', 'frame');
     const caption = make('figcaption');
-    caption.append(make('span', 'title', frame.title), make('span', 'state', frame.state));
-    if (state.flow.start === frame.key) caption.append(make('span', 'badge', 'Start'));
+    const options = state.frames.filter(f => f.variantOf === frame.key);
+    if (frame.variantOf) {
+      // An option: an alternative to another frame, to compare and keep or drop.
+      figure.classList.add('option');
+      const number = state.frames.filter(f => f.variantOf === frame.variantOf).indexOf(frame) + 1;
+      caption.append(make('span', 'title', 'Option ' + number), make('span', 'state', frame.note));
+      const keep = make('button', 'keep', 'Keep');
+      keep.addEventListener('click', async event => {
+        event.stopPropagation();
+        const result = await window.vdt.keepOption(frame.file);
+        if (result.ok) el('undo').disabled = result.undoCount === 0;
+        else { el('status').textContent = result.problem; el('status').className = 'bad'; }
+      });
+      caption.append(keep);
+    } else {
+      caption.append(make('span', 'title', frame.title), make('span', 'state', frame.state));
+      if (state.flow.start === frame.key) caption.append(make('span', 'badge', 'Start'));
+      if (options.length) {
+        const drop = make('button', 'link', 'Discard options');
+        drop.addEventListener('click', async event => {
+          event.stopPropagation();
+          const result = await window.vdt.discardOptions(frame.key);
+          if (result.ok) el('undo').disabled = result.undoCount === 0;
+        });
+        caption.append(drop);
+      }
+    }
     caption.addEventListener('click', () => select(null));
     figure.append(caption);
 
     const device = make('div', 'device');
     device.style.width = POINT_WIDTH * k + 'px';
+    caption.style.width = POINT_WIDTH * k + 'px';
     device.style.height = POINT_HEIGHT * k + 'px';
     device.style.borderRadius = 30 * k + 'px';
     if (frame.image) {
@@ -523,7 +549,7 @@ async function send() {
   if (result.denied && (state.debug || !result.ok)) reply.append(make('span', 'quiet', `${result.denied} blocked ${result.denied === 1 ? 'attempt' : 'attempts'} (see the turn log).`));
   for (const change of result.changed || []) {
     const row = make('div', 'change');
-    row.append(make('span', 'grow', change.screen.split('/').map(words).join(' / ') + ' · ' + change.state));
+    row.append(make('span', 'grow', change.option ? 'Option: ' + change.option : change.screen.split('/').map(words).join(' / ') + ' · ' + change.state));
     row.append(make('span', change.isNew ? 'badge new' : 'badge', change.isNew ? 'New' : 'Changed'));
     reply.append(row);
   }
@@ -590,8 +616,12 @@ async function load() {
   state.flow = data.flow || { start: null, links: [] };
   const old = new Map(switched ? [] : state.frames.map(f => [f.file, f]));
   // Frames already on the canvas keep their picture until the new render arrives.
+  for (const s of data.screens) {
+    const kept = old.get(s.file);
+    if (kept) Object.assign(kept, { key: s.screen + '@' + s.state, variantOf: s.variantOf, note: s.note, state: s.state });
+  }
   state.frames = data.screens.map(s => old.get(s.file) || ({
-    file: s.file, key: s.screen + '@' + s.state, product: s.product, title: s.screen.split('/').map(words).join(' / '), state: s.state,
+    file: s.file, key: s.screen + '@' + s.state, variantOf: s.variantOf, note: s.note, product: s.product, title: s.screen.split('/').map(words).join(' / '), state: s.state,
     image: null, frames: {}, screen: null, issues: [], ok: false, message: null, ms: 0,
   }));
   if (state.selected && !frameOf(state.selected.file)) state.selected = null;

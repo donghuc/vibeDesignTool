@@ -379,6 +379,14 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Not yet: more than one flow per project, setting the start frame by hand, transitions other than a short slide, validation of the flow file, events from repeated list items.
 - Tested: `app/core/flows.js`. The arrows, the pane control and Play had not been run when this was written.
 
+### Options, and the tool checking the agent's work (2026-12-03)
+- Options: asking for alternatives ("three ways to do this empty state") makes one new file per option beside the original, with `variantOf` (the screen it is an alternative to) and `note` (a few words on what differs). The original is not touched. On the canvas an option sits after its original, titled "Option 1" with its note, and has a Keep button; the original gets "Discard options". Keep makes that option the original and removes all options of that screen. Both are one undo step.
+- Flows and Play were run by Hien and worked (links set from the pane, arrows, click-through).
+- From that run's record: Claude's edit rule now works in a project, but one of its commands was refused because it changed folder to the workspace's parent, and it then skipped the validator and said so in its reply. Two changes:
+  - The agent is told to use full paths and not to change folder.
+  - The app no longer relies on the agent validating. After every turn it runs the validator on the files that changed. Errors go back to the agent once, as a follow-up in the same conversation. If errors remain, the turn's changes are reverted and the designer is told nothing was changed. This is brief principle 3, "rules are enforced by the tool".
+- Not yet run: options, and the check-and-retry path.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

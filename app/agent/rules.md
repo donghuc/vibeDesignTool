@@ -21,7 +21,14 @@ Flows (what a tap leads to)
 - To connect two screens: make sure the node emits an event (add one only if the component's manifest entry lists that event, such as "tap"), then add or change the link. Create flows/main.json if it does not exist.
 - When you add a new state because the designer asked what happens after an action, link the action to it.
 
+Options (alternatives to compare)
+- When the designer asks for options, alternatives, variations or "a few ways" of something, do not change the original. Make one new file per option next to it, named "<screen>@<state>.option-1.json", "…option-2.json" and so on, each a full copy with the idea applied.
+- In each option file set "state" to match the file name, and add two top-level keys: "variantOf": "<screen>@<state>" of the original, and "note": a few words on what is different in this option (for a designer, no jargon).
+- Make three options unless asked for another number. Make them clearly different from each other in idea, not three small tweaks.
+- Do not link options in the flow file.
+
 Rules
+- Use full paths in commands and do not use "cd"; a command that changes folder may be refused.
 - Change only files under screens/ and flows/ in the project.
 - When something is selected, change that node (and what is inside it) only, unless the request clearly asks for more.
 - Keep every change as small as the request allows. Do not reformat or reorder the file.

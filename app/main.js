@@ -180,6 +180,23 @@ ipcMain.handle('flow:start', (_event, key) => {
   return { ok: true, undoCount: undoStack.length };
 });
 
+// Options: keep one (it replaces the original and the options go) or discard them all.
+ipcMain.handle('options:keep', (_event, file) => {
+  if (!current) return { ok: false, problem: 'Open a project first.' };
+  try {
+    undoStack.push({ files: projects.keepOption(current, file) });
+    return { ok: true, undoCount: undoStack.length };
+  } catch (error) {
+    return { ok: false, problem: error.message };
+  }
+});
+ipcMain.handle('options:discard', (_event, originKey) => {
+  if (!current) return { ok: false, problem: 'Open a project first.' };
+  const undo = projects.discardOptions(current, originKey);
+  if (undo.length) undoStack.push({ files: undo });
+  return { ok: true, undoCount: undoStack.length };
+});
+
 ipcMain.handle('node:edit', (_event, { file, idPath, prop, value }) => {
   // Only screen files of the open project can be edited.
   if (!screens().some(s => s.file === file)) return { ok: false, problem: 'Unknown screen file.' };
@@ -246,6 +263,43 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName }
     agentBusy = false;
   }
   if (outcome.session) sessions.set(sessionKey, outcome.session);
+
+  // The tool checks the result itself; it does not rely on the agent having run the validator.
+  // Errors go back to the agent once. If they remain, the turn's changes are not kept.
+  const changedFiles = () => projects.listProjectScreens(project).map(s => s.file)
+    .filter(f => !before.has(f) || before.get(f) !== fs.readFileSync(f, 'utf8'));
+  const errorsIn = async files => {
+    const lines = [];
+    for (const f of files) {
+      const result = await validate(repoDir, f);
+      for (const issue of result.issues.filter(i => i.level === 'error')) lines.push(`${path.relative(project.dir, f)}: ${issue.path || '(file)'}: ${issue.message}`);
+    }
+    return lines;
+  };
+  let errors = outcome.ok ? await errorsIn(changedFiles()) : [];
+  if (errors.length) {
+    send('agent:event', { kind: 'activity', text: 'Fixing a problem in the result…' });
+    agentBusy = true;
+    try {
+      const retry = await activeAgent.runTurn({
+        cwd: project.dir,
+        prompt: 'The validator reports these errors in the files you changed. Fix them and change nothing else. Then answer the designer as before, as if this were your first answer.\n\n' + errors.join('\n'),
+        rules, repoDir, resume: sessions.get(sessionKey), logFile: turnLog(),
+        onEvent: event => { if (event.kind === 'activity') send('agent:event', event); },
+      });
+      if (retry.session) sessions.set(sessionKey, retry.session);
+      if (retry.text) outcome.text = retry.text;
+    } finally {
+      agentBusy = false;
+    }
+    errors = await errorsIn(changedFiles());
+  }
+  if (errors.length) {
+    for (const f of changedFiles()) {
+      if (before.has(f)) fs.writeFileSync(f, before.get(f)); else fs.rmSync(f, { force: true });
+    }
+    outcome = { ...outcome, ok: false, text: '', problem: 'The result did not pass the checks, so nothing was changed. Try asking in a different way.' };
+  }
   // The project's own record is the app's to write, whatever the agent's sandbox allows.
   if (fs.readFileSync(projectFile, 'utf8') !== projectText) fs.writeFileSync(projectFile, projectText);
 
@@ -253,7 +307,7 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName }
   const undo = [];
   for (const s of projects.listProjectScreens(project)) {
     const now = fs.readFileSync(s.file, 'utf8');
-    if (!before.has(s.file)) { changed.push({ file: s.file, screen: s.screen, state: s.state, isNew: true }); undo.push({ file: s.file, text: null }); }
+    if (!before.has(s.file)) { changed.push({ file: s.file, screen: s.screen, state: s.state, isNew: true, option: s.variantOf ? (s.note || 'no note') : null }); undo.push({ file: s.file, text: null }); }
     else if (before.get(s.file) !== now) { changed.push({ file: s.file, screen: s.screen, state: s.state, isNew: false }); undo.push({ file: s.file, text: before.get(s.file) }); }
   }
   const flowNow = fs.existsSync(flowPath) ? fs.readFileSync(flowPath, 'utf8') : null;

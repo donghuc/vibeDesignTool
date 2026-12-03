@@ -63,6 +63,8 @@ function listProjectScreens(project) {
           screen: header.screen || path.relative(root, full).replace(/\.json$/, ''),
           state: header.state || '',
           mode: header.mode || '',
+          variantOf: typeof header.variantOf === 'string' ? header.variantOf : null,
+          note: typeof header.note === 'string' ? header.note : '',
           file: full,
         });
       }
@@ -70,6 +72,44 @@ function listProjectScreens(project) {
   };
   walk(root);
   return out.sort((a, b) => (a.screen + a.state).localeCompare(b.screen + b.state));
+}
+
+// Options: alternatives for one screen, each its own file with "variantOf": "<screen>@<state>"
+// (the screen it is an alternative to) and a one-line "note" on what is different.
+
+/**
+ * Keeps one option: its content becomes the original screen, and every option of that screen
+ * is removed. Returns [{ file, text }] holding what each touched file was before, for undo.
+ */
+function keepOption(project, optionFile) {
+  const list = listProjectScreens(project);
+  const option = list.find(s => s.file === optionFile);
+  if (!option || !option.variantOf) throw new Error('That frame is not an option.');
+  const origin = list.find(s => `${s.screen}@${s.state}` === option.variantOf);
+  if (!origin) throw new Error('The screen this is an option for is gone.');
+  const undo = [{ file: origin.file, text: fs.readFileSync(origin.file, 'utf8') }];
+  const chosen = JSON.parse(fs.readFileSync(option.file, 'utf8'));
+  const original = JSON.parse(undo[0].text);
+  chosen.screen = original.screen;
+  chosen.state = original.state;
+  delete chosen.variantOf;
+  delete chosen.note;
+  fs.writeFileSync(origin.file, JSON.stringify(chosen, null, 2) + '\n');
+  for (const other of list.filter(s => s.variantOf === option.variantOf)) {
+    undo.push({ file: other.file, text: fs.readFileSync(other.file, 'utf8') });
+    fs.rmSync(other.file);
+  }
+  return undo;
+}
+
+/** Removes every option of a screen. Returns [{ file, text }] for undo. */
+function discardOptions(project, originKey) {
+  const undo = [];
+  for (const option of listProjectScreens(project).filter(s => s.variantOf === originKey)) {
+    undo.push({ file: option.file, text: fs.readFileSync(option.file, 'utf8') });
+    fs.rmSync(option.file);
+  }
+  return undo;
 }
 
 /**
@@ -99,4 +139,4 @@ function pullScreen(project, libraryRoot, libraryFile) {
   return target;
 }
 
-module.exports = { projectsDir, slugify, listProjects, createProject, listProjectScreens, pullScreen, readProject };
+module.exports = { projectsDir, slugify, listProjects, createProject, listProjectScreens, pullScreen, readProject, keepOption, discardOptions };

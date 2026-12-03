@@ -123,6 +123,27 @@ assert.strictEqual(JSON.parse(fs.readFileSync(again, 'utf8')).state, 'caregiver.
 assert.strictEqual(projects.listProjectScreens(made).length, 2);
 assert.strictEqual(projects.readProject(made.dir).pulled.length, 2);
 assert.throws(() => projects.pullScreen(made, libraryRoot, path.join(repo, 'README.md')));
+{
+  // Two options for the pulled screen; keeping the second makes it the original and removes both.
+  const base = JSON.parse(fs.readFileSync(pulled, 'utf8'));
+  const dir = path.dirname(pulled);
+  for (const n of [1, 2]) {
+    const o = { ...base, state: `caregiver.default.option-${n}`, variantOf: 'home/map-view@caregiver.default', note: `Option ${n}`, data: { ...base.data, family: `Family ${n}` } };
+    fs.writeFileSync(path.join(dir, `map-view@caregiver.default.option-${n}.json`), JSON.stringify(o, null, 2));
+  }
+  const listed = projects.listProjectScreens(made);
+  assert.strictEqual(listed.filter(s => s.variantOf === 'home/map-view@caregiver.default').length, 2);
+  const undo = projects.keepOption(made, path.join(dir, 'map-view@caregiver.default.option-2.json'));
+  assert.strictEqual(undo.length, 3);
+  const kept = JSON.parse(fs.readFileSync(pulled, 'utf8'));
+  assert.strictEqual(kept.data.family, 'Family 2');
+  assert.strictEqual(kept.state, 'caregiver.default');
+  assert.strictEqual(kept.variantOf, undefined);
+  assert.strictEqual(projects.listProjectScreens(made).filter(s => s.variantOf).length, 0);
+  for (const u of undo) fs.writeFileSync(u.file, u.text);            // undo
+  assert.strictEqual(projects.listProjectScreens(made).filter(s => s.variantOf).length, 2);
+  assert.strictEqual(projects.discardOptions(made, 'home/map-view@caregiver.default').length, 2);
+}
 
 const screens = listScreens(path.join(repo, 'design-system'));
 assert.ok(screens.some(s => s.product === 'kinsense' && s.screen === 'home/map-view' && s.state === 'caregiver.default'));
