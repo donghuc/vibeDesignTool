@@ -420,6 +420,19 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Undo does not survive a restart: only changes made since the app was opened can be undone.
 - Not run yet when this was written.
 
+### What Hien's run of references and review showed (2026-12-03)
+- From the turn records of four turns, all Claude:
+  - Figma link: the claude.ai Figma connector does answer inside a turn, although it reports "pending" at the start. The agent took a screenshot of the frame and built a new state from it ("preview tip"), 95 s. Its attempt to start a Figma session was refused, because only `get_` tools were allowed, and it then worked from the screenshot alone without reading structure. `create_session` is now allowed and the agent is told to read structure as well.
+  - Looking at the result: ran after both changing turns (14 s and 17 s) and fixed a real fault each time: step dots that had drawn as broken boxes, and a name running under a neighbouring pin. Kept.
+  - Picture reference: read and used ("change the member pins to this style").
+  - Refused commands, correctly: a Python script to list token names, `cp` to copy a screen, a Python script to rewrite a file. The agent now gets the path of the token name list and is told to use its file tools, not the shell.
+- Both changes were built partly from basic elements because the components cannot take that look (the agent said so). That is the thin library again, not a fault of the loop.
+
+### Hand-off, first version (2026-12-03)
+- "Hand off" in the top bar writes into the project's `export/<date-time>/`: one PNG per frame at device resolution, and one PDF sheet with the project name, the brief, every frame with its name (or option note), and the flow in words ("tapping 'Upgrade' goes to ..."). The folder opens in Finder.
+- Not built: sending results back to Figma. That is a write into a Figma file and needs its own decision on where it may write.
+- Not run yet when this was written.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

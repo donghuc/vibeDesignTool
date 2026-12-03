@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('vdt', {
   pullScreen: file => ipcRenderer.invoke('library:pull', file),
   pickReferences: () => ipcRenderer.invoke('reference:pick'),
   pasteReference: picture => ipcRenderer.invoke('reference:paste', picture),
+  exportProject: () => ipcRenderer.invoke('export:run'),
   getChat: () => ipcRenderer.invoke('chat:get'),
   appendChat: entry => ipcRenderer.invoke('chat:append', entry),
   getBrief: () => ipcRenderer.invoke('brief:get'),

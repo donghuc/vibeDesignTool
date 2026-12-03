@@ -744,6 +744,19 @@ el('project-select').addEventListener('change', async () => {
 });
 window.vdt.onLibraryChanged(load);
 
+// ---------- hand-off: pictures and a PDF sheet in the project's export folder
+
+el('export').addEventListener('click', async () => {
+  const button = el('export');
+  button.disabled = true;
+  button.textContent = 'Exporting…';
+  const result = await window.vdt.exportProject();
+  button.disabled = false;
+  button.textContent = 'Hand off';
+  el('status').textContent = result.ok ? `Exported ${result.count} ${result.count === 1 ? 'screen' : 'screens'} and a PDF` : result.problem;
+  el('status').className = result.ok ? '' : 'bad';
+});
+
 // ---------- brief: what the agent knows about this project and its product
 
 el('brief-open').addEventListener('click', async () => {

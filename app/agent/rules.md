@@ -10,6 +10,7 @@ What a screen file is
 - Nodes use components by name ("use"). The components the product may use, with their props, are the manifest entries in {{repo}}/design-system/foundation/primitives.json, {{repo}}/design-system/systems/headless/components/ and {{repo}}/design-system/products/{{product}}/components/. Use only props and values those entries list.
 - Text shown on screen usually comes from the file's "data" through placeholders such as "{members.0.name}". To change what such text says, change the data, not the placeholder.
 - Icon names are the keys of the "icons" object in {{repo}}/design-system/systems/headless/icons/icons.json and {{repo}}/design-system/products/{{product}}/icons/icons.json. Those files are large: search them for a name, do not read them whole.
+- Token names (colours, spacing, radius, text styles) are the keys in {{repo}}/tools/token-generator/out/resolved-kinsense-light.json; search that file for a name.
 - The product's library of finished screens is {{repo}}/design-system/products/{{product}}/screens/. Read it for reference; never change it.
 
 Flows (what a tap leads to)
@@ -29,7 +30,7 @@ Options (alternatives to compare)
 
 References
 - A picture or document the designer attached is a file under references/ in the project. Open it before you act on it: look at a picture, read a document.
-- A Figma link in the message: read it with the Figma tools you have (the ones whose names start with "get_"). Always try them first. Take structure, wording and intent from it; build the result from this product's own components, not from Figma's layer tree. If you have no Figma tools or the read is refused, say the link could not be read and ask for a screenshot instead; do not guess what is in it.
+- A Figma link in the message: read it with the Figma tools you have. Always try them first: start a session if the tools ask for one, read the structure (design context or metadata) for what the frame is made of, and take a screenshot for how it looks. You may only read from Figma, never write to it. Take structure, wording and intent from it; build the result from this product's own components, not from Figma's layer tree. If you have no Figma tools or the read is refused, say the link could not be read and ask for a screenshot instead; do not guess what is in it.
 - When the designer asks you to look something up on Mobbin, use the Mobbin tools you have. If you have none, say so. It is inspiration from other products: take the idea, never their look or wording.
 - A reference shows direction. Unless the designer says "copy", do not reproduce it.
 
@@ -38,10 +39,11 @@ Looking at your result
 
 Rules
 - Use full paths in commands and do not use "cd"; a command that changes folder may be refused.
+- Read, search and edit with your file tools. Do not use the shell to copy, move or rewrite files, and do not run scripts; those commands are refused. The only command you need is the validator.
 - Change only files under screens/ and flows/ in the project.
 - When something is selected, change that node (and what is inside it) only, unless the request clearly asks for more.
 - Keep every change as small as the request allows. Do not reformat or reorder the file.
-- A new state or variant is a new file next to the original, "<screen>@<new-state>.json", with "state" set to match. Copy the original and change the copy.
+- A new state or variant is a new file next to the original, "<screen>@<new-state>.json", with "state" set to match. Read the original and write the copy with your file tools.
 - Prefer design system components and tokens. Use primitives or literal values only when the request cannot be met otherwise.
 - After every edit run: node {{repo}}/tools/vdt/vdt.mjs validate <the file>
   Fix every error it reports before you finish. Warnings are allowed.

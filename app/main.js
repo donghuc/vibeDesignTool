@@ -3,7 +3,7 @@
 // canvas shows the project's screen files as frames, rendered by the Player. Frames are
 // rendered again whenever a file changes, whoever changed it.
 
-const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { PlayerClient } = require('./core/player');
@@ -283,6 +283,75 @@ function rememberServers(servers) {
   claudeServers = servers;
   try { fs.mkdirSync(projectsRoot, { recursive: true }); fs.writeFileSync(agentCacheFile, JSON.stringify({ claudeServers }, null, 2) + '\n'); } catch { /* only a cache */ }
 }
+
+// Hand-off: the project's frames as pictures plus one PDF sheet (frames, notes, where each tap
+// leads), written into the project's "export" folder.
+const escapeHTML = text => String(text).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const pretty = name => name.split('/').map(part => part.replace(/[-_]/g, ' ').replace(/^./, c => c.toUpperCase())).join(' / ');
+
+ipcMain.handle('export:run', async () => {
+  if (!current) return { ok: false, problem: 'Open a project first.' };
+  const project = current;
+  const list = screens();
+  const stamp = new Date().toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
+  const dir = path.join(project.dir, 'export', stamp);
+  fs.mkdirSync(dir, { recursive: true });
+
+  const frames = [];
+  for (const s of list) {
+    const rendered = await player.render(s.file).catch(() => null);
+    if (!rendered || !rendered.ok || !rendered.image) continue;
+    const name = `${s.screen}@${s.state}`.replace(/[^A-Za-z0-9@._-]+/g, '-') + '.png';
+    fs.copyFileSync(rendered.image, path.join(dir, name));
+    frames.push({ ...s, key: `${s.screen}@${s.state}`, picture: name, screenJSON: readJSON(s.file, null) });
+  }
+  if (!frames.length) return { ok: false, problem: 'No frame could be drawn, so there is nothing to export.' };
+
+  const flow = flows.readFlow(project);
+  const linkLines = [];
+  for (const link of flow.links) {
+    const from = frames.find(f => f.key === link.from);
+    const to = frames.find(f => f.key === link.to);
+    if (!from || !to) continue;
+    const sender = flows.emitters(from.screenJSON).find(e => e.event === link.on);
+    const node = sender ? require('./core/screens').findNode(from.screenJSON, sender.id) : null;
+    const what = node ? (node.label || node.title || node.text || node.id) : link.on;
+    linkLines.push(`${pretty(from.screen)} · ${from.state}: tapping “${what}” goes to ${pretty(to.screen)} · ${to.state}`);
+  }
+  const brief = readIfThere(briefFile(project));
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>
+    @page { size: A4 landscape; margin: 14mm; }
+    body { font: 11pt/1.45 -apple-system, "Helvetica Neue", sans-serif; color: #17181a; margin: 0; }
+    h1 { font-size: 20pt; margin: 0 0 2mm; } .meta { color: #6b6e75; margin-bottom: 6mm; }
+    .brief { white-space: pre-wrap; margin-bottom: 8mm; max-width: 180mm; }
+    .grid { display: flex; flex-wrap: wrap; gap: 8mm; }
+    figure { margin: 0; width: 58mm; break-inside: avoid; }
+    figure img { width: 100%; border-radius: 4mm; border: 0.3mm solid #d9dade; display: block; }
+    figcaption { margin-top: 2mm; font-size: 9.5pt; } figcaption span { color: #6b6e75; }
+    h2 { font-size: 13pt; margin: 10mm 0 3mm; break-after: avoid; } li { margin-bottom: 1.5mm; }
+  </style></head><body>
+    <h1>${escapeHTML(project.name)}</h1>
+    <div class="meta">${escapeHTML(pretty(project.product))} · ${new Date().toISOString().slice(0, 10)} · ${frames.length} ${frames.length === 1 ? 'screen' : 'screens'}</div>
+    ${brief ? `<div class="brief">${escapeHTML(brief)}</div>` : ''}
+    <div class="grid">${frames.map(f => `<figure><img src="${encodeURI(f.picture)}"><figcaption>${escapeHTML(f.variantOf ? 'Option: ' + (f.note || f.state) : pretty(f.screen))} <span>${escapeHTML(f.variantOf ? '' : f.state)}</span></figcaption></figure>`).join('')}</div>
+    ${linkLines.length ? `<h2>Flow</h2><ul>${linkLines.map(l => `<li>${escapeHTML(l)}</li>`).join('')}</ul>` : ''}
+  </body></html>`;
+  const sheet = path.join(dir, 'sheet.html');
+  fs.writeFileSync(sheet, html);
+  const printer = new BrowserWindow({ show: false, webPreferences: { javascript: false } });
+  try {
+    await printer.loadFile(sheet);
+    const pdf = await printer.webContents.printToPDF({ landscape: true, printBackground: true, preferCSSPageSize: true });
+    fs.writeFileSync(path.join(dir, `${project.slug}.pdf`), pdf);
+  } catch (error) {
+    return { ok: false, problem: 'The pictures were exported, but the PDF could not be made: ' + error.message, dir };
+  } finally {
+    printer.destroy();
+    fs.rmSync(sheet, { force: true });
+  }
+  shell.openPath(dir);
+  return { ok: true, dir, count: frames.length };
+});
 
 // The conversation of a project, and each agent's session id, are kept in the project
 // (".vdt/"), so both survive closing the app.

@@ -10,7 +10,8 @@ const { spawn } = require('node:child_process');
 /**
  * Allow rules for the designer's own reference tools. An allow rule must name the server, and
  * server names differ per designer, so they come from what the CLI reported at the start of an
- * earlier turn (`servers`). Figma: read-only tools only (their names start with "get_").
+ * earlier turn (`servers`). Figma: read-only tools only (names starting with "get_", plus
+ * create_session).
  * Mobbin: everything, it is a read-only service.
  */
 function referenceRules(servers) {
@@ -18,7 +19,8 @@ function referenceRules(servers) {
   const rules = [];
   for (const name of names) {
     const segment = name.replace(/[^A-Za-z0-9_-]/g, '_');   // how the name appears in tool names
-    if (/figma/i.test(name)) rules.push(`mcp__${segment}__get_*`);
+    // create_session only records what a read is for; Figma's tools ask for it before any read.
+    if (/figma/i.test(name)) rules.push(`mcp__${segment}__get_*`, `mcp__${segment}__create_session`);
     if (/mobbin/i.test(name)) rules.push(`mcp__${segment}__*`);
   }
   return rules;
