@@ -61,6 +61,22 @@ setProp(copy, 'sheet/actions/upgrade', 'type', 'Primary');
 assert.strictEqual(findNode(copy, 'sheet/actions/upgrade').type, 'Primary');
 assert.strictEqual(editTarget(copy, 'sheet/nope', 'label').kind, 'none');
 
+const agent = require('../core/agent-claude');
+const args = agent.buildArgs({ prompt: 'hi', rules: 'R', product: 'kinsense', resume: 'abc' });
+assert.deepStrictEqual(args.slice(0, 2), ['-p', 'hi']);
+assert.ok(args[args.indexOf('--allowedTools') + 1].includes('Edit(design-system/products/kinsense/screens/**)'));
+assert.strictEqual(args[args.indexOf('--permission-mode') + 1], 'dontAsk');
+assert.deepStrictEqual(args.slice(-2), ['--resume', 'abc']);
+assert.ok(!agent.buildArgs({ prompt: 'hi', rules: 'R', product: 'kinsense' }).includes('--resume'));
+assert.ok(agent.buildPrompt({ text: 'Make it a pill', product: 'kinsense', screenFile: 'a.json', selection: { id: 'sheet/x', use: 'Button', hint: 'Upgrade' } }).includes('Selected node: sheet/x (Button, "Upgrade")'));
+assert.deepStrictEqual(agent.readLine('{"type":"system","subtype":"init","session_id":"s1"}'), { kind: 'session', id: 's1' });
+assert.deepStrictEqual(agent.readLine('{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Edit","input":{}}]},"parent_tool_use_id":null}'), { kind: 'activity', text: 'Editing the screen…' });
+assert.deepStrictEqual(agent.readLine('{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"node tools/vdt/vdt.mjs validate x"}}]}}'), { kind: 'activity', text: 'Checking the result…' });
+assert.deepStrictEqual(agent.readLine('{"type":"assistant","message":{"content":[{"type":"text","text":" Done. "}]}}'), { kind: 'text', text: 'Done.' });
+assert.deepStrictEqual(agent.readLine('{"type":"result","subtype":"success","is_error":false,"result":"The button is a pill now.","session_id":"s1","permission_denials":[]}'), { kind: 'result', ok: true, text: 'The button is a pill now.', denied: 0, session: 's1' });
+assert.strictEqual(agent.readLine('not json'), null);
+assert.strictEqual(agent.readLine('{"type":"stream_event"}'), null);
+
 const screens = listScreens(path.join(repo, 'design-system'));
 assert.ok(screens.some(s => s.product === 'kinsense' && s.screen === 'home/map-view' && s.state === 'caregiver.default'));
 
@@ -68,5 +84,5 @@ validate(repo, screenFile).then(result => {
   assert.strictEqual(result.ran, true);
   assert.strictEqual(result.errors, 0);
   assert.ok(result.warnings > 0);
-  console.log(`ok: hit test, node lookup, components, edits, ${screens.length} screens listed, validator ran (${result.warnings} warnings)`);
+  console.log(`ok: hit test, node lookup, components, edits, agent command and stream, ${screens.length} screens listed, validator ran (${result.warnings} warnings)`);
 });

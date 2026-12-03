@@ -6,5 +6,8 @@ contextBridge.exposeInMainWorld('vdt', {
   editNode: edit => ipcRenderer.invoke('node:edit', edit),
   undo: () => ipcRenderer.invoke('edit:undo'),
   onFrameRendered: handler => ipcRenderer.on('frame:rendered', (_event, payload) => handler(payload)),
-  onComponentsChanged: handler => ipcRenderer.on('components:changed', () => handler()),
+  onCanvasChanged: handler => ipcRenderer.on('canvas:changed', () => handler()),
+  sendToAgent: message => ipcRenderer.invoke('agent:send', message),
+  stopAgent: () => ipcRenderer.invoke('agent:stop'),
+  onAgentEvent: handler => ipcRenderer.on('agent:event', (_event, payload) => handler(payload)),
 });

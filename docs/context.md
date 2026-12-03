@@ -327,6 +327,14 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
   - The tool keeps its own neutral dark look; the Headless design system is not used for the tool's chrome.
 - The app window was rebuilt to this the same day: top bar, chat column with the selection chip (sending is off until an agent is connected), canvas of all the product's screen files with zoom, selection pane with fields generated from the component's manifest entry (text, choice, on/off), edits written to the screen file with undo (button and Cmd+Z), the two toggles. A text field that shows sample data edits the screen's data, not the placeholder. Tested: `app/core` only. The window itself had not been run when this was written.
 
+### Chat connected to Claude Code (2026-12-03)
+- The chat box now runs one agent turn per message through the Claude Code CLI in non-interactive mode, with the designer's own login. Flags and stream format were taken from the current documentation (code.claude.com/docs/en/headless and /permissions, read 2026-12-03), not from memory. Written in `app/core/agent-claude.js`; not yet run against the real CLI when this was written.
+- Limits on the agent, enforced by the CLI: `--permission-mode dontAsk` with an allow list of exactly `Read`, `Edit(design-system/products/<product>/screens/**)` and `Bash(node tools/vdt/vdt.mjs validate *)`. Everything else that would need approval is denied. The session is not started in bare mode, because bare mode cannot use the subscription login; so the designer's own Claude Code settings and MCP servers load, but MCP tool calls are denied until they are added to the allow list.
+- Per turn the app sends: product, the screen file in focus, the selected node (id, component, a text hint) and the request. Standing rules are in `app/agent/rules.md` and go in as an appended system prompt. The next turn resumes the same session (`--resume`), one session per product per app run.
+- What changed is found by comparing the product's screen files before and after the turn, never by trusting the agent's account. The changed and new files show in the reply, and the turn is one undo step (a file the agent created is removed on undo).
+- Not done yet: Codex adapter (its command line has not been checked), keeping sessions across app restarts, flagging changes outside the selection, Figma and Mobbin tools for the agent, a queue for messages sent while a turn runs.
+- This replaces most of spike S3 for Claude: tests A (edit and validate), B (stay inside the folder) and C (continue a session) are now exercised by using the app. D (Figma through MCP from the CLI) is still open.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

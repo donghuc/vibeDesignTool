@@ -12,6 +12,8 @@ const state = {
   frames: [],            // { file, product, title, state, image, frames, screen, issues, ok, message, ms }
   components: {},        // product -> name -> manifest entry
   selected: null,        // { file, id }
+  focusFile: null,       // the frame last clicked; the agent works on it when nothing is selected
+  busy: false,
   zoom: 'fit',
   showDiff: false,
   debug: false,
@@ -152,6 +154,7 @@ function selectionHint(frame, node) {
 
 function select(selection) {
   state.selected = selection;
+  if (selection) state.focusFile = selection.file;
   drawCanvas();
   drawChip();
   drawSide();
@@ -352,6 +355,76 @@ async function undo() {
   const result = await window.vdt.undo();
   el('undo').disabled = result.undoCount === 0;
 }
+
+// ---------- chat
+
+function addMessage(node) {
+  const hello = el('hello');
+  if (hello) hello.remove();
+  el('messages').append(node);
+  el('messages').scrollTop = el('messages').scrollHeight;
+  return node;
+}
+
+async function send() {
+  const text = el('prompt').value.trim();
+  if (!text || state.busy) return;
+  const frame = (state.selected && frameOf(state.selected.file)) || frameOf(state.focusFile) || state.frames[0];
+  if (!frame) return;
+  const node = state.selected ? findNode(frame.screen, state.selected.id) : null;
+  const selection = node ? { id: state.selected.id, use: node.use, hint: selectionHint(frame, node) } : null;
+
+  const mine = make('div', 'bubble mine');
+  if (selection) mine.append(make('span', 'chip', words(node.use) + ' · ' + selection.hint));
+  mine.append(make('span', '', text));
+  addMessage(mine);
+  el('prompt').value = '';
+
+  const reply = addMessage(make('div', 'bubble theirs'));
+  const line = make('span', 'working', 'Thinking…');
+  reply.append(line);
+  state.busy = true;
+  state.activity = line;
+  el('send').hidden = true;
+  el('stop').hidden = false;
+
+  const result = await window.vdt.sendToAgent({ text, file: frame.file, selection });
+
+  state.busy = false;
+  state.activity = null;
+  el('send').hidden = false;
+  el('stop').hidden = true;
+  reply.replaceChildren();
+  if (result.text) reply.append(make('span', '', result.text));
+  if (!result.ok) reply.append(make('span', 'problem', result.problem || 'The agent could not finish.'));
+  // Blocked attempts are noise for a designer when the turn still succeeded; they are in the turn log.
+  if (result.denied && (state.debug || !result.ok)) reply.append(make('span', 'quiet', `${result.denied} blocked ${result.denied === 1 ? 'attempt' : 'attempts'} (see the turn log).`));
+  for (const change of result.changed || []) {
+    const row = make('div', 'change');
+    row.append(make('span', 'grow', change.screen.split('/').map(words).join(' / ') + ' · ' + change.state));
+    row.append(make('span', change.isNew ? 'badge new' : 'badge', change.isNew ? 'New' : 'Changed'));
+    reply.append(row);
+  }
+  if ((result.changed || []).length) {
+    const undoTurn = make('button', 'link', 'Undo');
+    undoTurn.addEventListener('click', async () => { await undo(); undoTurn.disabled = true; undoTurn.textContent = 'Undone'; });
+    // Only the latest change can be undone from the chat; earlier ones through the Undo button, in order.
+    for (const earlier of document.querySelectorAll('#messages .undo-turn')) earlier.remove();
+    undoTurn.classList.add('undo-turn');
+    reply.append(undoTurn);
+  }
+  if (result.undoCount !== undefined) el('undo').disabled = result.undoCount === 0;
+  el('messages').scrollTop = el('messages').scrollHeight;
+}
+
+el('send').addEventListener('click', send);
+el('stop').addEventListener('click', () => window.vdt.stopAgent());
+el('prompt').addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); }
+});
+window.vdt.onAgentEvent(event => {
+  if (state.activity && event.kind === 'activity') state.activity.textContent = event.text;
+});
 el('undo').addEventListener('click', undo);
 window.addEventListener('keydown', event => {
   const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement && document.activeElement.tagName);
@@ -387,13 +460,16 @@ window.vdt.onFrameRendered(result => {
 async function load() {
   const { screens, components } = await window.vdt.loadCanvas();
   state.components = components;
-  state.frames = screens.map(s => ({
+  const old = new Map(state.frames.map(f => [f.file, f]));
+  // Frames already on the canvas keep their picture until the new render arrives.
+  state.frames = screens.map(s => old.get(s.file) || ({
     file: s.file, product: s.product, title: s.screen.split('/').map(words).join(' / '), state: s.state,
     image: null, frames: {}, screen: null, issues: [], ok: false, message: null, ms: 0,
   }));
+  if (state.selected && !frameOf(state.selected.file)) state.selected = null;
   el('product').textContent = [...new Set(screens.map(s => words(s.product)))].join(', ');
   drawCanvas();
   drawSide();
 }
-window.vdt.onComponentsChanged(load);
+window.vdt.onCanvasChanged(load);
 load();

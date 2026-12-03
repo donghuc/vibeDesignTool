@@ -11,27 +11,27 @@
     <span id="project">Untitled project</span>
     <span id="product" class="pill"></span>
     <span class="grow"></span>
-    <div class="segmented" role="group" aria-label="Agent">
-      <button class="on" disabled>Claude</button>
-      <button disabled>Codex</button>
-    </div>
     <button id="undo" class="ghost" disabled>Undo</button>
   </header>
 
   <div id="work">
     <section id="chat" aria-label="Chat">
       <div id="messages">
-        <p class="quiet">No agent is connected yet. Click anything on a screen to select it, and change it on the right.</p>
+        <p class="quiet" id="hello">Click anything on a screen to select it, then say what should change.</p>
       </div>
       <div id="composer">
         <span id="chip" hidden><span id="chip-text"></span><button id="chip-clear" aria-label="Remove selection">×</button></span>
-        <textarea id="prompt" rows="2" placeholder="Describe a change, or leave a comment…" disabled></textarea>
+        <textarea id="prompt" rows="2" placeholder="Describe a change, or ask a question…"></textarea>
         <div class="row">
+          <select id="agent" aria-label="Agent">
+            <option value="claude">Claude</option>
+            <option value="codex" disabled>Codex (not connected)</option>
+          </select>
           <button class="chipbtn" disabled>Image</button>
           <button class="chipbtn" disabled>Figma link</button>
-          <button class="chipbtn" disabled>Reference</button>
           <span class="grow"></span>
-          <button id="send" aria-label="Send" disabled>↑</button>
+          <button id="stop" class="chipbtn" hidden>Stop</button>
+          <button id="send" aria-label="Send">↑</button>
         </div>
       </div>
     </section>

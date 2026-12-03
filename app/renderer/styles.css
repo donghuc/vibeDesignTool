@@ -88,3 +88,16 @@ table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; vertical-align: top; padding: 4px 0; border-top: 1px solid var(--line); user-select: text; font-size: 12px; }
 th { width: 36%; font-weight: 400; color: var(--quiet); padding-right: 8px; }
 td { word-break: break-word; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+/* chat */
+.bubble { display: flex; flex-direction: column; gap: 6px; user-select: text; }
+.bubble.mine { align-self: flex-end; max-width: 250px; padding: 10px 12px; border-radius: 14px 14px 4px 14px; background: #2b3340; }
+.bubble .chip { align-self: flex-start; padding: 2px 8px; border-radius: 6px; background: var(--chip); color: var(--chip-text); font-size: 12px; font-weight: 500; }
+.bubble .working { color: var(--quiet); }
+.bubble .problem { color: var(--bad); }
+.change { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.badge { padding: 1px 8px; border-radius: 999px; background: #2a2c31; color: var(--soft); font-size: 11px; font-weight: 500; }
+.badge.new { background: #1f3a26; color: #86d49a; }
+.undo-turn { align-self: flex-start; color: var(--chip-text); }
+#stop[hidden], #send[hidden] { display: none; }
+#agent { background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; color: var(--soft); font-size: 12px; }

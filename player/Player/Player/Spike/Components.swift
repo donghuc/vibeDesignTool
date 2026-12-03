@@ -306,6 +306,7 @@ struct DSSheet<Content: View>: View {
     var nodeOverrides: [String: JSONValue] = [:]
     @ViewBuilder let content: () -> Content
     @Environment(\.componentOverrides) private var overrides
+    @Environment(\.sheetMinHeight) private var minHeight
 
     var body: some View {
         // Library: radius 24 (component.sheet-bottom), no gradient.
@@ -323,6 +324,7 @@ struct DSSheet<Content: View>: View {
             .padding(.vertical, Spacing.s20)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .frame(minHeight: minHeight, alignment: .top)
         .background(
             ZStack {
                 SemColor.surfaceBaseAlt

@@ -4,7 +4,9 @@ The designer window (2026-12-03): a canvas with one frame per screen file, rende
 Player in the Simulator. Click a component to select it: it becomes a chip in the chat box
 and its editable parts appear on the right, in design terms. Edits are written to the screen
 file and can be undone. Differences from Figma and the library, and the raw view of the
-file, are off by default (toggles in the bottom bar). Chat is not connected to an agent yet.
+file, are off by default (toggles in the bottom bar). The chat box runs Claude Code
+(`claude` must work in the terminal you start the app from); see `agent/rules.md` for
+what the agent is told and `core/agent-claude.js` for what it is allowed to do.
 
 ```
 bash player/run.sh        # once, and after any change to the Player's Swift code

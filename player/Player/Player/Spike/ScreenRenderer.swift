@@ -94,16 +94,20 @@ struct ScreenBody: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         case .placedSheets:
-            Color.clear
-                .overlay(alignment: .top) {
-                    ZStack(alignment: .top) {
-                        ForEach(nodes) { node in
-                            NodeView(node: node, context: context, frameID: node.id)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .offset(y: node.y ?? 0)
+            GeometryReader { proxy in
+                Color.clear
+                    .overlay(alignment: .top) {
+                        ZStack(alignment: .top) {
+                            ForEach(nodes) { node in
+                                // A placed sheet always reaches the bottom of the screen, however short its content.
+                                NodeView(node: node, context: context, frameID: node.id)
+                                    .environment(\.sheetMinHeight, max(0, proxy.size.height - (node.y ?? 0)))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .offset(y: node.y ?? 0)
+                            }
                         }
                     }
-                }
+            }
         case .flow, .sheets:
             VStack(alignment: .leading, spacing: 0) {
                 NodeList(nodes: nodes, context: context, path: "")

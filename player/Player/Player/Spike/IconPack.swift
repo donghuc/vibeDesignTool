@@ -218,6 +218,10 @@ struct ComponentOverrides {
     }
 }
 
+private struct SheetMinHeightKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
+}
+
 private struct ComponentOverridesKey: EnvironmentKey {
     static let defaultValue = ComponentOverrides.none
 }
@@ -235,6 +239,12 @@ extension EnvironmentValues {
     var productFolder: URL? {
         get { self[ProductFolderKey.self] }
         set { self[ProductFolderKey.self] = newValue }
+    }
+
+    /// Set for a sheet placed with "y": the height from its top to the bottom of the screen.
+    var sheetMinHeight: CGFloat {
+        get { self[SheetMinHeightKey.self] }
+        set { self[SheetMinHeightKey.self] = newValue }
     }
 
     var componentOverrides: ComponentOverrides {
