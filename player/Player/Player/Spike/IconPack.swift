@@ -257,19 +257,22 @@ struct IconLayerView: View {
     }
 }
 
-/// Draws an icon from the product's packs, fitted and centred in a square of `size` points.
+/// Draws an icon from the product's packs, fitted and centred in a square of `size` points
+/// (or in a box `boxWidth` wide and `size` high).
 /// An icon that is in no pack shows as a red dashed box.
 struct IconView: View {
     let name: String
     let size: CGFloat
+    var boxWidth: CGFloat? = nil
     @Environment(\.iconPack) private var pack
 
     var body: some View {
+        let width = boxWidth ?? size
         if let icon = pack.icons[name] {
-            let scale = min(size / icon.width, size / icon.height)
+            let scale = min(width / icon.width, size / icon.height)
             let transform = CGAffineTransform(
                 a: scale, b: 0, c: 0, d: scale,
-                tx: (size - icon.width * scale) / 2,
+                tx: (width - icon.width * scale) / 2,
                 ty: (size - icon.height * scale) / 2
             )
             ZStack(alignment: .topLeading) {
@@ -277,11 +280,11 @@ struct IconView: View {
                     IconLayerView(layer: icon.layers[index], scale: scale, transform: transform)
                 }
             }
-            .frame(width: size, height: size)
+            .frame(width: width, height: size)
         } else {
             RoundedRectangle(cornerRadius: 2)
                 .stroke(Color.red, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
-                .frame(width: size, height: size)
+                .frame(width: width, height: size)
         }
     }
 }

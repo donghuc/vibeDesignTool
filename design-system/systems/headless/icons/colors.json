@@ -1,7 +1,23 @@
 {
-  "note": "Colour rules for the Headless system icons. First matching rule wins. ic- icons take the colour of the component they sit in; icc- icons keep their own colours.",
+  "note": "Colour rules for the Headless system icons. First matching rule wins. ic- icons take the colour of the component they sit in; icc- icons keep their own colours. asset- files are shapes that belong to a component (for example the pointer of ds-avatar-location) and take the colour the component gives them.",
   "rules": [
-    { "match": "ic-*", "colors": { "*": "container" } },
-    { "match": "icc-*", "colors": { "*": "keep" } }
+    {
+      "match": "ic-*",
+      "colors": {
+        "*": "container"
+      }
+    },
+    {
+      "match": "icc-*",
+      "colors": {
+        "*": "keep"
+      }
+    },
+    {
+      "match": "asset-*",
+      "colors": {
+        "*": "container"
+      }
+    }
   ]
 }

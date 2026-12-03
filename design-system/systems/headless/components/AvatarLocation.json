@@ -1,0 +1,39 @@
+{
+  "name": "AvatarLocation",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "note": "Only Count=1 has been read from Figma (the map screen).",
+  "figma": {
+    "name": "ds-avatar-location",
+    "props": {
+      "count": {
+        "property": "Count"
+      }
+    }
+  },
+  "tokens": "component.avatar-location",
+  "description": "An avatar in a white ring with a pointer below it, marking a person's place on a map.",
+  "props": {
+    "count": {
+      "type": "enum",
+      "values": [
+        "1"
+      ],
+      "default": "1"
+    },
+    "initials": {
+      "type": "text"
+    },
+    "image": {
+      "type": "image"
+    }
+  },
+  "events": [
+    "tap"
+  ],
+  "children": false
+}

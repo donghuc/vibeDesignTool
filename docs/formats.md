@@ -103,6 +103,24 @@ Prop types: text, number, boolean, enum, icon, image, token.
 - In-screen actions: `present`, `dismiss`, `set`, `toggle`, `emit`.
 - Each state of a screen is a complete file.
 
+### Placement and instance overrides (added 2026-12-03)
+
+Three keys sit beside `id` and `use` on a node and are not props:
+
+- `x`, `y`: where a child of a `Free` node sits, in points from the `Free` node's top-left corner. `Free` is the layout primitive for screens that have no auto layout in Figma. At the top level of a screen a `Free` node fills the whole screen from the very top (under the status bar) and is drawn behind everything else.
+- `y` on a top-level `Sheet`: where the sheet's top sits, in points from the top of the screen. Without it the sheet sits at the bottom at its own height.
+- `overrides`: values the design changes on this one instance, as Figma's instance overrides do. A component's manifest entry lists what can be overridden under `overridable`. The validator accepts them and lists each one as a warning in system mode, because an override is drift from the component.
+
+```json
+{ "id": "map", "use": "Free", "children": [
+    { "id": "image", "use": "Image", "x": -618, "y": -15, "src": "{map}", "width": 1025, "height": 865 },
+    { "id": "pin1", "use": "MapPin", "x": 71, "y": 168, "image": "{members.0.photo}" },
+    { "id": "profile", "use": "Button", "x": 12, "y": 44, "type": "White-Primary", "size": "L", "iconOnly": true, "leadIcon": "icon/24/profile" } ] }
+
+{ "id": "places", "use": "Button", "type": "White-Primary", "size": "L", "iconOnly": true,
+  "leadIcon": "icon/24/saved-place", "overrides": { "radius": "radius.12" } }
+```
+
 ## 4. Flow file
 
 ```json

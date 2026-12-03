@@ -22,10 +22,14 @@ struct ScreenView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
+            ScreenBody(file: file, layer: .free)
+                .ignoresSafeArea()
             ScrollView {
-                ScreenBody(file: file, sheets: false)
+                ScreenBody(file: file, layer: .flow)
             }
-            ScreenBody(file: file, sheets: true)
+            ScreenBody(file: file, layer: .sheets)
+            ScreenBody(file: file, layer: .placedSheets)
+                .ignoresSafeArea()
         }
         .background(SemColor.surfaceBase)
         .ignoresSafeArea(edges: .bottom)
@@ -40,29 +44,137 @@ struct SnapshotScreen: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            ScreenBody(file: file, sheets: false)
+            ScreenBody(file: file, layer: .free)
+            ScreenBody(file: file, layer: .flow)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            ScreenBody(file: file, sheets: true)
+            ScreenBody(file: file, layer: .sheets)
+            ScreenBody(file: file, layer: .placedSheets)
         }
+        .clipped()
         .background(SemColor.surfaceBase)
         .environment(\.iconPack, file.icons)
         .environment(\.productFolder, file.productFolder)
     }
 }
 
+/// The top-level nodes of a screen fall into layers, drawn in this order.
+enum ScreenLayer {
+    /// "Free" nodes: fill the whole screen from the very top, behind everything.
+    case free
+    /// Everything else that is not a sheet: stacked from the top, scrolling.
+    case flow
+    /// Sheets with no "y": sit at the bottom of the screen.
+    case sheets
+    /// Sheets with a "y": their top sits that many points from the top of the screen.
+    case placedSheets
+
+    func holds(_ node: ScreenNode) -> Bool {
+        switch self {
+        case .free: return node.use == "Free"
+        case .flow: return node.use != "Free" && node.use != "Sheet"
+        case .sheets: return node.use == "Sheet" && node.y == nil
+        case .placedSheets: return node.use == "Sheet" && node.y != nil
+        }
+    }
+}
+
 struct ScreenBody: View {
     let file: ScreenFile
-    let sheets: Bool
+    let layer: ScreenLayer
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            NodeList(
-                nodes: file.body.filter { ($0.use == "Sheet") == sheets },
-                context: RenderContext(data: file.data, item: nil),
-                path: ""
-            )
+        let nodes = file.body.filter { layer.holds($0) }
+        let context = RenderContext(data: file.data, item: nil)
+        switch layer {
+        case .free:
+            ZStack(alignment: .topLeading) {
+                NodeList(nodes: nodes, context: context, path: "")
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        case .placedSheets:
+            Color.clear
+                .overlay(alignment: .top) {
+                    ZStack(alignment: .top) {
+                        ForEach(nodes) { node in
+                            NodeView(node: node, context: context, frameID: node.id)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .offset(y: node.y ?? 0)
+                        }
+                    }
+                }
+        case .flow, .sheets:
+            VStack(alignment: .leading, spacing: 0) {
+                NodeList(nodes: nodes, context: context, path: "")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Children placed by x and y from this node's top-left corner; later children on top.
+struct FreePrimitive: View {
+    let node: ScreenNode
+    let context: RenderContext
+    let path: String
+
+    var body: some View {
+        let width = resolveLength(node.props["width"])
+        let height = resolveLength(node.props["height"])
+        // The children sit in an overlay so that their sizes never change this node's size:
+        // a map picture wider than the screen must not make the layer wider than the screen.
+        Color.clear
+            .frame(
+                maxWidth: width > 0 ? width : .infinity,
+                maxHeight: height > 0 ? height : .infinity
+            )
+            .overlay(alignment: .topLeading) {
+                ZStack(alignment: .topLeading) {
+                    ForEach(node.children) { child in
+                        NodeView(node: child, context: context, frameID: path + "/" + child.id)
+                            .fixedSize()
+                            .offset(x: child.x ?? 0, y: child.y ?? 0)
+                    }
+                }
+                .fixedSize()
+            }
+            .clipped()
+    }
+}
+
+/// A picture from the product's "images" folder. A missing file shows as a labelled grey box.
+struct ImagePrimitive: View {
+    let node: ScreenNode
+    let context: RenderContext
+    @Environment(\.productFolder) private var productFolder
+
+    var body: some View {
+        let width = resolveLength(node.props["width"])
+        let height = resolveLength(node.props["height"])
+        let name = context.string(node.props, "src")
+        Group {
+            #if canImport(UIKit)
+            if let loaded = loadProductImage(name, in: productFolder) {
+                Image(uiImage: loaded)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                missing(name)
+            }
+            #else
+            missing(name)
+            #endif
+        }
+        .frame(width: width > 0 ? width : nil, height: height > 0 ? height : nil)
+        .clipShape(RoundedRectangle(cornerRadius: resolveLength(node.props["radius"])))
+    }
+
+    private func missing(_ name: String?) -> some View {
+        SemColor.surfaceTertiary
+            .overlay(
+                Text("Missing image: \(name ?? "no name")")
+                    .font(.system(size: 11))
+                    .foregroundStyle(SemColor.textTertiary)
+            )
     }
 }
 
@@ -121,6 +233,21 @@ struct NodeView: View {
         switch node.use {
         case "Stack":
             StackPrimitive(node: node, context: context, path: frameID)
+        case "Free":
+            FreePrimitive(node: node, context: context, path: frameID)
+        case "Image":
+            ImagePrimitive(node: node, context: context)
+        case "MapPin":
+            KSMapPin(
+                initials: context.string(node.props, "initials") ?? "",
+                image: context.string(node.props, "image"),
+                status: context.string(node.props, "status")
+            )
+        case "AvatarLocation":
+            DSAvatarLocation(
+                initials: context.string(node.props, "initials") ?? "",
+                image: context.string(node.props, "image")
+            )
         case "Spacer":
             Spacer(minLength: 0)
         case "RawText":
@@ -141,7 +268,8 @@ struct NodeView: View {
                 label: context.string(node.props, "label"),
                 iconOnly: context.bool(node.props, "iconOnly"),
                 leadIcon: context.string(node.props, "leadIcon"),
-                trailIcon: context.string(node.props, "trailIcon")
+                trailIcon: context.string(node.props, "trailIcon"),
+                radiusOverride: node.overrides["radius"].map { resolveLength($0) }
             )
         case "Badge":
             DSBadge(label: context.string(node.props, "label") ?? "")

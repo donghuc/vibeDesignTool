@@ -1,0 +1,29 @@
+{
+  "name": "MapPin",
+  "product": "kinsense",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "kinsense",
+  "note": "A KinSense local component. In Figma it is not a component yet: each pin is a group of loose vectors (\"Group 18\", \"Group 53\" on the map screen) around a ds-avatar, and the status picture is a detached ds-badge frame holding 24 animation frames, of which the first is shown. Colours are literals.",
+  "figma": {
+    "name": "location-pin--navigation-map"
+  },
+  "description": "A drop-shaped pin holding a person's avatar, with a soft shadow on the ground and an optional status picture at the top right.",
+  "props": {
+    "initials": {
+      "type": "text"
+    },
+    "image": {
+      "type": "image"
+    },
+    "status": {
+      "type": "icon"
+    }
+  },
+  "events": [
+    "tap"
+  ],
+  "children": false
+}

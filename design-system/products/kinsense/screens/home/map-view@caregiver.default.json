@@ -7,7 +7,7 @@
   "mode": "system",
   "source": {
     "figma": "27673:113341",
-    "note": "Sheet only: actions, heading, member cards and the invite-code card. Not yet in this file: the map, pins and floating buttons."
+    "note": "The whole screen. The status bar and the home indicator are drawn by iOS, not by the screen file."
   },
   "data": {
     "family": "The Samarins",
@@ -18,7 +18,8 @@
         "badge": "Safe",
         "weather": "35° Partly cloudy",
         "initials": "N",
-        "photo": "sample/member-1"
+        "photo": "sample/member-1",
+        "pinStatus": "map/phone-scroll-01"
       },
       {
         "name": "Yulia Samarin",
@@ -27,9 +28,124 @@
         "photo": "sample/member-2"
       }
     ],
-    "inviteCode": "L H T 1 2 8"
+    "inviteCode": "L H T 1 2 8",
+    "me": {
+      "initials": "N",
+      "photo": "sample/member-3"
+    },
+    "map": "sample/map"
   },
   "body": [
+    {
+      "id": "map",
+      "use": "Free",
+      "children": [
+        {
+          "id": "image",
+          "use": "Image",
+          "x": -618,
+          "y": -15,
+          "src": "{map}",
+          "width": 1025,
+          "height": 865
+        },
+        {
+          "id": "pin1",
+          "use": "MapPin",
+          "x": 71,
+          "y": 168,
+          "initials": "{members.0.initials}",
+          "image": "{members.0.photo}",
+          "status": "{members.0.pinStatus}",
+          "on": {
+            "tap": {
+              "emit": "openMember"
+            }
+          }
+        },
+        {
+          "id": "pin2",
+          "use": "MapPin",
+          "x": 169,
+          "y": 240,
+          "initials": "{members.1.initials}",
+          "image": "{members.1.photo}",
+          "on": {
+            "tap": {
+              "emit": "openMember"
+            }
+          }
+        },
+        {
+          "id": "me",
+          "use": "AvatarLocation",
+          "x": 151,
+          "y": 452,
+          "initials": "{me.initials}",
+          "image": "{me.photo}"
+        },
+        {
+          "id": "profile",
+          "use": "Button",
+          "x": 12,
+          "y": 44,
+          "type": "White-Primary",
+          "size": "L",
+          "iconOnly": true,
+          "leadIcon": "icon/24/profile",
+          "on": {
+            "tap": {
+              "emit": "openProfile"
+            }
+          }
+        },
+        {
+          "id": "familySwitch",
+          "use": "Button",
+          "x": 115,
+          "y": 44,
+          "type": "White-Primary",
+          "size": "L",
+          "label": "{family}",
+          "trailIcon": "ic-line-chevron-down",
+          "on": {
+            "tap": {
+              "emit": "switchFamily"
+            }
+          }
+        },
+        {
+          "id": "messages",
+          "use": "Button",
+          "x": 333,
+          "y": 44,
+          "type": "White-Primary",
+          "size": "L",
+          "iconOnly": true,
+          "leadIcon": "icon/24/messages/filled",
+          "on": {
+            "tap": {
+              "emit": "openMessages"
+            }
+          }
+        },
+        {
+          "id": "recenter",
+          "use": "Button",
+          "x": 333,
+          "y": 344,
+          "type": "White-Primary",
+          "size": "L",
+          "iconOnly": true,
+          "leadIcon": "icon/24/recenter",
+          "on": {
+            "tap": {
+              "emit": "recenter"
+            }
+          }
+        }
+      ]
+    },
     {
       "id": "sheet",
       "use": "Sheet",
@@ -56,6 +172,9 @@
                 "tap": {
                   "emit": "openPlaces"
                 }
+              },
+              "overrides": {
+                "radius": "radius.12"
               }
             },
             {
@@ -69,6 +188,9 @@
                 "tap": {
                   "emit": "openFamily"
                 }
+              },
+              "overrides": {
+                "radius": "radius.12"
               }
             },
             {
@@ -86,6 +208,9 @@
                 "tap": {
                   "emit": "openUpgrade"
                 }
+              },
+              "overrides": {
+                "radius": "radius.16"
               }
             }
           ],
@@ -292,7 +417,8 @@
             }
           ]
         }
-      ]
+      ],
+      "y": 404
     }
   ]
 }

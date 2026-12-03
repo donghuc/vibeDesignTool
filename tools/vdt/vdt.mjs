@@ -64,7 +64,7 @@ function loadTokens() {
 }
 
 const PLACEHOLDER = /\{([^}]+)\}/g;
-const RESERVED = new Set(['id', 'use', 'each', 'children', 'slots', 'on']);
+const RESERVED = new Set(['id', 'use', 'each', 'children', 'slots', 'on', 'overrides', 'x', 'y']);
 const ACTIONS = new Set(['present', 'dismiss', 'set', 'toggle', 'emit']);
 
 function lookup(data, path) {
@@ -177,7 +177,7 @@ function validateScreen(file, dsDir, tokens) {
     }
   }
 
-  function checkNodes(nodes, parentPath, item, allowed, slotName) {
+  function checkNodes(nodes, parentPath, item, allowed, slotName, parentUse) {
     if (!Array.isArray(nodes)) { error(parentPath, 'must be a list of nodes'); return; }
     nodes.forEach((node, index) => {
       const here = `${parentPath}[${index}]`;
@@ -218,6 +218,24 @@ function validateScreen(file, dsDir, tokens) {
         if (def.required && node[name] === undefined) error(path, `"${node.use}" needs "${name}"`);
       }
 
+      // Placement: x and y belong to a child of "Free"; a top-level Sheet may carry y (where its top sits).
+      for (const key of ['x', 'y']) {
+        if (node[key] === undefined) continue;
+        const ok = parentUse === 'Free' || (parentUse === undefined && parentPath === '' && node.use === 'Sheet' && key === 'y');
+        if (!ok) error(`${path}.${key}`, `"${key}" is only for a child of "Free"`);
+        else if (typeof node[key] !== 'number') error(`${path}.${key}`, 'must be a number of points');
+      }
+      // Instance overrides: values the design changes on this one instance. Allowed, and flagged as drift.
+      if (node.overrides !== undefined) {
+        if (!node.overrides || typeof node.overrides !== 'object' || Array.isArray(node.overrides)) error(`${path}.overrides`, 'must be an object');
+        else for (const [name, value] of Object.entries(node.overrides)) {
+          const def = (entry.overridable || {})[name];
+          if (!def) { error(`${path}.overrides.${name}`, `"${node.use}" cannot override "${name}"`); continue; }
+          checkProp(`${path}.overrides.${name}`, name, value, def, itemFor);
+          if (!freestyle) warn(`${path}.overrides.${name}`, `instance override: differs from the "${node.use}" component`);
+        }
+      }
+
       if (node.on !== undefined) {
         for (const [event, action] of Object.entries(node.on)) {
           if (!(entry.events || []).includes(event)) error(`${path}.on.${event}`, `"${node.use}" has no event "${event}"`);
@@ -228,7 +246,7 @@ function validateScreen(file, dsDir, tokens) {
 
       if (node.children !== undefined) {
         if (!entry.children) error(path, `"${node.use}" does not take children`);
-        else checkNodes(node.children, path, itemFor);
+        else checkNodes(node.children, path, itemFor, undefined, undefined, node.use);
       }
       if (node.slots !== undefined) {
         for (const [slot, content] of Object.entries(node.slots)) {

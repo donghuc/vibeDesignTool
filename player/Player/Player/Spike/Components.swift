@@ -11,8 +11,6 @@ import UIKit
 
 /// Values where KinSense's instances differ from the library components.
 enum KinSenseOverride {
-    static let buttonRadiusIconOnly: CGFloat = 12       // library: full pill
-    static let buttonRadiusText: CGFloat = 16           // library: full pill
     static let sheetRadius: CGFloat = 32
     static let sheetGradientTop = Color(.sRGB, red: 0xF7 / 255, green: 0xFE / 255, blue: 0xE7 / 255, opacity: 1)
     static let listItemTitle = BrandColor.brand950      // library: sem.text.primary
@@ -51,6 +49,8 @@ struct DSButton: View {
     let iconOnly: Bool
     let leadIcon: String?
     let trailIcon: String?
+    /// An instance override from the screen file. The library button is a full pill.
+    var radiusOverride: CGFloat? = nil
 
     private var height: CGFloat {
         switch size {
@@ -72,8 +72,7 @@ struct DSButton: View {
     }
     private var content: Color { SemColor.textPrimary }
     private var radius: CGFloat {
-        if size == "XS" { return height / 2 }
-        return iconOnly ? KinSenseOverride.buttonRadiusIconOnly : KinSenseOverride.buttonRadiusText
+        radiusOverride ?? height / 2
     }
 
     var body: some View {
@@ -173,6 +172,68 @@ func loadProductImage(_ name: String?, in productFolder: URL?) -> UIImage? {
     return nil
 }
 #endif
+
+/// Two soft shadows with no offset, twice the size of CenterShadow200 (Figma: 16 and 8, at 5%).
+struct CenterShadow300: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .shadow(color: SemColor.effectShadow, radius: 8)
+            .shadow(color: SemColor.effectShadow, radius: 4)
+    }
+}
+
+/// ds-avatar-location, Count=1: an avatar in a white ring with a pointer below.
+/// Measurements from the Figma instance on the map screen, read 2026-12-03.
+struct DSAvatarLocation: View {
+    let initials: String
+    let image: String?
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            IconView(name: "asset-avatar-location-pointer", size: 10, boxWidth: 10.93)
+                .foregroundStyle(SemColor.surfaceCont)
+                .offset(x: 22.53, y: 52)
+            Circle()
+                .fill(SemColor.surfaceCont)
+                .frame(width: 56, height: 56)
+            DSAvatar(size: 48, initials: initials, image: image)
+                .offset(x: 4, y: 4)
+        }
+        .frame(width: 56, height: 56, alignment: .topLeading)
+        .compositingGroup()
+        .modifier(CenterShadow300())
+    }
+}
+
+/// KinSense local component: a drop-shaped map pin holding an avatar. In Figma each pin is a
+/// group of loose vectors; positions below are from "Group 18" on the map screen (2026-12-03).
+struct KSMapPin: View {
+    let initials: String
+    let image: String?
+    /// Icon name of the status picture at the top right, or nil for none.
+    let status: String?
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Ellipse()
+                .fill(SemColor.surfaceAlphaBolder)
+                .frame(width: 46, height: 16)
+                .offset(x: 5, y: 59)
+            ZStack(alignment: .topLeading) {
+                IconView(name: "map/pin-56", size: 66, boxWidth: 56)
+                DSAvatar(size: 48, initials: initials, image: image)
+                    .offset(x: 4, y: 4)
+            }
+            .compositingGroup()
+            .modifier(CenterShadow300())
+            if let status {
+                IconView(name: status, size: 32)
+                    .offset(x: 52, y: 0)
+            }
+        }
+        .frame(width: 56, height: 75, alignment: .topLeading)
+    }
+}
 
 /// ds-input-inline, Size L, as used for the invite code: the value with a line under it and
 /// an icon after it, centred. Measurements from the Figma frame, read 2026-12-02.

@@ -1,6 +1,6 @@
 # Icon pack report: design-system/systems/headless/icons
 
-- Icons built: 3144
+- Icons built: 3145
 - Files that could not be built: 0
 - Icons needing attention: 2
 

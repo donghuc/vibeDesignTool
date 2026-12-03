@@ -74,6 +74,11 @@ struct ScreenNode: Identifiable {
     let props: [String: JSONValue]
     let children: [ScreenNode]
     let slots: [String: [ScreenNode]]
+    /// Values the design changes on this one instance, for example a button's radius.
+    let overrides: [String: JSONValue]
+    /// Placement inside a "Free" node, in points from its top-left corner. Nil when not given.
+    let x: CGFloat?
+    let y: CGFloat?
 
     init?(json: JSONValue, fallbackID: String) {
         guard let object = json.objectValue, let use = object["use"]?.stringValue else { return nil }
@@ -81,7 +86,10 @@ struct ScreenNode: Identifiable {
         self.use = use
         self.each = object["each"]?.stringValue
         var props = object
-        for key in ["id", "use", "each", "children", "slots", "on"] { props[key] = nil }
+        for key in ["id", "use", "each", "children", "slots", "on", "overrides", "x", "y"] { props[key] = nil }
+        self.overrides = object["overrides"]?.objectValue ?? [:]
+        self.x = object["x"]?.doubleValue.map { CGFloat($0) }
+        self.y = object["y"]?.doubleValue.map { CGFloat($0) }
         self.props = props
         let rawChildren = object["children"]?.arrayValue ?? []
         self.children = rawChildren.enumerated().compactMap { index, child in

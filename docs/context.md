@@ -286,6 +286,22 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - The weather icon is not greyer in Figma: no opacity anywhere above it; the 1x image only made it look so.
 - Figma's asset download gives a link to a 3x image of a node, which would settle the "sharper than 1x" question for comparisons. Not fetched yet.
 
+### The rest of the map screen (2026-12-03)
+- The screen file now holds the whole screen: a `Free` layer (map picture, two pins, the location avatar, four floating buttons) and the sheet placed at y 404. Not built yet when this was written.
+- Format additions, described in `docs/formats.md`: `Free` with `x`/`y` on its children (the Figma screen has no auto layout, so positions are kept as they are); `y` on a top-level `Sheet`; `overrides` on a node for instance overrides.
+- Correction: button radius 12 and 16 are not KinSense-wide. The floating buttons on the same screen are full pills, as in the library; only the three buttons in the sheet are overridden. They are now `overrides: { radius }` on those three nodes, and the constants are gone from `KinSenseOverride`.
+- `MapPin` is the first KinSense local component (`products/kinsense/components/MapPin.json`). In Figma a pin is a group of loose vectors around a `ds-avatar`, with literal white fills; the status picture is a detached `ds-badge` frame with 24 animation frames, of which only the first is visible. The Player draws the first frame as a still (`map/phone-scroll-01`).
+- `AvatarLocation` (`ds-avatar-location`, Count=1) is a library component, draft manifest entry.
+- Six of KinSense's `icon/24` icons have now been read; all six use the same three tokens.
+- Drift on the screen: two map pictures stacked exactly on top of each other (only the top one, `image 12`, shows); three home indicators stacked; the screen has no auto layout.
+- The status bar and home indicator are drawn by iOS in the Player, so they are not in the screen file.
+- Not in the repo yet: the map picture (`sample/map`) and the third member photo (`sample/member-3`). Until then the map shows a grey "Missing image" box and the location avatar shows initials.
+- Whole screen built and compared at 3x (2026-12-03), image `spikes/compare/2026-12-03-screen-3x.png`. Every top-level frame is at Figma's position and size exactly (buttons, pins, map picture, sheet at y 404). Pixels that differ: 3.60% of the screen; by band: status bar 32.6% (iOS draws its own, with the Dynamic Island and "09:41"), floating buttons 5.7% (glyph edges on "The Samarins" and the status bar overlapping), map 0.48%, sheet 2.45%, home indicator 11.5%.
+- Known remaining differences on the map: the first pin's photo is framed wider than in Figma (the pin instance has its own crop of the same photo; the sample file carries the card's crop), and the location avatar is hidden behind the sheet in both.
+- `Free` does not yet support `each` on its children.
+- Downloads from Figma: Hien gave standing approval on 2026-12-03 for asset downloads from his Figma files into this project. Each one is still named when it is fetched. Fetched that day: `images/sample/map.png` (2834 x 1768, 2.3 MB), `images/sample/member-3.jpeg`, and `spikes/compare/screen-figma-3x.png` (the whole screen at 3x, 1179 x 2556).
+- First build of the screen compiled but laid out wrong: the map picture (1025 wide) made the whole layer 1025 wide and pushed everything 316 pt left. Cause: a flexible frame is never smaller than its content. `Free` now keeps its children in an overlay, which cannot change its size.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

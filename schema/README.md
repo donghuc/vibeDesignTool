@@ -54,3 +54,8 @@ Errors: missing header fields; unknown product, component, prop, slot or event; 
 Warnings, system mode only: a literal where a token is expected; a drawing primitive (`RawText`, `Image`, `Icon`, `Shape`), marked as not in the design system. Layout primitives (`Stack`, `Spacer`, `Scroll`) are never flagged.
 
 Not checked yet: icon and image names, since the icon pack does not exist yet.
+
+## Placement and overrides
+
+`x`, `y` and `overrides` are node keys, not props. `x`/`y` are allowed on a child of `Free` (and `y` on a top-level `Sheet`) and must be numbers. `overrides` must be an object whose keys are listed under `overridable` in the component's manifest entry; each one used is a warning in system mode.
+

@@ -108,5 +108,10 @@
   "children": false,
   "events": [
     "tap"
-  ]
+  ],
+  "overridable": {
+    "radius": {
+      "type": "length"
+    }
+  }
 }
