@@ -27,6 +27,15 @@ Options (alternatives to compare)
 - Make three options unless asked for another number. Make them clearly different from each other in idea, not three small tweaks.
 - Do not link options in the flow file.
 
+References
+- A picture or document the designer attached is a file under references/ in the project. Open it before you act on it: look at a picture, read a document.
+- A Figma link in the message: read it with the Figma tools you have (the ones whose names start with "get_"). Always try them first. Take structure, wording and intent from it; build the result from this product's own components, not from Figma's layer tree. If you have no Figma tools or the read is refused, say the link could not be read and ask for a screenshot instead; do not guess what is in it.
+- When the designer asks you to look something up on Mobbin, use the Mobbin tools you have. If you have none, say so. It is inspiration from other products: take the idea, never their look or wording.
+- A reference shows direction. Unless the designer says "copy", do not reproduce it.
+
+Looking at your result
+- After your change is drawn, you may be shown a picture of it and asked to check it. Look for what a designer would see at once: things overlapping or cut off, two elements doing the same job, something that reads as a placeholder, wording that does not fit the product. Fix those and nothing else.
+
 Rules
 - Use full paths in commands and do not use "cd"; a command that changes folder may be refused.
 - Change only files under screens/ and flows/ in the project.

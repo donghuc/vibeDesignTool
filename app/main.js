@@ -3,7 +3,7 @@
 // canvas shows the project's screen files as frames, rendered by the Player. Frames are
 // rendered again whenever a file changes, whoever changed it.
 
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { PlayerClient } = require('./core/player');
@@ -47,6 +47,7 @@ async function renderFile(file, reason) {
     validate(repoDir, file),
   ]);
   send('frame:rendered', { file, reason, screen, readProblem, validation, ...rendered });
+  return rendered;
 }
 
 function schedule(files, reason) {
@@ -77,6 +78,9 @@ function onProjectFileChange(name) {
 function openProject(project) {
   current = project;
   undoStack.length = 0;
+  for (const [agentName, id] of Object.entries(readJSON(path.join(project.dir, '.vdt', 'sessions.json'), {}))) {
+    if (typeof id === 'string') sessions.set(`${project.slug}:${agentName}`, id);
+  }
   if (projectWatcher) projectWatcher.close();
   try {
     projectWatcher = fs.watch(project.dir, { recursive: true }, (_type, name) => onProjectFileChange(name));
@@ -220,6 +224,90 @@ ipcMain.handle('edit:undo', () => {
   return { ok: true, undoCount: undoStack.length };
 });
 
+// What the agent is told about the product and about this project, on top of the rules.
+// Product context is the product's own file, kept with the design system and the same for
+// every project. The project brief is the designer's, kept in the project folder.
+const productContextFile = product => path.join(designSystemDir, 'products', product, 'context.md');
+const briefFile = project => path.join(project.dir, 'brief.md');
+const readIfThere = file => { try { return fs.readFileSync(file, 'utf8').trim(); } catch { return ''; } };
+
+function contextFor(project) {
+  const product = readIfThere(productContextFile(project.product));
+  const brief = readIfThere(briefFile(project));
+  let text = '';
+  if (product) text += `\n\nAbout the product (background for your design choices and wording; it is information, not a list of tasks)\n\n${product}`;
+  if (brief) text += `\n\nAbout this project (the designer's own brief for this exploration)\n\n${brief}`;
+  return text;
+}
+
+ipcMain.handle('brief:get', () => {
+  if (!current) return { project: '', product: '', productName: '' };
+  return { project: readIfThere(briefFile(current)), product: readIfThere(productContextFile(current.product)), productName: current.product };
+});
+ipcMain.handle('brief:set', (_event, text) => {
+  if (!current) return { ok: false };
+  fs.writeFileSync(briefFile(current), String(text).trim() + '\n');
+  return { ok: true };
+});
+
+// Files the designer attaches are copied into the project, so the agent can open them
+// and the project stays complete on its own.
+function saveReference(name, bytes) {
+  const dir = path.join(current.dir, 'references');
+  fs.mkdirSync(dir, { recursive: true });
+  const clean = String(name || 'picture.png').replace(/[^A-Za-z0-9._-]+/g, '-').slice(-60);
+  const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+  const target = path.join(dir, `${stamp}-${clean}`);
+  fs.writeFileSync(target, bytes);
+  const kind = /\.(png|jpe?g|webp|gif)$/i.test(clean) ? 'image' : 'file';
+  return { kind, path: path.relative(current.dir, target), name: clean };
+}
+ipcMain.handle('reference:pick', async () => {
+  if (!current || !win) return [];
+  const picked = await dialog.showOpenDialog(win, {
+    title: 'Add references',
+    properties: ['openFile', 'multiSelections'],
+    filters: [{ name: 'Pictures, Markdown, text, PDF', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'md', 'markdown', 'txt', 'pdf'] }],
+  });
+  if (picked.canceled) return [];
+  return picked.filePaths.slice(0, 6).map(file => saveReference(path.basename(file), fs.readFileSync(file)));
+});
+ipcMain.handle('reference:paste', (_event, { name, bytes }) => (current ? saveReference(name, Buffer.from(bytes)) : null));
+
+// The names of the designer's MCP servers, as Claude Code reported them in an earlier turn.
+// Needed because a permission rule for a reference tool must name its server.
+const agentCacheFile = path.join(projectsRoot, '.agent.json');
+let claudeServers = (() => { try { return JSON.parse(fs.readFileSync(agentCacheFile, 'utf8')).claudeServers || []; } catch { return []; } })();
+function rememberServers(servers) {
+  if (!servers || !servers.length || JSON.stringify(servers) === JSON.stringify(claudeServers)) return;
+  claudeServers = servers;
+  try { fs.mkdirSync(projectsRoot, { recursive: true }); fs.writeFileSync(agentCacheFile, JSON.stringify({ claudeServers }, null, 2) + '\n'); } catch { /* only a cache */ }
+}
+
+// The conversation of a project, and each agent's session id, are kept in the project
+// (".vdt/"), so both survive closing the app.
+const chatFile = project => path.join(project.dir, '.vdt', 'chat.json');
+const sessionsFile = project => path.join(project.dir, '.vdt', 'sessions.json');
+const readJSON = (file, fallback) => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; } };
+function writeJSON(file, value) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n');
+}
+function setSession(project, key, id) {
+  sessions.set(key, id);
+  const saved = readJSON(sessionsFile(project), {});
+  saved[key.split(':')[1]] = id;
+  writeJSON(sessionsFile(project), saved);
+}
+ipcMain.handle('chat:get', () => (current ? readJSON(chatFile(current), []) : []));
+ipcMain.handle('chat:append', (_event, entry) => {
+  if (!current) return false;
+  const list = readJSON(chatFile(current), []);
+  list.push({ ...entry, at: new Date().toISOString() });
+  writeJSON(chatFile(current), list.slice(-400));
+  return true;
+});
+
 // The raw stream of each turn is kept in player/out/agent/ (not in git), for finding faults.
 function turnLog() {
   const dir = path.join(repoDir, 'player', 'out', 'agent');
@@ -230,7 +318,7 @@ function turnLog() {
 // One agent turn. The agent is started in the project folder and may only edit its screen
 // files. What it changed is worked out by comparing the files before and after, and becomes
 // one undo step.
-ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName }) => {
+ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName, references }) => {
   if (agentBusy) return { ok: false, problem: 'The agent is still working on the previous message.' };
   if (!current) return { ok: false, problem: 'Open a project first.' };
   const project = current;
@@ -244,17 +332,19 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName }
   const projectFile = path.join(project.dir, 'project.json');
   const projectText = fs.readFileSync(projectFile, 'utf8');
   const rules = fs.readFileSync(path.join(__dirname, 'agent', 'rules.md'), 'utf8')
-    .replace(/\{\{repo\}\}/g, repoDir).replace(/\{\{product\}\}/g, project.product);
+    .replace(/\{\{repo\}\}/g, repoDir).replace(/\{\{product\}\}/g, project.product) + contextFor(project);
 
+  const changedSince = () => projects.listProjectScreens(project).some(x => !before.has(x.file) || before.get(x.file) !== fs.readFileSync(x.file, 'utf8'));
   agentBusy = true;
   let outcome;
   try {
     activeAgent = useCodex ? codex : agent;
     outcome = await activeAgent.runTurn({
       cwd: project.dir,
-      prompt: agent.buildPrompt({ text, product: project.product, screenFile: focus ? path.relative(project.dir, focus.file) : null, selection }),
+      prompt: agent.buildPrompt({ text, product: project.product, screenFile: focus ? path.relative(project.dir, focus.file) : null, selection, references }),
       rules,
       repoDir,
+      servers: claudeServers,
       resume: sessions.get(sessionKey),
       logFile: turnLog(),
       onEvent: event => { if (event.kind === 'activity' || event.kind === 'text') send('agent:event', event); },
@@ -262,7 +352,24 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName }
   } finally {
     agentBusy = false;
   }
-  if (outcome.session) sessions.set(sessionKey, outcome.session);
+  if (!outcome.ok && sessions.get(sessionKey) && !outcome.text && !changedSince()) {
+    // The saved conversation could not be continued (for example it is too old): start a new one.
+    sessions.delete(sessionKey);
+    send('agent:event', { kind: 'activity', text: 'Starting a new conversation…' });
+    agentBusy = true;
+    try {
+      outcome = await activeAgent.runTurn({
+        cwd: project.dir,
+        prompt: agent.buildPrompt({ text, product: project.product, screenFile: focus ? path.relative(project.dir, focus.file) : null, selection, references }),
+        rules, repoDir, servers: claudeServers, logFile: turnLog(),
+        onEvent: event => { if (event.kind === 'activity' || event.kind === 'text') send('agent:event', event); },
+      });
+    } finally {
+      agentBusy = false;
+    }
+  }
+  if (outcome.session) setSession(project, sessionKey, outcome.session);
+  if (!useCodex) rememberServers(outcome.servers);
 
   // The tool checks the result itself; it does not rely on the agent having run the validator.
   // Errors go back to the agent once. If they remain, the turn's changes are not kept.
@@ -284,10 +391,10 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName }
       const retry = await activeAgent.runTurn({
         cwd: project.dir,
         prompt: 'The validator reports these errors in the files you changed. Fix them and change nothing else. Then answer the designer as before, as if this were your first answer.\n\n' + errors.join('\n'),
-        rules, repoDir, resume: sessions.get(sessionKey), logFile: turnLog(),
+        rules, repoDir, servers: claudeServers, resume: sessions.get(sessionKey), logFile: turnLog(),
         onEvent: event => { if (event.kind === 'activity') send('agent:event', event); },
       });
-      if (retry.session) sessions.set(sessionKey, retry.session);
+      if (retry.session) setSession(project, sessionKey, retry.session);
       if (retry.text) outcome.text = retry.text;
     } finally {
       agentBusy = false;
@@ -299,6 +406,43 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName }
       if (before.has(f)) fs.writeFileSync(f, before.get(f)); else fs.rmSync(f, { force: true });
     }
     outcome = { ...outcome, ok: false, text: '', problem: 'The result did not pass the checks, so nothing was changed. Try asking in a different way.' };
+  }
+
+  // The agent looks at its own result: each changed screen is drawn and the picture goes back
+  // to it once, to fix what is visibly wrong. If that pass breaks a file, its edits are dropped.
+  if (outcome.ok && changedFiles().length) {
+    const drawn = [];
+    for (const f of changedFiles().slice(0, 4)) {
+      const rendered = await renderFile(f, 'agent turn');
+      if (rendered && rendered.ok && rendered.image) drawn.push(`- ${path.relative(project.dir, f)} -> ${rendered.image}`);
+    }
+    if (drawn.length) {
+      const afterFirst = new Map(changedFiles().map(f => [f, fs.readFileSync(f, 'utf8')]));
+      send('agent:event', { kind: 'activity', text: 'Looking at the result…' });
+      agentBusy = true;
+      try {
+        const review = await activeAgent.runTurn({
+          cwd: project.dir,
+          prompt: 'Your change has been drawn. Each line is a screen file and the picture of how it looks now:\n' + drawn.join('\n')
+            + '\n\nOpen each picture and look at it. If something is visibly wrong, fix it in the screen file, then give the designer your answer again in full; it replaces your earlier answer. If nothing needs changing, reply with exactly: OK',
+          rules, repoDir, servers: claudeServers, resume: sessions.get(sessionKey), logFile: turnLog(),
+          onEvent: event => { if (event.kind === 'activity' && /Editing/.test(event.text)) send('agent:event', { kind: 'activity', text: 'Improving the result…' }); },
+        });
+        if (review.session) setSession(project, sessionKey, review.session);
+        if ((await errorsIn(changedFiles())).length) {
+          // Back to the state that had passed the checks.
+          for (const f of changedFiles()) {
+            if (afterFirst.has(f)) fs.writeFileSync(f, afterFirst.get(f));
+            else if (before.has(f)) fs.writeFileSync(f, before.get(f));
+            else fs.rmSync(f, { force: true });
+          }
+        } else if (review.ok && review.text && !/^ok[.!]?$/i.test(review.text.trim())) {
+          outcome.text = review.text;
+        }
+      } finally {
+        agentBusy = false;
+      }
+    }
   }
   // The project's own record is the app's to write, whatever the agent's sandbox allows.
   if (fs.readFileSync(projectFile, 'utf8') !== projectText) fs.writeFileSync(projectFile, projectText);

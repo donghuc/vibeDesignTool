@@ -18,6 +18,7 @@
       <button class="link" type="button" id="new-cancel">Cancel</button>
     </form>
     <span class="grow"></span>
+    <button id="brief-open" class="ghost">Brief</button>
     <button id="undo" class="ghost" disabled>Undo</button>
     <button id="play-open" class="primary">Play</button>
   </header>
@@ -29,14 +30,15 @@
       </div>
       <div id="composer">
         <span id="chip" hidden><span id="chip-text"></span><button id="chip-clear" aria-label="Remove selection">×</button></span>
+        <div id="refs"></div>
         <textarea id="prompt" rows="2" placeholder="Describe a change, or ask a question…"></textarea>
         <div class="row">
+          <button id="add-ref" class="plusbtn" aria-label="Add a reference: pictures, Markdown, text or PDF" title="Add pictures, Markdown, text or PDF">+</button>
           <select id="agent" aria-label="Agent">
             <option value="claude">Claude</option>
             <option value="codex">Codex</option>
           </select>
-          <button class="chipbtn" disabled>Image</button>
-          <button class="chipbtn" disabled>Figma link</button>
+
           <span class="grow"></span>
           <button id="stop" class="chipbtn" hidden>Stop</button>
           <button id="send" aria-label="Send">↑</button>
@@ -60,6 +62,18 @@
     </main>
 
     <aside id="side" aria-label="Selection"></aside>
+  </div>
+
+  <div id="brief" hidden>
+    <div id="brief-panel">
+      <div class="row"><h2>Project brief</h2><span class="grow"></span><button id="brief-close" class="ghost">Done</button></div>
+      <p class="quiet">What this exploration is about: the problem, who it is for, what to try or avoid. The agent reads it with every message.</p>
+      <textarea id="brief-text" rows="8" placeholder="For example: We are exploring how a new user invites their first family member. Keep it calm and short; no pressure to invite."></textarea>
+      <details id="brief-product">
+        <summary></summary>
+        <pre id="brief-product-text"></pre>
+      </details>
+    </div>
   </div>
 
   <div id="play" hidden>

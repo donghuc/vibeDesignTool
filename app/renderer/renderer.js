@@ -19,6 +19,7 @@ const state = {
   selected: null,        // { file, id }
   focusFile: null,       // the frame last clicked; the agent works on it when nothing is selected
   busy: false,
+  refs: [],              // pictures attached to the message being written: { kind: 'image', path, name }
   zoom: 'fit',
   showDiff: false,
   debug: false,
@@ -514,6 +515,43 @@ function addMessage(node) {
   return node;
 }
 
+// Files (pictures, Markdown, text, PDF) are attached with the + button; a picture can also be
+// pasted. A Figma link is simply pasted into the message. Mobbin is reached by asking the agent.
+function drawRefs() {
+  const box = el('refs');
+  box.replaceChildren();
+  for (const ref of state.refs) {
+    const chip = make('span', 'ref', ref.name);
+    const remove = make('button', '', '×');
+    remove.setAttribute('aria-label', 'Remove ' + ref.name);
+    remove.addEventListener('click', () => { state.refs = state.refs.filter(r => r !== ref); drawRefs(); });
+    chip.append(remove);
+    box.append(chip);
+  }
+}
+el('add-ref').addEventListener('click', async () => {
+  state.refs.push(...await window.vdt.pickReferences());
+  drawRefs();
+  el('prompt').focus();
+});
+el('prompt').addEventListener('paste', async event => {
+  for (const item of event.clipboardData.items) {
+    if (!item.type.startsWith('image/')) continue;
+    event.preventDefault();
+    const file = item.getAsFile();
+    const saved = await window.vdt.pasteReference({ name: file.name || 'pasted.png', bytes: await file.arrayBuffer() });
+    if (saved) { state.refs.push(saved); drawRefs(); }
+  }
+});
+
+function linksIn(text) {
+  const out = [];
+  for (const url of new Set(text.match(/https?:\/\/[^\s)]+/g) || [])) {
+    out.push({ kind: /figma\.com/.test(url) ? 'figma' : 'link', url });
+  }
+  return out;
+}
+
 async function send() {
   const text = el('prompt').value.trim();
   if (!text || state.busy) return;
@@ -522,11 +560,13 @@ async function send() {
   const node = state.selected ? findNode(frame.screen, state.selected.id) : null;
   const selection = node ? { id: state.selected.id, use: node.use, hint: selectionHint(frame, node) } : null;
 
-  const mine = make('div', 'bubble mine');
-  if (selection) mine.append(make('span', 'chip', words(node.use) + ' · ' + selection.hint));
-  mine.append(make('span', '', text));
-  addMessage(mine);
+  const references = [...state.refs, ...linksIn(text)];
+  const mineEntry = { role: 'user', text, chip: selection ? words(node.use) + ' · ' + selection.hint : null, refs: state.refs.map(ref => ref.name) };
+  addMessage(userBubble(mineEntry));
+  window.vdt.appendChat(mineEntry);
   el('prompt').value = '';
+  state.refs = [];
+  drawRefs();
 
   const reply = addMessage(make('div', 'bubble theirs'));
   const line = make('span', 'working', 'Thinking…');
@@ -536,33 +576,48 @@ async function send() {
   el('send').hidden = true;
   el('stop').hidden = false;
 
-  const result = await window.vdt.sendToAgent({ text, file: frame.file, selection, agentName: el('agent').value });
+  const result = await window.vdt.sendToAgent({ text, file: frame.file, selection, agentName: el('agent').value, references });
 
   state.busy = false;
   state.activity = null;
   el('send').hidden = false;
   el('stop').hidden = true;
+  const entry = { role: 'agent', text: result.text || '', problem: result.ok ? null : (result.problem || 'The agent could not finish.'), denied: result.denied || 0, changed: result.changed || [] };
+  window.vdt.appendChat(entry);
+  agentBubble(entry, reply, true);
+  if (result.undoCount !== undefined) el('undo').disabled = result.undoCount === 0;
+  el('messages').scrollTop = el('messages').scrollHeight;
+}
+
+function userBubble(entry) {
+  const mine = make('div', 'bubble mine');
+  if (entry.chip) mine.append(make('span', 'chip', entry.chip));
+  for (const name of entry.refs || []) mine.append(make('span', 'chip', name));
+  mine.append(make('span', '', entry.text));
+  return mine;
+}
+
+// `live` is true for the answer that has just arrived: only that one can be undone from the chat.
+function agentBubble(entry, reply, live) {
   reply.replaceChildren();
-  if (result.text) reply.append(make('span', '', result.text));
-  if (!result.ok) reply.append(make('span', 'problem', result.problem || 'The agent could not finish.'));
+  if (entry.text) reply.append(make('span', '', entry.text));
+  if (entry.problem) reply.append(make('span', 'problem', entry.problem));
   // Blocked attempts are noise for a designer when the turn still succeeded; they are in the turn log.
-  if (result.denied && (state.debug || !result.ok)) reply.append(make('span', 'quiet', `${result.denied} blocked ${result.denied === 1 ? 'attempt' : 'attempts'} (see the turn log).`));
-  for (const change of result.changed || []) {
+  if (entry.denied && (state.debug || entry.problem)) reply.append(make('span', 'quiet', `${entry.denied} blocked ${entry.denied === 1 ? 'attempt' : 'attempts'} (see the turn log).`));
+  for (const change of entry.changed || []) {
     const row = make('div', 'change');
     row.append(make('span', 'grow', change.option ? 'Option: ' + change.option : change.screen.split('/').map(words).join(' / ') + ' · ' + change.state));
     row.append(make('span', change.isNew ? 'badge new' : 'badge', change.isNew ? 'New' : 'Changed'));
     reply.append(row);
   }
-  if ((result.changed || []).length) {
+  if (live && (entry.changed || []).length) {
     const undoTurn = make('button', 'link', 'Undo');
     undoTurn.addEventListener('click', async () => { await undo(); undoTurn.disabled = true; undoTurn.textContent = 'Undone'; });
-    // Only the latest change can be undone from the chat; earlier ones through the Undo button, in order.
     for (const earlier of document.querySelectorAll('#messages .undo-turn')) earlier.remove();
     undoTurn.classList.add('undo-turn');
     reply.append(undoTurn);
   }
-  if (result.undoCount !== undefined) el('undo').disabled = result.undoCount === 0;
-  el('messages').scrollTop = el('messages').scrollHeight;
+  return reply;
 }
 
 el('send').addEventListener('click', send);
@@ -577,7 +632,7 @@ el('undo').addEventListener('click', undo);
 window.addEventListener('keydown', event => {
   const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement && document.activeElement.tagName);
   if ((event.metaKey || event.ctrlKey) && event.key === 'z' && !typing) { event.preventDefault(); undo(); }
-  if (event.key === 'Escape') { if (state.play) playClose(); else select(null); }
+  if (event.key === 'Escape') { if (!el('brief').hidden) closeBrief(); else if (state.play) playClose(); else select(null); }
   if (state.play && event.key === 'ArrowLeft' && state.play.history.length) playGo(state.play.history.pop(), true);
 });
 
@@ -629,10 +684,18 @@ async function load() {
     state.selected = null;
     state.focusFile = null;
     state.adding = false;
-    el('messages').replaceChildren(make('p', 'quiet', data.project
-      ? 'Click anything on a screen to select it, then say what should change.'
-      : 'Create a project to start.'));
-    el('messages').firstChild.id = 'hello';
+    el('messages').replaceChildren();
+    const history = data.project ? await window.vdt.getChat() : [];
+    if (!history.length) {
+      el('messages').append(make('p', 'quiet', data.project
+        ? 'Click anything on a screen to select it, then say what should change.'
+        : 'Create a project to start.'));
+      el('messages').firstChild.id = 'hello';
+    }
+    for (const entry of history) {
+      el('messages').append(entry.role === 'user' ? userBubble(entry) : agentBubble(entry, make('div', 'bubble theirs'), false));
+    }
+    el('messages').scrollTop = el('messages').scrollHeight;
   }
 
   const picker = el('project-select');
@@ -680,6 +743,24 @@ el('project-select').addEventListener('change', async () => {
   load();
 });
 window.vdt.onLibraryChanged(load);
+
+// ---------- brief: what the agent knows about this project and its product
+
+el('brief-open').addEventListener('click', async () => {
+  const data = await window.vdt.getBrief();
+  el('brief-text').value = data.project;
+  el('brief-product').hidden = !data.product;
+  el('brief-product').querySelector('summary').textContent = 'About ' + words(data.productName) + ' (shared by every project, kept with the design system)';
+  el('brief-product-text').textContent = data.product;
+  el('brief').hidden = false;
+  el('brief-text').focus();
+});
+async function closeBrief() {
+  await window.vdt.setBrief(el('brief-text').value);
+  el('brief').hidden = true;
+}
+el('brief-close').addEventListener('click', closeBrief);
+el('brief').addEventListener('click', event => { if (event.target === el('brief')) closeBrief(); });
 
 // ---------- play: click through the prototype
 

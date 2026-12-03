@@ -7,7 +7,24 @@
 const { spawn } = require('node:child_process');
 
 /** The command line for one turn. `resume` is the session id of the previous turn, if any. */
-function buildArgs({ prompt, rules, repoDir, cwd, resume }) {
+/**
+ * Allow rules for the designer's own reference tools. An allow rule must name the server, and
+ * server names differ per designer, so they come from what the CLI reported at the start of an
+ * earlier turn (`servers`). Figma: read-only tools only (their names start with "get_").
+ * Mobbin: everything, it is a read-only service.
+ */
+function referenceRules(servers) {
+  const names = servers && servers.length ? servers : ['claude.ai Figma', 'figma', 'Figma', 'mobbin', 'Mobbin'];
+  const rules = [];
+  for (const name of names) {
+    const segment = name.replace(/[^A-Za-z0-9_-]/g, '_');   // how the name appears in tool names
+    if (/figma/i.test(name)) rules.push(`mcp__${segment}__get_*`);
+    if (/mobbin/i.test(name)) rules.push(`mcp__${segment}__*`);
+  }
+  return rules;
+}
+
+function buildArgs({ prompt, rules, repoDir, cwd, resume, servers }) {
   const allowed = [
     'Read',
     // An absolute path ("//" + path from the root). A relative rule is read against the
@@ -16,6 +33,7 @@ function buildArgs({ prompt, rules, repoDir, cwd, resume }) {
     `Edit(/${cwd}/screens/**)`,
     `Edit(/${cwd}/flows/**)`,
     `Bash(node ${repoDir}/tools/vdt/vdt.mjs validate *)`,
+    ...referenceRules(servers),
   ].join(',');
   const args = ['-p', prompt, '--output-format', 'stream-json', '--verbose',
     '--permission-mode', 'dontAsk', '--allowedTools', allowed, '--add-dir', repoDir,
@@ -25,11 +43,21 @@ function buildArgs({ prompt, rules, repoDir, cwd, resume }) {
 }
 
 /** The message for one turn: where the designer is, what is selected, what they asked. */
-function buildPrompt({ text, product, screenFile, selection }) {
+function buildPrompt({ text, product, screenFile, selection, references }) {
   const lines = [`Product: ${product}`];
   if (screenFile) lines.push(`Screen file: ${screenFile}`);
   if (selection) lines.push(`Selected node: ${selection.id} (${selection.use}${selection.hint ? ', "' + selection.hint + '"' : ''})`);
   else lines.push('Selected node: none');
+  if (references && references.length) {
+    lines.push('', 'References the designer attached:');
+    for (const ref of references) {
+      if (ref.kind === 'image') lines.push(`- Picture: ${ref.path} (open it and look at it)`);
+      else if (ref.kind === 'file') lines.push(`- Document: ${ref.path} (read it)`);
+      else if (ref.kind === 'figma') lines.push(`- Figma: ${ref.url}`);
+      else if (ref.kind === 'mobbin') lines.push(`- Mobbin: ${ref.url}`);
+      else lines.push(`- Link: ${ref.url}`);
+    }
+  }
   lines.push('', 'Request:', text);
   return lines.join('\n');
 }
@@ -45,7 +73,10 @@ function readLine(line) {
   let event;
   try { event = JSON.parse(line); } catch { return null; }
   if (!event || typeof event !== 'object') return null;
-  if (event.type === 'system' && event.subtype === 'init' && event.session_id) return { kind: 'session', id: event.session_id };
+  if (event.type === 'system' && event.subtype === 'init' && event.session_id) {
+    const servers = Array.isArray(event.mcp_servers) ? event.mcp_servers.map(s => s && s.name).filter(Boolean) : [];
+    return { kind: 'session', id: event.session_id, servers };
+  }
   if (event.type === 'assistant' && event.message && Array.isArray(event.message.content) && !event.parent_tool_use_id) {
     for (const block of event.message.content) {
       if (block.type === 'tool_use') return { kind: 'activity', text: activity(block.name, block.input || {}) };
@@ -71,11 +102,11 @@ function activity(tool, input) {
  * Runs one turn. `onEvent` receives the events of readLine as they arrive.
  * Resolves with { ok, text, session, denied, problem }.
  */
-function runTurn({ cwd, prompt, rules, repoDir, resume, onEvent, logFile, command = 'claude' }) {
+function runTurn({ cwd, prompt, rules, repoDir, resume, servers, onEvent, logFile, command = 'claude' }) {
   return new Promise(resolve => {
     let child;
     try {
-      child = spawn(command, buildArgs({ prompt, rules, repoDir, cwd, resume }), { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+      child = spawn(command, buildArgs({ prompt, rules, repoDir, cwd, resume, servers }), { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
     } catch (error) {
       resolve({ ok: false, text: '', session: resume || null, denied: 0, problem: error.message });
       return;
@@ -85,6 +116,7 @@ function runTurn({ cwd, prompt, rules, repoDir, resume, onEvent, logFile, comman
     let session = resume || null;
     let result = null;
     let lastText = '';
+    let seenServers = null;
     const log = logFile ? require('node:fs').createWriteStream(logFile) : null;
     if (log) log.write(JSON.stringify({ type: 'vdt_request', prompt, resume: resume || null }) + '\n');
     child.stdout.on('data', chunk => {
@@ -95,7 +127,7 @@ function runTurn({ cwd, prompt, rules, repoDir, resume, onEvent, logFile, comman
         const event = readLine(buffer.slice(0, newline));
         buffer = buffer.slice(newline + 1);
         if (!event) continue;
-        if (event.kind === 'session') session = event.id;
+        if (event.kind === 'session') { session = event.id; if (event.servers && event.servers.length) seenServers = event.servers; }
         if (event.kind === 'text') lastText = event.text;
         if (event.kind === 'result') { result = event; if (event.session) session = event.session; }
         if (onEvent) onEvent(event);
@@ -108,7 +140,7 @@ function runTurn({ cwd, prompt, rules, repoDir, resume, onEvent, logFile, comman
     });
     child.on('close', code => {
       if (log) log.end(stderr ? JSON.stringify({ type: 'vdt_stderr', text: stderr.slice(-4000) }) + '\n' : undefined);
-      if (result) resolve({ ok: result.ok, text: result.text || lastText, session, denied: result.denied, problem: result.ok ? null : (result.text || 'The agent stopped with an error.') });
+      if (result) resolve({ ok: result.ok, text: result.text || lastText, session, servers: seenServers, denied: result.denied, problem: result.ok ? null : (result.text || 'The agent stopped with an error.') });
       else resolve({ ok: false, text: lastText, session, denied: 0, problem: (stderr.trim().split('\n').pop() || `The agent ended without a result (exit code ${code}).`) });
     });
     runTurn.current = child;
@@ -120,4 +152,4 @@ function stopTurn() {
   if (runTurn.current && runTurn.current.exitCode === null) runTurn.current.kill('SIGINT');
 }
 
-module.exports = { buildArgs, buildPrompt, readLine, runTurn, stopTurn };
+module.exports = { buildArgs, buildPrompt, readLine, runTurn, stopTurn, referenceRules };

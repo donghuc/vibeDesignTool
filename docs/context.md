@@ -387,6 +387,39 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
   - The app no longer relies on the agent validating. After every turn it runs the validator on the files that changed. Errors go back to the agent once, as a follow-up in the same conversation. If errors remain, the turn's changes are reverted and the designer is told nothing was changed. This is brief principle 3, "rules are enforced by the tool".
 - Not yet run: options, and the check-and-retry path.
 
+### Options ran; quality of ideas noted (2026-12-03)
+- Hien ran "three ways to do this empty state". The mechanics worked: three option frames with notes, Keep and Discard, one undo. His judgement: the results are not what he would expect in quality and sense. Agreed not to tune this now.
+- Recorded so it is not lost, because idea quality is what the product is for. Likely causes, in the order they can be addressed:
+  1. The agent never sees its result. It edits a file and reads the validator's verdict; it has not once looked at the rendered screen. Giving it the picture after each render, to review before answering, is a change to the loop, not tuning.
+  2. It has no design input beyond the request: no references, no product knowledge (who KinSense is for, its tone, its patterns), no neighbouring screens.
+  3. The component library is thin, so new ideas fall back on basic shapes (the blue circles in option 1).
+  4. The request itself was one line. A designer's real brief carries more.
+- Planned levers: references in the prompt box (next), the agent looking at renders, a product context file per product, and the library growing. Judge quality again after 1 and 2.
+
+### Product context and project brief (2026-12-03)
+- Two levels, matching how the design system and projects are split:
+  - Product context: `design-system/products/<product>/context.md`. What the product is, who it is for, what it stands for, how it speaks. One file per product, kept with the design system, the same for every project, not editable from the app. KinSense's is the one-page brief Hien supplied on 2026-12-03 (he can supply the Confluence source if exact definitions are needed).
+  - Project brief: `brief.md` in the project folder. The designer's own words on what this exploration is about. Edited in the app through "Brief" in the top bar, which also shows the product context read-only.
+- Both are given to the agent with every message, after the rules, marked as background and not as tasks. The agent cannot edit either.
+- Not run yet when this was written.
+- Note from the KinSense context that matters for our sample data and names: the product ships under several names (KinSense, Product X, Strazee, Kudo), and which one ships is open.
+
+### References, and the agent looking at its result (2026-12-03)
+- Decided (Hien): for a Figma link the agent always tries the Figma MCP first.
+- References in the prompt box: pictures through the Image button or by pasting (copied into the project's `references/` so the project stays complete); Figma and Mobbin links are simply pasted into the message and recognised.
+- Figma and Mobbin tools for Claude: an allow rule must name the MCP server, and names differ per designer. Claude Code reports the server names at the start of every turn; the app remembers them (`projects/.agent.json`) and allows, for a server whose name contains "figma", only its `get_` tools (read-only), and for "mobbin" all tools. On Hien's Mac the Figma server is the claude.ai connector, reported as "claude.ai Figma" and "pending" at start; whether a pending connector answers inside a non-interactive turn is not yet known.
+- If the Figma read is not possible the agent is told to say so and ask for a screenshot, not to guess. There is no picture fallback from the app itself, because the app has no Figma access of its own.
+- The agent now looks at its result. After a turn passes the validator, each changed screen (up to four) is drawn and the pictures go back to the agent once: fix what is visibly wrong, or reply OK. If that pass breaks a file, the files go back to the state that had passed. This roughly doubles the time of a turn that changes screens.
+- Codex gets the same messages; whether it can open pictures and use the designer's MCP servers in `exec` mode is not verified.
+- Changed the same day on Hien's note: one "+" button in the prompt box attaches files (pictures, Markdown, text, PDF); the separate Image and Link buttons are gone. A Figma link is pasted into the message. Mobbin has no interface of its own: the designer asks the agent, which uses its Mobbin MCP tools.
+- Not run yet when this was written.
+
+### The conversation survives closing the app (2026-12-03)
+- A project keeps its chat and each agent's session id in `.vdt/` inside the project folder. Reopening the project shows the earlier messages, and the next message continues the same agent conversation.
+- If a saved conversation can no longer be continued, the app starts a new one for that message without asking.
+- Undo does not survive a restart: only changes made since the app was opened can be undone.
+- Not run yet when this was written.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

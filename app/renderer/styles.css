@@ -145,3 +145,21 @@ td { word-break: break-word; font-family: ui-monospace, "SF Mono", Menlo, monosp
 .keep:hover { background: #5a4bb5; color: #fff; }
 .frame .state { min-width: 0; flex: 0 1 auto; }
 .frame .title { white-space: nowrap; }
+
+/* brief */
+#brief { position: fixed; inset: 0; z-index: 9; background: rgba(12, 13, 14, 0.7); display: flex; align-items: flex-start; justify-content: center; padding-top: 80px; }
+#brief[hidden] { display: none; }
+#brief-panel { width: 640px; max-height: calc(100vh - 160px); overflow: auto; background: var(--panel); border: 1px solid var(--line2); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+#brief-text { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; resize: vertical; user-select: text; line-height: 1.5; }
+#brief-text:focus { outline: 0; border-color: var(--accent); }
+#brief-product summary { cursor: pointer; color: var(--soft); }
+#brief-product-text { white-space: pre-wrap; font: inherit; color: var(--soft); user-select: text; margin: 10px 0 0; }
+
+/* references */
+#refs { display: flex; flex-wrap: wrap; gap: 6px; }
+#refs:empty { display: none; }
+.ref { display: flex; align-items: center; gap: 4px; padding: 2px 4px 2px 8px; border-radius: 6px; background: #2a2c31; color: var(--soft); font-size: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ref button { border: 0; background: transparent; color: var(--soft); padding: 0 2px; }
+.bubble.mine { word-break: break-word; }
+.plusbtn { width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--soft); font-size: 17px; line-height: 1; padding: 0 0 2px; }
+.plusbtn:hover { color: var(--text); border-color: var(--line2); }
