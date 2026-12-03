@@ -429,7 +429,7 @@ async function send() {
   el('send').hidden = true;
   el('stop').hidden = false;
 
-  const result = await window.vdt.sendToAgent({ text, file: frame.file, selection });
+  const result = await window.vdt.sendToAgent({ text, file: frame.file, selection, agentName: el('agent').value });
 
   state.busy = false;
   state.activity = null;

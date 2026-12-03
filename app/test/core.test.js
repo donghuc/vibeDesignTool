@@ -62,13 +62,13 @@ assert.strictEqual(findNode(copy, 'sheet/actions/upgrade').type, 'Primary');
 assert.strictEqual(editTarget(copy, 'sheet/nope', 'label').kind, 'none');
 
 const agent = require('../core/agent-claude');
-const args = agent.buildArgs({ prompt: 'hi', rules: 'R', repoDir: '/r', resume: 'abc' });
+const args = agent.buildArgs({ prompt: 'hi', rules: 'R', repoDir: '/r', cwd: '/p/x', resume: 'abc' });
 assert.deepStrictEqual(args.slice(0, 2), ['-p', 'hi']);
-assert.strictEqual(args[args.indexOf('--allowedTools') + 1], 'Read,Edit(screens/**),Bash(node /r/tools/vdt/vdt.mjs validate *)');
+assert.strictEqual(args[args.indexOf('--allowedTools') + 1], 'Read,Edit(//p/x/screens/**),Bash(node /r/tools/vdt/vdt.mjs validate *)');
 assert.strictEqual(args[args.indexOf('--add-dir') + 1], '/r');
 assert.strictEqual(args[args.indexOf('--permission-mode') + 1], 'dontAsk');
 assert.deepStrictEqual(args.slice(-2), ['--resume', 'abc']);
-assert.ok(!agent.buildArgs({ prompt: 'hi', rules: 'R', repoDir: '/r' }).includes('--resume'));
+assert.ok(!agent.buildArgs({ prompt: 'hi', rules: 'R', repoDir: '/r', cwd: '/p/x' }).includes('--resume'));
 assert.ok(agent.buildPrompt({ text: 'Make it a pill', product: 'kinsense', screenFile: 'a.json', selection: { id: 'sheet/x', use: 'Button', hint: 'Upgrade' } }).includes('Selected node: sheet/x (Button, "Upgrade")'));
 assert.deepStrictEqual(agent.readLine('{"type":"system","subtype":"init","session_id":"s1"}'), { kind: 'session', id: 's1' });
 assert.deepStrictEqual(agent.readLine('{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Edit","input":{}}]},"parent_tool_use_id":null}'), { kind: 'activity', text: 'Editing the screen…' });
@@ -77,6 +77,15 @@ assert.deepStrictEqual(agent.readLine('{"type":"assistant","message":{"content":
 assert.deepStrictEqual(agent.readLine('{"type":"result","subtype":"success","is_error":false,"result":"The button is a pill now.","session_id":"s1","permission_denials":[]}'), { kind: 'result', ok: true, text: 'The button is a pill now.', denied: 0, session: 's1' });
 assert.strictEqual(agent.readLine('not json'), null);
 assert.strictEqual(agent.readLine('{"type":"stream_event"}'), null);
+
+const codexAgent = require('../core/agent-codex');
+assert.deepStrictEqual(codexAgent.buildArgs({ prompt: 'P', rules: 'R', cwd: '/p' }), ['exec', '--json', '--sandbox', 'workspace-write', '--skip-git-repo-check', '-C', '/p', 'R\n\n---\n\nP']);
+assert.deepStrictEqual(codexAgent.buildArgs({ prompt: 'P', rules: 'R', cwd: '/p', resume: 't1' }).slice(-3), ['resume', 't1', 'P']);
+assert.deepStrictEqual(codexAgent.readLine('{"type":"thread.started","thread_id":"t1"}'), { kind: 'session', id: 't1' });
+assert.deepStrictEqual(codexAgent.readLine('{"type":"item.started","item":{"id":"item_1","type":"command_execution","command":"bash -lc ls","status":"in_progress"}}'), { kind: 'activity', text: 'Reading…' });
+assert.deepStrictEqual(codexAgent.readLine('{"type":"item.completed","item":{"id":"item_3","type":"agent_message","text":"Done."}}'), { kind: 'text', text: 'Done.' });
+assert.strictEqual(codexAgent.readLine('{"type":"turn.completed","usage":{}}').ok, true);
+assert.strictEqual(codexAgent.readLine('{"type":"turn.failed","error":{"message":"boom"}}').text, 'boom');
 
 const os = require('node:os');
 const projects = require('../core/projects');

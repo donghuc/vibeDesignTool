@@ -341,9 +341,24 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - The canvas shows the open project's screens. Its last slot, "Add a screen", lists the product's library; choosing one copies it into the project. Project picker and "New project" are in the top bar; the app reopens the last project.
 - The agent is started in the project folder. Allowed: `Read`, `Edit(screens/**)` (relative to the project), and the validator by its full path; the repo is added as a readable directory (`--add-dir`), which is how it reads manifests, icons and the format description. One conversation per project per app run.
 - The Player can now draw a screen file that is not inside the design system: the request names the design system folder, and the product is taken from the screen file's `product`.
+- Decided (Hien, 2026-12-03): projects stay outside the app repo. Sharing projects between designers is addressed later.
 - Migration done by hand: project "Invite flow" holds the map view with Hien's pill change and the "no members" state the agent made. The library's map view was put back to the committed original, and the agent's extra file was taken out of the library.
 - A placed sheet now always reaches the bottom of the screen (the "no members" state had left the map showing under a short sheet).
 - Agent choice moved from the top bar into the prompt box (Hien). Replies limited to two short sentences plus an optional "Check:" line. Blocked attempts are no longer shown when the turn succeeded; each turn's raw stream is kept in `player/out/agent/`.
+
+### Codex adapter (2026-12-03)
+- `app/core/agent-codex.js` runs a turn with `codex exec --json --sandbox workspace-write --skip-git-repo-check -C <project>`, and `codex exec ... resume <id>` for the next message. Written from the Codex non-interactive mode documentation (learn.chatgpt.com/docs/non-interactive-mode, read 2026-12-03); the stream reading is tested against the documentation's example lines only. Not yet run against the real CLI.
+- The two agents sit behind the same shape (run a turn, events, result, stop). What differs stays inside the adapters:
+  - Limits: Claude by an allow list (edit only `screens/`), Codex by its sandbox (write anywhere in the project folder, nothing outside). The app restores `project.json` after a turn if it was touched.
+  - Standing rules: Claude takes them as an appended system prompt every turn; Codex has no such flag, so they go at the top of the first message of a conversation.
+  - Each agent has its own conversation per project; switching agent mid-project starts or continues that agent's own.
+- Unverified for Codex: whether its sandbox lets it read the repo outside the project folder (it needs the manifests and the format description), and the exact shape of failure and file-change lines, which the documentation names but does not show.
+
+### Both agents run in a project (2026-12-03)
+- Hien's test in "Invite flow", same request to each agent ("change this back to a matching component in the DS"):
+  - Codex: worked on the first run. It read the format description and the Button manifest from the repo (so its sandbox does allow reading outside the project), edited the screen, ran the validator, and the reply and change showed in the chat. Its file-change lines look as assumed. It also loaded a skill from the designer's own Codex set-up, and logged failed sign-ins for two of his MCP servers; neither affected the turn.
+  - Claude: the edit was denied. Cause, from the turn record: the allow rule `Edit(screens/**)` is read against the session's current directory, and the agent had run `cd` into the repo in an earlier command, so the rule no longer pointed at the project. Fixed by making the rule absolute (`Edit(//<project>/screens/**)`). Not yet re-run.
+- Turn records in `player/out/agent/` were what made this a five-minute diagnosis; they stay.
 
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.

@@ -7,10 +7,13 @@
 const { spawn } = require('node:child_process');
 
 /** The command line for one turn. `resume` is the session id of the previous turn, if any. */
-function buildArgs({ prompt, rules, repoDir, resume }) {
+function buildArgs({ prompt, rules, repoDir, cwd, resume }) {
   const allowed = [
     'Read',
-    'Edit(screens/**)',                                      // relative to the project folder, where the CLI starts
+    // An absolute path ("//" + path from the root). A relative rule is read against the
+    // session's current directory, which moves when the agent runs "cd" in a command: the
+    // first run in a project had every edit denied for that reason (2026-12-03).
+    `Edit(/${cwd}/screens/**)`,
     `Bash(node ${repoDir}/tools/vdt/vdt.mjs validate *)`,
   ].join(',');
   const args = ['-p', prompt, '--output-format', 'stream-json', '--verbose',
@@ -71,7 +74,7 @@ function runTurn({ cwd, prompt, rules, repoDir, resume, onEvent, logFile, comman
   return new Promise(resolve => {
     let child;
     try {
-      child = spawn(command, buildArgs({ prompt, rules, repoDir, resume }), { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+      child = spawn(command, buildArgs({ prompt, rules, repoDir, cwd, resume }), { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
     } catch (error) {
       resolve({ ok: false, text: '', session: resume || null, denied: 0, problem: error.message });
       return;

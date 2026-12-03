@@ -13,6 +13,7 @@ const { validate } = require('./core/validate');
 const { editFile } = require('./core/edit');
 const projects = require('./core/projects');
 const agent = require('./core/agent-claude');
+const codex = require('./core/agent-codex');
 
 const repoDir = path.resolve(__dirname, '..');
 const designSystemDir = path.join(repoDir, 'design-system');
@@ -25,6 +26,7 @@ let current = null;             // the open project: { slug, dir, name, product 
 let projectWatcher = null;
 let knownFiles = new Set();
 let agentBusy = false;
+let activeAgent = null;
 let turnNumber = 0;
 const pending = new Set();      // screen files waiting to be rendered
 const undoStack = [];           // one entry per edit or agent turn: { files: [{ file, text }] }; text null = the file did not exist
@@ -194,32 +196,39 @@ function turnLog() {
 // One agent turn. The agent is started in the project folder and may only edit its screen
 // files. What it changed is worked out by comparing the files before and after, and becomes
 // one undo step.
-ipcMain.handle('agent:send', async (_event, { text, file, selection }) => {
+ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName }) => {
   if (agentBusy) return { ok: false, problem: 'The agent is still working on the previous message.' };
   if (!current) return { ok: false, problem: 'Open a project first.' };
   const project = current;
   const list = screens();
   const focus = list.find(s => s.file === file) || list[0] || null;
   const before = new Map(list.map(s => [s.file, fs.readFileSync(s.file, 'utf8')]));
+  const useCodex = agentName === 'codex';
+  const sessionKey = project.slug + (useCodex ? ':codex' : ':claude');
+  const projectFile = path.join(project.dir, 'project.json');
+  const projectText = fs.readFileSync(projectFile, 'utf8');
   const rules = fs.readFileSync(path.join(__dirname, 'agent', 'rules.md'), 'utf8')
     .replace(/\{\{repo\}\}/g, repoDir).replace(/\{\{product\}\}/g, project.product);
 
   agentBusy = true;
   let outcome;
   try {
-    outcome = await agent.runTurn({
+    activeAgent = useCodex ? codex : agent;
+    outcome = await activeAgent.runTurn({
       cwd: project.dir,
       prompt: agent.buildPrompt({ text, product: project.product, screenFile: focus ? path.relative(project.dir, focus.file) : null, selection }),
       rules,
       repoDir,
-      resume: sessions.get(project.slug),
+      resume: sessions.get(sessionKey),
       logFile: turnLog(),
       onEvent: event => { if (event.kind === 'activity' || event.kind === 'text') send('agent:event', event); },
     });
   } finally {
     agentBusy = false;
   }
-  if (outcome.session) sessions.set(project.slug, outcome.session);
+  if (outcome.session) sessions.set(sessionKey, outcome.session);
+  // The project's own record is the app's to write, whatever the agent's sandbox allows.
+  if (fs.readFileSync(projectFile, 'utf8') !== projectText) fs.writeFileSync(projectFile, projectText);
 
   const changed = [];
   const undo = [];
@@ -232,7 +241,7 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection }) => {
   return { ok: outcome.ok, text: outcome.text, problem: outcome.problem, denied: outcome.denied, changed, undoCount: undoStack.length };
 });
 
-ipcMain.handle('agent:stop', () => { agent.stopTurn(); return true; });
+ipcMain.handle('agent:stop', () => { if (activeAgent) activeAgent.stopTurn(); return true; });
 
 app.whenReady().then(() => {
   createWindow();
