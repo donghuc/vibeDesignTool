@@ -1,0 +1,14 @@
+{
+  "name": "vibe-design-tool",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Desktop shell: canvas, inspector and (later) chat. First slice.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/core.test.js"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}

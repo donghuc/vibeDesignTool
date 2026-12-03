@@ -140,8 +140,8 @@ Done when: each component's specimen matches Figma for the variants the map scre
 | ID | Task | Size |
 |---|---|---|
 | M-1 | [ ] Rough import helper, no interface: Figma layer tree to a draft screen file | M |
-| M-2 | [ ] Map screen file, `home/map-view@caregiver.default`, with sample data | M |
-| M-3 | [ ] Compare against Figma; fix components or tokens until it matches | L |
+| M-2 | [x] Map screen file, `home/map-view@caregiver.default`, with sample data | M |
+| M-3 | [x] Compare against Figma; fix components or tokens until it matches. Map 0.48%, sheet 2.45% at 3x; remaining differences listed in context.md | L |
 | M-4 | [ ] Two more states of the same screen, to test "each state is a complete file" | M |
 | M-5 | [ ] Mac build of the Player; compare with the Simulator on pixel difference, time to snapshot, and feel of the live frame | L |
 | M-6 | [ ] Decide Simulator or Mac Player for the canvas; record in `context.md` | S |
@@ -154,6 +154,7 @@ Broken into tasks at the start of each phase.
 
 ### Phase 2: core loop
 - App shell: left rail, canvas, chat, design system view placeholder.
+  - First slice written 2026-12-03 in `app/`: screen list, canvas from the Player with click-to-select, inspector, checks, re-render on file change. Not yet run. Covers part of phase 3 (point and inspect) as well.
 - Product switcher; library browser; projects as folders.
 - Canvas: frames from snapshots, arrange, zoom, variant groups.
 - Agent adapters for Claude and Codex behind one interface; conformance tests against fake CLIs.

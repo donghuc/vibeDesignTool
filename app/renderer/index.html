@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self'; script-src 'self'">
+  <title>vibeDesignTool</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside id="left">
+    <section id="screens">
+      <h2>Screens</h2>
+      <ul id="screen-list"></ul>
+    </section>
+    <section id="chat">
+      <h2>Chat</h2>
+      <p class="quiet">Not connected yet. Edit a file under design-system/ and the canvas follows.</p>
+    </section>
+  </aside>
+
+  <main id="canvas">
+    <div id="stage">
+      <div id="device">
+        <img id="shot" alt="">
+        <div id="hover" class="outline" hidden></div>
+        <div id="selected" class="outline" hidden><span id="selected-tag"></span></div>
+      </div>
+      <p id="empty" class="quiet">Choose a screen.</p>
+    </div>
+    <footer id="status"></footer>
+  </main>
+
+  <aside id="right">
+    <section id="inspector">
+      <h2>Inspect</h2>
+      <nav id="crumbs"></nav>
+      <div id="node"></div>
+    </section>
+    <section id="checks">
+      <h2>Checks</h2>
+      <ul id="issues"></ul>
+    </section>
+  </aside>
+
+  <script src="hit.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

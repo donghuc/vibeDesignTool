@@ -310,6 +310,12 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - The avatar's blue is not an override at all: it is the library's blue avatar colour (`comp.avatar.blue`). It sits in the override file until the token generator covers component tokens, then becomes an Avatar colour prop (task F-13).
 - Library and Figma disagree on sheet padding: tokens say 20 left and right, the Figma instance measures 16. Not chased yet.
 
+### App shell, first slice (2026-12-03)
+- `app/` holds an Electron shell: screen list, canvas showing the Player's render of the chosen screen, hover and click to select a component, an inspector (breadcrumb, component, props, overrides and literal colours marked), and the validator's findings, filtered to the selection. It re-renders when any file under `design-system/` changes. Chat is a placeholder.
+- It starts the Player itself in serve mode (own folder `player/out/app-serve`) and takes a simulator screenshot after each render, so the image and the frames always belong together. The off-screen image is not used yet because it has no status bar or top inset.
+- Written in plain HTML, CSS and JavaScript, not React and TypeScript as the brief's defaults say. Reason: it cannot be run or built from the agent's side, so the first slice has no build step that could fail unseen. The logic that matters is in `app/core/` with no Electron in it, and is tested (`npm test`). Moving the window to React and TypeScript is a decision for when the chat pane is built; Open item added.
+- Not run yet when this was written: only `app/core` is tested. The window, the Player start-up from Electron and file watching are untested.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.
@@ -340,6 +346,7 @@ The only list of open questions and provisional decisions. Pending work is in `t
 4. The generator's rule for `font.family.subheading`, which the token repo leaves undefined. Proposed: a rule in the token generator treats it as the heading family. No override file.
 5. How production turns tokens into code beyond pulling the JSON.
 6. Viewing prototypes on a phone, and review links: deferred.
+7. App window: stay with plain HTML/JS or move to React and TypeScript (the brief's default). Decide when the chat pane is built.
 
 ## Findings from reviews
 

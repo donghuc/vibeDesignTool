@@ -1,0 +1,51 @@
+// Checks for the parts with no Electron in them. Run: node app/test/core.test.js (from the repo).
+
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const { hitTest, ancestors } = require('../core/hittest');
+const { listScreens, findNode } = require('../core/screens');
+const { validate } = require('../core/validate');
+
+const repo = path.resolve(__dirname, '..', '..');
+const screenFile = path.join(repo, 'design-system/products/kinsense/screens/home/map-view@caregiver.default.json');
+const screen = JSON.parse(fs.readFileSync(screenFile, 'utf8'));
+
+// Frames as the Player reported them for this screen on 2026-12-03 (a few of them).
+const frames = {
+  'map': { x: 0, y: 0, width: 393, height: 852 },
+  'map/image': { x: -618, y: -15, width: 1025, height: 865 },
+  'map/pin1': { x: 71, y: 168, width: 56, height: 75 },
+  'map/profile': { x: 12, y: 44, width: 48, height: 48 },
+  'sheet': { x: 0, y: 404, width: 393, height: 600.2 },
+  'sheet/first': { x: 16, y: 556, width: 361, height: 128 },
+  'sheet/first/row': { x: 32, y: 612, width: 329, height: 56 },
+  'sheet/first/row/lead/avatar': { x: 32, y: 612, width: 56, height: 56 },
+};
+
+assert.strictEqual(hitTest(frames, 40, 630), 'sheet/first/row/lead/avatar');
+assert.strictEqual(hitTest(frames, 200, 630), 'sheet/first/row');
+assert.strictEqual(hitTest(frames, 200, 560), 'sheet/first');
+assert.strictEqual(hitTest(frames, 90, 200), 'map/pin1');
+assert.strictEqual(hitTest(frames, 30, 60), 'map/profile');
+assert.strictEqual(hitTest(frames, 300, 300), 'map');            // the map layer is smaller than the picture
+assert.strictEqual(hitTest(frames, 200, 500), 'sheet');
+assert.strictEqual(hitTest(frames, 500, 500), null);
+assert.deepStrictEqual(ancestors(frames, 'sheet/first/row/lead/avatar'), ['sheet', 'sheet/first', 'sheet/first/row', 'sheet/first/row/lead/avatar']);
+
+assert.strictEqual(findNode(screen, 'sheet/first/row/lead/avatar').use, 'Avatar');
+assert.strictEqual(findNode(screen, 'sheet/first/row').use, 'ListItem');
+assert.strictEqual(findNode(screen, 'map/pin1').use, 'MapPin');
+assert.strictEqual(findNode(screen, 'sheet/invite/content/code/field').use, 'InputInline');
+assert.strictEqual(findNode(screen, 'sheet/nope'), null);
+assert.strictEqual(findNode({ body: [{ id: 'list', use: 'Stack', children: [{ id: 'item', use: 'Card', each: 'xs' }] }] }, 'list/item#2').use, 'Card');
+
+const screens = listScreens(path.join(repo, 'design-system'));
+assert.ok(screens.some(s => s.product === 'kinsense' && s.screen === 'home/map-view' && s.state === 'caregiver.default'));
+
+validate(repo, screenFile).then(result => {
+  assert.strictEqual(result.ran, true);
+  assert.strictEqual(result.errors, 0);
+  assert.ok(result.warnings > 0);
+  console.log(`ok: hit test, node lookup, ${screens.length} screens listed, validator ran (${result.warnings} warnings)`);
+});
