@@ -3,7 +3,13 @@
 // Launch with `-serveDir <folder>`. The Player writes `<folder>/ready`, then watches the
 // folder for files ending in `.request.json`:
 //
-//   { "id": "001", "screenFile": "/abs/screen.json", "outPrefix": "/abs/out/001", "show": true }
+//   { "id": "001", "screenFile": "/abs/screen.json", "outPrefix": "/abs/out/001", "show": true,
+//     "designSystem": "/abs/design-system" }
+//
+// "designSystem" is optional. With it, the product's icons, images and overrides are read from
+// <designSystem>/products/<the screen's product>, wherever the screen file itself is (a
+// designer's project). Without it, the product is the nearest folder above the screen file
+// that has a product.json.
 //
 // "show": false renders the off-screen image only and leaves the screen on display alone.
 //
@@ -66,14 +72,20 @@ final class ServeModel: ObservableObject {
             }
             outPrefix = prefix
             var file = try ScreenFile(data: Data(contentsOf: URL(fileURLWithPath: screenPath)))
-            let iconFiles = IconPack.sourceFiles(forScreenFile: screenPath)
+            let productFolder: URL?
+            if let designSystem = request.value(at: ["designSystem"])?.stringValue, !file.product.isEmpty {
+                productFolder = URL(fileURLWithPath: designSystem).appendingPathComponent("products").appendingPathComponent(file.product)
+            } else {
+                productFolder = IconPack.productFolder(forScreenFile: screenPath)
+            }
+            let iconFiles = IconPack.sourceFiles(productFolder: productFolder)
             let stamp = IconPack.stamp(iconFiles)
             if stamp != iconStamp {
                 iconPack = IconPack(files: iconFiles)
                 iconStamp = stamp
             }
             file.icons = iconPack
-            file.productFolder = IconPack.productFolder(forScreenFile: screenPath)
+            file.productFolder = productFolder
             let loaded = Date()
 
             // "show": false asks for the off-screen image only; the screen on display is left alone.

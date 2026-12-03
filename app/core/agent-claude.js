@@ -1,19 +1,21 @@
 // One agent turn through the Claude Code CLI, non-interactive ("claude -p").
 // Flags and stream shape follow https://code.claude.com/docs/en/headless (read 2026-12-03).
-// The CLI uses the designer's own Claude login and is limited to: reading, editing screen
-// files of one product, and running the validator. Anything else it tries is denied.
+// The CLI uses the designer's own Claude login. It is started in the project folder and is
+// limited to: reading (the project and the repo), editing the project's screen files, and
+// running the validator. Anything else it tries is denied.
 
 const { spawn } = require('node:child_process');
 
 /** The command line for one turn. `resume` is the session id of the previous turn, if any. */
-function buildArgs({ prompt, rules, product, resume }) {
+function buildArgs({ prompt, rules, repoDir, resume }) {
   const allowed = [
     'Read',
-    `Edit(design-system/products/${product}/screens/**)`,
-    'Bash(node tools/vdt/vdt.mjs validate *)',
+    'Edit(screens/**)',                                      // relative to the project folder, where the CLI starts
+    `Bash(node ${repoDir}/tools/vdt/vdt.mjs validate *)`,
   ].join(',');
   const args = ['-p', prompt, '--output-format', 'stream-json', '--verbose',
-    '--permission-mode', 'dontAsk', '--allowedTools', allowed, '--append-system-prompt', rules];
+    '--permission-mode', 'dontAsk', '--allowedTools', allowed, '--add-dir', repoDir,
+    '--append-system-prompt', rules];
   if (resume) args.push('--resume', resume);
   return args;
 }
@@ -65,11 +67,11 @@ function activity(tool, input) {
  * Runs one turn. `onEvent` receives the events of readLine as they arrive.
  * Resolves with { ok, text, session, denied, problem }.
  */
-function runTurn({ cwd, prompt, rules, product, resume, onEvent, logFile, command = 'claude' }) {
+function runTurn({ cwd, prompt, rules, repoDir, resume, onEvent, logFile, command = 'claude' }) {
   return new Promise(resolve => {
     let child;
     try {
-      child = spawn(command, buildArgs({ prompt, rules, product, resume }), { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+      child = spawn(command, buildArgs({ prompt, rules, repoDir, resume }), { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
     } catch (error) {
       resolve({ ok: false, text: '', session: resume || null, denied: 0, problem: error.message });
       return;

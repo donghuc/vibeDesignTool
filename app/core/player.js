@@ -27,6 +27,7 @@ async function waitForFile(file, seconds) {
 class PlayerClient {
   constructor(repoDir) {
     this.repoDir = repoDir;
+    this.designSystemDir = path.join(repoDir, 'design-system');
     this.outDir = path.join(repoDir, 'player', 'out');
     this.serveDir = path.join(this.outDir, 'app-serve');
     this.started = false;
@@ -76,7 +77,7 @@ class PlayerClient {
     const started = Date.now();
     const id = `r${String(++this.counter).padStart(5, '0')}`;
     const prefix = path.join(this.serveDir, id);
-    const request = { id, screenFile, outPrefix: prefix, show: true };
+    const request = { id, screenFile, outPrefix: prefix, show: true, designSystem: this.designSystemDir };
     fs.writeFileSync(prefix + '.tmp', JSON.stringify(request) + '\n');
     fs.renameSync(prefix + '.tmp', prefix + '.request.json');
     if (!await waitForFile(prefix + '.done', 10)) {

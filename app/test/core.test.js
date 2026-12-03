@@ -62,12 +62,13 @@ assert.strictEqual(findNode(copy, 'sheet/actions/upgrade').type, 'Primary');
 assert.strictEqual(editTarget(copy, 'sheet/nope', 'label').kind, 'none');
 
 const agent = require('../core/agent-claude');
-const args = agent.buildArgs({ prompt: 'hi', rules: 'R', product: 'kinsense', resume: 'abc' });
+const args = agent.buildArgs({ prompt: 'hi', rules: 'R', repoDir: '/r', resume: 'abc' });
 assert.deepStrictEqual(args.slice(0, 2), ['-p', 'hi']);
-assert.ok(args[args.indexOf('--allowedTools') + 1].includes('Edit(design-system/products/kinsense/screens/**)'));
+assert.strictEqual(args[args.indexOf('--allowedTools') + 1], 'Read,Edit(screens/**),Bash(node /r/tools/vdt/vdt.mjs validate *)');
+assert.strictEqual(args[args.indexOf('--add-dir') + 1], '/r');
 assert.strictEqual(args[args.indexOf('--permission-mode') + 1], 'dontAsk');
 assert.deepStrictEqual(args.slice(-2), ['--resume', 'abc']);
-assert.ok(!agent.buildArgs({ prompt: 'hi', rules: 'R', product: 'kinsense' }).includes('--resume'));
+assert.ok(!agent.buildArgs({ prompt: 'hi', rules: 'R', repoDir: '/r' }).includes('--resume'));
 assert.ok(agent.buildPrompt({ text: 'Make it a pill', product: 'kinsense', screenFile: 'a.json', selection: { id: 'sheet/x', use: 'Button', hint: 'Upgrade' } }).includes('Selected node: sheet/x (Button, "Upgrade")'));
 assert.deepStrictEqual(agent.readLine('{"type":"system","subtype":"init","session_id":"s1"}'), { kind: 'session', id: 's1' });
 assert.deepStrictEqual(agent.readLine('{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Edit","input":{}}]},"parent_tool_use_id":null}'), { kind: 'activity', text: 'Editing the screen…' });
@@ -77,6 +78,24 @@ assert.deepStrictEqual(agent.readLine('{"type":"result","subtype":"success","is_
 assert.strictEqual(agent.readLine('not json'), null);
 assert.strictEqual(agent.readLine('{"type":"stream_event"}'), null);
 
+const os = require('node:os');
+const projects = require('../core/projects');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vdt-projects-'));
+assert.deepStrictEqual(projects.listProjects(tmp), []);
+const made = projects.createProject(tmp, 'Invite flow', 'kinsense');
+assert.strictEqual(made.slug, 'invite-flow');
+assert.strictEqual(projects.createProject(tmp, 'Invite flow', 'kinsense').slug, 'invite-flow-2');
+const libraryRoot = path.join(repo, 'design-system/products/kinsense/screens');
+const pulled = projects.pullScreen(made, libraryRoot, screenFile);
+assert.strictEqual(path.relative(made.dir, pulled), path.join('screens', 'home', 'map-view@caregiver.default.json'));
+assert.strictEqual(fs.readFileSync(pulled, 'utf8'), fs.readFileSync(screenFile, 'utf8'));
+const again = projects.pullScreen(made, libraryRoot, screenFile);
+assert.strictEqual(path.basename(again), 'map-view@caregiver.default-2.json');
+assert.strictEqual(JSON.parse(fs.readFileSync(again, 'utf8')).state, 'caregiver.default-2');
+assert.strictEqual(projects.listProjectScreens(made).length, 2);
+assert.strictEqual(projects.readProject(made.dir).pulled.length, 2);
+assert.throws(() => projects.pullScreen(made, libraryRoot, path.join(repo, 'README.md')));
+
 const screens = listScreens(path.join(repo, 'design-system'));
 assert.ok(screens.some(s => s.product === 'kinsense' && s.screen === 'home/map-view' && s.state === 'caregiver.default'));
 
@@ -84,5 +103,5 @@ validate(repo, screenFile).then(result => {
   assert.strictEqual(result.ran, true);
   assert.strictEqual(result.errors, 0);
   assert.ok(result.warnings > 0);
-  console.log(`ok: hit test, node lookup, components, edits, agent command and stream, ${screens.length} screens listed, validator ran (${result.warnings} warnings)`);
+  console.log(`ok: hit test, node lookup, components, edits, agent command and stream, projects, ${screens.length} screens listed, validator ran (${result.warnings} warnings)`);
 });

@@ -152,7 +152,7 @@
       "type": "Suplementary",
       "height": "Hug Content",
       "header": false,
-      "buttonDock": true,
+      "buttonDock": false,
       "children": [
         {
           "id": "actions",
@@ -200,7 +200,7 @@
             {
               "id": "upgrade",
               "use": "Button",
-              "type": "Warning",
+              "type": "White-Secondary",
               "size": "L",
               "label": "Upgrade",
               "leadIcon": "icon/24/pro",
@@ -209,8 +209,9 @@
                   "emit": "openUpgrade"
                 }
               },
-              "iconOnly": false,
-              "state": "focus"
+              "overrides": {
+                "radius": "radius.16"
+              }
             }
           ],
           "align": "center"

@@ -147,8 +147,14 @@ struct IconPack {
     /// system folder (the one that contains "foundation"). A source with no icons.json yet
     /// is skipped.
     static func sourceFiles(forScreenFile path: String) -> [URL] {
+        sourceFiles(productFolder: productFolder(forScreenFile: path))
+    }
+
+    /// The same, for a product folder that is already known (a screen file in a designer's
+    /// project lives outside the design system, so it cannot be found by walking up).
+    static func sourceFiles(productFolder: URL?) -> [URL] {
         let manager = FileManager.default
-        guard let productFile = productFolder(forScreenFile: path)?.appendingPathComponent("product.json"),
+        guard let productFile = productFolder?.appendingPathComponent("product.json"),
               let data = try? Data(contentsOf: productFile),
               let product = try? JSONDecoder().decode(JSONValue.self, from: data),
               let sources = product.value(at: ["icons"])?.arrayValue else { return [] }

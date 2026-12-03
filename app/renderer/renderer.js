@@ -11,6 +11,9 @@ const el = id => document.getElementById(id);
 const state = {
   frames: [],            // { file, product, title, state, image, frames, screen, issues, ok, message, ms }
   components: {},        // product -> name -> manifest entry
+  project: null,         // { slug, name, product }
+  library: [],           // screens of the product's library that can be pulled in
+  adding: false,         // the library list in the last frame is open
   selected: null,        // { file, id }
   focusFile: null,       // the frame last clicked; the agent works on it when nothing is selected
   busy: false,
@@ -124,8 +127,46 @@ function drawCanvas() {
     figure.append(device);
     stage.append(figure);
   }
+  if (state.project) stage.append(addFrame(k));
   el('count').textContent = state.frames.length + (state.frames.length === 1 ? ' frame' : ' frames');
   el('zoom').textContent = Math.round(k * 100) + '%';
+}
+
+// The last slot on the canvas: bring in a screen from the product's library.
+function addFrame(k) {
+  const figure = make('figure', 'frame');
+  figure.append(make('figcaption', '', '\u00a0'));
+  const slot = make('div', 'device add');
+  slot.style.width = POINT_WIDTH * k + 'px';
+  slot.style.height = POINT_HEIGHT * k + 'px';
+  slot.style.borderRadius = 30 * k + 'px';
+  if (!state.adding) {
+    const open = make('button', 'add-open');
+    open.append(make('span', 'plus', '+'), make('span', '', 'Add a screen'), make('span', 'quiet', 'From the ' + words(state.project.product) + ' library'));
+    open.addEventListener('click', () => { state.adding = true; drawCanvas(); });
+    slot.append(open);
+  } else {
+    const list = make('div', 'add-list');
+    list.append(make('h3', '', words(state.project.product) + ' library'));
+    if (!state.library.length) list.append(make('p', 'quiet', 'The library has no screens yet.'));
+    for (const item of state.library) {
+      const row = make('button', 'add-item');
+      row.append(make('span', 'title', item.screen.split('/').map(words).join(' / ')), make('span', 'state', item.state));
+      row.addEventListener('click', async () => {
+        const result = await window.vdt.pullScreen(item.file);
+        if (!result.ok) { el('status').textContent = result.problem; el('status').className = 'bad'; return; }
+        el('undo').disabled = result.undoCount === 0;
+        state.adding = false;
+      });
+      list.append(row);
+    }
+    const cancel = make('button', 'link', 'Cancel');
+    cancel.addEventListener('click', () => { state.adding = false; drawCanvas(); });
+    list.append(cancel);
+    slot.append(list);
+  }
+  figure.append(slot);
+  return figure;
 }
 
 function placeBox(box, f, k) {
@@ -458,18 +499,72 @@ window.vdt.onFrameRendered(result => {
 });
 
 async function load() {
-  const { screens, components } = await window.vdt.loadCanvas();
-  state.components = components;
-  const old = new Map(state.frames.map(f => [f.file, f]));
+  const data = await window.vdt.loadCanvas();
+  const switched = (state.project && state.project.slug) !== (data.project && data.project.slug);
+  state.project = data.project;
+  state.components = data.components;
+  state.library = data.library;
+  const old = new Map(switched ? [] : state.frames.map(f => [f.file, f]));
   // Frames already on the canvas keep their picture until the new render arrives.
-  state.frames = screens.map(s => old.get(s.file) || ({
+  state.frames = data.screens.map(s => old.get(s.file) || ({
     file: s.file, product: s.product, title: s.screen.split('/').map(words).join(' / '), state: s.state,
     image: null, frames: {}, screen: null, issues: [], ok: false, message: null, ms: 0,
   }));
   if (state.selected && !frameOf(state.selected.file)) state.selected = null;
-  el('product').textContent = [...new Set(screens.map(s => words(s.product)))].join(', ');
+  if (switched) {
+    state.selected = null;
+    state.focusFile = null;
+    state.adding = false;
+    el('messages').replaceChildren(make('p', 'quiet', data.project
+      ? 'Click anything on a screen to select it, then say what should change.'
+      : 'Create a project to start.'));
+    el('messages').firstChild.id = 'hello';
+  }
+
+  const picker = el('project-select');
+  picker.replaceChildren();
+  for (const p of data.projects) {
+    const option = make('option', '', p.name);
+    option.value = p.slug;
+    picker.append(option);
+  }
+  picker.hidden = !data.projects.length;
+  if (data.project) picker.value = data.project.slug;
+  const products = el('new-product');
+  products.replaceChildren();
+  for (const name of data.products) {
+    const option = make('option', '', words(name));
+    option.value = name;
+    products.append(option);
+  }
+  el('product').textContent = data.project ? words(data.project.product) : '';
+  el('undo').disabled = !data.undoCount;
+  el('prompt').disabled = !data.project;
+  if (!data.project) showNewForm(true);
   drawCanvas();
+  drawChip();
   drawSide();
 }
+
+function showNewForm(show) {
+  el('new-form').hidden = !show;
+  el('new-project').hidden = show;
+  if (show) el('new-name').focus();
+}
+el('new-project').addEventListener('click', () => showNewForm(true));
+el('new-cancel').addEventListener('click', () => showNewForm(false));
+el('new-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const result = await window.vdt.createProject({ name: el('new-name').value, product: el('new-product').value });
+  if (!result.ok) { el('status').textContent = result.problem; el('status').className = 'bad'; return; }
+  el('new-name').value = '';
+  showNewForm(false);
+  load();
+});
+el('project-select').addEventListener('change', async () => {
+  await window.vdt.openProject(el('project-select').value);
+  load();
+});
+window.vdt.onLibraryChanged(load);
 window.vdt.onCanvasChanged(load);
 load();

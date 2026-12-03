@@ -101,3 +101,18 @@ td { word-break: break-word; font-family: ui-monospace, "SF Mono", Menlo, monosp
 .undo-turn { align-self: flex-start; color: var(--chip-text); }
 #stop[hidden], #send[hidden] { display: none; }
 #agent { background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; color: var(--soft); font-size: 12px; }
+
+/* projects and the library slot */
+#project-select { background: transparent; border: 0; font-weight: 600; font-size: 13px; padding: 4px 2px; max-width: 260px; }
+#project-select[hidden] { display: none; }
+#new-form { display: flex; align-items: center; gap: 8px; }
+#new-form[hidden], #new-project[hidden] { display: none; }
+#new-form input, #new-form select { background: var(--bg); border: 1px solid var(--line2); border-radius: 8px; padding: 5px 10px; user-select: text; }
+.device.add { background: transparent; box-shadow: none; border: 1px dashed var(--line2); display: flex; }
+.add-open { flex: 1; border: 0; background: transparent; color: var(--quiet); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.add-open:hover { color: var(--text); }
+.add-open .plus { font-size: 26px; line-height: 1; }
+.add-list { flex: 1; padding: 18px 14px; display: flex; flex-direction: column; gap: 6px; overflow: auto; }
+.add-item { display: flex; flex-direction: column; gap: 1px; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 8px 10px; }
+.add-item:hover { border-color: var(--accent); }
+.add-item .state { color: var(--quiet); font-size: 12px; }

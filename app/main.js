@@ -1,7 +1,7 @@
-// Desktop shell. The canvas shows every screen file of the product as a frame, rendered by
-// the Player; clicking a component selects it for chat and for direct edits. A frame is
-// rendered again whenever its file, or anything else under design-system/, changes, so an
-// edit made anywhere (this window, an editor, an agent) shows up at once.
+// Desktop shell. A designer works in a project: a folder outside the design system holding
+// copies of screens pulled from the product's library and whatever is made from them. The
+// canvas shows the project's screen files as frames, rendered by the Player. Frames are
+// rendered again whenever a file changes, whoever changed it.
 
 const { app, BrowserWindow, ipcMain } = require('electron');
 const fs = require('node:fs');
@@ -11,19 +11,29 @@ const { listScreens } = require('./core/screens');
 const { loadComponents } = require('./core/manifest');
 const { validate } = require('./core/validate');
 const { editFile } = require('./core/edit');
+const projects = require('./core/projects');
 const agent = require('./core/agent-claude');
 
 const repoDir = path.resolve(__dirname, '..');
 const designSystemDir = path.join(repoDir, 'design-system');
+const projectsRoot = projects.projectsDir(repoDir);
 const player = new PlayerClient(repoDir);
 
 let win = null;
 let timer = null;
+let current = null;             // the open project: { slug, dir, name, product }
+let projectWatcher = null;
+let knownFiles = new Set();
+let agentBusy = false;
+let turnNumber = 0;
 const pending = new Set();      // screen files waiting to be rendered
 const undoStack = [];           // one entry per edit or agent turn: { files: [{ file, text }] }; text null = the file did not exist
-const sessions = new Map();     // product -> the agent's session id, so the next turn continues the conversation
-let agentBusy = false;
-let knownFiles = new Set();
+const sessions = new Map();     // project slug -> the agent's session id
+
+const send = (channel, payload) => { if (win) win.webContents.send(channel, payload); };
+const screens = () => (current ? projects.listProjectScreens(current) : []);
+const libraryRoot = product => path.join(designSystemDir, 'products', product, 'screens');
+const library = product => listScreens(designSystemDir).filter(s => s.product === product);
 
 async function renderFile(file, reason) {
   let screen = null;
@@ -33,7 +43,7 @@ async function renderFile(file, reason) {
     player.render(file).catch(error => ({ ok: false, message: error.message, image: null, frames: {}, ms: 0 })),
     validate(repoDir, file),
   ]);
-  if (win) win.webContents.send('frame:rendered', { file, reason, screen, readProblem, validation, ...rendered });
+  send('frame:rendered', { file, reason, screen, readProblem, validation, ...rendered });
 }
 
 function schedule(files, reason) {
@@ -42,12 +52,44 @@ function schedule(files, reason) {
   timer = setTimeout(async () => {
     const batch = [...pending];
     pending.clear();
-    for (const file of batch) await renderFile(file, reason);
+    for (const file of batch) if (fs.existsSync(file)) await renderFile(file, reason);
   }, 80);
 }
 
-function screens() {
-  return listScreens(designSystemDir);
+function onProjectFileChange(name) {
+  if (!current || !name || !/\.json$/.test(name)) return;
+  const list = screens();
+  const nowFiles = new Set(list.map(s => s.file));
+  // A screen file appeared or went away: the canvas needs its list again.
+  if (nowFiles.size !== knownFiles.size || [...nowFiles].some(f => !knownFiles.has(f))) {
+    knownFiles = nowFiles;
+    send('canvas:changed');
+    return;
+  }
+  const full = path.join(current.dir, name);
+  if (nowFiles.has(full)) schedule([full], 'file changed');
+}
+
+function openProject(project) {
+  current = project;
+  undoStack.length = 0;
+  if (projectWatcher) projectWatcher.close();
+  try {
+    projectWatcher = fs.watch(project.dir, { recursive: true }, (_type, name) => onProjectFileChange(name));
+  } catch (error) {
+    console.error('Cannot watch the project folder:', error.message);
+  }
+  fs.mkdirSync(projectsRoot, { recursive: true });
+  fs.writeFileSync(path.join(projectsRoot, '.last'), project.slug + '\n');
+}
+
+function lastProject(list) {
+  try {
+    const slug = fs.readFileSync(path.join(projectsRoot, '.last'), 'utf8').trim();
+    return list.find(p => p.slug === slug) || null;
+  } catch {
+    return null;
+  }
 }
 
 function createWindow() {
@@ -64,17 +106,63 @@ function createWindow() {
   win.on('closed', () => { win = null; });
 }
 
+// Everything the window needs to draw the canvas of the open project.
 ipcMain.handle('canvas:load', () => {
+  const all = projects.listProjects(projectsRoot);
+  if (!current || !all.some(p => p.slug === current.slug)) {
+    const next = lastProject(all) || all[0] || null;
+    if (next) openProject(next); else current = null;
+  }
+  const products = fs.existsSync(path.join(designSystemDir, 'products'))
+    ? fs.readdirSync(path.join(designSystemDir, 'products')).filter(n => fs.existsSync(path.join(designSystemDir, 'products', n, 'product.json')))
+    : [];
+  if (!current) return { projects: all, products, project: null, screens: [], components: {}, library: [] };
   const list = screens();
   knownFiles = new Set(list.map(s => s.file));
-  const components = {};
-  for (const product of new Set(list.map(s => s.product))) components[product] = loadComponents(designSystemDir, product);
   schedule(list.map(s => s.file), 'opened');
-  return { screens: list, components };
+  return {
+    projects: all.map(p => ({ slug: p.slug, name: p.name, product: p.product })),
+    products,
+    project: { slug: current.slug, name: current.name, product: current.product },
+    screens: list,
+    components: { [current.product]: loadComponents(designSystemDir, current.product) },
+    library: library(current.product).map(s => ({ file: s.file, screen: s.screen, state: s.state })),
+    undoCount: undoStack.length,
+  };
+});
+
+ipcMain.handle('project:open', (_event, slug) => {
+  const found = projects.listProjects(projectsRoot).find(p => p.slug === slug);
+  if (!found) return { ok: false, problem: 'That project is gone.' };
+  openProject(found);
+  return { ok: true };
+});
+
+ipcMain.handle('project:create', (_event, { name, product }) => {
+  try {
+    fs.mkdirSync(projectsRoot, { recursive: true });
+    openProject(projects.createProject(projectsRoot, name, product));
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, problem: error.message };
+  }
+});
+
+// Copies a screen from the product's library into the project. The library is never edited.
+ipcMain.handle('library:pull', (_event, file) => {
+  if (!current) return { ok: false, problem: 'Open a project first.' };
+  if (!library(current.product).some(s => s.file === file)) return { ok: false, problem: 'That screen is not in the library.' };
+  try {
+    const target = projects.pullScreen(current, libraryRoot(current.product), file);
+    undoStack.push({ files: [{ file: target, text: null }] });
+    return { ok: true, undoCount: undoStack.length };
+  } catch (error) {
+    return { ok: false, problem: error.message };
+  }
 });
 
 ipcMain.handle('node:edit', (_event, { file, idPath, prop, value }) => {
-  // Only screen files the canvas shows can be edited.
+  // Only screen files of the open project can be edited.
   if (!screens().some(s => s.file === file)) return { ok: false, problem: 'Unknown screen file.' };
   try {
     const before = editFile(file, idPath, prop, value);
@@ -90,57 +178,57 @@ ipcMain.handle('edit:undo', () => {
   const last = undoStack.pop();
   if (!last) return { ok: false, undoCount: 0 };
   for (const { file, text } of last.files) {
-    if (text === null) fs.rmSync(file, { force: true }); // a file the agent created in that turn
+    if (text === null) fs.rmSync(file, { force: true }); // a file that step created
     else fs.writeFileSync(file, text);
   }
-  if (last.files.some(f => f.text === null) && win) win.webContents.send('canvas:changed');
   return { ok: true, undoCount: undoStack.length };
 });
 
 // The raw stream of each turn is kept in player/out/agent/ (not in git), for finding faults.
-let turnNumber = 0;
 function turnLog() {
   const dir = path.join(repoDir, 'player', 'out', 'agent');
   fs.mkdirSync(dir, { recursive: true });
   return path.join(dir, `turn-${String(++turnNumber).padStart(3, '0')}.jsonl`);
 }
 
-// One agent turn. The agent may only edit screen files of the product; what it changed is
-// worked out by comparing the files before and after, and becomes one undo step.
+// One agent turn. The agent is started in the project folder and may only edit its screen
+// files. What it changed is worked out by comparing the files before and after, and becomes
+// one undo step.
 ipcMain.handle('agent:send', async (_event, { text, file, selection }) => {
   if (agentBusy) return { ok: false, problem: 'The agent is still working on the previous message.' };
+  if (!current) return { ok: false, problem: 'Open a project first.' };
+  const project = current;
   const list = screens();
-  const current = list.find(s => s.file === file) || list[0];
-  if (!current) return { ok: false, problem: 'There is no screen to work on.' };
-  const product = current.product;
-  const before = new Map();
-  for (const s of list.filter(s => s.product === product)) before.set(s.file, fs.readFileSync(s.file, 'utf8'));
+  const focus = list.find(s => s.file === file) || list[0] || null;
+  const before = new Map(list.map(s => [s.file, fs.readFileSync(s.file, 'utf8')]));
+  const rules = fs.readFileSync(path.join(__dirname, 'agent', 'rules.md'), 'utf8')
+    .replace(/\{\{repo\}\}/g, repoDir).replace(/\{\{product\}\}/g, project.product);
 
   agentBusy = true;
   let outcome;
   try {
     outcome = await agent.runTurn({
-      cwd: repoDir,
-      prompt: agent.buildPrompt({ text, product, screenFile: path.relative(repoDir, current.file), selection }),
-      rules: fs.readFileSync(path.join(__dirname, 'agent', 'rules.md'), 'utf8'),
-      product,
-      resume: sessions.get(product),
+      cwd: project.dir,
+      prompt: agent.buildPrompt({ text, product: project.product, screenFile: focus ? path.relative(project.dir, focus.file) : null, selection }),
+      rules,
+      repoDir,
+      resume: sessions.get(project.slug),
       logFile: turnLog(),
-      onEvent: event => { if (win && (event.kind === 'activity' || event.kind === 'text')) win.webContents.send('agent:event', event); },
+      onEvent: event => { if (event.kind === 'activity' || event.kind === 'text') send('agent:event', event); },
     });
   } finally {
     agentBusy = false;
   }
-  if (outcome.session) sessions.set(product, outcome.session);
+  if (outcome.session) sessions.set(project.slug, outcome.session);
 
   const changed = [];
   const undo = [];
-  for (const s of screens().filter(s => s.product === product)) {
+  for (const s of projects.listProjectScreens(project)) {
     const now = fs.readFileSync(s.file, 'utf8');
     if (!before.has(s.file)) { changed.push({ file: s.file, screen: s.screen, state: s.state, isNew: true }); undo.push({ file: s.file, text: null }); }
     else if (before.get(s.file) !== now) { changed.push({ file: s.file, screen: s.screen, state: s.state, isNew: false }); undo.push({ file: s.file, text: before.get(s.file) }); }
   }
-  if (undo.length) undoStack.push({ files: undo });
+  if (undo.length && current === project) undoStack.push({ files: undo });
   return { ok: outcome.ok, text: outcome.text, problem: outcome.problem, denied: outcome.denied, changed, undoCount: undoStack.length };
 });
 
@@ -148,22 +236,13 @@ ipcMain.handle('agent:stop', () => { agent.stopTurn(); return true; });
 
 app.whenReady().then(() => {
   createWindow();
+  // The design system: overrides, icons, images and manifests can change every frame.
   try {
     fs.watch(designSystemDir, { recursive: true }, (_type, name) => {
-      if (!name || !/\.(json|png|jpe?g)$/.test(name)) return;
-      const full = path.join(designSystemDir, name);
-      const list = screens();
-      const one = list.find(s => s.file === full);
-      // A screen file appeared or went away: the canvas needs its list again.
-      const nowFiles = new Set(list.map(s => s.file));
-      if (win && (nowFiles.size !== knownFiles.size || [...nowFiles].some(f => !knownFiles.has(f)))) {
-        knownFiles = nowFiles;
-        win.webContents.send('canvas:changed');
-        return;
-      }
-      // A screen file changes one frame; anything else (overrides, icons, images, manifests) may change all.
-      schedule(one ? [one.file] : list.map(s => s.file), 'file changed: ' + name);
-      if (!one && /components\/|primitives\.json$/.test(name) && win) win.webContents.send('canvas:changed');
+      if (!name || !/\.(json|png|jpe?g)$/.test(name) || /(^|\/)svg\//.test(name)) return;
+      if (/\/screens\//.test(name)) { send('library:changed'); return; }
+      if (/components\/|primitives\.json$/.test(name)) send('canvas:changed');
+      else schedule(screens().map(s => s.file), 'design system changed');
     });
   } catch (error) {
     console.error('Cannot watch design-system/:', error.message);

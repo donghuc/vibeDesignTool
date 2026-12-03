@@ -335,6 +335,16 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Not done yet: Codex adapter (its command line has not been checked), keeping sessions across app restarts, flagging changes outside the selection, Figma and Mobbin tools for the agent, a queue for messages sent while a turn runs.
 - This replaces most of spike S3 for Claude: tests A (edit and validate), B (stay inside the folder) and C (continue a session) are now exercised by using the app. D (Figma through MCP from the CLI) is still open.
 
+### Projects: the library is no longer edited (2026-12-03)
+- First real agent run (Hien, 2026-12-03): both test requests worked through the app on the first try ("make this a pill", "show this screen with no members"). That confirmed the stream reading and the edit rule. It also showed a fault in the set-up: the agent was editing the product's library screens, the ones compared against Figma.
+- Now a designer works in a project, as the brief says. A project is a folder outside the design system: `project.json` (name, product, what was pulled from where) and `screens/`. By default projects sit beside the repo, in `../projects` (set `VDT_PROJECTS` to move them). They are not in the repo's git.
+- The canvas shows the open project's screens. Its last slot, "Add a screen", lists the product's library; choosing one copies it into the project. Project picker and "New project" are in the top bar; the app reopens the last project.
+- The agent is started in the project folder. Allowed: `Read`, `Edit(screens/**)` (relative to the project), and the validator by its full path; the repo is added as a readable directory (`--add-dir`), which is how it reads manifests, icons and the format description. One conversation per project per app run.
+- The Player can now draw a screen file that is not inside the design system: the request names the design system folder, and the product is taken from the screen file's `product`.
+- Migration done by hand: project "Invite flow" holds the map view with Hien's pill change and the "no members" state the agent made. The library's map view was put back to the committed original, and the agent's extra file was taken out of the library.
+- A placed sheet now always reaches the bottom of the screen (the "no members" state had left the map showing under a short sheet).
+- Agent choice moved from the top bar into the prompt box (Hien). Replies limited to two short sentences plus an optional "Check:" line. Blocked attempts are no longer shown when the turn succeeded; each turn's raw stream is kept in `player/out/agent/`.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

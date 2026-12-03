@@ -8,8 +8,15 @@
 </head>
 <body>
   <header id="top">
-    <span id="project">Untitled project</span>
+    <select id="project-select" aria-label="Project"></select>
     <span id="product" class="pill"></span>
+    <button id="new-project" class="ghost">New project</button>
+    <form id="new-form" hidden>
+      <input id="new-name" placeholder="Project name" aria-label="Project name">
+      <select id="new-product" aria-label="Product"></select>
+      <button class="ghost" type="submit">Create</button>
+      <button class="link" type="button" id="new-cancel">Cancel</button>
+    </form>
     <span class="grow"></span>
     <button id="undo" class="ghost" disabled>Undo</button>
   </header>
