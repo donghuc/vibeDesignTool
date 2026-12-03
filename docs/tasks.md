@@ -107,6 +107,7 @@ Done when: generated Swift compiles and the spot-check passes.
 | F-10 | [~] Validator: schema generated from the manifest; system and freestyle modes; errors and warnings | L |
 | F-11 | [ ] Specimen screen files: colour, type, spacing, radius, shadow, icons | M |
 | F-12 | [~] Comparison tool: render versus Figma image, difference score and overlay image | M |
+| F-13 | [ ] Token generator: resolve the component layer (`component.json`, `comp.*` colours) so components read their own tokens; Avatar colour prop replaces the fill/text override | M |
 | F-13 | [ ] Compare specimens against the Figma Foundation pages; fix until they match | M |
 
 Done when: every specimen matches its Figma page within the agreed difference.

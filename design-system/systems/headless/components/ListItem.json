@@ -60,5 +60,10 @@
   },
   "events": [
     "tap"
-  ]
+  ],
+  "overridable": {
+    "titleColor": {
+      "type": "token"
+    }
+  }
 }

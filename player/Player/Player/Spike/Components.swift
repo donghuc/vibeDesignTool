@@ -1,24 +1,14 @@
 // First pass at the real design system components used by the KinSense map sheet.
 // Measurements come from the Figma frame (node 27673:113438), read on 2026-12-02.
-// Where the KinSense screen differs from the library component, the value is in
-// KinSenseOverride below; these will move into KinSense's override file.
+// Where KinSense differs from the library component, the value comes at run time from
+// KinSense's override file (products/kinsense/overrides/components.json) or from a node's
+// own "overrides"; the defaults written here are the library's.
 // Icons are drawn from the product's icon packs (see IconPack.swift).
 
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
 #endif
-
-/// Values where KinSense's instances differ from the library components.
-enum KinSenseOverride {
-    static let sheetRadius: CGFloat = 32
-    static let sheetGradientTop = Color(.sRGB, red: 0xF7 / 255, green: 0xFE / 255, blue: 0xE7 / 255, opacity: 1)
-    static let listItemTitle = BrandColor.brand950      // library: sem.text.primary
-    static let avatarFill = Color(.sRGB, red: 0xC7 / 255, green: 0xDC / 255, blue: 0xFD / 255, opacity: 1)
-    static let inputValue = BrandColor.brand950         // literal #192D0C in Figma, no variable
-    static let inputUnderline = BrandColor.brand400     // literal #B4E544 in Figma, no variable
-    static let avatarText = Color(.sRGB, red: 0x3B / 255, green: 0x82 / 255, blue: 0xF6 / 255, opacity: 1)
-}
 
 /// Two soft shadows with no offset: the token "shadow/center/200".
 struct CenterShadow200: ViewModifier {
@@ -132,16 +122,18 @@ struct DSAvatar: View {
     let initials: String
     /// Name of a picture in the product's "images" folder, without the file ending.
     var image: String? = nil
+    var nodeOverrides: [String: JSONValue] = [:]
     @Environment(\.productFolder) private var productFolder
+    @Environment(\.componentOverrides) private var overrides
 
     var body: some View {
         Circle()
-            .fill(KinSenseOverride.avatarFill)
+            .fill(overrides.color("Avatar", "fill", node: nodeOverrides) ?? SemColor.surfaceTertiary)
             .frame(width: size, height: size)
             .overlay(
                 Text(initials)
                     .font(.custom("Brygada 1918", fixedSize: size / 2).weight(.bold))
-                    .foregroundStyle(KinSenseOverride.avatarText)
+                    .foregroundStyle(overrides.color("Avatar", "text", node: nodeOverrides) ?? SemColor.textPrimary)
             )
             .overlay(picture)
             .clipShape(Circle())
@@ -240,15 +232,17 @@ struct KSMapPin: View {
 struct DSInputInline: View {
     let value: String
     let trailIcon: String?
+    var nodeOverrides: [String: JSONValue] = [:]
+    @Environment(\.componentOverrides) private var overrides
 
     var body: some View {
         HStack(spacing: Spacing.s12) {
             Text(value)
                 .tokenText(TextStyles.subheadingM, weight: .bold)
-                .foregroundStyle(KinSenseOverride.inputValue)
+                .foregroundStyle(overrides.color("InputInline", "valueColor", node: nodeOverrides) ?? SemColor.textPrimary)
                 .overlay(alignment: .bottom) {
                     Rectangle()
-                        .fill(KinSenseOverride.inputUnderline)
+                        .fill(overrides.color("InputInline", "underlineColor", node: nodeOverrides) ?? Color.clear)
                         .frame(height: 1)
                         .offset(y: 0.5)
                 }
@@ -285,7 +279,9 @@ struct DSCard<Content: View>: View {
 struct DSListItem<Lead: View>: View {
     let title: String
     let subtitle: String?
+    var nodeOverrides: [String: JSONValue] = [:]
     @ViewBuilder let lead: () -> Lead
+    @Environment(\.componentOverrides) private var overrides
 
     var body: some View {
         HStack(spacing: Spacing.s16) {
@@ -293,7 +289,7 @@ struct DSListItem<Lead: View>: View {
             VStack(alignment: .leading, spacing: Spacing.s2) {
                 Text(title)
                     .tokenText(TextStyles.bodyL, weight: .semibold)
-                    .foregroundStyle(KinSenseOverride.listItemTitle)
+                    .foregroundStyle(overrides.color("ListItem", "titleColor", node: nodeOverrides) ?? SemColor.textPrimary)
                 if let subtitle {
                     Text(subtitle)
                         .tokenText(TextStyles.bodyM, weight: .regular)
@@ -307,9 +303,14 @@ struct DSListItem<Lead: View>: View {
 }
 
 struct DSSheet<Content: View>: View {
+    var nodeOverrides: [String: JSONValue] = [:]
     @ViewBuilder let content: () -> Content
+    @Environment(\.componentOverrides) private var overrides
 
     var body: some View {
+        // Library: radius 24 (component.sheet-bottom), no gradient.
+        let radius = overrides.length("Sheet", "radius", node: nodeOverrides) ?? Radius.r24
+        let gradientTop = overrides.color("Sheet", "gradientTop", node: nodeOverrides) ?? Color.clear
         VStack(spacing: 0) {
             Capsule()
                 .fill(Color.black.opacity(0.1))
@@ -326,13 +327,13 @@ struct DSSheet<Content: View>: View {
             ZStack {
                 SemColor.surfaceBaseAlt
                 LinearGradient(
-                    colors: [KinSenseOverride.sheetGradientTop, KinSenseOverride.sheetGradientTop.opacity(0)],
+                    colors: [gradientTop, gradientTop.opacity(0)],
                     startPoint: .top,
                     endPoint: .bottom
                 )
             }
         )
-        .clipShape(UnevenRoundedRectangle(topLeadingRadius: KinSenseOverride.sheetRadius, topTrailingRadius: KinSenseOverride.sheetRadius))
+        .clipShape(UnevenRoundedRectangle(topLeadingRadius: radius, topTrailingRadius: radius))
         .shadow(color: SemColor.effectShadow, radius: 6, x: 0, y: -8)
         .shadow(color: SemColor.effectShadow, radius: 1)
     }

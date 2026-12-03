@@ -63,5 +63,13 @@
   "events": [
     "tapTrail"
   ],
-  "children": false
+  "children": false,
+  "overridable": {
+    "valueColor": {
+      "type": "token"
+    },
+    "underlineColor": {
+      "type": "token"
+    }
+  }
 }

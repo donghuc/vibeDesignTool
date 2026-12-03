@@ -184,6 +184,44 @@ struct IconPack {
     }
 }
 
+/// The product's own values for library components, from "<product>/overrides/components.json":
+/// { "component": { "Sheet": { "radius": 32 }, ... } }. A node's own "overrides" win over these.
+struct ComponentOverrides {
+    var values: [String: [String: JSONValue]] = [:]
+
+    static let none = ComponentOverrides()
+
+    init() {}
+
+    init(productFolder: URL?) {
+        guard let productFolder,
+              let data = try? Data(contentsOf: productFolder.appendingPathComponent("overrides/components.json")),
+              let root = try? JSONDecoder().decode(JSONValue.self, from: data),
+              let components = root.value(at: ["component"])?.objectValue else { return }
+        for (name, entry) in components {
+            values[name] = entry.objectValue ?? [:]
+        }
+    }
+
+    func value(_ component: String, _ key: String, node: [String: JSONValue] = [:]) -> JSONValue? {
+        node[key] ?? values[component]?[key]
+    }
+
+    func color(_ component: String, _ key: String, node: [String: JSONValue] = [:]) -> Color? {
+        guard let name = value(component, key, node: node)?.stringValue else { return nil }
+        if let color = resolveColor(.string(name)) { return color }
+        return BrandColor.all.first { $0.name == name }?.color
+    }
+
+    func length(_ component: String, _ key: String, node: [String: JSONValue] = [:]) -> CGFloat? {
+        value(component, key, node: node).map { resolveLength($0) }
+    }
+}
+
+private struct ComponentOverridesKey: EnvironmentKey {
+    static let defaultValue = ComponentOverrides.none
+}
+
 private struct ProductFolderKey: EnvironmentKey {
     static let defaultValue: URL? = nil
 }
@@ -197,6 +235,11 @@ extension EnvironmentValues {
     var productFolder: URL? {
         get { self[ProductFolderKey.self] }
         set { self[ProductFolderKey.self] = newValue }
+    }
+
+    var componentOverrides: ComponentOverrides {
+        get { self[ComponentOverridesKey.self] }
+        set { self[ComponentOverridesKey.self] = newValue }
     }
 
     var iconPack: IconPack {

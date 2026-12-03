@@ -302,6 +302,14 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Downloads from Figma: Hien gave standing approval on 2026-12-03 for asset downloads from his Figma files into this project. Each one is still named when it is fetched. Fetched that day: `images/sample/map.png` (2834 x 1768, 2.3 MB), `images/sample/member-3.jpeg`, and `spikes/compare/screen-figma-3x.png` (the whole screen at 3x, 1179 x 2556).
 - First build of the screen compiled but laid out wrong: the map picture (1025 wide) made the whole layer 1025 wide and pushed everything 316 pt left. Cause: a flexible frame is never smaller than its content. `Free` now keeps its children in an overlay, which cannot change its size.
 
+### Product overrides read at run time (2026-12-03)
+- The measured KinSense values are out of the Player's code and in `products/kinsense/overrides/components.json`: Sheet radius 32 and gradient top, ListItem title colour, InputInline value and underline colours, Avatar fill and text. The Player reads the file with each screen, so changing a value needs no build.
+- One key set, two levels: a component's manifest entry lists what can differ under `overridable`. The product file sets a value for every instance in the product; a node's `overrides` sets it for one instance and wins. The Player's built-in values are the library's (sheet radius 24 from `component.sheet-bottom`, no gradient, title `sem.text.primary`).
+- Built and compared (2026-12-03): map 0.48% and sheet 2.45%, the same as before the move, and the sheet is still 600.2 high at y 404. The whole-screen figure reads 2.45% this time against 3.60% before only because this screenshot came out without the Dynamic Island; the status bar band is not a stable part of the comparison.
+- Provisional: all of these were measured on one screen. Whether each is KinSense-wide or belongs to that screen's instances is settled when a second KinSense screen is read. Button radius already turned out to be per instance.
+- The avatar's blue is not an override at all: it is the library's blue avatar colour (`comp.avatar.blue`). It sits in the override file until the token generator covers component tokens, then becomes an Avatar colour prop (task F-13).
+- Library and Figma disagree on sheet padding: tokens say 20 left and right, the Figma instance measures 16. Not chased yet.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

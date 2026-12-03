@@ -35,6 +35,7 @@ struct ScreenView: View {
         .ignoresSafeArea(edges: .bottom)
         .environment(\.iconPack, file.icons)
         .environment(\.productFolder, file.productFolder)
+        .environment(\.componentOverrides, ComponentOverrides(productFolder: file.productFolder))
     }
 }
 
@@ -54,6 +55,7 @@ struct SnapshotScreen: View {
         .background(SemColor.surfaceBase)
         .environment(\.iconPack, file.icons)
         .environment(\.productFolder, file.productFolder)
+        .environment(\.componentOverrides, ComponentOverrides(productFolder: file.productFolder))
     }
 }
 
@@ -277,12 +279,14 @@ struct NodeView: View {
             DSAvatar(
                 size: CGFloat(Double(context.string(node.props, "size") ?? "48") ?? 48),
                 initials: context.string(node.props, "initials") ?? "",
-                image: context.string(node.props, "image")
+                image: context.string(node.props, "image"),
+                nodeOverrides: node.overrides
             )
         case "InputInline":
             DSInputInline(
                 value: context.string(node.props, "value") ?? "",
-                trailIcon: context.string(node.props, "trailIcon")
+                trailIcon: context.string(node.props, "trailIcon"),
+                nodeOverrides: node.overrides
             )
         case "Card":
             DSCard {
@@ -291,12 +295,13 @@ struct NodeView: View {
         case "ListItem":
             DSListItem(
                 title: context.string(node.props, "title") ?? "",
-                subtitle: context.string(node.props, "subtitle")
+                subtitle: context.string(node.props, "subtitle"),
+                nodeOverrides: node.overrides
             ) {
                 NodeList(nodes: node.slots["lead"] ?? [], context: context, path: frameID + "/lead")
             }
         case "Sheet":
-            DSSheet {
+            DSSheet(nodeOverrides: node.overrides) {
                 NodeList(nodes: node.children, context: context, path: frameID)
             }
         default:

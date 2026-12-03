@@ -60,6 +60,7 @@ function loadTokens() {
   for (const k of Object.keys(t.radius || {})) known.add('radius.' + k);
   for (const k of Object.keys(t.textStyles || {})) known.add('typography.' + k);
   for (const k of Object.keys(t.sem || {})) known.add(k);
+  for (const k of Object.keys(t.ramps || {})) known.add(k);
   return known;
 }
 
@@ -112,6 +113,8 @@ function validateScreen(file, dsDir, tokens) {
   if (!(product.platforms || []).includes(screen.platform)) error('platform', `product "${screen.product}" does not list platform "${screen.platform}"`);
 
   const freestyle = screen.mode === 'freestyle';
+  const productOverridesPath = join(dsDir, 'products', screen.product, 'overrides', 'components.json');
+
   const data = screen.data || {};
   const seenIds = new Set();
 
@@ -266,6 +269,23 @@ function validateScreen(file, dsDir, tokens) {
   }
 
   checkNodes(screen.body, '', undefined);
+
+  // The product's own values for library components: every key must be one the component allows.
+  if (existsSync(productOverridesPath)) {
+    const file = readJSON(productOverridesPath).component || {};
+    for (const [component, values] of Object.entries(file)) {
+      const entry = registry.get(component);
+      if (!entry) { error(`product overrides/${component}`, `unknown component "${component}"`); continue; }
+      for (const [name, value] of Object.entries(values || {})) {
+        const def = (entry.overridable || {})[name];
+        if (!def) { error(`product overrides/${component}.${name}`, `"${component}" cannot override "${name}"`); continue; }
+        const before = issues.length;
+        checkProp(`product overrides/${component}.${name}`, name, value, def, undefined);
+        // Literal values are expected in a product's override file; only errors are kept.
+        for (let i = issues.length - 1; i >= before; i--) if (issues[i].level === 'warning') issues.splice(i, 1);
+      }
+    }
+  }
   return issues;
 }
 

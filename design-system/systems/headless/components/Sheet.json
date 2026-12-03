@@ -64,5 +64,13 @@
   "children": true,
   "events": [
     "dismiss"
-  ]
+  ],
+  "overridable": {
+    "radius": {
+      "type": "length"
+    },
+    "gradientTop": {
+      "type": "token"
+    }
+  }
 }
