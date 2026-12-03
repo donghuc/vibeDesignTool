@@ -2,7 +2,9 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('vdt', {
-  listScreens: () => ipcRenderer.invoke('screens:list'),
-  openScreen: file => ipcRenderer.invoke('screen:open', file),
-  onRendered: handler => ipcRenderer.on('screen:rendered', (_event, payload) => handler(payload)),
+  loadCanvas: () => ipcRenderer.invoke('canvas:load'),
+  editNode: edit => ipcRenderer.invoke('node:edit', edit),
+  undo: () => ipcRenderer.invoke('edit:undo'),
+  onFrameRendered: handler => ipcRenderer.on('frame:rendered', (_event, payload) => handler(payload)),
+  onComponentsChanged: handler => ipcRenderer.on('components:changed', () => handler()),
 });

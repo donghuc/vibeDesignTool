@@ -31,6 +31,7 @@ class PlayerClient {
     this.serveDir = path.join(this.outDir, 'app-serve');
     this.started = false;
     this.counter = 0;
+    this.latest = new Map(); // screen file -> id of its latest render
     this.queue = Promise.resolve();
   }
 
@@ -45,6 +46,7 @@ class PlayerClient {
     this.udid = read('udid.txt');
     fs.mkdirSync(this.serveDir, { recursive: true });
     for (const name of fs.readdirSync(this.serveDir)) fs.rmSync(path.join(this.serveDir, name), { force: true });
+    this.latest.clear();
 
     await run('xcrun', ['simctl', 'boot', this.udid], { allowFailure: true }); // fails harmlessly when already booted
     await run('xcrun', ['simctl', 'bootstatus', this.udid, '-b']);
@@ -87,14 +89,16 @@ class PlayerClient {
     await run('xcrun', ['simctl', 'io', this.udid, 'screenshot', image]);
     let frames = {};
     try { frames = JSON.parse(fs.readFileSync(prefix + '.frames.json', 'utf8')); } catch { /* no frames: nothing can be selected */ }
-    this.prune(id);
+    this.latest.set(screenFile, id);
+    this.prune();
     return { ok: true, message, image, frames, ms: Date.now() - started };
   }
 
-  /** Keeps the files of the latest render only. */
-  prune(keepId) {
+  /** Keeps the files of the latest render of each screen file. */
+  prune() {
+    const keep = new Set(this.latest.values());
     for (const name of fs.readdirSync(this.serveDir)) {
-      if (name === 'ready' || name.startsWith(keepId + '.')) continue;
+      if (name === 'ready' || keep.has(name.split('.')[0])) continue;
       fs.rmSync(path.join(this.serveDir, name), { force: true });
     }
   }

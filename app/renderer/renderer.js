@@ -1,147 +1,267 @@
-// The window: screen list, canvas with hover and selection, inspector, checks.
+// The window: a canvas of frames (one per screen file), selection, and the selection pane.
+// By default the pane speaks in design terms. Differences from Figma and the library, and the
+// raw view of the file, are behind the two toggles in the bottom bar.
 
-const POINT_WIDTH = 393; // the simulator screen in points; the screenshot is 3 pixels per point
-const NOT_PROPS = new Set(['id', 'use', 'children', 'slots']);
+const POINT_WIDTH = 393;   // the simulator screen in points
+const POINT_HEIGHT = 852;
+const ZOOMS = [0.4, 0.5, 0.6, 0.75, 1];
+const RAW_SKIP = new Set(['id', 'use', 'children', 'slots']);
 
 const el = id => document.getElementById(id);
-const state = { screens: [], file: null, screen: null, frames: {}, issues: [], selected: null };
+const state = {
+  frames: [],            // { file, product, title, state, image, frames, screen, issues, ok, message, ms }
+  components: {},        // product -> name -> manifest entry
+  selected: null,        // { file, id }
+  zoom: 'fit',
+  showDiff: false,
+  debug: false,
+};
 
-function text(tag, value, className) {
+function make(tag, className, text) {
   const node = document.createElement(tag);
-  node.textContent = value;
   if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
   return node;
 }
 
-// ---------- screen list
-
-async function loadScreens() {
-  state.screens = await window.vdt.listScreens();
-  const list = el('screen-list');
-  list.replaceChildren();
-  let product = null;
-  for (const s of state.screens) {
-    if (s.product !== product) {
-      product = s.product;
-      list.append(text('li', product, 'group'));
-    }
-    const item = document.createElement('li');
-    item.className = 'screen';
-    item.dataset.file = s.file;
-    item.append(text('span', s.screen, 'name'), text('span', s.state, 'state'));
-    item.addEventListener('click', () => openScreen(s.file));
-    list.append(item);
-  }
-  if (state.screens.length && !state.file) openScreen(state.screens[0].file);
+function words(name) {
+  // "leadIcon" -> "Lead icon", "ListItem" -> "List item", "White-Primary" stays
+  const spaced = name.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
-function openScreen(file) {
-  state.file = file;
-  state.selected = null;
-  for (const item of document.querySelectorAll('#screen-list .screen')) item.classList.toggle('current', item.dataset.file === file);
-  el('status').textContent = 'Rendering...';
-  window.vdt.openScreen(file);
+function frameOf(file) { return state.frames.find(f => f.file === file); }
+
+function shown(screen, value) {
+  if (typeof value !== 'string' || !screen) return value;
+  return value.replace(/\{([^{}]+)\}/g, (whole, key) => {
+    let v = screen.data;
+    for (const part of key.split('.')) v = v === null || typeof v !== 'object' ? undefined : (Array.isArray(v) ? v[Number(part)] : v[part]);
+    return v === undefined || typeof v === 'object' ? whole : String(v);
+  });
+}
+
+function editable(screen, value) {
+  if (typeof value !== 'string') return true;
+  const whole = value.match(/^\{([^{}]+)\}$/);
+  if (whole) return !whole[1].startsWith('item.');
+  return !value.includes('{');
 }
 
 // ---------- canvas
 
-function scale() {
-  return el('shot').clientWidth / POINT_WIDTH;
+function scaleNow() {
+  if (state.zoom !== 'fit') return state.zoom;
+  const room = el('stage').clientHeight - 96;
+  return Math.max(0.3, Math.min(1, room / POINT_HEIGHT));
 }
 
-function place(box, frame) {
-  const k = scale();
-  // Frames can reach outside the screen (a map picture, a sheet below the fold): show the visible part.
-  const shot = el('shot');
-  const left = Math.max(0, frame.x * k);
-  const top = Math.max(0, frame.y * k);
-  const right = Math.min(shot.clientWidth, (frame.x + frame.width) * k);
-  const bottom = Math.min(shot.clientHeight, (frame.y + frame.height) * k);
-  if (right <= left || bottom <= top) { box.hidden = true; return; }
-  box.style.left = left + 'px';
-  box.style.top = top + 'px';
-  box.style.width = (right - left) + 'px';
-  box.style.height = (bottom - top) + 'px';
-  box.hidden = false;
-}
+function drawCanvas() {
+  const stage = el('stage');
+  const k = scaleNow();
+  stage.replaceChildren();
+  for (const frame of state.frames) {
+    const figure = make('figure', 'frame');
+    const caption = make('figcaption');
+    caption.append(make('span', 'title', frame.title), make('span', 'state', frame.state));
+    caption.addEventListener('click', () => select(null));
+    figure.append(caption);
 
-function pointFromEvent(event) {
-  const rect = el('shot').getBoundingClientRect();
-  const k = scale();
-  return { x: (event.clientX - rect.left) / k, y: (event.clientY - rect.top) / k };
-}
+    const device = make('div', 'device');
+    device.style.width = POINT_WIDTH * k + 'px';
+    device.style.height = POINT_HEIGHT * k + 'px';
+    device.style.borderRadius = 30 * k + 'px';
+    if (frame.image) {
+      const img = make('img');
+      img.src = frame.image;
+      img.alt = frame.title + ', ' + frame.state;
+      img.draggable = false;
+      device.append(img);
+    } else {
+      device.append(make('p', 'waiting', frame.message || 'Rendering…'));
+      if (frame.message) device.classList.add('failed');
+    }
+    const hover = make('div', 'outline hover');
+    hover.hidden = true;
+    device.append(hover);
 
-el('device').addEventListener('mousemove', event => {
-  const p = pointFromEvent(event);
-  const id = hitTest(state.frames, p.x, p.y);
-  if (id && id !== state.selected) place(el('hover'), state.frames[id]);
-  else el('hover').hidden = true;
-});
-el('device').addEventListener('mouseleave', () => { el('hover').hidden = true; });
-el('device').addEventListener('click', event => {
-  const p = pointFromEvent(event);
-  select(hitTest(state.frames, p.x, p.y));
-});
-window.addEventListener('resize', () => select(state.selected));
-
-// ---------- inspector
-
-function select(id) {
-  state.selected = id && state.frames[id] ? id : null;
-  el('hover').hidden = true;
-  const crumbs = el('crumbs');
-  const nodeBox = el('node');
-  crumbs.replaceChildren();
-  nodeBox.replaceChildren();
-  if (!state.selected) {
-    el('selected').hidden = true;
-    nodeBox.append(text('p', 'Click a component on the canvas.', 'quiet'));
-    showIssues();
-    return;
-  }
-  const frame = state.frames[state.selected];
-  const node = findNode(state.screen, state.selected);
-  place(el('selected'), frame);
-  el('selected-tag').textContent = node ? node.use : state.selected.split('/').pop();
-
-  for (const ancestor of ancestors(state.frames, state.selected)) {
-    const crumb = text('button', ancestor.split('/').pop(), ancestor === state.selected ? 'crumb current' : 'crumb');
-    crumb.addEventListener('click', () => select(ancestor));
-    crumbs.append(crumb);
-  }
-
-  nodeBox.append(text('h3', node ? node.use : 'Not in the screen file'));
-  const table = document.createElement('table');
-  const row = (key, value, className) => {
-    const tr = document.createElement('tr');
-    if (className) tr.className = className;
-    tr.append(text('th', key), text('td', value));
-    table.append(tr);
-  };
-  row('frame', `${round(frame.x)}, ${round(frame.y)}  ·  ${round(frame.width)} × ${round(frame.height)}`);
-  if (node) {
-    for (const [key, value] of Object.entries(node)) {
-      if (NOT_PROPS.has(key)) continue;
-      if (key === 'overrides') {
-        for (const [name, v] of Object.entries(value || {})) row(name, show(v), 'override');
-      } else if (key === 'on') {
-        for (const [event, action] of Object.entries(value || {})) row('on ' + event, show(action));
-      } else {
-        row(key, show(value), isLiteral(key, value) ? 'literal' : '');
+    if (state.showDiff) {
+      for (const id of new Set(frame.issues.map(issueNode))) {
+        const f = frame.frames[id];
+        if (!f) continue;
+        const dot = make('span', 'dot');
+        dot.style.left = Math.max(2, Math.min(POINT_WIDTH - 12, f.x + 4)) * k + 'px';
+        dot.style.top = Math.max(2, Math.min(POINT_HEIGHT - 12, f.y + 4)) * k + 'px';
+        device.append(dot);
       }
     }
+    if (state.selected && state.selected.file === frame.file && frame.frames[state.selected.id]) {
+      const box = make('div', 'outline selected');
+      placeBox(box, frame.frames[state.selected.id], k);
+      box.append(make('span', 'tag', componentLabel(frame, state.selected.id)));
+      device.append(box);
+      device.classList.add('active');
+    }
+
+    const point = event => {
+      const rect = device.getBoundingClientRect();
+      return { x: (event.clientX - rect.left) / k, y: (event.clientY - rect.top) / k };
+    };
+    device.addEventListener('mousemove', event => {
+      const p = point(event);
+      const id = hitTest(frame.frames, p.x, p.y);
+      const isSelected = state.selected && state.selected.file === frame.file && state.selected.id === id;
+      if (id && !isSelected) { placeBox(hover, frame.frames[id], k); hover.hidden = false; } else hover.hidden = true;
+    });
+    device.addEventListener('mouseleave', () => { hover.hidden = true; });
+    device.addEventListener('click', event => {
+      const p = point(event);
+      const id = hitTest(frame.frames, p.x, p.y);
+      select(id ? { file: frame.file, id } : null);
+    });
+    figure.append(device);
+    stage.append(figure);
   }
-  nodeBox.append(table);
-  showIssues();
+  el('count').textContent = state.frames.length + (state.frames.length === 1 ? ' frame' : ' frames');
+  el('zoom').textContent = Math.round(k * 100) + '%';
 }
 
-function round(n) { return Math.round(n * 10) / 10; }
-function show(value) { return typeof value === 'string' ? value : JSON.stringify(value); }
-function isLiteral(key, value) {
-  return typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value);
+function placeBox(box, f, k) {
+  // Frames can reach outside the screen (a map picture, a sheet below the fold): show the visible part.
+  const left = Math.max(0, f.x), top = Math.max(0, f.y);
+  const right = Math.min(POINT_WIDTH, f.x + f.width), bottom = Math.min(POINT_HEIGHT, f.y + f.height);
+  box.style.left = left * k + 'px';
+  box.style.top = top * k + 'px';
+  box.style.width = Math.max(0, right - left) * k + 'px';
+  box.style.height = Math.max(0, bottom - top) * k + 'px';
 }
 
-// ---------- checks
+// ---------- selection
+
+function componentLabel(frame, id) {
+  const node = findNode(frame.screen, id);
+  return node ? words(node.use) : id.split('/').pop();
+}
+
+function selectionHint(frame, node) {
+  for (const key of ['label', 'title', 'text', 'value', 'initials']) {
+    if (typeof node[key] === 'string' && node[key]) return String(shown(frame.screen, node[key])).slice(0, 28);
+  }
+  return node.id;
+}
+
+function select(selection) {
+  state.selected = selection;
+  drawCanvas();
+  drawChip();
+  drawSide();
+}
+
+function drawChip() {
+  const chip = el('chip');
+  const frame = state.selected && frameOf(state.selected.file);
+  const node = frame && findNode(frame.screen, state.selected.id);
+  if (!node) { chip.hidden = true; return; }
+  el('chip-text').textContent = words(node.use) + ' · ' + selectionHint(frame, node);
+  chip.hidden = false;
+}
+
+// ---------- selection pane
+
+function sourceLine(entry) {
+  if (!entry) return 'Not a known component';
+  if (entry.primitive) return 'Basic element';
+  if (entry.source === 'headless') return 'From the Headless library';
+  return 'A ' + words(entry.source) + ' component';
+}
+
+function drawSide() {
+  const side = el('side');
+  side.replaceChildren();
+  const frame = state.selected && frameOf(state.selected.file);
+  const node = frame && findNode(frame.screen, state.selected.id);
+  if (!frame || !node) {
+    side.append(make('p', 'quiet', 'Nothing selected.'));
+    if (state.showDiff) drawDifferences(side, null);
+    return;
+  }
+  const entry = (state.components[frame.product] || {})[node.use];
+
+  const head = make('div', 'head');
+  head.append(make('h2', '', words(node.use)), make('span', 'quiet', sourceLine(entry)));
+  side.append(head);
+
+  const crumbs = make('nav', 'crumbs');
+  for (const ancestor of ancestors(frame.frames, state.selected.id)) {
+    const crumb = make('button', ancestor === state.selected.id ? 'crumb current' : 'crumb', componentLabel(frame, ancestor));
+    crumb.addEventListener('click', () => select({ file: frame.file, id: ancestor }));
+    crumbs.append(crumb);
+  }
+  if (crumbs.children.length > 1) side.append(crumbs);
+
+  const fields = make('div', 'fields');
+  for (const [name, def] of Object.entries((entry && entry.props) || {})) {
+    const field = fieldFor(frame, node, name, def);
+    if (field) fields.append(field);
+  }
+  if (fields.children.length) side.append(fields);
+  else side.append(make('p', 'quiet', 'Nothing to edit directly here. Ask for the change in chat.'));
+
+  if (state.showDiff) drawDifferences(side, state.selected.id);
+  if (state.debug) drawRaw(side, frame, node);
+}
+
+function fieldFor(frame, node, name, def) {
+  const value = node[name];
+  const label = make('label', 'field');
+  label.append(make('span', 'name', words(name)));
+  const commit = v => edit(frame.file, state.selected.id, name, v);
+
+  if (def.type === 'text') {
+    if (value === undefined && !def.required) return null;
+    const input = make('input');
+    input.value = shown(frame.screen, value) || '';
+    if (!editable(frame.screen, value)) { input.disabled = true; input.title = 'Edit this through chat for now.'; }
+    input.addEventListener('change', () => commit(input.value));
+    input.addEventListener('keydown', event => { if (event.key === 'Enter') input.blur(); });
+    label.append(input);
+    return label;
+  }
+  if (def.type === 'enum' && Array.isArray(def.values) && def.values.length > 1) {
+    const select = make('select');
+    for (const option of def.values) {
+      const o = make('option', '', option);
+      o.value = option;
+      select.append(o);
+    }
+    select.value = value !== undefined ? value : (def.default !== undefined ? def.default : def.values[0]);
+    select.addEventListener('change', () => commit(select.value));
+    label.append(select);
+    return label;
+  }
+  if (def.type === 'boolean') {
+    label.classList.add('check');
+    const box = make('input');
+    box.type = 'checkbox';
+    box.checked = value !== undefined ? value === true : def.default === true;
+    box.addEventListener('change', () => commit(box.checked));
+    label.prepend(box);
+    return label;
+  }
+  if ((def.type === 'icon' || def.type === 'image') && value !== undefined) {
+    label.append(make('span', 'readonly', String(shown(frame.screen, value))));
+    return label;
+  }
+  return null;
+}
+
+async function edit(file, idPath, prop, value) {
+  const result = await window.vdt.editNode({ file, idPath, prop, value });
+  if (!result.ok) { el('status').textContent = result.problem; el('status').className = 'bad'; return; }
+  el('undo').disabled = result.undoCount === 0;
+}
+
+// ---------- differences (off by default) and the raw view (debug)
 
 function issueNode(issue) {
   // "sheet/first/status/weather/icon.size" -> "sheet/first/status/weather/icon"
@@ -150,49 +270,130 @@ function issueNode(issue) {
   return dot === -1 ? issue.path : issue.path.slice(0, dot);
 }
 
-function showIssues() {
-  const list = el('issues');
-  list.replaceChildren();
-  const mine = state.selected
-    ? state.issues.filter(i => issueNode(i) === state.selected || issueNode(i).startsWith(state.selected + '/'))
-    : state.issues;
-  if (!mine.length) {
-    list.append(text('li', state.selected ? 'Nothing for this component.' : 'No errors or warnings.', 'quiet'));
-    return;
-  }
-  for (const issue of mine) {
-    const item = document.createElement('li');
-    item.className = issue.level;
-    item.append(text('span', issue.path || '(file)', 'path'), text('span', issue.message, 'message'));
-    const target = issueNode(issue);
-    if (state.frames[target]) item.addEventListener('click', () => select(target));
-    list.append(item);
-  }
+function plain(issue) {
+  const m = issue.message;
+  if (/instance override/.test(m)) return 'Changed on this one instance; the library component is different.';
+  if (/is a primitive/.test(m)) return 'Built from a basic element, not a design system component.';
+  const colour = m.match(/literal colour (#\w+)/);
+  if (colour) return 'Uses the fixed colour ' + colour[1] + ' instead of a token.';
+  const literal = m.match(/^literal ([\d.]+)/);
+  if (literal) return 'Uses the fixed size ' + literal[1] + ' instead of a token.';
+  return m;
 }
 
-// ---------- results from the Player
-
-window.vdt.onRendered(result => {
-  if (result.file !== state.file) return;
-  state.screen = result.screen;
-  state.frames = result.frames || {};
-  state.issues = (result.validation && result.validation.issues) || [];
-  const status = el('status');
-  if (result.ok) {
-    const shot = el('shot');
-    shot.onload = () => select(state.selected);
-    shot.src = 'file://' + encodeURI(result.image).replace(/#/g, '%23') + '?t=' + Date.now();
-    el('device').classList.add('ready');
-    el('empty').hidden = true;
-    const v = result.validation || {};
-    status.textContent = `${result.ms} ms  ·  ${v.errors || 0} errors  ·  ${v.warnings || 0} warnings` + (v.ran === false ? '  ·  validator did not run' : '');
-    status.className = v.errors ? 'bad' : '';
-  } else {
-    status.textContent = result.readProblem ? 'The screen file is not valid JSON: ' + result.readProblem : result.message;
-    status.className = 'bad';
-    showIssues();
+function drawDifferences(side, id) {
+  const box = make('div', 'differences');
+  box.append(make('h3', '', 'Differences'));
+  const list = [];
+  for (const frame of state.frames) {
+    if (state.selected && frame.file !== state.selected.file) continue;
+    for (const issue of frame.issues) {
+      const target = issueNode(issue);
+      if (id && target !== id && !target.startsWith(id + '/')) continue;
+      list.push({ frame, issue, target });
+    }
   }
+  if (!list.length) box.append(make('p', 'quiet', id ? 'None for this selection.' : 'None.'));
+  for (const { frame, issue, target } of list.slice(0, 40)) {
+    const item = make('button', 'difference ' + issue.level);
+    item.append(make('span', 'where', componentLabel(frame, target)), make('span', 'what', plain(issue)));
+    if (frame.frames[target]) item.addEventListener('click', () => select({ file: frame.file, id: target }));
+    box.append(item);
+  }
+  side.append(box);
+}
+
+function drawRaw(side, frame, node) {
+  const box = make('div', 'raw');
+  box.append(make('h3', '', 'Debug'));
+  const table = make('table');
+  const row = (key, value) => {
+    const tr = make('tr');
+    tr.append(make('th', '', key), make('td', '', typeof value === 'string' ? value : JSON.stringify(value)));
+    table.append(tr);
+  };
+  const f = frame.frames[state.selected.id];
+  const r = n => Math.round(n * 10) / 10;
+  row('id', state.selected.id);
+  row('frame', `${r(f.x)}, ${r(f.y)} · ${r(f.width)} × ${r(f.height)}`);
+  for (const [key, value] of Object.entries(node)) if (!RAW_SKIP.has(key)) row(key, value);
+  row('render', frame.ms + ' ms');
+  box.append(table);
+  side.append(box);
+}
+
+// ---------- wiring
+
+function toggle(button, key) {
+  button.addEventListener('click', () => {
+    state[key] = !state[key];
+    button.setAttribute('aria-pressed', String(state[key]));
+    drawCanvas();
+    drawSide();
+  });
+}
+toggle(el('toggle-diff'), 'showDiff');
+toggle(el('toggle-debug'), 'debug');
+
+el('zoom-fit').addEventListener('click', () => { state.zoom = 'fit'; drawCanvas(); });
+function step(direction) {
+  const now = scaleNow();
+  const options = direction > 0 ? ZOOMS.filter(z => z > now + 0.001) : ZOOMS.filter(z => z < now - 0.001).reverse();
+  if (options.length) { state.zoom = options[0]; drawCanvas(); }
+}
+el('zoom-in').addEventListener('click', () => step(1));
+el('zoom-out').addEventListener('click', () => step(-1));
+window.addEventListener('resize', () => { if (state.zoom === 'fit') drawCanvas(); });
+
+el('chip-clear').addEventListener('click', () => select(null));
+el('stage').addEventListener('click', event => { if (event.target === el('stage')) select(null); });
+
+async function undo() {
+  const result = await window.vdt.undo();
+  el('undo').disabled = result.undoCount === 0;
+}
+el('undo').addEventListener('click', undo);
+window.addEventListener('keydown', event => {
+  const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement && document.activeElement.tagName);
+  if ((event.metaKey || event.ctrlKey) && event.key === 'z' && !typing) { event.preventDefault(); undo(); }
+  if (event.key === 'Escape') select(null);
 });
 
-select(null);
-loadScreens();
+window.vdt.onFrameRendered(result => {
+  const frame = frameOf(result.file);
+  if (!frame) return;
+  frame.ok = result.ok;
+  frame.ms = result.ms;
+  frame.screen = result.screen || frame.screen;
+  frame.issues = (result.validation && result.validation.issues) || [];
+  if (result.ok) {
+    frame.frames = result.frames || {};
+    frame.image = 'file://' + encodeURI(result.image).replace(/#/g, '%23') + '?t=' + Date.now();
+    frame.message = null;
+    const status = el('status');
+    const errors = frame.issues.filter(i => i.level === 'error').length;
+    status.textContent = errors ? `${frame.title}: ${errors} ${errors === 1 ? 'problem' : 'problems'} in the file` : '';
+    status.className = errors ? 'bad' : '';
+  } else {
+    frame.message = result.readProblem ? 'This screen file cannot be read: ' + result.readProblem : result.message;
+  }
+  if (state.selected && state.selected.file === frame.file && !frame.frames[state.selected.id]) state.selected = null;
+  drawCanvas();
+  drawChip();
+  // Keep what the user is typing: redraw the pane only when no field in it has focus.
+  if (!el('side').contains(document.activeElement)) drawSide();
+});
+
+async function load() {
+  const { screens, components } = await window.vdt.loadCanvas();
+  state.components = components;
+  state.frames = screens.map(s => ({
+    file: s.file, product: s.product, title: s.screen.split('/').map(words).join(' / '), state: s.state,
+    image: null, frames: {}, screen: null, issues: [], ok: false, message: null, ms: 0,
+  }));
+  el('product').textContent = [...new Set(screens.map(s => words(s.product)))].join(', ');
+  drawCanvas();
+  drawSide();
+}
+window.vdt.onComponentsChanged(load);
+load();

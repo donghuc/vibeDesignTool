@@ -316,6 +316,17 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Written in plain HTML, CSS and JavaScript, not React and TypeScript as the brief's defaults say. Reason: it cannot be run or built from the agent's side, so the first slice has no build step that could fail unseen. The logic that matters is in `app/core/` with no Electron in it, and is tested (`npm test`). Moving the window to React and TypeScript is a decision for when the chat pane is built; Open item added.
 - Not run yet when this was written: only `app/core` is tested. The window, the Player start-up from Electron and file watching are untested.
 
+### Designer window: direction corrected (2026-12-03)
+- Hien's reaction to the first slice: it had become a dev tool, focused on inspection. Agreed. The engine was right; the window on top of it was a debugging view.
+- Agreed direction, shown as a mockup (Design artifact "vibeDesignTool: designer window", https://claude.ai/artifact/SKTYud3d2XmRhEsui49Lb3):
+  - Chat is the left side. Clicking a component puts a chip in the message box; replies show what changed as before/after with undo.
+  - The canvas holds several frames (screens, states, variants) side by side.
+  - A small pane on the right for direct edits, in design terms (name, status line, style), never file keys. Decided: keep direct edits in the first version.
+  - Decided: differences from Figma and from the library are not shown by default. They are behind a toggle, as dots on the frame and plain sentences in the pane.
+  - The raw view of the file is behind a "Debug view" toggle.
+  - The tool keeps its own neutral dark look; the Headless design system is not used for the tool's chrome.
+- The app window was rebuilt to this the same day: top bar, chat column with the selection chip (sending is off until an agent is connected), canvas of all the product's screen files with zoom, selection pane with fields generated from the component's manifest entry (text, choice, on/off), edits written to the screen file with undo (button and Cmd+Z), the two toggles. A text field that shows sample data edits the screen's data, not the placeholder. Tested: `app/core` only. The window itself had not been run when this was written.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

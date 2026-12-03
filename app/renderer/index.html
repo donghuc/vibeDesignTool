@@ -7,40 +7,52 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <aside id="left">
-    <section id="screens">
-      <h2>Screens</h2>
-      <ul id="screen-list"></ul>
-    </section>
-    <section id="chat">
-      <h2>Chat</h2>
-      <p class="quiet">Not connected yet. Edit a file under design-system/ and the canvas follows.</p>
-    </section>
-  </aside>
-
-  <main id="canvas">
-    <div id="stage">
-      <div id="device">
-        <img id="shot" alt="">
-        <div id="hover" class="outline" hidden></div>
-        <div id="selected" class="outline" hidden><span id="selected-tag"></span></div>
-      </div>
-      <p id="empty" class="quiet">Choose a screen.</p>
+  <header id="top">
+    <span id="project">Untitled project</span>
+    <span id="product" class="pill"></span>
+    <span class="grow"></span>
+    <div class="segmented" role="group" aria-label="Agent">
+      <button class="on" disabled>Claude</button>
+      <button disabled>Codex</button>
     </div>
-    <footer id="status"></footer>
-  </main>
+    <button id="undo" class="ghost" disabled>Undo</button>
+  </header>
 
-  <aside id="right">
-    <section id="inspector">
-      <h2>Inspect</h2>
-      <nav id="crumbs"></nav>
-      <div id="node"></div>
+  <div id="work">
+    <section id="chat" aria-label="Chat">
+      <div id="messages">
+        <p class="quiet">No agent is connected yet. Click anything on a screen to select it, and change it on the right.</p>
+      </div>
+      <div id="composer">
+        <span id="chip" hidden><span id="chip-text"></span><button id="chip-clear" aria-label="Remove selection">×</button></span>
+        <textarea id="prompt" rows="2" placeholder="Describe a change, or leave a comment…" disabled></textarea>
+        <div class="row">
+          <button class="chipbtn" disabled>Image</button>
+          <button class="chipbtn" disabled>Figma link</button>
+          <button class="chipbtn" disabled>Reference</button>
+          <span class="grow"></span>
+          <button id="send" aria-label="Send" disabled>↑</button>
+        </div>
+      </div>
     </section>
-    <section id="checks">
-      <h2>Checks</h2>
-      <ul id="issues"></ul>
-    </section>
-  </aside>
+
+    <main id="canvas" aria-label="Canvas">
+      <div id="stage"></div>
+      <footer id="bar">
+        <span id="count"></span>
+        <button id="zoom-out" class="link" aria-label="Zoom out">−</button>
+        <span id="zoom"></span>
+        <button id="zoom-in" class="link" aria-label="Zoom in">+</button>
+        <button id="zoom-fit" class="link">Fit</button>
+        <span id="status"></span>
+        <span class="grow"></span>
+        <button id="toggle-diff" class="link" aria-pressed="false">Show differences from Figma and the library</button>
+        <button id="toggle-debug" class="link" aria-pressed="false">Debug view</button>
+      </footer>
+    </main>
+
+    <aside id="side" aria-label="Selection"></aside>
+  </div>
 
   <script src="hit.js"></script>
   <script src="renderer.js"></script>

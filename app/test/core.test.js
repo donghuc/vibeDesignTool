@@ -40,6 +40,27 @@ assert.strictEqual(findNode(screen, 'sheet/invite/content/code/field').use, 'Inp
 assert.strictEqual(findNode(screen, 'sheet/nope'), null);
 assert.strictEqual(findNode({ body: [{ id: 'list', use: 'Stack', children: [{ id: 'item', use: 'Card', each: 'xs' }] }] }, 'list/item#2').use, 'Card');
 
+const { loadComponents } = require('../core/manifest');
+const { shownValue, editTarget, setProp } = require('../core/edit');
+const components = loadComponents(path.join(repo, 'design-system'), 'kinsense');
+assert.strictEqual(components.Button.source, 'headless');
+assert.strictEqual(components.MapPin.source, 'kinsense');
+assert.strictEqual(components.Stack.primitive, true);
+assert.ok(components.Button.props.type.values.includes('White-Primary'));
+
+const copy = JSON.parse(JSON.stringify(screen));
+assert.strictEqual(shownValue(copy, '{members.0.name}'), copy.data.members[0].name);
+assert.deepStrictEqual(editTarget(copy, 'sheet/first/row', 'title'), { kind: 'data', path: ['members', '0', 'name'] });
+setProp(copy, 'sheet/first/row', 'title', 'Mum');
+assert.strictEqual(copy.data.members[0].name, 'Mum');
+assert.strictEqual(findNode(copy, 'sheet/first/row').title, '{members.0.name}');   // the placeholder stays
+assert.deepStrictEqual(editTarget(copy, 'sheet/actions/upgrade', 'label'), { kind: 'node' });
+setProp(copy, 'sheet/actions/upgrade', 'label', 'Go Pro');
+assert.strictEqual(findNode(copy, 'sheet/actions/upgrade').label, 'Go Pro');
+setProp(copy, 'sheet/actions/upgrade', 'type', 'Primary');
+assert.strictEqual(findNode(copy, 'sheet/actions/upgrade').type, 'Primary');
+assert.strictEqual(editTarget(copy, 'sheet/nope', 'label').kind, 'none');
+
 const screens = listScreens(path.join(repo, 'design-system'));
 assert.ok(screens.some(s => s.product === 'kinsense' && s.screen === 'home/map-view' && s.state === 'caregiver.default'));
 
@@ -47,5 +68,5 @@ validate(repo, screenFile).then(result => {
   assert.strictEqual(result.ran, true);
   assert.strictEqual(result.errors, 0);
   assert.ok(result.warnings > 0);
-  console.log(`ok: hit test, node lookup, ${screens.length} screens listed, validator ran (${result.warnings} warnings)`);
+  console.log(`ok: hit test, node lookup, components, edits, ${screens.length} screens listed, validator ran (${result.warnings} warnings)`);
 });
