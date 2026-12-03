@@ -106,11 +106,14 @@ struct ScreenFile {
     let body: [ScreenNode]
     /// The product's icons. Empty until `load(path:)` or the caller fills it in.
     var icons = IconPack.empty
+    /// The product's folder, for images. Nil until `load(path:)` or the caller fills it in.
+    var productFolder: URL?
 
     /// Reads a screen file and the icon packs of its product.
     static func load(path: String) throws -> ScreenFile {
         var file = try ScreenFile(data: Data(contentsOf: URL(fileURLWithPath: path)))
         file.icons = IconPack(files: IconPack.sourceFiles(forScreenFile: path))
+        file.productFolder = IconPack.productFolder(forScreenFile: path)
         return file
     }
 

@@ -124,7 +124,7 @@ For each component: manifest entry, component tokens (from `component.json` or a
 | C-5 | [~] `ds-card`: Style=Shadow, with a content slot | M |
 | C-6 | [~] `ds-list-item`: Type=Default, with lead slot and middle column | M |
 | C-7 | [~] `ds-sheet`: Type=Suplementary, with handle and content slot | L |
-| C-8 | [ ] `ds-input-inline`: Size=L | M |
+| C-8 | [~] `ds-input-inline`: Size=L. First pass written for the invite code (value, underline, icon after it); built, sizes match Figma within 0.2 pt; pixel comparison to do; other states and properties not read | M |
 | C-9 | [ ] `u-status-bar` and `u-bottom` (home indicator) | S |
 | C-10 | [ ] Map canvas (image-backed) and map pin with avatar | M |
 | C-11 | [ ] KinSense overrides for the components above, where the screen's instances differ from the library | M |

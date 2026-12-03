@@ -5,6 +5,9 @@
 // Icons are drawn from the product's icon packs (see IconPack.swift).
 
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// Values where KinSense's instances differ from the library components.
 enum KinSenseOverride {
@@ -14,6 +17,8 @@ enum KinSenseOverride {
     static let sheetGradientTop = Color(.sRGB, red: 0xF7 / 255, green: 0xFE / 255, blue: 0xE7 / 255, opacity: 1)
     static let listItemTitle = BrandColor.brand950      // library: sem.text.primary
     static let avatarFill = Color(.sRGB, red: 0xC7 / 255, green: 0xDC / 255, blue: 0xFD / 255, opacity: 1)
+    static let inputValue = BrandColor.brand950         // literal #192D0C in Figma, no variable
+    static let inputUnderline = BrandColor.brand400     // literal #B4E544 in Figma, no variable
     static let avatarText = Color(.sRGB, red: 0x3B / 255, green: 0x82 / 255, blue: 0xF6 / 255, opacity: 1)
 }
 
@@ -126,6 +131,9 @@ struct DSBadge: View {
 struct DSAvatar: View {
     let size: CGFloat
     let initials: String
+    /// Name of a picture in the product's "images" folder, without the file ending.
+    var image: String? = nil
+    @Environment(\.productFolder) private var productFolder
 
     var body: some View {
         Circle()
@@ -136,7 +144,61 @@ struct DSAvatar: View {
                     .font(.custom("Brygada 1918", fixedSize: size / 2).weight(.bold))
                     .foregroundStyle(KinSenseOverride.avatarText)
             )
+            .overlay(picture)
+            .clipShape(Circle())
             .overlay(Circle().stroke(SemColor.borderSubtle, lineWidth: 0.5))
+    }
+
+    /// The picture covers the initials when its file is found; otherwise the initials stay.
+    @ViewBuilder private var picture: some View {
+        #if canImport(UIKit)
+        if let loaded = loadProductImage(image, in: productFolder) {
+            Image(uiImage: loaded)
+                .resizable()
+                .scaledToFill()
+                .frame(width: size, height: size)
+        }
+        #endif
+    }
+}
+
+#if canImport(UIKit)
+/// Reads "<product>/images/<name>" with a .jpeg, .jpg or .png ending.
+func loadProductImage(_ name: String?, in productFolder: URL?) -> UIImage? {
+    guard let name, !name.isEmpty, let productFolder else { return nil }
+    let base = productFolder.appendingPathComponent("images").appendingPathComponent(name)
+    for ending in ["jpeg", "jpg", "png"] {
+        if let image = UIImage(contentsOfFile: base.appendingPathExtension(ending).path) { return image }
+    }
+    return nil
+}
+#endif
+
+/// ds-input-inline, Size L, as used for the invite code: the value with a line under it and
+/// an icon after it, centred. Measurements from the Figma frame, read 2026-12-02.
+struct DSInputInline: View {
+    let value: String
+    let trailIcon: String?
+
+    var body: some View {
+        HStack(spacing: Spacing.s12) {
+            Text(value)
+                .tokenText(TextStyles.subheadingM, weight: .bold)
+                .foregroundStyle(KinSenseOverride.inputValue)
+                .overlay(alignment: .bottom) {
+                    Rectangle()
+                        .fill(KinSenseOverride.inputUnderline)
+                        .frame(height: 1)
+                        .offset(y: 0.5)
+                }
+            if let trailIcon {
+                IconView(name: trailIcon, size: 20)
+                    .foregroundStyle(SemColor.iconPrimary)
+            }
+        }
+        .padding(.horizontal, Spacing.s16)
+        .frame(height: 48)
+        .frame(maxWidth: .infinity)
     }
 }
 

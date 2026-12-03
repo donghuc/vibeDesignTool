@@ -73,6 +73,7 @@ final class ServeModel: ObservableObject {
                 iconStamp = stamp
             }
             file.icons = iconPack
+            file.productFolder = IconPack.productFolder(forScreenFile: screenPath)
             let loaded = Date()
 
             // "show": false asks for the off-screen image only; the screen on display is left alone.

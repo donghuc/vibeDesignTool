@@ -46,10 +46,30 @@
         },
         "paddingTrailing": {
           "type": "length"
+        },
+        "background": {
+          "type": "token",
+          "group": "sem"
+        },
+        "radius": {
+          "type": "length"
+        },
+        "width": {
+          "type": "length"
+        },
+        "height": {
+          "type": "length"
+        },
+        "stretch": {
+          "type": "boolean",
+          "default": false
         }
       },
       "children": true,
-      "layout": true
+      "layout": true,
+      "events": [
+        "tap"
+      ]
     },
     {
       "name": "RawText",
@@ -81,6 +101,19 @@
             "semibold",
             "bold"
           ]
+        },
+        "wrap": {
+          "type": "boolean",
+          "default": false
+        },
+        "align": {
+          "type": "enum",
+          "values": [
+            "start",
+            "center",
+            "end"
+          ],
+          "default": "start"
         }
       },
       "children": false

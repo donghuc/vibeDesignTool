@@ -148,17 +148,7 @@ struct IconPack {
     /// is skipped.
     static func sourceFiles(forScreenFile path: String) -> [URL] {
         let manager = FileManager.default
-        var folder = URL(fileURLWithPath: path).deletingLastPathComponent()
-        var productFile: URL?
-        for _ in 0..<12 {
-            let candidate = folder.appendingPathComponent("product.json")
-            if manager.fileExists(atPath: candidate.path) {
-                productFile = candidate
-                break
-            }
-            folder = folder.deletingLastPathComponent()
-        }
-        guard let productFile,
+        guard let productFile = productFolder(forScreenFile: path)?.appendingPathComponent("product.json"),
               let data = try? Data(contentsOf: productFile),
               let product = try? JSONDecoder().decode(JSONValue.self, from: data),
               let sources = product.value(at: ["icons"])?.arrayValue else { return [] }
@@ -172,6 +162,18 @@ struct IconPack {
             .filter { manager.fileExists(atPath: $0.path) }
     }
 
+    /// The folder of the product a screen file belongs to: the nearest one above it with product.json.
+    static func productFolder(forScreenFile path: String) -> URL? {
+        var folder = URL(fileURLWithPath: path).deletingLastPathComponent()
+        for _ in 0..<12 {
+            if FileManager.default.fileExists(atPath: folder.appendingPathComponent("product.json").path) {
+                return folder
+            }
+            folder = folder.deletingLastPathComponent()
+        }
+        return nil
+    }
+
     /// Changes when any of the files changes, so a running Player reloads only when needed.
     static func stamp(_ files: [URL]) -> String {
         files.map { url -> String in
@@ -182,11 +184,21 @@ struct IconPack {
     }
 }
 
+private struct ProductFolderKey: EnvironmentKey {
+    static let defaultValue: URL? = nil
+}
+
 private struct IconPackKey: EnvironmentKey {
     static let defaultValue = IconPack.empty
 }
 
 extension EnvironmentValues {
+    /// Where the product's own files are; images are read from its "images" folder.
+    var productFolder: URL? {
+        get { self[ProductFolderKey.self] }
+        set { self[ProductFolderKey.self] = newValue }
+    }
+
     var iconPack: IconPack {
         get { self[IconPackKey.self] }
         set { self[IconPackKey.self] = newValue }

@@ -3,6 +3,9 @@
 // Every node reports its frame on screen, so a tap can be matched to a node id.
 
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// Node id path -> frame in screen points.
 struct NodeFrameKey: PreferenceKey {
@@ -27,6 +30,7 @@ struct ScreenView: View {
         .background(SemColor.surfaceBase)
         .ignoresSafeArea(edges: .bottom)
         .environment(\.iconPack, file.icons)
+        .environment(\.productFolder, file.productFolder)
     }
 }
 
@@ -42,6 +46,7 @@ struct SnapshotScreen: View {
         }
         .background(SemColor.surfaceBase)
         .environment(\.iconPack, file.icons)
+        .environment(\.productFolder, file.productFolder)
     }
 }
 
@@ -143,7 +148,13 @@ struct NodeView: View {
         case "Avatar":
             DSAvatar(
                 size: CGFloat(Double(context.string(node.props, "size") ?? "48") ?? 48),
-                initials: context.string(node.props, "initials") ?? ""
+                initials: context.string(node.props, "initials") ?? "",
+                image: context.string(node.props, "image")
+            )
+        case "InputInline":
+            DSInputInline(
+                value: context.string(node.props, "value") ?? "",
+                trailIcon: context.string(node.props, "trailIcon")
             )
         case "Card":
             DSCard {
@@ -188,9 +199,18 @@ func resolveTextStyle(_ value: JSONValue?) -> TokenTextStyle? {
     return TextStyles.all.first { $0.name == name }?.style
 }
 
-/// "sem.text.primary" -> the generated colour.
+/// "sem.text.primary" -> the generated colour. A literal "#rrggbb" is also read (freestyle and drift).
 func resolveColor(_ value: JSONValue?) -> Color? {
     guard let text = value?.stringValue else { return nil }
+    if text.hasPrefix("#"), text.count == 7, let rgb = UInt32(text.dropFirst(), radix: 16) {
+        return Color(
+            .sRGB,
+            red: Double((rgb >> 16) & 0xFF) / 255,
+            green: Double((rgb >> 8) & 0xFF) / 255,
+            blue: Double(rgb & 0xFF) / 255,
+            opacity: 1
+        )
+    }
     return SemColor.all.first { $0.name == text }?.color
 }
 
@@ -211,13 +231,19 @@ struct StackPrimitive: View {
     var body: some View {
         let gap = resolveLength(node.props["gap"])
         let padding = resolveLength(node.props["padding"])
+        let horizontal = node.props["axis"]?.stringValue == "horizontal"
+        let align = node.props["align"]?.stringValue ?? "start"
+        let width = resolveLength(node.props["width"])
+        let height = resolveLength(node.props["height"])
+        let radius = resolveLength(node.props["radius"])
+        let stretch = context.bool(node.props, "stretch")
         Group {
-            if node.props["axis"]?.stringValue == "horizontal" {
-                HStack(alignment: .center, spacing: gap) {
+            if horizontal {
+                HStack(alignment: align == "start" ? .top : (align == "end" ? .bottom : .center), spacing: gap) {
                     NodeList(nodes: node.children, context: context, path: path)
                 }
             } else {
-                VStack(alignment: .leading, spacing: gap) {
+                VStack(alignment: align == "center" ? .center : (align == "end" ? .trailing : .leading), spacing: gap) {
                     NodeList(nodes: node.children, context: context, path: path)
                 }
             }
@@ -227,6 +253,19 @@ struct StackPrimitive: View {
         .padding(.bottom, resolveLength(node.props["paddingBottom"]))
         .padding(.leading, resolveLength(node.props["paddingLeading"]))
         .padding(.trailing, resolveLength(node.props["paddingTrailing"]))
+        .frame(width: width > 0 ? width : nil, height: height > 0 ? height : nil)
+        .frame(maxWidth: stretch ? .infinity : nil, alignment: stackAlignment(horizontal: horizontal, align: align))
+        .background(RoundedRectangle(cornerRadius: radius).fill(resolveColor(node.props["background"]) ?? Color.clear))
+    }
+
+    /// Where the content sits when the stack is wider than its content.
+    private func stackAlignment(horizontal: Bool, align: String) -> Alignment {
+        if horizontal { return .center }
+        switch align {
+        case "center": return .center
+        case "end": return .trailing
+        default: return .leading
+        }
     }
 }
 
@@ -236,9 +275,19 @@ struct TextPrimitive: View {
 
     var body: some View {
         let style = resolveTextStyle(node.props["style"]) ?? TextStyles.bodyM
-        Text(context.string(node.props, "text") ?? "")
-            .tokenText(style, weight: resolveWeight(node.props["weight"]))
-            .foregroundStyle(resolveColor(node.props["color"]) ?? SemColor.textPrimary)
+        let color = resolveColor(node.props["color"]) ?? SemColor.textPrimary
+        if context.bool(node.props, "wrap") {
+            let align = node.props["align"]?.stringValue ?? "start"
+            Text(context.string(node.props, "text") ?? "")
+                .tokenParagraph(style, weight: resolveWeight(node.props["weight"]))
+                .multilineTextAlignment(align == "center" ? .center : (align == "end" ? .trailing : .leading))
+                .frame(maxWidth: .infinity, alignment: align == "center" ? .center : (align == "end" ? .trailing : .leading))
+                .foregroundStyle(color)
+        } else {
+            Text(context.string(node.props, "text") ?? "")
+                .tokenText(style, weight: resolveWeight(node.props["weight"]))
+                .foregroundStyle(color)
+        }
     }
 }
 
@@ -267,4 +316,27 @@ extension View {
             .lineLimit(1)
             .frame(height: style.lineHeight ?? style.size * 1.3)
     }
+
+    /// The same for text that wraps: the space between lines makes up the token's line height.
+    func tokenParagraph(_ style: TokenTextStyle, weight: Font.Weight) -> some View {
+        let lineHeight = style.lineHeight ?? style.size * 1.3
+        let extra = max(0, lineHeight - naturalLineHeight(family: style.family, size: style.size))
+        return self
+            .font(.custom(style.family, fixedSize: style.size).weight(weight))
+            .tracking(style.tracking)
+            .lineSpacing(extra)
+            .padding(.vertical, extra / 2)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// The font's own line height, which SwiftUI uses for each line of wrapped text.
+func naturalLineHeight(family: String, size: CGFloat) -> CGFloat {
+    #if canImport(UIKit)
+    if let font = UIFont(name: family, size: size) { return font.lineHeight }
+    let descriptor = UIFontDescriptor(fontAttributes: [.family: family])
+    return UIFont(descriptor: descriptor, size: size).lineHeight
+    #else
+    return size * 1.3
+    #endif
 }

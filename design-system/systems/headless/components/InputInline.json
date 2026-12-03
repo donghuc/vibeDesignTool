@@ -1,0 +1,67 @@
+{
+  "name": "InputInline",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "note": "Props listed are the ones needed for the invite code on the KinSense map screen. The Figma component has 26 properties; which of them shows the icon after the value (ic-line-copy on the map screen, with Trail=false and Dropdown=true) is not confirmed.",
+  "figma": {
+    "name": "ds-input-inline",
+    "props": {
+      "size": {
+        "property": "Size"
+      },
+      "state": {
+        "property": "State"
+      },
+      "filled": {
+        "property": "Filled"
+      },
+      "value": {
+        "property": "Text Value"
+      },
+      "hint": {
+        "property": "Text Hint"
+      },
+      "trailIcon": {
+        "property": "Swap Trail"
+      }
+    }
+  },
+  "tokens": "component.input-inline",
+  "description": "A value shown inline, without a field box, with an optional icon after it.",
+  "props": {
+    "size": {
+      "type": "enum",
+      "values": [
+        "L"
+      ]
+    },
+    "state": {
+      "type": "enum",
+      "values": [
+        "Enabled"
+      ],
+      "default": "Enabled"
+    },
+    "filled": {
+      "type": "boolean",
+      "default": false
+    },
+    "value": {
+      "type": "text"
+    },
+    "hint": {
+      "type": "text"
+    },
+    "trailIcon": {
+      "type": "icon"
+    }
+  },
+  "events": [
+    "tapTrail"
+  ],
+  "children": false
+}

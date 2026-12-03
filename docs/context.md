@@ -270,6 +270,16 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Figma's image of a node includes a margin for its shadow (20 points above the sheet here), so images must be aligned before comparing. The comparison tool has to find the offset.
 - Not yet compared: the invite-code card, the map, pins and floating buttons, which are not in the screen file.
 
+### Invite-code card and pictures (2026-12-02)
+- The third card on the map sheet is now in the screen file: `InputInline` (new draft manifest entry, `ds-input-inline` Size L) with the code and `ic-line-copy`, a helper text, and the "Invite members" button.
+- Drift found on this card, all literal colours with no variable: the code text `#192D0C`, the 1 pt line under the code `#B4E544`, the helper text `#73766E` (same value as `sem.text.tertiary`, centred, which `ds-text` has no property for), and the button, an `Outline-Secondary` instance overridden to a `#070806` fill with `#F8FDE7` text, radius 16 and a fixed 146 x 48 size.
+- Following the rule (flag drift, build from primitives): the helper text and the button are primitives in the screen file with literal colours, so the validator lists them. The `InputInline` colours sit in `KinSenseOverride` with the other measured differences.
+- Primitives gained what this needed: `Stack` has `background`, `radius`, `width`, `height`, `stretch`, a working `align`, and a `tap` event; `RawText` has `wrap` and `align`. Colour props accept a literal `#rrggbb` (a warning in system mode).
+- Pictures: a component's image prop names a file in the product's `images/` folder without the file ending, for example `sample/member-1` -> `products/kinsense/images/sample/member-1.jpeg`. The Player reads it at run time; when the file is missing the avatar shows its initials. The two member photos are not in the repo yet.
+- Built and measured on the simulator (2026-12-03): the invite card is 361 x 188.2 (Figma 361 x 188); code field 48, helper text 48.2 over two lines, button 146 x 48 at 108.2 below the top of the content (Figma 108). The whole sheet is 600.2 (Figma 599); the 1 pt comes from the first card (128 against 127), still open.
+- The weather icon is not greyer in Figma: no opacity anywhere above it; the 1x image only made it look so.
+- Figma's asset download gives a link to a 3x image of a node, which would settle the "sharper than 1x" question for comparisons. Not fetched yet.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

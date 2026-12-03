@@ -7,7 +7,7 @@
   "mode": "system",
   "source": {
     "figma": "27673:113341",
-    "note": "Sheet only: actions, heading and member cards. Not yet in this file: the map, pins, floating buttons, and the invite-code card."
+    "note": "Sheet only: actions, heading, member cards and the invite-code card. Not yet in this file: the map, pins and floating buttons."
   },
   "data": {
     "family": "The Samarins",
@@ -17,14 +17,17 @@
         "status": "Using the phone at work",
         "badge": "Safe",
         "weather": "35° Partly cloudy",
-        "initials": "N"
+        "initials": "N",
+        "photo": "sample/member-1"
       },
       {
         "name": "Yulia Samarin",
         "status": "Location unavailable",
-        "initials": "N"
+        "initials": "N",
+        "photo": "sample/member-2"
       }
-    ]
+    ],
+    "inviteCode": "L H T 1 2 8"
   },
   "body": [
     {
@@ -176,7 +179,8 @@
                     "id": "avatar",
                     "use": "Avatar",
                     "size": "56",
-                    "initials": "{members.0.initials}"
+                    "initials": "{members.0.initials}",
+                    "image": "{members.0.photo}"
                   }
                 ]
               }
@@ -205,10 +209,83 @@
                     "id": "avatar",
                     "use": "Avatar",
                     "size": "56",
-                    "initials": "{members.1.initials}"
+                    "initials": "{members.1.initials}",
+                    "image": "{members.1.photo}"
                   }
                 ]
               }
+            }
+          ]
+        },
+        {
+          "id": "invite",
+          "use": "Card",
+          "style": "Shadow",
+          "children": [
+            {
+              "id": "content",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.12",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "code",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "field",
+                      "use": "InputInline",
+                      "size": "L",
+                      "value": "{inviteCode}",
+                      "trailIcon": "ic-line-copy",
+                      "on": {
+                        "tapTrail": {
+                          "emit": "copyInviteCode"
+                        }
+                      }
+                    },
+                    {
+                      "id": "help",
+                      "use": "RawText",
+                      "text": "Share this code so others can join your family. This code is valid for 24 hours.",
+                      "style": "typography.body-m",
+                      "color": "sem.text.tertiary",
+                      "wrap": true,
+                      "align": "center"
+                    }
+                  ]
+                },
+                {
+                  "id": "inviteButton",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "width": 146,
+                  "height": 48,
+                  "background": "#070806",
+                  "radius": "radius.16",
+                  "on": {
+                    "tap": {
+                      "emit": "inviteMembers"
+                    }
+                  },
+                  "children": [
+                    {
+                      "id": "label",
+                      "use": "RawText",
+                      "text": "Invite members",
+                      "style": "typography.action.l",
+                      "weight": "semibold",
+                      "color": "#f8fde7"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
