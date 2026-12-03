@@ -19,6 +19,7 @@
     </form>
     <span class="grow"></span>
     <button id="undo" class="ghost" disabled>Undo</button>
+    <button id="play-open" class="primary">Play</button>
   </header>
 
   <div id="work">
@@ -59,6 +60,17 @@
     </main>
 
     <aside id="side" aria-label="Selection"></aside>
+  </div>
+
+  <div id="play" hidden>
+    <div id="play-bar">
+      <button id="play-back" class="ghost">Back</button>
+      <button id="play-restart" class="ghost">Restart</button>
+      <span id="play-title"></span>
+      <span class="grow"></span>
+      <button id="play-close" class="ghost">Close</button>
+    </div>
+    <div id="play-stage"><div id="play-device"></div></div>
   </div>
 
   <script src="hit.js"></script>

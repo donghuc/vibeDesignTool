@@ -182,6 +182,7 @@ Broken into tasks at the start of each phase.
 
 ### Phase 5: flows and hand-off
 - Flow files; arrows on the canvas; play mode.
+  - First version written 2026-12-03: one flow per project, arrows, "when tapped, go to" in the pane, Play over still pictures, agent can edit links. Not yet run.
 - Export to Figma into an explorations file, with update on re-export.
 - Export to PDF and zip.
 

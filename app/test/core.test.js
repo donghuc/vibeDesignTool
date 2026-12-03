@@ -64,7 +64,7 @@ assert.strictEqual(editTarget(copy, 'sheet/nope', 'label').kind, 'none');
 const agent = require('../core/agent-claude');
 const args = agent.buildArgs({ prompt: 'hi', rules: 'R', repoDir: '/r', cwd: '/p/x', resume: 'abc' });
 assert.deepStrictEqual(args.slice(0, 2), ['-p', 'hi']);
-assert.strictEqual(args[args.indexOf('--allowedTools') + 1], 'Read,Edit(//p/x/screens/**),Bash(node /r/tools/vdt/vdt.mjs validate *)');
+assert.strictEqual(args[args.indexOf('--allowedTools') + 1], 'Read,Edit(//p/x/screens/**),Edit(//p/x/flows/**),Bash(node /r/tools/vdt/vdt.mjs validate *)');
 assert.strictEqual(args[args.indexOf('--add-dir') + 1], '/r');
 assert.strictEqual(args[args.indexOf('--permission-mode') + 1], 'dontAsk');
 assert.deepStrictEqual(args.slice(-2), ['--resume', 'abc']);
@@ -77,6 +77,25 @@ assert.deepStrictEqual(agent.readLine('{"type":"assistant","message":{"content":
 assert.deepStrictEqual(agent.readLine('{"type":"result","subtype":"success","is_error":false,"result":"The button is a pill now.","session_id":"s1","permission_denials":[]}'), { kind: 'result', ok: true, text: 'The button is a pill now.', denied: 0, session: 's1' });
 assert.strictEqual(agent.readLine('not json'), null);
 assert.strictEqual(agent.readLine('{"type":"stream_event"}'), null);
+
+const flows = require('../core/flows');
+const em = flows.emitters(screen);
+assert.ok(em.some(e => e.id === 'map/pin1' && e.event === 'openMember' && e.trigger === 'tap'));
+assert.ok(em.some(e => e.id === 'sheet/invite/content/inviteButton' && e.event === 'inviteMembers'));
+assert.ok(em.some(e => e.id === 'sheet/invite/content/code/field' && e.trigger === 'tapTrail'));
+{
+  const tmpFlow = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'vdt-flow-'));
+  const p = { dir: tmpFlow, product: 'kinsense' };
+  assert.deepStrictEqual(flows.readFlow(p), { start: null, links: [] });
+  const first = flows.setLink(p, 'a@1', 'go', 'b@1');
+  assert.strictEqual(first.before, null);
+  flows.setLink(p, 'a@1', 'go', 'c@1');
+  assert.deepStrictEqual(flows.readFlow(p).links, [{ from: 'a@1', on: 'go', to: 'c@1', transition: 'push' }]);
+  flows.setStart(p, 'a@1');
+  assert.strictEqual(flows.readFlow(p).start, 'a@1');
+  flows.setLink(p, 'a@1', 'go', null);
+  assert.deepStrictEqual(flows.readFlow(p).links, []);
+}
 
 const codexAgent = require('../core/agent-codex');
 assert.deepStrictEqual(codexAgent.buildArgs({ prompt: 'P', rules: 'R', cwd: '/p' }), ['exec', '--json', '--sandbox', 'workspace-write', '--skip-git-repo-check', '-C', '/p', 'R\n\n---\n\nP']);
@@ -112,5 +131,5 @@ validate(repo, screenFile).then(result => {
   assert.strictEqual(result.ran, true);
   assert.strictEqual(result.errors, 0);
   assert.ok(result.warnings > 0);
-  console.log(`ok: hit test, node lookup, components, edits, agent command and stream, projects, ${screens.length} screens listed, validator ran (${result.warnings} warnings)`);
+  console.log(`ok: hit test, node lookup, components, edits, agent command and stream, projects, flows, ${screens.length} screens listed, validator ran (${result.warnings} warnings)`);
 });

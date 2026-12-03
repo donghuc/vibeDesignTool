@@ -7,6 +7,8 @@ contextBridge.exposeInMainWorld('vdt', {
   createProject: project => ipcRenderer.invoke('project:create', project),
   pullScreen: file => ipcRenderer.invoke('library:pull', file),
   editNode: edit => ipcRenderer.invoke('node:edit', edit),
+  setLink: link => ipcRenderer.invoke('flow:link', link),
+  setStart: key => ipcRenderer.invoke('flow:start', key),
   undo: () => ipcRenderer.invoke('edit:undo'),
   sendToAgent: message => ipcRenderer.invoke('agent:send', message),
   stopAgent: () => ipcRenderer.invoke('agent:stop'),

@@ -12,8 +12,17 @@ What a screen file is
 - Icon names are the keys of the "icons" object in {{repo}}/design-system/systems/headless/icons/icons.json and {{repo}}/design-system/products/{{product}}/icons/icons.json. Those files are large: search them for a name, do not read them whole.
 - The product's library of finished screens is {{repo}}/design-system/products/{{product}}/screens/. Read it for reference; never change it.
 
+Flows (what a tap leads to)
+- A screen never names another screen. A node only emits a named event: "on": { "tap": { "emit": "inviteMembers" } }.
+- The project's flow file, flows/main.json, says where each event leads:
+  { "schema": 1, "flow": "main", "product": "{{product}}", "start": "<screen>@<state>",
+    "links": [ { "from": "<screen>@<state>", "on": "<event>", "to": "<screen>@<state>", "transition": "push" } ] }
+  "<screen>@<state>" is a screen file's "screen" and "state" joined by "@".
+- To connect two screens: make sure the node emits an event (add one only if the component's manifest entry lists that event, such as "tap"), then add or change the link. Create flows/main.json if it does not exist.
+- When you add a new state because the designer asked what happens after an action, link the action to it.
+
 Rules
-- Change only files under screens/ in the project.
+- Change only files under screens/ and flows/ in the project.
 - When something is selected, change that node (and what is inside it) only, unless the request clearly asks for more.
 - Keep every change as small as the request allows. Do not reformat or reorder the file.
 - A new state or variant is a new file next to the original, "<screen>@<new-state>.json", with "state" set to match. Copy the original and change the copy.

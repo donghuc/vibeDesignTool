@@ -35,3 +35,22 @@ function findNode(screen, idPath) {
   }
   return node;
 }
+
+// The same rule as app/core/flows.js: every node of a screen that emits an event.
+function emitters(screen) {
+  const out = [];
+  const walk = (nodes, prefix) => {
+    for (const node of nodes || []) {
+      if (!node || typeof node !== 'object' || !node.id) continue;
+      const id = prefix ? prefix + '/' + node.id : node.id;
+      if (node.each) continue;
+      for (const [trigger, action] of Object.entries(node.on || {})) {
+        if (action && typeof action.emit === 'string') out.push({ id, trigger, event: action.emit });
+      }
+      walk(node.children, id);
+      for (const [slot, content] of Object.entries(node.slots || {})) walk(content, id + '/' + slot);
+    }
+  };
+  walk(screen && screen.body, '');
+  return out;
+}

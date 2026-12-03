@@ -14,6 +14,7 @@ function buildArgs({ prompt, rules, repoDir, cwd, resume }) {
     // session's current directory, which moves when the agent runs "cd" in a command: the
     // first run in a project had every edit denied for that reason (2026-12-03).
     `Edit(/${cwd}/screens/**)`,
+    `Edit(/${cwd}/flows/**)`,
     `Bash(node ${repoDir}/tools/vdt/vdt.mjs validate *)`,
   ].join(',');
   const args = ['-p', prompt, '--output-format', 'stream-json', '--verbose',

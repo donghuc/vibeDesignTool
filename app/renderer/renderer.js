@@ -13,6 +13,8 @@ const state = {
   components: {},        // product -> name -> manifest entry
   project: null,         // { slug, name, product }
   library: [],           // screens of the product's library that can be pulled in
+  flow: { start: null, links: [] },   // where each screen's events lead
+  play: null,            // { file, history: [file] } while the prototype is being played
   adding: false,         // the library list in the last frame is open
   selected: null,        // { file, id }
   focusFile: null,       // the frame last clicked; the agent works on it when nothing is selected
@@ -36,6 +38,9 @@ function words(name) {
 }
 
 function frameOf(file) { return state.frames.find(f => f.file === file); }
+function frameByKey(key) { return state.frames.find(f => f.key === key); }
+function linkFor(frame, event) { return state.flow.links.find(l => l.from === frame.key && l.on === event && frameByKey(l.to)); }
+function frameLabel(frame) { return frame.title + ' · ' + frame.state; }
 
 function shown(screen, value) {
   if (typeof value !== 'string' || !screen) return value;
@@ -69,6 +74,7 @@ function drawCanvas() {
     const figure = make('figure', 'frame');
     const caption = make('figcaption');
     caption.append(make('span', 'title', frame.title), make('span', 'state', frame.state));
+    if (state.flow.start === frame.key) caption.append(make('span', 'badge', 'Start'));
     caption.addEventListener('click', () => select(null));
     figure.append(caption);
 
@@ -124,12 +130,56 @@ function drawCanvas() {
       const id = hitTest(frame.frames, p.x, p.y);
       select(id ? { file: frame.file, id } : null);
     });
+    frame.element = device;
     figure.append(device);
     stage.append(figure);
   }
   if (state.project) stage.append(addFrame(k));
   el('count').textContent = state.frames.length + (state.frames.length === 1 ? ' frame' : ' frames');
   el('zoom').textContent = Math.round(k * 100) + '%';
+  drawArrows(k);
+}
+
+// One arrow per link: from the component that sends the event to the frame it leads to.
+function drawArrows(k) {
+  const stage = el('stage');
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'arrows');
+  svg.setAttribute('width', stage.scrollWidth);
+  svg.setAttribute('height', stage.scrollHeight);
+  const origin = stage.getBoundingClientRect();
+  const at = rect => ({ x: rect.left - origin.left + stage.scrollLeft, y: rect.top - origin.top + stage.scrollTop });
+  for (const link of state.flow.links) {
+    const from = frameByKey(link.from);
+    const to = frameByKey(link.to);
+    if (!from || !to || !from.element || !to.element) continue;
+    const source = emitters(from.screen).map(e => ({ ...e, f: from.frames[e.id] })).find(e => e.event === link.on && e.f);
+    if (!source) continue;
+    const a = at(from.element.getBoundingClientRect());
+    const b = at(to.element.getBoundingClientRect());
+    const f = source.f;
+    const right = b.x >= a.x;
+    const cx = Math.max(0, Math.min(POINT_WIDTH, f.x + f.width / 2));
+    const cy = Math.max(0, Math.min(POINT_HEIGHT, f.y + f.height / 2));
+    const x1 = a.x + (right ? Math.min(POINT_WIDTH, f.x + f.width) : Math.max(0, f.x)) * k;
+    const y1 = a.y + cy * k;
+    const x2 = right ? b.x - 6 : b.x + POINT_WIDTH * k + 6;
+    const y2 = b.y + Math.min(POINT_HEIGHT * k - 40, Math.max(40, cy * k));
+    const bend = Math.max(40, Math.abs(x2 - x1) / 2) * (right ? 1 : -1);
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`);
+    const dot = document.createElementNS(NS, 'circle');
+    dot.setAttribute('cx', a.x + cx * k);
+    dot.setAttribute('cy', y1);
+    dot.setAttribute('r', 4);
+    const head = document.createElementNS(NS, 'path');
+    const s = right ? -1 : 1;
+    head.setAttribute('d', `M ${x2} ${y2} l ${8 * s} -5 l 0 10 z`);
+    head.setAttribute('class', 'head');
+    svg.append(path, dot, head);
+  }
+  stage.append(svg);
 }
 
 // The last slot on the canvas: bring in a screen from the product's library.
@@ -251,8 +301,39 @@ function drawSide() {
   if (fields.children.length) side.append(fields);
   else side.append(make('p', 'quiet', 'Nothing to edit directly here. Ask for the change in chat.'));
 
+  drawLinks(side, frame, node);
   if (state.showDiff) drawDifferences(side, state.selected.id);
   if (state.debug) drawRaw(side, frame, node);
+}
+
+// Where a tap on the selected component leads. Only for components that already send an event.
+function drawLinks(side, frame, node) {
+  const sends = Object.entries(node.on || {}).filter(([, action]) => action && typeof action.emit === 'string');
+  if (!sends.length) return;
+  const box = make('div', 'fields links');
+  for (const [trigger, action] of sends) {
+    const label = make('label', 'field');
+    label.append(make('span', 'name', trigger === 'tap' ? 'When tapped, go to' : words(trigger) + ': go to'));
+    const select = make('select');
+    const none = make('option', '', 'Nothing yet');
+    none.value = '';
+    select.append(none);
+    for (const other of state.frames) {
+      if (other.file === frame.file) continue;
+      const option = make('option', '', frameLabel(other));
+      option.value = other.key;
+      select.append(option);
+    }
+    const link = linkFor(frame, action.emit);
+    select.value = link ? link.to : '';
+    select.addEventListener('change', async () => {
+      const result = await window.vdt.setLink({ from: frame.key, on: action.emit, to: select.value || null });
+      if (result.ok) el('undo').disabled = result.undoCount === 0;
+    });
+    label.append(select);
+    box.append(label);
+  }
+  side.append(box);
 }
 
 function fieldFor(frame, node, name, def) {
@@ -470,7 +551,8 @@ el('undo').addEventListener('click', undo);
 window.addEventListener('keydown', event => {
   const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement && document.activeElement.tagName);
   if ((event.metaKey || event.ctrlKey) && event.key === 'z' && !typing) { event.preventDefault(); undo(); }
-  if (event.key === 'Escape') select(null);
+  if (event.key === 'Escape') { if (state.play) playClose(); else select(null); }
+  if (state.play && event.key === 'ArrowLeft' && state.play.history.length) playGo(state.play.history.pop(), true);
 });
 
 window.vdt.onFrameRendered(result => {
@@ -494,6 +576,7 @@ window.vdt.onFrameRendered(result => {
   if (state.selected && state.selected.file === frame.file && !frame.frames[state.selected.id]) state.selected = null;
   drawCanvas();
   drawChip();
+  if (state.play && state.play.file === frame.file) drawPlay(false);
   // Keep what the user is typing: redraw the pane only when no field in it has focus.
   if (!el('side').contains(document.activeElement)) drawSide();
 });
@@ -504,10 +587,11 @@ async function load() {
   state.project = data.project;
   state.components = data.components;
   state.library = data.library;
+  state.flow = data.flow || { start: null, links: [] };
   const old = new Map(switched ? [] : state.frames.map(f => [f.file, f]));
   // Frames already on the canvas keep their picture until the new render arrives.
   state.frames = data.screens.map(s => old.get(s.file) || ({
-    file: s.file, product: s.product, title: s.screen.split('/').map(words).join(' / '), state: s.state,
+    file: s.file, key: s.screen + '@' + s.state, product: s.product, title: s.screen.split('/').map(words).join(' / '), state: s.state,
     image: null, frames: {}, screen: null, issues: [], ok: false, message: null, ms: 0,
   }));
   if (state.selected && !frameOf(state.selected.file)) state.selected = null;
@@ -566,5 +650,73 @@ el('project-select').addEventListener('change', async () => {
   load();
 });
 window.vdt.onLibraryChanged(load);
+
+// ---------- play: click through the prototype
+
+function playStart(file) {
+  const first = frameOf(file) || frameByKey(state.flow.start) || state.frames[0];
+  if (!first) return;
+  state.play = { file: first.file, history: [] };
+  el('play').hidden = false;
+  drawPlay(true);
+}
+
+function playGo(file, back) {
+  if (!back) state.play.history.push(state.play.file);
+  state.play.file = file;
+  drawPlay(true);
+}
+
+function drawPlay(animate) {
+  const frame = frameOf(state.play.file);
+  const device = el('play-device');
+  const k = Math.max(0.3, Math.min(1, (el('play-stage').clientHeight - 48) / POINT_HEIGHT));
+  device.style.width = POINT_WIDTH * k + 'px';
+  device.style.height = POINT_HEIGHT * k + 'px';
+  device.style.borderRadius = 30 * k + 'px';
+  device.replaceChildren();
+  if (!frame || !frame.image) { device.append(make('p', 'waiting', 'This screen has not been drawn yet.')); return; }
+  const img = make('img');
+  img.src = frame.image;
+  img.alt = frameLabel(frame);
+  img.draggable = false;
+  if (animate) img.className = 'enter';
+  device.append(img);
+  el('play-title').textContent = frameLabel(frame);
+  el('play-back').disabled = !state.play.history.length;
+
+  const live = emitters(frame.screen)
+    .map(e => ({ ...e, f: frame.frames[e.id], link: linkFor(frame, e.event) }))
+    .filter(e => e.f && e.link);
+  device.onclick = event => {
+    const rect = device.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / k, y = (event.clientY - rect.top) / k;
+    // The innermost linked component under the pointer wins.
+    const hit = live
+      .filter(e => x >= e.f.x && y >= e.f.y && x <= e.f.x + e.f.width && y <= e.f.y + e.f.height)
+      .sort((a, b) => a.f.width * a.f.height - b.f.width * b.f.height)[0];
+    if (hit) { playGo(frameByKey(hit.link.to).file); return; }
+    // Nothing here leads anywhere: show what does, briefly.
+    for (const e of live) {
+      const spot = make('div', 'hotspot');
+      placeBox(spot, e.f, k);
+      device.append(spot);
+      setTimeout(() => spot.remove(), 600);
+    }
+  };
+}
+
+function playClose() {
+  state.play = null;
+  el('play').hidden = true;
+}
+el('play-open').addEventListener('click', () => playStart(state.selected ? state.selected.file : state.focusFile));
+el('play-close').addEventListener('click', playClose);
+el('play-back').addEventListener('click', () => { if (state.play.history.length) playGo(state.play.history.pop(), true); });
+el('play-restart').addEventListener('click', () => {
+  const first = state.play.history[0] || state.play.file;
+  state.play = { file: first, history: [] };
+  drawPlay(true);
+});
 window.vdt.onCanvasChanged(load);
 load();

@@ -34,6 +34,7 @@ Designers can prototype pixel-perfect screens and flows for KinSense. Building t
 4. **Show, don't tell.** State, changes and problems appear on the canvas. Chat stays short. No instructional copy.
 5. **Tailored to our workflow:** products, brands, library and projects, DesignOps ownership.
 6. **Local first.** Projects are folders of small text files.
+7. **Not a design editor.** Figma is where screens are designed and refined. This tool is for prototyping and exploring on real screens: states, edge cases, alternatives and flows. Direct editing stays minimal.
 
 ## 6. Core experiences
 

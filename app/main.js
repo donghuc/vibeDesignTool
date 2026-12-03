@@ -12,6 +12,7 @@ const { loadComponents } = require('./core/manifest');
 const { validate } = require('./core/validate');
 const { editFile } = require('./core/edit');
 const projects = require('./core/projects');
+const flows = require('./core/flows');
 const agent = require('./core/agent-claude');
 const codex = require('./core/agent-codex');
 
@@ -70,6 +71,7 @@ function onProjectFileChange(name) {
   }
   const full = path.join(current.dir, name);
   if (nowFiles.has(full)) schedule([full], 'file changed');
+  else if (full === flows.flowFile(current)) send('canvas:changed');
 }
 
 function openProject(project) {
@@ -129,6 +131,7 @@ ipcMain.handle('canvas:load', () => {
     screens: list,
     components: { [current.product]: loadComponents(designSystemDir, current.product) },
     library: library(current.product).map(s => ({ file: s.file, screen: s.screen, state: s.state })),
+    flow: flows.readFlow(current),
     undoCount: undoStack.length,
   };
 });
@@ -161,6 +164,20 @@ ipcMain.handle('library:pull', (_event, file) => {
   } catch (error) {
     return { ok: false, problem: error.message };
   }
+});
+
+// Where an event of a screen leads (to: null removes the link), and which screen a flow starts on.
+ipcMain.handle('flow:link', (_event, { from, on, to }) => {
+  if (!current) return { ok: false, problem: 'Open a project first.' };
+  const { file, before } = flows.setLink(current, from, on, to);
+  undoStack.push({ files: [{ file, text: before }] });
+  return { ok: true, undoCount: undoStack.length };
+});
+ipcMain.handle('flow:start', (_event, key) => {
+  if (!current) return { ok: false, problem: 'Open a project first.' };
+  const { file, before } = flows.setStart(current, key);
+  undoStack.push({ files: [{ file, text: before }] });
+  return { ok: true, undoCount: undoStack.length };
 });
 
 ipcMain.handle('node:edit', (_event, { file, idPath, prop, value }) => {
@@ -203,6 +220,8 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName }
   const list = screens();
   const focus = list.find(s => s.file === file) || list[0] || null;
   const before = new Map(list.map(s => [s.file, fs.readFileSync(s.file, 'utf8')]));
+  const flowPath = flows.flowFile(project);
+  const flowBefore = fs.existsSync(flowPath) ? fs.readFileSync(flowPath, 'utf8') : null;
   const useCodex = agentName === 'codex';
   const sessionKey = project.slug + (useCodex ? ':codex' : ':claude');
   const projectFile = path.join(project.dir, 'project.json');
@@ -236,6 +255,11 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName }
     const now = fs.readFileSync(s.file, 'utf8');
     if (!before.has(s.file)) { changed.push({ file: s.file, screen: s.screen, state: s.state, isNew: true }); undo.push({ file: s.file, text: null }); }
     else if (before.get(s.file) !== now) { changed.push({ file: s.file, screen: s.screen, state: s.state, isNew: false }); undo.push({ file: s.file, text: before.get(s.file) }); }
+  }
+  const flowNow = fs.existsSync(flowPath) ? fs.readFileSync(flowPath, 'utf8') : null;
+  if (flowNow !== flowBefore) {
+    changed.push({ file: flowPath, screen: 'Flow', state: 'links', isNew: flowBefore === null });
+    undo.push({ file: flowPath, text: flowBefore });
   }
   if (undo.length && current === project) undoStack.push({ files: undo });
   return { ok: outcome.ok, text: outcome.text, problem: outcome.problem, denied: outcome.denied, changed, undoCount: undoStack.length };

@@ -360,6 +360,25 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
   - Claude: the edit was denied. Cause, from the turn record: the allow rule `Edit(screens/**)` is read against the session's current directory, and the agent had run `cd` into the repo in an earlier command, so the rule no longer pointed at the project. Fixed by making the rule absolute (`Edit(//<project>/screens/**)`). Not yet re-run.
 - Turn records in `player/out/agent/` were what made this a five-minute diagnosis; they stay.
 
+### Guardrail: not a design editor (Hien, 2026-12-03)
+- We are not building a tool for editing designs and we are not replacing Figma. Figma stays where screens are designed and refined. This tool is for prototyping and exploring on top of real product screens: states, edge cases, alternatives, flows.
+- What that rules out, or keeps small:
+  - The right pane stays a convenience for quick text and variant changes. No growing set of property controls, pickers, layout or spacing editors.
+  - No drawing, dragging or resizing of elements on the canvas.
+  - Differences from Figma and the library stay an optional check, not a workflow.
+- What gets priority instead: flows between screens and playing them; states and edge cases of a screen; several alternatives side by side; references (images, Mobbin, Figma links) as input to the agent; getting screens in from Figma and results back out.
+- Test for any new feature: does it help someone try an idea on a real screen faster, or does it help them polish a design? Only the first belongs here.
+
+### Flows and play, first version (2026-12-03)
+- A project has one flow file, `flows/main.json`, in the format of `docs/formats.md` section 4: links of the form "this screen, this event, leads to that screen". Screens still only send named events.
+- Canvas: an arrow per link, from the component that sends the event to the frame it leads to. The start frame, when set, carries a "Start" badge.
+- Selection pane: for a component that already sends an event, "When tapped, go to" with the project's other frames. This is the one direct control added, and it is prototyping, not design editing.
+- Play: opens the prototype over the window, starting from the selected or last clicked frame (else the flow's start, else the first frame). Clicking a linked component goes to its target; clicking anywhere else flashes what is clickable. Back, Restart, Close; Esc and the left arrow key work.
+- Play uses the pictures and component frames the canvas already has, so it needs nothing new from the Player and is instant. What it cannot do yet: in-screen behaviour (scrolling, sheets opening, toggles), since each state is a still picture. That needs the live Player and is a later step.
+- The agent may now also edit `flows/` in the project and is told how links work, so "when I tap X, show Y" can be asked in chat. Flow changes are part of a turn's changes and its undo.
+- Not yet: more than one flow per project, setting the start frame by hand, transitions other than a short slide, validation of the flow file, events from repeated list items.
+- Tested: `app/core/flows.js`. The arrows, the pane control and Play had not been run when this was written.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.
