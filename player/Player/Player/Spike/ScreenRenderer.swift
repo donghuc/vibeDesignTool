@@ -314,6 +314,8 @@ extension View {
             .font(.custom(style.family, fixedSize: style.size).weight(weight))
             .tracking(style.tracking)
             .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
+            .modifier(WholePointWidth())
             .frame(height: style.lineHeight ?? style.size * 1.3)
     }
 
@@ -327,6 +329,27 @@ extension View {
             .lineSpacing(extra)
             .padding(.vertical, extra / 2)
             .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Figma sizes a hugging text box to whole points, rounding the width up. Doing the same
+/// keeps everything after a text in the same place as in Figma (a third of a point per text
+/// otherwise adds up along a row).
+struct WholePointWidthLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let subview = subviews.first else { return .zero }
+        let size = subview.sizeThatFits(proposal)
+        return CGSize(width: size.width.rounded(.up), height: size.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: nil, height: bounds.height))
+    }
+}
+
+struct WholePointWidth: ViewModifier {
+    func body(content: Content) -> some View {
+        WholePointWidthLayout { content }
     }
 }
 
