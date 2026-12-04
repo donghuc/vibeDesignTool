@@ -102,7 +102,7 @@ final class PlaySession: ObservableObject {
         guard let current = stack.last else { return }
         fade = screens[key]?.screen == screens[current]?.screen
         forward = !back
-        withAnimation(.easeInOut(duration: fade ? 0.18 : 0.28)) {
+        withAnimation(.easeInOut(duration: fade ? 0.25 : 0.28)) {
             if back { stack.removeLast() } else { stack.append(key) }
         }
     }
@@ -115,14 +115,15 @@ struct PlayView: View {
     var body: some View {
         ZStack {
             if let key = session.stack.last, let file = session.screens[key] {
+                // States of one screen share an identity, so moving between them changes the
+                // screen in place: its scroll position stays, rows come and go, and a dialog,
+                // sheet or message arrives over what is already there. A different screen slides in.
                 ScreenView(file: file)
                     .environment(\.playEmit, { event in session.emit(event) })
-                    .id(key)
-                    .transition(session.fade
-                        ? AnyTransition.opacity
-                        : AnyTransition.asymmetric(
-                            insertion: .move(edge: session.forward ? .trailing : .leading),
-                            removal: .move(edge: session.forward ? .leading : .trailing)))
+                    .id(file.screen)
+                    .transition(AnyTransition.asymmetric(
+                        insertion: .move(edge: session.forward ? .trailing : .leading),
+                        removal: .move(edge: session.forward ? .leading : .trailing)))
             } else {
                 Text("This project has no screen to play")
                     .font(.system(size: 13))

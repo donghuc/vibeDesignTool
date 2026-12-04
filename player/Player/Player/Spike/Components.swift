@@ -425,11 +425,16 @@ struct DSModal<Content: View, Buttons: View>: View {
     var scrimEvent: String? = nil
     @ViewBuilder let content: () -> Content
     @ViewBuilder let buttons: () -> Buttons
+    /// While a flow is played the dialog fades and grows in. A drawn frame shows it in place.
+    @Environment(\.playEmit) private var playEmit
+    @State private var arrived = false
 
     var body: some View {
         let simple = type == "Dialog-Simple"
+        let inPlace = playEmit == nil || arrived
         ZStack {
             DSScrim()
+                .opacity(inPlace ? 1 : 0)
                 .modifier(TapEmit(event: scrimEvent ?? "dismiss"))
             VStack(spacing: 0) {
                 if simple {
@@ -456,6 +461,12 @@ struct DSModal<Content: View, Buttons: View>: View {
             .background(SemColor.surfaceCont)
             .clipShape(RoundedRectangle(cornerRadius: Radius.r16))
             .padding(Spacing.s24)
+            .scaleEffect(inPlace ? 1 : 0.94)
+            .opacity(inPlace ? 1 : 0)
+        }
+        .onAppear {
+            guard playEmit != nil else { return }
+            withAnimation(.easeOut(duration: 0.2)) { arrived = true }
         }
     }
 }
@@ -475,10 +486,15 @@ struct DSModalSheet<Content: View, Buttons: View>: View {
     var scrimEvent: String? = nil
     @ViewBuilder let content: () -> Content
     @ViewBuilder let buttons: () -> Buttons
+    /// While a flow is played the sheet slides up and its scrim fades in. A drawn frame shows it in place.
+    @Environment(\.playEmit) private var playEmit
+    @State private var arrived = false
 
     var body: some View {
+        let inPlace = playEmit == nil || arrived
         ZStack(alignment: .bottom) {
             DSScrim()
+                .opacity(inPlace ? 1 : 0)
                 .modifier(TapEmit(event: scrimEvent ?? "dismiss"))
             VStack(spacing: 0) {
                 Capsule()
@@ -507,6 +523,11 @@ struct DSModalSheet<Content: View, Buttons: View>: View {
             .clipShape(UnevenRoundedRectangle(topLeadingRadius: Radius.r24, topTrailingRadius: Radius.r24))
             .shadow(color: SemColor.effectShadow, radius: 3, x: 0, y: -4)
             .shadow(color: SemColor.effectShadow, radius: 1)
+            .offset(y: inPlace ? 0 : 700)
+        }
+        .onAppear {
+            guard playEmit != nil else { return }
+            withAnimation(.spring(response: 0.38, dampingFraction: 0.88)) { arrived = true }
         }
     }
 }
@@ -580,7 +601,7 @@ struct DSAvatarImage: View {
 
 /// ds-snackbar, Type=Default, text only: a dark bar, radius 8, 20 from the sides, with
 /// shadow/down/400. Text in caption/l. Measured on Family details / Nickname updated,
-/// 2026-12-04, where its top sits 152 above the bottom of the screen. Not built: the lead
+/// 2026-12-04. Where it sits on the screen is set by the screen's top layer, not here. Not built: the lead
 /// icon, the button and the other types.
 struct DSSnackbar: View {
     let text: String

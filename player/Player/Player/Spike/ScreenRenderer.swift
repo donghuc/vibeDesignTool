@@ -181,17 +181,24 @@ struct ScreenBody: View {
         case .overlays:
             ZStack {
                 ForEach(nodes) { node in
+                    // The transitions show only while a flow is played and a screen changes state
+                    // in place; a drawn frame has no animation.
                     if node.use == "Snackbar" {
-                        // Figma (Family details / Nickname updated): the bar's box ends 80 above the bottom.
+                        // Figma: the message's box ends 80 above the bottom of the screen (box 700 to
+                        // 772 of 852), the same on all 13 finished frames that have one.
                         NodeView(node: node, context: context, frameID: node.id)
                             .padding(.bottom, 80)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
                     } else if node.use == "Keyboard" {
                         NodeView(node: node, context: context, frameID: node.id)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                            .transition(.move(edge: .bottom))
                     } else {
+                        // A dialog or a sheet brings itself in (see DSModal, DSModalSheet) and fades out.
                         NodeView(node: node, context: context, frameID: node.id)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .transition(.asymmetric(insertion: .identity, removal: .opacity))
                     }
                 }
             }
