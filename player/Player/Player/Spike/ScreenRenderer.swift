@@ -37,6 +37,8 @@ struct ScreenView: View {
             ScreenBody(file: file, layer: .sheets)
             ScreenBody(file: file, layer: .placedSheets)
                 .ignoresSafeArea()
+            ScreenBody(file: file, layer: .overlays)
+                .ignoresSafeArea()
         }
         .background(ScreenBackground(spec: file.background).ignoresSafeArea())
         .ignoresSafeArea(edges: .bottom)
@@ -57,6 +59,7 @@ struct SnapshotScreen: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             ScreenBody(file: file, layer: .sheets)
             ScreenBody(file: file, layer: .placedSheets)
+            ScreenBody(file: file, layer: .overlays)
         }
         .clipped()
         .background(ScreenBackground(spec: file.background).ignoresSafeArea())
@@ -104,11 +107,16 @@ enum ScreenLayer {
     case sheets
     /// Sheets with a "y": their top sits that many points from the top of the screen.
     case placedSheets
+    /// Scrim, Modal, Snackbar and Keyboard: over everything, each filling the whole screen, in file order.
+    case overlays
+
+    static let overlayComponents: Set<String> = ["Scrim", "Modal", "Snackbar", "Keyboard"]
 
     func holds(_ node: ScreenNode) -> Bool {
         switch self {
         case .free: return node.use == "Free"
-        case .flow: return node.use != "Free" && node.use != "Sheet"
+        case .overlays: return Self.overlayComponents.contains(node.use)
+        case .flow: return node.use != "Free" && node.use != "Sheet" && !Self.overlayComponents.contains(node.use)
         case .sheets: return node.use == "Sheet" && node.y == nil
         case .placedSheets: return node.use == "Sheet" && node.y != nil
         }
@@ -143,6 +151,24 @@ struct ScreenBody: View {
                         }
                     }
             }
+        case .overlays:
+            ZStack {
+                ForEach(nodes) { node in
+                    if node.use == "Snackbar" {
+                        // Figma (Family details / Nickname updated): the bar's box ends 80 above the bottom.
+                        NodeView(node: node, context: context, frameID: node.id)
+                            .padding(.bottom, 80)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    } else if node.use == "Keyboard" {
+                        NodeView(node: node, context: context, frameID: node.id)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    } else {
+                        NodeView(node: node, context: context, frameID: node.id)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .flow, .sheets:
             VStack(alignment: .leading, spacing: 0) {
                 NodeList(nodes: nodes, context: context, path: "")
@@ -218,6 +244,29 @@ struct ImagePrimitive: View {
                     .font(.system(size: 11))
                     .foregroundStyle(SemColor.textTertiary)
             )
+    }
+}
+
+/// The system keyboard as a picture, full width.
+struct KeyboardPicture: View {
+    let name: String?
+    let height: CGFloat
+    @Environment(\.productFolder) private var productFolder
+
+    var body: some View {
+        Group {
+            #if canImport(UIKit)
+            if let loaded = loadProductImage(name, in: productFolder) {
+                Image(uiImage: loaded).resizable()
+            } else {
+                SemColor.surfaceTertiary
+            }
+            #else
+            SemColor.surfaceTertiary
+            #endif
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: height)
     }
 }
 
@@ -343,8 +392,29 @@ struct NodeView: View {
             DSInputInline(
                 value: context.string(node.props, "value") ?? "",
                 trailIcon: context.string(node.props, "trailIcon"),
+                focus: context.bool(node.props, "focus"),
+                clear: context.bool(node.props, "clear"),
                 nodeOverrides: node.overrides
             )
+        case "ButtonDock":
+            DSButtonDock(vertical: context.bool(node.props, "vertical")) {
+                NodeList(nodes: node.slots["buttons"] ?? [], context: context, path: frameID + "/buttons")
+            }
+        case "Keyboard":
+            KeyboardPicture(name: context.string(node.props, "src"), height: resolveLength(node.props["height"]))
+        case "Scrim":
+            DSScrim()
+        case "Modal":
+            DSModal(
+                type: context.string(node.props, "type") ?? "Dialog",
+                text: context.string(node.props, "text")
+            ) {
+                NodeList(nodes: node.children, context: context, path: frameID)
+            } buttons: {
+                NodeList(nodes: node.slots["buttons"] ?? [], context: context, path: frameID + "/buttons")
+            }
+        case "Snackbar":
+            DSSnackbar(text: context.string(node.props, "text") ?? "")
         case "Card":
             DSCard(
                 gap: node.props["gap"].map { resolveLength($0) } ?? Spacing.s16,
@@ -534,6 +604,36 @@ extension View {
             .lineSpacing(extra)
             .padding(.vertical, extra / 2)
             .fixedSize(horizontal: false, vertical: true)
+            .modifier(WholeLines(lineHeight: lineHeight))
+    }
+}
+
+/// A wrapped text comes out a fraction of a point taller than its lines (24.15 for one line of
+/// 24). Figma's box is exactly lines x line height; this rounds the height to that.
+struct WholeLinesLayout: Layout {
+    let lineHeight: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let subview = subviews.first else { return .zero }
+        let size = subview.sizeThatFits(proposal)
+        guard lineHeight > 0 else { return size }
+        return CGSize(width: size.width, height: max(1, (size.height / lineHeight).rounded()) * lineHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(
+            at: CGPoint(x: bounds.minX, y: bounds.midY),
+            anchor: .leading,
+            proposal: ProposedViewSize(width: bounds.width, height: nil)
+        )
+    }
+}
+
+struct WholeLines: ViewModifier {
+    let lineHeight: CGFloat
+
+    func body(content: Content) -> some View {
+        WholeLinesLayout(lineHeight: lineHeight) { content }
     }
 }
 

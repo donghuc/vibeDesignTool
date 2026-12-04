@@ -6,7 +6,7 @@
   ],
   "status": "draft",
   "owner": "designops",
-  "note": "Props listed are the ones needed for the invite code on the KinSense map screen. The Figma component has 26 properties; which of them shows the icon after the value (ic-line-copy on the map screen, with Trail=false and Dropdown=true) is not confirmed.",
+  "note": "Built for Size=L: value, focus line and caret, clear button, an icon after the value. The Figma component has 26 properties; label, hint, prefix, suffix, lead and the other sizes and states are not built.",
   "figma": {
     "name": "ds-input-inline",
     "props": {
@@ -27,11 +27,18 @@
       },
       "trailIcon": {
         "property": "Swap Trail"
+      },
+      "focus": {
+        "property": "Focus"
+      },
+      "clear": {
+        "property": "Clear"
       }
-    }
+    },
+    "key": "eed8d311ffc24dca9ac1d93e4cee5fc64f2df575"
   },
   "tokens": "component.input-inline",
-  "description": "A value shown inline, without a field box, with an optional icon after it.",
+  "description": "A value shown inline, without a field box. Library styling: value in body-l. \"focus\" draws the brand-colour line under the field and the caret; \"clear\" adds the round clear button.",
   "props": {
     "size": {
       "type": "enum",
@@ -58,9 +65,19 @@
     },
     "trailIcon": {
       "type": "icon"
+    },
+    "focus": {
+      "type": "boolean",
+      "default": false
+    },
+    "clear": {
+      "type": "boolean",
+      "default": false
     }
   },
   "events": [
+    "change",
+    "tapClear",
     "tapTrail"
   ],
   "children": false,
@@ -70,6 +87,22 @@
     },
     "underlineColor": {
       "type": "token"
+    },
+    "valueStyle": {
+      "type": "token",
+      "group": "typography"
+    },
+    "valueWeight": {
+      "type": "enum",
+      "values": [
+        "regular",
+        "medium",
+        "semibold",
+        "bold"
+      ]
+    },
+    "paddingHorizontal": {
+      "type": "length"
     }
   }
 }

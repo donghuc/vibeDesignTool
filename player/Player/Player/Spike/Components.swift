@@ -94,6 +94,9 @@ struct DSButton: View {
     private var fill: Color {
         if isWhite { return SemColor.surfaceBaseAlt }
         if isGhost || isOutline { return Color.clear }
+        // Figma: comp/button/secondary/fill is #070806 at 10%, comp/button/critical/fill #FF917C.
+        if type == "Secondary" { return Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 0.1) }
+        if type == "Critical" { return Color(.sRGB, red: 1, green: 145 / 255, blue: 124 / 255, opacity: 1) }
         // Figma: comp/button/primary/fill, #C6EB6E. Same value as sem.accent.brand.subtler;
         // component tokens are not generated yet (task F-13).
         return SemColor.accentBrandSubtler
@@ -101,9 +104,13 @@ struct DSButton: View {
     /// Size M and smaller use the smaller label style and tighter sides (Figma: 12, text action/m).
     private var compact: Bool { size != "L" && size != "XL" }
     private var content: Color { SemColor.textPrimary }
+    /// The library button is a full pill. A product may give sizes L and XL their own radius.
     private var radius: CGFloat {
-        radiusOverride ?? height / 2
+        if let radiusOverride { return radiusOverride }
+        if size == "L" || size == "XL", let large = overrides.length("Button", "radiusLarge") { return large }
+        return height / 2
     }
+    @Environment(\.componentOverrides) private var overrides
 
     var body: some View {
         HStack(spacing: 0) {
@@ -317,31 +324,156 @@ struct KSMapPin: View {
 
 /// ds-input-inline, Size L, as used for the invite code: the value with a line under it and
 /// an icon after it, centred. Measurements from the Figma frame, read 2026-12-02.
+/// ds-input-inline, Size=L. Library: the value in body/l, no box. With "focus" a 1.5 line in the
+/// brand colour runs under the whole field; with "clear" a round clear button follows the value,
+/// which then sits centred in the space left. Measured on Edit nickname, 2026-12-04.
+/// The map screen restyles one instance (value style, a line under the value only, side
+/// padding); those are overrides.
 struct DSInputInline: View {
     let value: String
     let trailIcon: String?
+    var focus: Bool = false
+    var clear: Bool = false
     var nodeOverrides: [String: JSONValue] = [:]
     @Environment(\.componentOverrides) private var overrides
 
     var body: some View {
+        let style = resolveTextStyle(overrides.value("InputInline", "valueStyle", node: nodeOverrides)) ?? TextStyles.bodyL
+        let weight = overrides.value("InputInline", "valueWeight", node: nodeOverrides).map { resolveWeight($0) } ?? .regular
         HStack(spacing: Spacing.s12) {
-            Text(value)
-                .tokenText(TextStyles.subheadingM, weight: .bold)
-                .foregroundStyle(overrides.color("InputInline", "valueColor", node: nodeOverrides) ?? SemColor.textPrimary)
-                .overlay(alignment: .bottom) {
-                    Rectangle()
-                        .fill(overrides.color("InputInline", "underlineColor", node: nodeOverrides) ?? Color.clear)
-                        .frame(height: 1)
-                        .offset(y: 0.5)
+            HStack(spacing: Spacing.s8) {
+                Text(value)
+                    .tokenText(style, weight: weight)
+                    .foregroundStyle(overrides.color("InputInline", "valueColor", node: nodeOverrides) ?? SemColor.textPrimary)
+                    .overlay(alignment: .bottom) {
+                        Rectangle()
+                            .fill(overrides.color("InputInline", "underlineColor", node: nodeOverrides) ?? Color.clear)
+                            .frame(height: 1)
+                            .offset(y: 0.5)
+                    }
+                    .overlay(alignment: .trailing) {
+                        // The caret, as Figma draws it: a 22 pt line in the brand colour after the value.
+                        if focus {
+                            Rectangle().fill(SemColor.borderBrand).frame(width: 1, height: 22).offset(x: 1)
+                        }
+                    }
+                    .frame(maxWidth: clear ? .infinity : nil)
+                if clear {
+                    IconView(name: "ic-line-x-mark", size: 16)
+                        .foregroundStyle(SemColor.iconPrimary)
+                        .frame(width: 24, height: 24)
+                        .background(Circle().fill(SemColor.surfaceAlpha))
                 }
+            }
             if let trailIcon {
                 IconView(name: trailIcon, size: 20)
                     .foregroundStyle(SemColor.iconPrimary)
             }
         }
-        .padding(.horizontal, Spacing.s16)
+        .padding(.horizontal, overrides.length("InputInline", "paddingHorizontal", node: nodeOverrides) ?? 0)
         .frame(height: 48)
         .frame(maxWidth: .infinity)
+        .overlay(alignment: .bottom) {
+            if focus {
+                Rectangle().fill(SemColor.borderBrand).frame(height: 1.5).offset(y: 0.75)
+            }
+        }
+    }
+}
+
+/// ds-buttom-dock, Button Vertical=False: a row of buttons, 12 apart. Library padding is
+/// 12 on top and 20 on the other sides. Buttons set to full width share the row equally.
+struct DSButtonDock<Buttons: View>: View {
+    var vertical: Bool = false
+    var insets: EdgeInsets = EdgeInsets(top: 12, leading: 20, bottom: 20, trailing: 20)
+    @ViewBuilder let buttons: () -> Buttons
+
+    var body: some View {
+        Group {
+            if vertical {
+                VStack(spacing: Spacing.s12) { buttons() }
+            } else {
+                HStack(spacing: Spacing.s12) { buttons() }
+            }
+        }
+        .padding(insets)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+}
+
+/// ds-scrim: the dark layer behind a modal or a sheet. Fills the screen.
+struct DSScrim: View {
+    var body: some View {
+        SemColor.surfaceScrim
+    }
+}
+
+/// ds-modal, Type=Dialog and Dialog-Simple: a scrim over the whole screen and a white box,
+/// radius 16, 24 from the sides, centred top to bottom. Dialog-Simple shows the description
+/// (body/l, secondary colour) with 24 around and its buttons with 24 around; Dialog shows the
+/// screen file's own content with 20 above and 24 at the sides, and its buttons with 20 above
+/// and below. Measured on Remove member and Edit nickname, 2026-12-04. Not built: the title,
+/// the image, the close button, and the Promotional and Loading types.
+struct DSModal<Content: View, Buttons: View>: View {
+    let type: String
+    let text: String?
+    @ViewBuilder let content: () -> Content
+    @ViewBuilder let buttons: () -> Buttons
+
+    var body: some View {
+        let simple = type == "Dialog-Simple"
+        ZStack {
+            DSScrim()
+            VStack(spacing: 0) {
+                if simple {
+                    if let text {
+                        Text(text)
+                            .tokenParagraph(TextStyles.bodyL, weight: .regular)
+                            .foregroundStyle(SemColor.textSecondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.top, Spacing.s24)
+                            .padding(.horizontal, Spacing.s24)
+                    }
+                } else {
+                    VStack(alignment: .leading, spacing: Spacing.s20) { content() }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, Spacing.s20)
+                        .padding(.horizontal, Spacing.s24)
+                }
+                DSButtonDock(insets: simple
+                    ? EdgeInsets(top: 24, leading: 24, bottom: 24, trailing: 24)
+                    : EdgeInsets(top: 20, leading: 24, bottom: 20, trailing: 24)) {
+                    buttons()
+                }
+            }
+            .background(SemColor.surfaceCont)
+            .clipShape(RoundedRectangle(cornerRadius: Radius.r16))
+            .padding(Spacing.s24)
+        }
+    }
+}
+
+/// ds-snackbar, Type=Default, text only: a dark bar, radius 8, 20 from the sides, with
+/// shadow/down/400. Text in caption/l. Measured on Family details / Nickname updated,
+/// 2026-12-04, where its top sits 152 above the bottom of the screen. Not built: the lead
+/// icon, the button and the other types.
+struct DSSnackbar: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .tokenText(TextStyles.captionL, weight: .regular)
+            .foregroundStyle(SemColor.textPrimaryInv)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 14)
+            .padding(.horizontal, Spacing.s16)
+            .background(Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 1))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.r8))
+            .overlay(RoundedRectangle(cornerRadius: Radius.r8).strokeBorder(SemColor.borderBase, lineWidth: 0.5))
+            .shadow(color: SemColor.effectShadow, radius: 6, x: 0, y: 8)
+            .shadow(color: SemColor.effectShadow, radius: 1)
+            .padding(.vertical, Spacing.s12)
+            .padding(.horizontal, Spacing.s20)
     }
 }
 

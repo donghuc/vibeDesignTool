@@ -391,6 +391,13 @@
                         "tapTrail": {
                           "emit": "copyInviteCode"
                         }
+                      },
+                      "overrides": {
+                        "valueStyle": "typography.subheading-m",
+                        "valueWeight": "bold",
+                        "valueColor": "color.brand.950",
+                        "underlineColor": "color.brand.400",
+                        "paddingHorizontal": "spacing.16"
                       }
                     },
                     {

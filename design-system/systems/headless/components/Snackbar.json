@@ -1,0 +1,37 @@
+{
+  "name": "Snackbar",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "note": "Built for Type=Default with text only. Not built: the lead icon, the button and the loading, processing and countdown types.",
+  "figma": {
+    "name": "ds-snackbar",
+    "key": "862cbaef10b2e68b1ac667786ea1b89b4876eb9b",
+    "props": {
+      "text": {
+        "property": "Text Desc"
+      },
+      "type": {
+        "property": "Type"
+      }
+    }
+  },
+  "description": "A short message near the bottom of the screen. Top level of a screen only.",
+  "props": {
+    "text": {
+      "type": "text",
+      "required": true
+    },
+    "type": {
+      "type": "enum",
+      "values": [
+        "Default"
+      ],
+      "default": "Default"
+    }
+  },
+  "children": false
+}

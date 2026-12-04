@@ -124,6 +124,9 @@ Three keys sit beside `id` and `use` on a node and are not props:
 ### Screen background (added 2026-12-04)
 A screen file may carry `background` at the top level: `{ "top": "color.brand.50", "bottom": "sem.surface.base-alt", "end": 0.5 }`. It is a top-to-bottom fade behind everything, reaching the bottom colour at `end` of the screen's height (1 when left out). `bottom` defaults to `sem.surface.base-alt`. Without `background` the screen sits on `sem.surface.base`.
 
+### Layers of a screen (added 2026-12-04)
+Top-level nodes are drawn in layers, back to front: `background`; `Free` nodes; everything else, stacked from the top and scrolling; `Sheet` nodes; then `Scrim`, `Modal`, `Snackbar` and `Keyboard`, in file order, each over the whole screen.
+
 ## 4. Flow file
 
 ```json

@@ -97,7 +97,6 @@
           "label": "Continue",
           "fullWidth": true,
           "overrides": {
-            "radius": "radius.16",
             "opacity": 0.3
           },
           "on": {

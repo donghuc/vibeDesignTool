@@ -284,9 +284,6 @@
               "size": "L",
               "label": "Upgrade",
               "fullWidth": true,
-              "overrides": {
-                "radius": "radius.16"
-              },
               "on": {
                 "tap": {
                   "emit": "upgrade"

@@ -1,0 +1,37 @@
+{
+  "name": "ButtonDock",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "note": "Built for the row of buttons (Button Vertical False and True). Not built: the hint and the bottom bar.",
+  "figma": {
+    "name": "ds-buttom-dock",
+    "key": "f3110fa477215548c6404b30b9f4f6b352577cd1",
+    "props": {
+      "vertical": {
+        "property": "Button Vertical"
+      }
+    },
+    "slots": {
+      "buttons": "Slot Buttons"
+    }
+  },
+  "description": "The buttons at the bottom of a sheet, a modal or a screen, 12 apart. Give each button \"fullWidth\": true to share the row equally.",
+  "props": {
+    "vertical": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "slots": {
+    "buttons": {
+      "accepts": [
+        "Button"
+      ]
+    }
+  }
+}

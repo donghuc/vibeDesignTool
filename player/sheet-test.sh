@@ -15,6 +15,9 @@ NAV="design-system/products/kinsense/screens/specimen/nav-top@default.json"
 FAMILY="design-system/products/kinsense/screens/family/family-details@4-members.json"
 JOIN="design-system/products/kinsense/screens/onboarding/join-family@code-empty.json"
 JOIN2="design-system/products/kinsense/screens/onboarding/join-family@code-partial.json"
+EDIT="design-system/products/kinsense/screens/family/family-details@edit-nickname.json"
+REMOVE="design-system/products/kinsense/screens/family/family-details@remove-member.json"
+UPDATED="design-system/products/kinsense/screens/family/family-details@nickname-updated.json"
 
 echo "== icon packs"
 if command -v python3 > /dev/null 2>&1; then
@@ -27,11 +30,11 @@ else
 fi
 echo "== validate"
 if command -v node > /dev/null 2>&1; then
-  node tools/vdt/vdt.mjs validate "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" || { echo "FAILED: the screen file does not validate"; exit 1; }
+  node tools/vdt/vdt.mjs validate "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" || { echo "FAILED: the screen file does not validate"; exit 1; }
 else
   echo "node not found; skipping validation"
 fi
 echo "== build"
 bash player/run.sh || exit 1
 echo "== render"
-COUNT=6 bash player/serve-test.sh "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2"
+COUNT=9 bash player/serve-test.sh "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED"

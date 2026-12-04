@@ -1,0 +1,19 @@
+{
+  "name": "Scrim",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "ds-scrim",
+    "key": "66138b0f6bc9ea9c744c35f17406d70d6819dfd5"
+  },
+  "description": "The dark layer over a screen, behind a sheet or a message. Top level of a screen only; it fills the screen. A Modal brings its own.",
+  "props": {},
+  "children": false,
+  "events": [
+    "tap"
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "name": "Modal",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "note": "Built for Type=Dialog (the screen file's own content) and Dialog-Simple (a description). Not built: the title, the image, the close button, Promotional and Loading.",
+  "figma": {
+    "name": "ds-modal",
+    "key": "f34ace40f64cf5d626944f3d6693b790cf340f66",
+    "props": {
+      "type": {
+        "property": "Type"
+      },
+      "text": {
+        "property": "Text Desc"
+      }
+    },
+    "slots": {
+      "children": "Slot Content"
+    }
+  },
+  "description": "A dialog in the middle of the screen over a scrim. Top level of a screen only. Dialog-Simple shows \"text\"; Dialog shows its children. Buttons go in the \"buttons\" slot, each with \"fullWidth\": true.",
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "Dialog",
+        "Dialog-Simple"
+      ],
+      "default": "Dialog"
+    },
+    "text": {
+      "type": "text"
+    }
+  },
+  "children": true,
+  "slots": {
+    "buttons": {
+      "accepts": [
+        "Button"
+      ]
+    }
+  },
+  "events": [
+    "tapScrim"
+  ]
+}

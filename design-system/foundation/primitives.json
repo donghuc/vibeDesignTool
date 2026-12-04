@@ -255,6 +255,26 @@
         }
       },
       "children": true
+    },
+    {
+      "name": "Keyboard",
+      "primitive": true,
+      "layout": true,
+      "platforms": [
+        "ios"
+      ],
+      "description": "A picture of the system keyboard at the bottom of the screen, over everything else. Top level of a screen only. \"src\" is a picture in the product's images; \"height\" is its height in points.",
+      "props": {
+        "src": {
+          "type": "image",
+          "required": true
+        },
+        "height": {
+          "type": "length",
+          "required": true
+        }
+      },
+      "children": false
     }
   ]
 }

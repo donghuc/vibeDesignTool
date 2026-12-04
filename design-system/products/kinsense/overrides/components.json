@@ -1,5 +1,5 @@
 {
-  "note": "KinSense's own values for library components, applied to every instance in KinSense unless a node in a screen file overrides the same key. Keys must be listed under \"overridable\" in the component's manifest entry. All values below were measured on one screen (home/map-view) on 2026-12-02/03; whether they hold for all of KinSense is to be confirmed on a second screen. Avatar fill and text are the library's blue avatar colour; they become an Avatar colour prop once component tokens are generated. InputVerify: every code input on the Join family frames (2026-12-04) is restyled from boxed cells to underlined ones.",
+  "note": "KinSense's own values for library components, applied to every instance in KinSense unless a node in a screen file overrides the same key. Keys must be listed under \"overridable\" in the component's manifest entry. All values below were measured on one screen (home/map-view) on 2026-12-02/03; whether they hold for all of KinSense is to be confirmed on a second screen. Avatar fill and text are the library's blue avatar colour; they become an Avatar colour prop once component tokens are generated. InputVerify: every code input on the Join family frames (2026-12-04) is restyled from boxed cells to underlined ones. Button: every L and XL button read so far (Family details, Join family, the modals) has radius 16 set by hand on the instance; the brand variable unit/button/border-radius/l is still a full pill for this brand. InputInline: the map screen's restyle turned out to be one instance's, not KinSense-wide, and moved to that screen (2026-12-04).",
   "component": {
     "Sheet": {
       "radius": 32,
@@ -8,16 +8,15 @@
     "ListItem": {
       "titleColor": "color.brand.950"
     },
-    "InputInline": {
-      "valueColor": "color.brand.950",
-      "underlineColor": "color.brand.400"
-    },
     "Avatar": {
       "fill": "#c7dcfd",
       "text": "#3b82f6"
     },
     "InputVerify": {
       "cell": "underline"
+    },
+    "Button": {
+      "radiusLarge": "radius.16"
     }
   }
 }
