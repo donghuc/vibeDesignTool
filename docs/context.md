@@ -505,6 +505,10 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Not drawn on this screen: the panel's faint upward shadow (shadow/up/100). The picture and name are in a `Free` layer, so they stay put while the panel scrolls over them; whether the real app does that is not known from the frame.
 - The top bar's two buttons show #F9FAF8 in this frame where other frames show white for the same button type; not looked into.
 
+### Agent rules updated for the library (2026-12-04)
+- Settings committed (af68087). The library holds 15 screens. Before testing agents on it, `app/agent/rules.md` gained a section on how these screens are put together: the top layer, why nodes carry overrides and that a new row, card or button should copy a neighbour's, that overrides are not to be removed, the Switch's `value`, and where pictures come from.
+- Next step agreed in principle: stop adding screens and test an agent making variations of library screens in the app.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

@@ -13,6 +13,13 @@ What a screen file is
 - Token names (colours, spacing, radius, text styles) are the keys in {{repo}}/tools/token-generator/out/resolved-kinsense-light.json; search that file for a name.
 - The product's library of finished screens is {{repo}}/design-system/products/{{product}}/screens/. Read it for reference; never change it.
 
+How this product's screens are put together
+- Read {{repo}}/docs/formats.md, "Layers of a screen" and "Screen background", before adding anything at the top level of a screen. A Modal, a Sheet of type Modal, a Snackbar, a Scrim and a Keyboard go at the top level, after everything else; they draw over the whole screen.
+- A component's manifest entry gives its library look. This product restyles many instances by hand, and the screen files record that as "overrides" on the node (text style, colour, radius, padding, stroke, shadow). So when you add a row, a card or a button next to existing ones, copy the "overrides" of a neighbour of the same kind, or the new one will look different from the rest. The same goes for a new screen: start from the library screen closest to it and keep its overrides.
+- For the same reason, do not remove or "clean up" overrides you did not add.
+- A Switch is on with "value": true. ("on" is where a node's events go.)
+- Pictures are files under {{repo}}/design-system/products/{{product}}/images/, named without the file ending, such as "sample/animal-1". Use only pictures that exist there; if none fits, use an Avatar with initials or leave the picture out and say so.
+
 Flows (what a tap leads to)
 - A screen never names another screen. A node only emits a named event: "on": { "tap": { "emit": "inviteMembers" } }.
 - The project's flow file, flows/main.json, says where each event leads:
