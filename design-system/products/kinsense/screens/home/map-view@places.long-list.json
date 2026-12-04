@@ -1,0 +1,665 @@
+{
+  "schema": 1,
+  "screen": "home/map-view",
+  "state": "places.long-list",
+  "layoutFrom": "places.three",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "26296:274579",
+    "note": "The home map with its sheet pulled up and scrolled to the Places part. A long list, scrolled far down. The title says 10 places and the frame draws eight. Takes its layout from places.three."
+  },
+  "data": {
+    "family": "The Samarins",
+    "members": [
+      {
+        "name": "Ekaterina Samarin",
+        "status": "At work",
+        "badge": "Preview",
+        "weather": "35° Partly cloudy",
+        "initials": "N",
+        "photo": "sample/member-1",
+        "pinStatus": "map/phone-scroll-01"
+      },
+      {
+        "name": "Yulia Samarin",
+        "status": "Location unavailable",
+        "initials": "N",
+        "photo": "sample/member-2"
+      }
+    ],
+    "inviteCode": "L H T 1 2 8",
+    "me": {
+      "initials": "N",
+      "photo": "sample/member-3"
+    },
+    "map": "sample/map",
+    "membersTitle": "1 member",
+    "scroll": 730,
+    "placesTitle": "10 places",
+    "places": [
+      {
+        "name": "Office",
+        "address": "The East West Office, Maple Creek Village Blvd.",
+        "icon": "places/notification-on",
+        "bellFill": "sem.surface.active",
+        "nameLines": 1,
+        "highlight": "#00000000"
+      },
+      {
+        "name": "Office",
+        "address": "The East West Office, Maple Creek Village Blvd.",
+        "icon": "places/notification-on",
+        "bellFill": "sem.surface.active",
+        "nameLines": 1,
+        "highlight": "#00000000"
+      },
+      {
+        "name": "Headquarters",
+        "address": "North Ridge Center, 456 Pine Hill Road",
+        "icon": "places/notification-on",
+        "bellFill": "sem.surface.active",
+        "nameLines": 1,
+        "highlight": "#00000000"
+      },
+      {
+        "name": "Branch",
+        "address": "South Bay Hub, 789 Oceanview Drive",
+        "icon": "places/notification-on",
+        "bellFill": "sem.surface.active",
+        "nameLines": 1,
+        "highlight": "#00000000"
+      },
+      {
+        "name": "Finca El Encanto del Valle Verde",
+        "address": "Lô 33 – Dãy NO1A, Khu đô thị mới Sài Đồng, phường Phúc Đồng, quận Long Biên, thành phố Hà Nội.",
+        "icon": "places/notification-on",
+        "bellFill": "sem.surface.active",
+        "nameLines": 1,
+        "highlight": "#00000000"
+      },
+      {
+        "name": "Maverick Highschool",
+        "address": "567 Carriage Drive, Garage 2",
+        "icon": "places/notification-on",
+        "bellFill": "sem.surface.active",
+        "nameLines": 1,
+        "highlight": "#00000000"
+      },
+      {
+        "name": "Office",
+        "address": "The East West Office, Maple Creek Village Blvd.",
+        "icon": "places/notification-on",
+        "bellFill": "sem.surface.active",
+        "nameLines": 1,
+        "highlight": "#00000000"
+      },
+      {
+        "name": "Casa dolce casa",
+        "address": "456 Elm Street, Vehicle Bay",
+        "icon": "places/notification-on",
+        "bellFill": "sem.surface.active",
+        "nameLines": 1,
+        "highlight": "#00000000"
+      }
+    ],
+    "suggestions": [],
+    "emptySuggestions": [],
+    "addPlace": true,
+    "addPlaceLabel": "Add place"
+  },
+  "body": [
+    {
+      "id": "map",
+      "use": "Free",
+      "children": [
+        {
+          "id": "image",
+          "use": "Image",
+          "x": -618,
+          "y": -15,
+          "src": "{map}",
+          "width": 1025,
+          "height": 865
+        },
+        {
+          "id": "dim",
+          "use": "Stack",
+          "background": "#0708068c",
+          "width": 393,
+          "height": 852,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "profile",
+          "use": "Button",
+          "x": 12,
+          "y": 44,
+          "type": "White-Primary",
+          "size": "L",
+          "iconOnly": true,
+          "leadIcon": "icon/24/profile",
+          "on": {
+            "tap": {
+              "emit": "openProfile"
+            }
+          }
+        },
+        {
+          "id": "familySwitch",
+          "use": "Button",
+          "x": 115,
+          "y": 44,
+          "type": "White-Primary",
+          "size": "L",
+          "label": "{family}",
+          "trailIcon": "ic-line-chevron-down",
+          "on": {
+            "tap": {
+              "emit": "switchFamily"
+            }
+          }
+        },
+        {
+          "id": "messages",
+          "use": "Button",
+          "x": 333,
+          "y": 44,
+          "type": "White-Primary",
+          "size": "L",
+          "iconOnly": true,
+          "leadIcon": "icon/24/messages/filled",
+          "on": {
+            "tap": {
+              "emit": "openMessages"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sheet",
+      "use": "Sheet",
+      "type": "Suplementary",
+      "height": "Hug Content",
+      "header": false,
+      "buttonDock": false,
+      "y": 106,
+      "scrollY": "{scroll}",
+      "overrides": {
+        "radius": 32,
+        "gradientTop": "#f7fee7",
+        "headerFill": "#f8fde7"
+      },
+      "slots": {
+        "header": [
+          {
+            "id": "actions",
+            "use": "Stack",
+            "axis": "horizontal",
+            "gap": "spacing.8",
+            "children": [
+              {
+                "id": "places",
+                "use": "Button",
+                "type": "White-Primary",
+                "size": "L",
+                "iconOnly": true,
+                "leadIcon": "icon/24/saved-place",
+                "on": {
+                  "tap": {
+                    "emit": "openPlaces"
+                  }
+                },
+                "overrides": {
+                  "radius": "radius.16",
+                  "fill": "sem.accent.brand.subtle",
+                  "stroke": "#192d0c"
+                }
+              },
+              {
+                "id": "family",
+                "use": "Button",
+                "type": "White-Primary",
+                "size": "L",
+                "iconOnly": true,
+                "leadIcon": "icon/24/family",
+                "on": {
+                  "tap": {
+                    "emit": "openFamily"
+                  }
+                },
+                "overrides": {
+                  "radius": "radius.16"
+                }
+              },
+              {
+                "id": "gap",
+                "use": "Spacer"
+              },
+              {
+                "id": "upgrade",
+                "use": "Button",
+                "type": "White-Secondary",
+                "size": "L",
+                "label": "Upgrade",
+                "leadIcon": "icon/24/pro",
+                "on": {
+                  "tap": {
+                    "emit": "openUpgrade"
+                  }
+                },
+                "overrides": {
+                  "radius": "radius.16"
+                }
+              }
+            ],
+            "align": "center",
+            "stretch": true
+          }
+        ]
+      },
+      "children": [
+        {
+          "id": "count",
+          "use": "Text",
+          "text": "{membersTitle}",
+          "style": "typography.heading-m",
+          "weight": "semibold",
+          "overrides": {
+            "color": "color.brand.950"
+          }
+        },
+        {
+          "id": "first",
+          "use": "Card",
+          "style": "Shadow",
+          "on": {
+            "tap": {
+              "emit": "openMember"
+            }
+          },
+          "children": [
+            {
+              "id": "status",
+              "use": "Stack",
+              "axis": "horizontal",
+              "gap": "spacing.4",
+              "children": [
+                {
+                  "id": "badge",
+                  "use": "Badge",
+                  "label": "{members.0.badge}",
+                  "type": "Text",
+                  "size": "M",
+                  "style": "Brand",
+                  "strong": true,
+                  "square": true
+                }
+              ],
+              "align": "center"
+            },
+            {
+              "id": "row",
+              "use": "ListItem",
+              "title": "{members.0.name}",
+              "subtitle": "{members.0.status}",
+              "padding": false,
+              "slots": {
+                "lead": [
+                  {
+                    "id": "avatar",
+                    "use": "Avatar",
+                    "size": "56",
+                    "initials": "{members.0.initials}",
+                    "image": "{members.0.photo}"
+                  }
+                ]
+              },
+              "overrides": {
+                "subtitleStyle": "typography.body-m",
+                "subtitleColor": "sem.text.secondary",
+                "titleColor": "color.brand.950",
+                "titleStyle": "typography.body-l",
+                "titleWeight": "semibold"
+              }
+            }
+          ],
+          "overrides": {
+            "radius": "radius.16",
+            "stroke": "sem.border.base"
+          }
+        },
+        {
+          "id": "second",
+          "use": "Card",
+          "style": "Shadow",
+          "on": {
+            "tap": {
+              "emit": "openMember"
+            }
+          },
+          "children": [
+            {
+              "id": "row",
+              "use": "ListItem",
+              "title": "{members.1.name}",
+              "subtitle": "{members.1.status}",
+              "padding": false,
+              "slots": {
+                "lead": [
+                  {
+                    "id": "avatar",
+                    "use": "Avatar",
+                    "size": "56",
+                    "initials": "{members.1.initials}",
+                    "image": "{members.1.photo}"
+                  }
+                ]
+              },
+              "overrides": {
+                "subtitleStyle": "typography.body-m",
+                "subtitleColor": "sem.text.secondary",
+                "titleColor": "color.brand.950",
+                "titleStyle": "typography.body-l",
+                "titleWeight": "semibold"
+              }
+            }
+          ],
+          "overrides": {
+            "radius": "radius.16",
+            "stroke": "sem.border.base"
+          }
+        },
+        {
+          "id": "invite",
+          "use": "Card",
+          "style": "Shadow",
+          "children": [
+            {
+              "id": "content",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.12",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "code",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "field",
+                      "use": "InputInline",
+                      "size": "L",
+                      "value": "{inviteCode}",
+                      "trailIcon": "ic-line-copy",
+                      "on": {
+                        "tapTrail": {
+                          "emit": "copyInviteCode"
+                        }
+                      },
+                      "overrides": {
+                        "valueStyle": "typography.subheading-m",
+                        "valueWeight": "bold",
+                        "valueColor": "color.brand.950",
+                        "underlineColor": "color.brand.400",
+                        "paddingHorizontal": "spacing.16"
+                      }
+                    },
+                    {
+                      "id": "help",
+                      "use": "RawText",
+                      "text": "Share this code so others can join your family. This code is valid for 24 hours.",
+                      "style": "typography.body-m",
+                      "color": "sem.text.secondary",
+                      "wrap": true,
+                      "align": "center"
+                    }
+                  ]
+                },
+                {
+                  "id": "inviteButton",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "width": 146,
+                  "height": 48,
+                  "background": "#070806",
+                  "radius": "radius.16",
+                  "on": {
+                    "tap": {
+                      "emit": "shareCode"
+                    }
+                  },
+                  "children": [
+                    {
+                      "id": "label",
+                      "use": "RawText",
+                      "text": "Share code",
+                      "style": "typography.action.l",
+                      "weight": "semibold",
+                      "color": "#f8fde7"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "overrides": {
+            "radius": "radius.16",
+            "stroke": "sem.border.base"
+          }
+        },
+        {
+          "id": "placesHeader",
+          "use": "Stack",
+          "paddingTop": "spacing.16",
+          "children": [
+            {
+              "id": "placesTitle",
+              "use": "Text",
+              "text": "{placesTitle}",
+              "style": "typography.heading-m",
+              "weight": "semibold",
+              "overrides": {
+                "color": "color.brand.950"
+              }
+            }
+          ]
+        },
+        {
+          "id": "placesCard",
+          "use": "Card",
+          "style": "Shadow",
+          "gap": "spacing.12",
+          "when": "places",
+          "overrides": {
+            "radius": "radius.16",
+            "stroke": "sem.border.base"
+          },
+          "children": [
+            {
+              "id": "place",
+              "use": "Stack",
+              "each": "places",
+              "axis": "vertical",
+              "stretch": true,
+              "paddingBottom": "spacing.12",
+              "on": {
+                "tap": {
+                  "emit": "openPlace"
+                }
+              },
+              "children": [
+                {
+                  "id": "row",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "gap": "spacing.16",
+                  "align": "start",
+                  "stretch": true,
+                  "background": "{item.highlight}",
+                  "children": [
+                    {
+                      "id": "alerts",
+                      "use": "Button",
+                      "type": "Secondary",
+                      "size": "L",
+                      "iconOnly": true,
+                      "leadIcon": "{item.icon}",
+                      "overrides": {
+                        "fill": "{item.bellFill}"
+                      }
+                    },
+                    {
+                      "id": "text",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "name",
+                          "use": "RawText",
+                          "text": "{item.name}",
+                          "style": "typography.body-l",
+                          "weight": "semibold",
+                          "wrap": true,
+                          "maxLines": "{item.nameLines}"
+                        },
+                        {
+                          "id": "address",
+                          "use": "RawText",
+                          "text": "{item.address}",
+                          "style": "typography.caption-l",
+                          "weight": "regular",
+                          "color": "sem.text.secondary",
+                          "wrap": true,
+                          "maxLines": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "open",
+                      "use": "Button",
+                      "type": "Ghost-Secondary",
+                      "size": "S",
+                      "iconOnly": true,
+                      "leadIcon": "ic-line-chevron-right"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "suggested",
+              "use": "Card",
+              "style": "Alpha",
+              "each": "suggestions",
+              "overrides": {
+                "radius": "radius.8",
+                "stroke": "#0708064d",
+                "strokeAlign": "center",
+                "strokeStyle": "dashed"
+              },
+              "on": {
+                "tap": {
+                  "emit": "addSuggested"
+                }
+              },
+              "children": [
+                {
+                  "id": "row",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "gap": "spacing.16",
+                  "align": "center",
+                  "children": [
+                    {
+                      "id": "icon",
+                      "use": "Icon",
+                      "name": "{item.icon}",
+                      "size": 24
+                    },
+                    {
+                      "id": "label",
+                      "use": "RawText",
+                      "text": "{item.label}",
+                      "style": "typography.body-m",
+                      "weight": "regular",
+                      "color": "sem.text.tertiary"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "add",
+              "use": "Button",
+              "type": "Secondary",
+              "size": "L",
+              "label": "{addPlaceLabel}",
+              "fullWidth": true,
+              "when": "addPlace",
+              "overrides": {
+                "radius": "radius.16"
+              },
+              "on": {
+                "tap": {
+                  "emit": "addPlace"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "starter",
+          "use": "Card",
+          "style": "Alpha",
+          "each": "emptySuggestions",
+          "overrides": {
+            "radius": "radius.8",
+            "stroke": "#0708064d",
+            "strokeAlign": "center",
+            "strokeStyle": "dashed"
+          },
+          "on": {
+            "tap": {
+              "emit": "addSuggested"
+            }
+          },
+          "children": [
+            {
+              "id": "row",
+              "use": "Stack",
+              "axis": "horizontal",
+              "gap": "spacing.16",
+              "align": "center",
+              "children": [
+                {
+                  "id": "icon",
+                  "use": "Icon",
+                  "name": "{item.icon}",
+                  "size": 24
+                },
+                {
+                  "id": "label",
+                  "use": "RawText",
+                  "text": "{item.label}",
+                  "style": "typography.body-m",
+                  "weight": "regular",
+                  "color": "sem.text.tertiary"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

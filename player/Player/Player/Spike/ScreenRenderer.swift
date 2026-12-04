@@ -414,7 +414,7 @@ struct NodeView: View {
                 radiusOverride: node.overrides["radius"].map { resolveLength($0) },
                 fullWidth: context.bool(node.props, "fullWidth"),
                 opacityOverride: { () -> Double? in if case .number(let n)? = node.overrides["opacity"] { return n }; return nil }(),
-                fillOverride: resolveColor(node.overrides["fill"]),
+                fillOverride: resolveColor(context.resolved(node.overrides["fill"])),
                 contentOverride: resolveColor(node.overrides["content"]),
                 strokeOverride: resolveColor(node.overrides["stroke"])
             )
@@ -644,7 +644,7 @@ struct StackPrimitive: View {
         .padding(.trailing, resolveLength(node.props["paddingTrailing"]))
         .frame(width: width > 0 ? width : nil, height: height > 0 ? height : nil)
         .frame(maxWidth: stretch ? .infinity : nil, alignment: stackAlignment(horizontal: horizontal, align: align))
-        .background(RoundedRectangle(cornerRadius: radius).fill(resolveColor(node.props["background"]) ?? Color.clear))
+        .background(RoundedRectangle(cornerRadius: radius).fill(resolveColor(context.resolved(node.props["background"])) ?? Color.clear))
     }
 
     /// Where the content sits when the stack is wider than its content.
@@ -669,6 +669,9 @@ struct TextPrimitive: View {
             let align = node.props["align"]?.stringValue ?? "start"
             Text(context.string(node.props, "text") ?? "")
                 .tokenParagraph(style, weight: resolveWeight(node.props["weight"]))
+                // "maxLines": the text is cut with an ellipsis after that many lines.
+                .lineLimit(context.number(node.props, "maxLines").map { Int($0) })
+                .truncationMode(.tail)
                 .multilineTextAlignment(align == "center" ? .center : (align == "end" ? .trailing : .leading))
                 .frame(maxWidth: .infinity, alignment: align == "center" ? .center : (align == "end" ? .trailing : .leading))
                 .foregroundStyle(color)

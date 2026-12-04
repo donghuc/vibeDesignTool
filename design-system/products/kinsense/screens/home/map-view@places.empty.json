@@ -8,7 +8,7 @@
   "mode": "system",
   "source": {
     "figma": "26328:84319",
-    "note": "The home map with its sheet pulled up to y 106 and scrolled to the Places part. No places yet: three suggested addresses. Takes its layout from places.three."
+    "note": "The home map with its sheet pulled up and scrolled to the Places part. No places yet: three suggested addresses. Takes its layout from places.three."
   },
   "data": {
     "family": "The Samarins",
@@ -35,8 +35,8 @@
       "photo": "sample/member-3"
     },
     "map": "sample/map",
-    "scroll": 158,
     "membersTitle": "1 member",
+    "scroll": 158,
     "placesTitle": "Places",
     "places": [],
     "suggestions": [],
@@ -436,9 +436,7 @@
               "id": "place",
               "use": "Stack",
               "each": "places",
-              "axis": "horizontal",
-              "gap": "spacing.16",
-              "align": "start",
+              "axis": "vertical",
               "stretch": true,
               "paddingBottom": "spacing.12",
               "on": {
@@ -448,48 +446,61 @@
               },
               "children": [
                 {
-                  "id": "alerts",
-                  "use": "Button",
-                  "type": "Secondary",
-                  "size": "L",
-                  "iconOnly": true,
-                  "leadIcon": "{item.icon}",
-                  "overrides": {
-                    "fill": "sem.surface.active"
-                  }
-                },
-                {
-                  "id": "text",
+                  "id": "row",
                   "use": "Stack",
-                  "axis": "vertical",
+                  "axis": "horizontal",
+                  "gap": "spacing.16",
+                  "align": "start",
                   "stretch": true,
+                  "background": "{item.highlight}",
                   "children": [
                     {
-                      "id": "name",
-                      "use": "RawText",
-                      "text": "{item.name}",
-                      "style": "typography.body-l",
-                      "weight": "semibold",
-                      "wrap": true
+                      "id": "alerts",
+                      "use": "Button",
+                      "type": "Secondary",
+                      "size": "L",
+                      "iconOnly": true,
+                      "leadIcon": "{item.icon}",
+                      "overrides": {
+                        "fill": "{item.bellFill}"
+                      }
                     },
                     {
-                      "id": "address",
-                      "use": "RawText",
-                      "text": "{item.address}",
-                      "style": "typography.caption-l",
-                      "weight": "regular",
-                      "color": "sem.text.secondary",
-                      "wrap": true
+                      "id": "text",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "name",
+                          "use": "RawText",
+                          "text": "{item.name}",
+                          "style": "typography.body-l",
+                          "weight": "semibold",
+                          "wrap": true,
+                          "maxLines": "{item.nameLines}"
+                        },
+                        {
+                          "id": "address",
+                          "use": "RawText",
+                          "text": "{item.address}",
+                          "style": "typography.caption-l",
+                          "weight": "regular",
+                          "color": "sem.text.secondary",
+                          "wrap": true,
+                          "maxLines": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "open",
+                      "use": "Button",
+                      "type": "Ghost-Secondary",
+                      "size": "S",
+                      "iconOnly": true,
+                      "leadIcon": "ic-line-chevron-right"
                     }
                   ]
-                },
-                {
-                  "id": "open",
-                  "use": "Button",
-                  "type": "Ghost-Secondary",
-                  "size": "S",
-                  "iconOnly": true,
-                  "leadIcon": "ic-line-chevron-right"
                 }
               ]
             },

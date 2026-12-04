@@ -603,8 +603,14 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Player: `Sheet` gained a `header` slot that stays in place, `scrollY` (content moved up and cut off at the header) and `scrim`; `when` on any node; number props accept a placeholder; `#rrggbbaa` colours; Button `stroke` override; a lone icon in an S button is 20.
 - Screens: `home/map-view@places.three` holds the layout; `places.two`, `places.empty` and `places.place-added` (adds a message) take it and differ in data. Icons `places/notification-on|home|work|school` fetched from Figma.
 - Assumptions to check against the pictures: the content starts at the header's bottom edge when not scrolled (scroll = 202 minus the content frame's y); the map behind the scrim is the default state's; the first member card shows only its badge.
-- Second run: content area 2.8 to 3.2% off Figma at 1x (was 7.5 to 9%). Corrections: scroll is 206 minus the content frame's y; the dim layer sits in the map layer between the picture and the three top buttons (a filled Stack; the `Shape` primitive is in primitives.json but the Player does not draw it); suggested rows have a dashed border (Card `strokeStyle`); the invite help text is secondary here (tertiary on the Empty frame only, P-20).
+- Second run: content area 2.8 to 3.2% off Figma at 1x (was 7.5 to 9%). Corrections: scroll is 198 minus the content frame's y; the dim layer sits in the map layer between the picture and the three top buttons (a filled Stack; the `Shape` primitive is in primitives.json but the Player does not draw it); suggested rows have a dashed border (Card `strokeStyle`); the invite help text is secondary here (tertiary on the Empty frame only, P-20).
 - Not built: touch scrolling of the sheet content in a played flow; the highlighted new row; the bell with a plus (Notification_add); the other nine frames of the group.
+
+### Places list, all 13 frames (2026-12-04)
+- The other nine frames are now states on the same layout: long-list, name-updated, notifications-disabled, notifications-enabled, place-deleted, map-pin-added, new-place, new-place-highlighted, first-place-from-map.
+- What they needed: per-place values in data (bell icon and its button fill, how many lines the name may take, a highlight colour); so token props, a Stack's background and a Button's fill override accept a placeholder, and RawText has `maxLines`. Icon `places/notification-add` fetched.
+- Read from Figma: the highlight is #91bf35 at 15% on the row's 48 pt content frame; names are cut after one line on the long lists and wrap on Name updated; addresses are cut after two lines; the two notification frames label the button under the list "Cancel"; two frames say "10 places" and draw eight.
+- 13 states, one layout file: every later correction to this screen is one edit.
 
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.

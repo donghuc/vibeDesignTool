@@ -234,7 +234,9 @@ function validateScreen(file, dsDir, tokens) {
         else checkToken(path, value, {});
         break;
       case 'token':
-        checkToken(path, value, def);
+        // A token, or one placeholder that names a token (or a literal colour) in the data.
+        if (typeof value === 'string' && /^\{[^{}]+\}$/.test(value)) checkText(path, value, item);
+        else checkToken(path, value, def);
         break;
       default:
         error(path, `manifest uses unknown prop type "${def.type}"`);

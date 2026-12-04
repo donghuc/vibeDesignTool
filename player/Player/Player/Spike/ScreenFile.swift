@@ -218,6 +218,14 @@ struct RenderContext {
         return nil
     }
 
+    /// A value that is one placeholder ("{item.fill}") becomes the value it names; anything else is returned as it is.
+    func resolved(_ value: JSONValue?) -> JSONValue? {
+        if case .string(let raw)? = value, raw.hasPrefix("{"), raw.hasSuffix("}"), !raw.dropFirst().contains("{") {
+            return lookup(raw.dropFirst().dropLast().split(separator: ".").map(String.init))
+        }
+        return value
+    }
+
     /// Whether a node with "when" is drawn.
     func shows(_ node: ScreenNode) -> Bool {
         guard let when = node.when else { return true }
