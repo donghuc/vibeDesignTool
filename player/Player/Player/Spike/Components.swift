@@ -1167,3 +1167,67 @@ struct FlowLayout: Layout {
         }
     }
 }
+
+/// ds-search-bar, Size=L: 50 high, a 24 search icon, 12, the value in body/l, and a 1 pt line
+/// under the whole field: the active border colour (#91bf35) with a caret when focused,
+/// #070806 at 15% when not. A value that is focused is followed by a round clear button. The
+/// placeholder is in the quaternary text colour. Measured on the address search, 2026-12-04.
+/// Not built: the other sizes, a cancel button, lead and trail outside the field.
+struct DSSearchBar: View {
+    let value: String
+    let placeholder: String?
+    var focus: Bool = false
+    var clearEvent: String? = nil
+    /// While a flow is played the field is real: it can be typed into.
+    @Environment(\.playEmit) private var playEmit
+    @State private var typed: String? = nil
+    @FocusState private var typing: Bool
+
+    var body: some View {
+        let shown = typed ?? value
+        HStack(spacing: Spacing.s12) {
+            IconView(name: "ic-line-search", size: 24)
+                .foregroundStyle(SemColor.iconPrimary)
+            Group {
+                if playEmit != nil {
+                    TextField("", text: Binding(get: { typed ?? value }, set: { typed = $0 }), prompt: Text(placeholder ?? "").foregroundStyle(SemColor.textQuaternary))
+                        .font(.custom(TextStyles.bodyL.family, fixedSize: TextStyles.bodyL.size))
+                        .autocorrectionDisabled()
+                        .tint(SemColor.borderActive)
+                        .focused($typing)
+                        .foregroundStyle(SemColor.textPrimary)
+                } else {
+                    Text(value.isEmpty ? (placeholder ?? "") : value)
+                        .tokenText(TextStyles.bodyL, weight: .regular)
+                        .lineLimit(1)
+                        .foregroundStyle(value.isEmpty ? SemColor.textQuaternary : SemColor.textPrimary)
+                        .overlay(alignment: value.isEmpty ? .leading : .trailing) {
+                            if focus {
+                                Rectangle().fill(SemColor.borderActive).frame(width: 1, height: 22).offset(x: value.isEmpty ? -0.5 : 0.5)
+                            }
+                        }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if focus && !shown.isEmpty {
+                IconView(name: "ic-line-x-mark", size: 16)
+                    .foregroundStyle(SemColor.iconPrimary)
+                    .frame(width: 24, height: 24)
+                    .background(Circle().fill(SemColor.surfaceAlpha))
+                    .contentShape(Circle())
+                    .onTapGesture {
+                        guard let playEmit else { return }
+                        typed = ""
+                        if let clearEvent { playEmit(clearEvent) }
+                    }
+            }
+        }
+        .frame(height: 50)
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(focus || typing ? SemColor.borderActive : Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 0.15))
+                .frame(height: 1)
+        }
+        .onAppear { if playEmit != nil && focus { typing = true } }
+    }
+}

@@ -43,6 +43,10 @@ PD5="design-system/products/kinsense/screens/places/place-details@actions-menu.j
 PD6="design-system/products/kinsense/screens/places/place-details@edit-name.json"
 PD7="design-system/products/kinsense/screens/places/place-details@edit-name-empty.json"
 PD8="design-system/products/kinsense/screens/places/place-details@map-pin-notice.json"
+AS1="design-system/products/kinsense/screens/places/address-search@results.json"
+AS2="design-system/products/kinsense/screens/places/address-search@empty.json"
+AS3="design-system/products/kinsense/screens/places/address-search@no-results-keyboard-hidden.json"
+AS4="design-system/products/kinsense/screens/places/address-search@change-address-current.json"
 EDIT="design-system/products/kinsense/screens/family/family-details@edit-nickname.json"
 REMOVE="design-system/products/kinsense/screens/family/family-details@remove-member.json"
 UPDATED="design-system/products/kinsense/screens/family/family-details@nickname-updated.json"
@@ -58,11 +62,11 @@ else
 fi
 echo "== validate"
 if command -v node > /dev/null 2>&1; then
-  node tools/vdt/vdt.mjs validate "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" || { echo "FAILED: the screen file does not validate"; exit 1; }
+  node tools/vdt/vdt.mjs validate "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" || { echo "FAILED: the screen file does not validate"; exit 1; }
 else
   echo "node not found; skipping validation"
 fi
 echo "== build"
 bash player/run.sh || exit 1
 echo "== render"
-COUNT=37 bash player/serve-test.sh "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8"
+COUNT=41 bash player/serve-test.sh "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4"

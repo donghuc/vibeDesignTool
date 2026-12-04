@@ -155,8 +155,9 @@ struct ScreenBody: View {
     var hideLeadingNav = false
 
     var body: some View {
-        let nodes = file.body.filter { layer.holds($0) }
         let context = RenderContext(data: file.data, item: nil)
+        // A top-level node with "when" is left out when its value in the data says so.
+        let nodes = file.body.filter { layer.holds($0) && context.shows($0) }
         switch layer {
         case .free:
             ZStack(alignment: .topLeading) {
@@ -477,6 +478,13 @@ struct NodeView: View {
             DSButtonDock(vertical: context.bool(node.props, "vertical")) {
                 NodeList(nodes: node.slots["buttons"] ?? [], context: context, path: frameID + "/buttons")
             }
+        case "SearchBar":
+            DSSearchBar(
+                value: context.string(node.props, "value") ?? "",
+                placeholder: context.string(node.props, "placeholder"),
+                focus: context.bool(node.props, "focus"),
+                clearEvent: node.events["tapClear"]
+            )
         case "Keyboard":
             KeyboardPicture(name: context.string(node.props, "src"), height: resolveLength(node.props["height"]))
         case "AvatarImage":

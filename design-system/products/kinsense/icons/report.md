@@ -1,6 +1,6 @@
 # Icon pack report: design-system/products/kinsense/icons
 
-- Icons built: 37
+- Icons built: 39
 - Files that could not be built: 0
 - Icons needing attention: 0
 
@@ -33,8 +33,10 @@
 | `permission/phone-activity-on` | 24 x 24 | 5 | literal x5 |
 | `places/change-address` | 24 x 24 | 5 | literal x5 |
 | `places/home` | 24 x 24 | 4 | literal x4 |
+| `places/map-search` | 20 x 20 | 8 | literal x8 |
 | `places/notification-add` | 24 x 24 | 6 | literal x6 |
 | `places/notification-on` | 24 x 24 | 6 | literal x6 |
+| `places/pin` | 24 x 24 | 4 | literal x4 |
 | `places/remove` | 24 x 24 | 6 | literal x6 |
 | `places/school` | 24 x 24 | 7 | literal x7 |
 | `places/work` | 24 x 24 | 10 | literal x10 |

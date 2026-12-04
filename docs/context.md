@@ -628,6 +628,16 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - New: Modal `buttonsVertical`; InputInline `placeholder` (quaternary colour, caret before it); MapPin `fill` override (white behind a place's see-through picture; the avatar's blue showed through); icons `places/change-address`, `places/remove` (Edit name reuses `family/edit-name`).
 - Primary buttons in these dialogs are the current green (#b4e544), set on the instance (P-11).
 
+### What live play is and is not (2026-12-04)
+- Hien asked whether the Player can show a completely working prototype. Answer given: a click-through with native behaviour (links, transitions, scrolling, switches, typing), no logic (no carried values, no conditions, no content that changes by itself, no gestures beyond tap and scroll).
+- Decision: noted for later, not now. The list to explore is in `docs/tasks.md` under "Later: a prototype that behaves".
+- Still unchecked in live play: touch scrolling of the pulled-up sheet; taps on a button in the bottom layer (Feedback's Send).
+
+### Address search, 9 frames (2026-12-04)
+- `places/address-search@results` holds the layout; `empty`, `no-results`, `no-results-keyboard-hidden`, `add-place-empty`, `change-address-empty`, `change-address-current`, `change-address-new` take it. (9 frames, 8 states: none dropped; "results" is the ninth.)
+- New: `SearchBar` component (L; placeholder, value, focus line and caret, clear; a real field in live play); `when` now also works on top-level nodes (the keyboard is one node, present by data); icons `places/pin`, `places/map-search`.
+- Next in Places: the add-place form (9 frames). It needs a full-screen modal sheet with a header and a back button, and the inline input with a label, an asterisk, a left-aligned value and a disabled look.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

@@ -201,6 +201,14 @@ Broken into tasks at the start of each phase.
 - Image creation tool: left rail, image slot, chat.
 - Build: generate SwiftUI for a screen or flow.
 
+### Later: a prototype that behaves, not only clicks through (noted 2026-12-04, to explore)
+Live play today is a click-through with native behaviour: links, transitions, scrolling, switches, typing. It has no logic. To explore later, in this order:
+- Carry values between screens (a name typed in a dialog shows on the next state).
+- Controls that keep their own state in a play (chips select, stars fill) without a state per choice.
+- Simple conditions on a link (go here when the field is empty, there when it is not).
+- Gestures beyond tap and scroll: dragging a sheet between heights, moving the map.
+- Turning a flow into SwiftUI code (already listed under phase 6; optional by the success measure).
+
 ### Phase 7: team rollout
 - Packaging and install guide, including Xcode and Simulator setup.
 - Shared projects through git.

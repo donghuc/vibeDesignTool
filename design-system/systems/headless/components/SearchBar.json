@@ -1,0 +1,46 @@
+{
+  "name": "SearchBar",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "note": "Built for Size=L: empty with a placeholder, filled, focused or not, as measured on the KinSense address search (2026-12-04). Not built: the other sizes, the cancel button, lead and trail outside the field.",
+  "figma": {
+    "name": "ds-search-bar",
+    "key": "66221537341126bb16d243f0b04e0c903bc098f7",
+    "props": {
+      "size": {
+        "property": "Size"
+      },
+      "focus": {
+        "property": "Focus"
+      }
+    }
+  },
+  "description": "A search field: a search icon, the value (or a placeholder while it is empty) and a line under the whole field. With \"focus\" the line is the active colour, a caret shows, and a value is followed by a clear button.",
+  "props": {
+    "value": {
+      "type": "text"
+    },
+    "placeholder": {
+      "type": "text"
+    },
+    "focus": {
+      "type": "boolean",
+      "default": false
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "L"
+      ],
+      "default": "L"
+    }
+  },
+  "children": false,
+  "events": [
+    "tapClear"
+  ]
+}

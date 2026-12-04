@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "screen": "places/address-search",
+  "state": "empty",
+  "layoutFrom": "results",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "26278:256085",
+    "note": "Search not started: placeholder and keyboard. Takes its layout from results."
+  },
+  "background": {
+    "top": "#f8fde7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.5
+  },
+  "data": {
+    "title": "Add home address",
+    "query": "",
+    "placeholder": "Search for a place or address",
+    "focus": true,
+    "results": [],
+    "noResults": false,
+    "keyboard": true
+  },
+  "body": [
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "on": {
+        "tapLead": {
+          "emit": "back"
+        }
+      },
+      "slots": {
+        "trail": [
+          {
+            "id": "chooseOnMap",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "label": "Choose on map",
+            "leadIcon": "places/map-search",
+            "on": {
+              "tap": {
+                "emit": "chooseOnMap"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.20",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "title",
+          "use": "Text",
+          "text": "{title}",
+          "style": "typography.heading-m",
+          "weight": "semibold"
+        },
+        {
+          "id": "search",
+          "use": "SearchBar",
+          "value": "{query}",
+          "placeholder": "{placeholder}",
+          "focus": "{focus}"
+        },
+        {
+          "id": "results",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.24",
+          "stretch": true,
+          "children": [
+            {
+              "id": "result",
+              "use": "ListItem",
+              "each": "results",
+              "title": "{item.name}",
+              "subtitle": "{item.address}",
+              "padding": false,
+              "divider": "{item.divider}",
+              "on": {
+                "tap": {
+                  "emit": "chooseResult"
+                }
+              },
+              "overrides": {
+                "paddingTop": 1,
+                "paddingBottom": 1,
+                "titleStyle": "typography.body-l",
+                "titleWeight": "semibold",
+                "titleColor": "color.brand.950",
+                "subtitleColor": "sem.text.secondary",
+                "subtitleStyle": "typography.caption-l"
+              },
+              "slots": {
+                "lead": [
+                  {
+                    "id": "icon",
+                    "use": "Icon",
+                    "name": "places/pin",
+                    "size": 24
+                  }
+                ]
+              }
+            },
+            {
+              "id": "none",
+              "use": "RawText",
+              "text": "No results found",
+              "style": "typography.body-m",
+              "weight": "regular",
+              "color": "sem.text.secondary",
+              "when": "noResults"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "use": "Keyboard",
+      "src": "system/keyboard-alphabet-ios",
+      "height": 336,
+      "when": "keyboard"
+    }
+  ]
+}

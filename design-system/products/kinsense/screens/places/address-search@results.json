@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "screen": "places/address-search",
+  "state": "results",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "26296:270602",
+    "note": "Address search with results, the keyboard up. The layout of every address-search state lives here. Built 2026-12-04. The Choose on map button is a detached frame in Figma. In Figma the last two results have their address in the tertiary colour and the others in the secondary; secondary is used for all."
+  },
+  "background": {
+    "top": "#f8fde7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.5
+  },
+  "data": {
+    "title": "Add home address",
+    "query": "Maple",
+    "placeholder": "Search for a place or address",
+    "focus": true,
+    "results": [
+      {
+        "name": "Maplewood Heights Dr.",
+        "address": "456 Elm Street, Vehicle Bay",
+        "divider": true
+      },
+      {
+        "name": "Maple Ridge Park Ave.",
+        "address": "101 Vehicle Lane, Suite 5",
+        "divider": true
+      },
+      {
+        "name": "Maple Hollow Estates Rd.",
+        "address": "567 Carriage Drive, Garage 2",
+        "divider": true
+      },
+      {
+        "name": "Maple Creek Village Blvd.",
+        "address": "321 Motorway, Unit 7",
+        "divider": true
+      },
+      {
+        "name": "Maple Grove Plaza",
+        "address": "987 Auto Park, Lot 12",
+        "divider": true
+      },
+      {
+        "name": "159 Maple Valley University Rd.",
+        "address": "753 Transit Drive, Vehicle Bay",
+        "divider": false
+      }
+    ],
+    "noResults": false,
+    "keyboard": true
+  },
+  "body": [
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "on": {
+        "tapLead": {
+          "emit": "back"
+        }
+      },
+      "slots": {
+        "trail": [
+          {
+            "id": "chooseOnMap",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "label": "Choose on map",
+            "leadIcon": "places/map-search",
+            "on": {
+              "tap": {
+                "emit": "chooseOnMap"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.20",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "title",
+          "use": "Text",
+          "text": "{title}",
+          "style": "typography.heading-m",
+          "weight": "semibold"
+        },
+        {
+          "id": "search",
+          "use": "SearchBar",
+          "value": "{query}",
+          "placeholder": "{placeholder}",
+          "focus": "{focus}"
+        },
+        {
+          "id": "results",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.24",
+          "stretch": true,
+          "children": [
+            {
+              "id": "result",
+              "use": "ListItem",
+              "each": "results",
+              "title": "{item.name}",
+              "subtitle": "{item.address}",
+              "padding": false,
+              "divider": "{item.divider}",
+              "on": {
+                "tap": {
+                  "emit": "chooseResult"
+                }
+              },
+              "overrides": {
+                "paddingTop": 1,
+                "paddingBottom": 1,
+                "titleStyle": "typography.body-l",
+                "titleWeight": "semibold",
+                "titleColor": "color.brand.950",
+                "subtitleColor": "sem.text.secondary",
+                "subtitleStyle": "typography.caption-l"
+              },
+              "slots": {
+                "lead": [
+                  {
+                    "id": "icon",
+                    "use": "Icon",
+                    "name": "places/pin",
+                    "size": 24
+                  }
+                ]
+              }
+            },
+            {
+              "id": "none",
+              "use": "RawText",
+              "text": "No results found",
+              "style": "typography.body-m",
+              "weight": "regular",
+              "color": "sem.text.secondary",
+              "when": "noResults"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "use": "Keyboard",
+      "src": "system/keyboard-alphabet-ios",
+      "height": 336,
+      "when": "keyboard"
+    }
+  ]
+}
