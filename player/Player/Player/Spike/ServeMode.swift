@@ -34,8 +34,108 @@ struct ShownScreen {
     var scrollY: CGFloat = 0
 }
 
+/// A flow being played: the project's screens, its links, and the screens gone through so far.
+final class PlaySession: ObservableObject {
+    @Published var stack: [String] = []
+    /// How the screen now coming in arrives: from the right (forward) or the left, or by fading
+    /// when it is another state of the same screen (a dialog opening, a message appearing).
+    @Published var forward = true
+    @Published var fade = false
+    private(set) var screens: [String: ScreenFile] = [:]
+    private var links: [(from: String, on: String, to: String)] = []
+
+    /// spec: "screens" (folder of the project's screen files), "flow" (the flow file, may be
+    /// missing), "start" ("<screen>@<state>", optional), "designSystem" (folder).
+    init(spec: [String: JSONValue]) {
+        let designSystem = spec["designSystem"]?.stringValue
+        var packs: [String: IconPack] = [:]
+        if let folder = spec["screens"]?.stringValue,
+           let walker = FileManager.default.enumerator(at: URL(fileURLWithPath: folder), includingPropertiesForKeys: nil) {
+            var first: String?
+            for case let url as URL in walker where url.pathExtension == "json" {
+                guard let data = try? Data(contentsOf: url),
+                      let raw = try? JSONDecoder().decode(JSONValue.self, from: data),
+                      raw.objectValue?["variantOf"] == nil,          // options are not part of a flow
+                      var file = try? ScreenFile(data: data) else { continue }
+                let productFolder: URL? = designSystem.map {
+                    URL(fileURLWithPath: $0).appendingPathComponent("products").appendingPathComponent(file.product)
+                } ?? IconPack.productFolder(forScreenFile: url.path)
+                if packs[file.product] == nil {
+                    packs[file.product] = IconPack(files: IconPack.sourceFiles(productFolder: productFolder))
+                }
+                file.icons = packs[file.product] ?? IconPack.empty
+                file.productFolder = productFolder
+                let key = "\(file.screen)@\(file.state)"
+                screens[key] = file
+                if first == nil || key < first! { first = key }
+            }
+            var start = spec["start"]?.stringValue
+            if let flowPath = spec["flow"]?.stringValue,
+               let data = try? Data(contentsOf: URL(fileURLWithPath: flowPath)),
+               let flow = try? JSONDecoder().decode(JSONValue.self, from: data) {
+                for link in flow.objectValue?["links"]?.arrayValue ?? [] {
+                    if let from = link.objectValue?["from"]?.stringValue,
+                       let on = link.objectValue?["on"]?.stringValue,
+                       let to = link.objectValue?["to"]?.stringValue {
+                        links.append((from: from, on: on, to: to))
+                    }
+                }
+                if start == nil { start = flow.objectValue?["start"]?.stringValue }
+            }
+            if let start, screens[start] != nil { stack = [start] } else if let first { stack = [first] }
+        }
+    }
+
+    /// A component sent an event. A link from the current screen for that event leads on; an
+    /// event that reads as going back, with no link of its own, returns to the screen before.
+    func emit(_ event: String) {
+        guard let current = stack.last else { return }
+        if let link = links.first(where: { $0.from == current && $0.on == event }), screens[link.to] != nil {
+            let back = stack.count >= 2 && stack[stack.count - 2] == link.to
+            move(to: link.to, back: back)
+        } else if stack.count >= 2, ["back", "close", "cancel", "dismiss"].contains(event) {
+            move(to: stack[stack.count - 2], back: true)
+        }
+    }
+
+    private func move(to key: String, back: Bool) {
+        guard let current = stack.last else { return }
+        fade = screens[key]?.screen == screens[current]?.screen
+        forward = !back
+        withAnimation(.easeInOut(duration: fade ? 0.18 : 0.28)) {
+            if back { stack.removeLast() } else { stack.append(key) }
+        }
+    }
+}
+
+/// The screen a flow is on, with its components sending their events to the session.
+struct PlayView: View {
+    @ObservedObject var session: PlaySession
+
+    var body: some View {
+        ZStack {
+            if let key = session.stack.last, let file = session.screens[key] {
+                ScreenView(file: file)
+                    .environment(\.playEmit, { event in session.emit(event) })
+                    .id(key)
+                    .transition(session.fade
+                        ? AnyTransition.opacity
+                        : AnyTransition.asymmetric(
+                            insertion: .move(edge: session.forward ? .trailing : .leading),
+                            removal: .move(edge: session.forward ? .leading : .trailing)))
+            } else {
+                Text("This project has no screen to play")
+                    .font(.system(size: 13))
+                    .foregroundStyle(SemColor.textTertiary)
+            }
+        }
+    }
+}
+
 final class ServeModel: ObservableObject {
     @Published var shown: ShownScreen?
+    /// Set while a flow is being played; drawing a screen for the canvas ends it.
+    @Published var play: PlaySession?
     let box = ServeBox()
     /// Icon packs are kept between requests and read again only when a pack file changes.
     private var iconPack = IconPack.empty
@@ -67,6 +167,25 @@ final class ServeModel: ObservableObject {
         var line: String
         do {
             let request = try JSONDecoder().decode(JSONValue.self, from: Data(contentsOf: requestURL))
+            // "play": start playing a project's flow. "stopPlay": true ends it.
+            if let playID = request.value(at: ["id"])?.stringValue,
+               let playPrefix = request.value(at: ["outPrefix"])?.stringValue {
+                var answer: String?
+                if let spec = request.value(at: ["play"])?.objectValue {
+                    let session = PlaySession(spec: spec)
+                    shown = nil
+                    play = session
+                    answer = "ok id=\(playID) play screens=\(session.screens.count) start=\(session.stack.last ?? "none")"
+                } else if case .bool(true)? = request.value(at: ["stopPlay"]) {
+                    play = nil
+                    answer = "ok id=\(playID) play stopped"
+                }
+                if let answer {
+                    try? FileManager.default.removeItem(at: requestURL)
+                    try? (answer + "\n").write(toFile: playPrefix + ".done", atomically: true, encoding: .utf8)
+                    return
+                }
+            }
             guard let id = request.value(at: ["id"])?.stringValue,
                   let screenPath = request.value(at: ["screenFile"])?.stringValue,
                   let prefix = request.value(at: ["outPrefix"])?.stringValue else {
@@ -106,6 +225,7 @@ final class ServeModel: ObservableObject {
             if showOnScreen {
                 box.appeared = nil
                 box.frames = [:]
+                play = nil
                 shown = ShownScreen(id: id, file: file, scrollY: scrollY)
                 var waits = 0
                 while box.appeared != id && waits < 400 {
@@ -163,7 +283,9 @@ struct ServeView: View {
         let box = model.box
         ZStack {
             SemColor.surfaceBase.ignoresSafeArea()
-            if let shown = model.shown {
+            if let session = model.play {
+                PlayView(session: session)
+            } else if let shown = model.shown {
                 // onAppear sits inside the id, so it fires again for every new screen.
                 ScreenView(file: shown.file, scrollY: shown.scrollY)
                     .onAppear { box.appeared = shown.id }

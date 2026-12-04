@@ -88,7 +88,11 @@ class PlayerClient {
    * (3 pixels per point), `frames` maps node id paths to frames in points.
    */
   render(screenFile) {
-    const job = this.queue.then(() => this.renderNow(screenFile));
+    // While a flow is played in the simulator, drawing waits: a render would end the play.
+    const job = this.queue.then(async () => {
+      if (this.playGate) await this.playGate;
+      return this.renderNow(screenFile);
+    });
     this.queue = job.catch(() => {});
     return job;
   }
@@ -141,6 +145,68 @@ class PlayerClient {
     return { ok: true, message: first.message, image: first.image, frames, height: covered, slices, ms: Date.now() - started };
   }
 
+  /**
+   * Plays a project's flow in the simulator: the Player shows the screens itself, follows the
+   * flow's links on taps, and the Simulator window comes to the front. Drawing for the canvas
+   * waits until stopPlay().
+   */
+  play({ screensDir, flowFile, start }) {
+    const job = this.queue.then(async () => {
+      if (!this.started) await this.start();
+      const id = `p${String(++this.counter).padStart(5, '0')}`;
+      const prefix = path.join(this.serveDir, id);
+      const spec = { screens: screensDir, designSystem: this.designSystemDir };
+      if (flowFile && fs.existsSync(flowFile)) spec.flow = flowFile;
+      if (start) spec.start = start;
+      fs.writeFileSync(prefix + '.tmp', JSON.stringify({ id, outPrefix: prefix, play: spec }) + '\n');
+      fs.renameSync(prefix + '.tmp', prefix + '.request.json');
+      if (!await waitForFile(prefix + '.done', 10)) {
+        this.started = false;
+        return { ok: false, message: 'The Player did not answer within 10 seconds.' };
+      }
+      let message = fs.readFileSync(prefix + '.done', 'utf8').trim();
+      if (!message.startsWith('ok')) return { ok: false, message };
+      if (!this.playGate) this.playGate = new Promise(resolve => { this.releasePlay = resolve; });
+      // Show the simulated iPhone's window and bring it to the front; the simulator may be
+      // running with no window at all. Xcode 27 replaced Simulator.app with Device Hub, which
+      // opens a device through a link; older Xcodes still have Simulator.app. Tried in turn.
+      const developer = (await run('/usr/bin/xcode-select', ['-p'], { allowFailure: true })).trim();
+      const deviceHub = path.join(developer, '..', 'Applications', 'DeviceHub.app');
+      const simulatorApp = path.join(developer, 'Applications', 'Simulator.app');
+      const ways = [
+        ['/usr/bin/open', [`devices://device/open?id=${this.udid}`]],
+        ['/usr/bin/open', ['-a', 'DeviceHub']],
+        ['/usr/bin/open', [deviceHub]],
+        ['/usr/bin/open', [simulatorApp, '--args', '-CurrentDeviceUDID', this.udid]],
+      ];
+      let shown = false;
+      const problems = [];
+      for (const [command, args] of ways) {
+        try { await run(command, args); shown = true; break; } catch (error) { problems.push(error.message.trim().split('\n')[0]); }
+      }
+      if (!shown) message += ' (window: ' + problems.join(' | ') + ')';
+      return { ok: true, message, windowShown: shown };
+    });
+    this.queue = job.catch(() => {});
+    return job;
+  }
+
+  /** Ends the play; waiting renders then run, which puts the canvas's screens back on display. */
+  async stopPlay() {
+    if (!this.playGate) return;
+    const id = `p${String(++this.counter).padStart(5, '0')}`;
+    const prefix = path.join(this.serveDir, id);
+    try {
+      fs.writeFileSync(prefix + '.tmp', JSON.stringify({ id, outPrefix: prefix, stopPlay: true }) + '\n');
+      fs.renameSync(prefix + '.tmp', prefix + '.request.json');
+      await waitForFile(prefix + '.done', 3);
+    } catch { /* the next render ends the play anyway */ }
+    const release = this.releasePlay;
+    this.playGate = null;
+    this.releasePlay = null;
+    if (release) release();
+  }
+
   /** Keeps the files of the latest render of each screen file. */
   prune() {
     const keep = new Set(this.latest.values());
@@ -151,6 +217,7 @@ class PlayerClient {
   }
 
   async stop() {
+    await this.stopPlay().catch(() => {});
     if (this.udid && this.bundleId) await run('xcrun', ['simctl', 'terminate', this.udid, this.bundleId], { allowFailure: true });
     this.started = false;
   }

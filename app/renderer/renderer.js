@@ -1059,9 +1059,33 @@ function drawPlay(animate) {
 }
 
 function playClose() {
+  if (state.play && state.play.live) window.vdt.stopLive();
   state.play = null;
   el('play').hidden = true;
+  el('play-note').textContent = '';
+  el('play-live').textContent = 'Run live';
 }
+// Live play: the Player itself shows the flow in the Simulator window, from the screen Play is on.
+el('play-live').addEventListener('click', async () => {
+  if (!state.play) return;
+  if (state.play.live) {
+    await window.vdt.stopLive();
+    state.play.live = false;
+    el('play-live').textContent = 'Run live';
+    el('play-note').textContent = '';
+    return;
+  }
+  const frame = frameOf(state.play.file);
+  el('play-note').textContent = 'Starting…';
+  const result = await window.vdt.playLive(frame ? frame.key : null);
+  if (!state.play) { if (result.ok) window.vdt.stopLive(); return; }
+  if (!result.ok) { el('play-note').textContent = result.problem || 'The simulator could not start the flow.'; return; }
+  state.play.live = true;
+  el('play-live').textContent = 'Stop';
+  el('play-note').textContent = result.windowShown
+    ? 'Running on the simulated iPhone, in Xcode\'s Device Hub window. The canvas is paused until you stop or close.'
+    : 'Running, but the simulated iPhone\'s window could not be opened. ' + (result.detail || '');
+});
 el('play-open').addEventListener('click', () => playStart(state.selected ? state.selected.file : state.focusFile));
 el('play-close').addEventListener('click', playClose);
 el('play-back').addEventListener('click', () => { if (state.play.history.length) playGo(state.play.history.pop(), true); });

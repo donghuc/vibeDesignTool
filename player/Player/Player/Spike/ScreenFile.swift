@@ -79,6 +79,8 @@ struct ScreenNode: Identifiable {
     /// Placement inside a "Free" node, in points from its top-left corner. Nil when not given.
     let x: CGFloat?
     let y: CGFloat?
+    /// What the node sends: event name ("tap", "tapLead", "change"...) -> the name it emits.
+    let events: [String: String]
 
     init?(json: JSONValue, fallbackID: String) {
         guard let object = json.objectValue, let use = object["use"]?.stringValue else { return nil }
@@ -88,6 +90,11 @@ struct ScreenNode: Identifiable {
         var props = object
         for key in ["id", "use", "each", "children", "slots", "on", "overrides", "x", "y"] { props[key] = nil }
         self.overrides = object["overrides"]?.objectValue ?? [:]
+        var events: [String: String] = [:]
+        for (name, action) in object["on"]?.objectValue ?? [:] {
+            if let emitted = action.objectValue?["emit"]?.stringValue { events[name] = emitted }
+        }
+        self.events = events
         self.x = object["x"]?.doubleValue.map { CGFloat($0) }
         self.y = object["y"]?.doubleValue.map { CGFloat($0) }
         self.props = props

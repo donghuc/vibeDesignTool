@@ -224,6 +224,8 @@ struct DSNavTop<Trail: View>: View {
     let statusBar: Bool
     /// Icon of the round button at the start, or nil for no button.
     let leadIcon: String?
+    /// What a tap on the lead button emits while a flow is played; "back" when the screen names none.
+    var leadEvent: String? = nil
     @ViewBuilder let trail: () -> Trail
 
     var body: some View {
@@ -234,6 +236,7 @@ struct DSNavTop<Trail: View>: View {
             HStack(spacing: -4) {
                 if let leadIcon {
                     DSButton(type: "White-Secondary", size: "M", label: nil, iconOnly: true, leadIcon: leadIcon, trailIcon: nil)
+                        .modifier(TapEmit(event: leadEvent ?? "back"))
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     if !title.isEmpty {
@@ -418,6 +421,8 @@ struct DSScrim: View {
 struct DSModal<Content: View, Buttons: View>: View {
     let type: String
     let text: String?
+    /// What a tap on the scrim emits while a flow is played; "dismiss" when the screen names none.
+    var scrimEvent: String? = nil
     @ViewBuilder let content: () -> Content
     @ViewBuilder let buttons: () -> Buttons
 
@@ -425,6 +430,7 @@ struct DSModal<Content: View, Buttons: View>: View {
         let simple = type == "Dialog-Simple"
         ZStack {
             DSScrim()
+                .modifier(TapEmit(event: scrimEvent ?? "dismiss"))
             VStack(spacing: 0) {
                 if simple {
                     if let text {
@@ -465,12 +471,15 @@ struct DSModalSheet<Content: View, Buttons: View>: View {
     let title: String?
     var gap: CGFloat = Spacing.s12
     let hasButtons: Bool
+    /// What a tap on the scrim emits while a flow is played; "dismiss" when the screen names none.
+    var scrimEvent: String? = nil
     @ViewBuilder let content: () -> Content
     @ViewBuilder let buttons: () -> Buttons
 
     var body: some View {
         ZStack(alignment: .bottom) {
             DSScrim()
+                .modifier(TapEmit(event: scrimEvent ?? "dismiss"))
             VStack(spacing: 0) {
                 Capsule()
                     .fill(Color.black.opacity(0.1))
@@ -507,8 +516,14 @@ struct DSModalSheet<Content: View, Buttons: View>: View {
 /// Measured on the Permissions screen, 2026-12-04. Not built: the other sizes, disabled.
 struct DSSwitch: View {
     let on: Bool
+    /// What a change emits while a flow is played.
+    var event: String? = nil
+    /// While a flow is played a tap flips the switch; the screen file is not changed.
+    @State private var flipped = false
+    @Environment(\.playEmit) private var emit
 
     var body: some View {
+        let on = self.on != flipped
         Circle()
             .fill(Color.white)
             .frame(width: 24, height: 24)
@@ -517,6 +532,12 @@ struct DSSwitch: View {
             .padding(4)
             .frame(width: 52, height: 32, alignment: on ? .trailing : .leading)
             .background(Capsule().fill(on ? SemColor.surfaceBrand : Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 0.1)))
+            .contentShape(Capsule())
+            .onTapGesture {
+                guard let emit else { return }
+                withAnimation(.easeOut(duration: 0.15)) { flipped.toggle() }
+                if let event { emit(event) }
+            }
     }
 }
 

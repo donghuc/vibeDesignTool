@@ -21,6 +21,14 @@ struct ScreenView: View {
     let file: ScreenFile
     /// Above 0, the content is drawn moved up by this much and sheets and overlays are left out.
     var scrollY: CGFloat = 0
+    /// Set while a flow is played. The top bar then stays in place while the content scrolls
+    /// under it; when a screen is only drawn, the bar is part of the content, as in Figma's frame.
+    @Environment(\.playEmit) private var playEmit
+
+    private var pinnedNav: ScreenNode? {
+        guard playEmit != nil, startsWithNavTop else { return nil }
+        return file.body.first { ScreenLayer.flow.holds($0) }
+    }
 
     private var startsWithNavTop: Bool {
         file.body.first { ScreenLayer.flow.holds($0) }?.use == "NavTop"
@@ -34,10 +42,16 @@ struct ScreenView: View {
             // A screen that starts with the top bar draws from the very top, as in Figma, where
             // the bar includes the status bar's 40 points. Other screens start below the status bar.
             ScrollView {
-                ScreenBody(file: file, layer: .flow)
+                ScreenBody(file: file, layer: .flow, hideLeadingNav: pinnedNav != nil)
                     .offset(y: -scrollY)
             }
             .ignoresSafeArea(edges: startsWithNavTop ? .top : [])
+            if let nav = pinnedNav {
+                // The bar itself, fixed at the top; its place in the content is kept empty.
+                NodeView(node: nav, context: RenderContext(data: file.data, item: nil), frameID: nav.id)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .ignoresSafeArea(edges: .top)
+            }
             if scrollY <= 0 {
                 ScreenBody(file: file, layer: .sheets)
                 ScreenBody(file: file, layer: .placedSheets)
@@ -137,6 +151,8 @@ enum ScreenLayer {
 struct ScreenBody: View {
     let file: ScreenFile
     let layer: ScreenLayer
+    /// The flow layer leaves the place of a leading top bar empty (the bar is drawn fixed on top).
+    var hideLeadingNav = false
 
     var body: some View {
         let nodes = file.body.filter { layer.holds($0) }
@@ -182,7 +198,12 @@ struct ScreenBody: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .flow, .sheets:
             VStack(alignment: .leading, spacing: 0) {
-                NodeList(nodes: nodes, context: context, path: "")
+                if hideLeadingNav, let first = nodes.first, first.use == "NavTop" {
+                    NodeView(node: first, context: context, frameID: first.id).hidden()
+                    NodeList(nodes: Array(nodes.dropFirst()), context: context, path: "")
+                } else {
+                    NodeList(nodes: nodes, context: context, path: "")
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -325,6 +346,7 @@ struct NodeView: View {
 
     var body: some View {
         content
+            .modifier(TapEmit(event: node.events["tap"]))
             .background(
                 GeometryReader { geometry in
                     Color.clear.preference(key: NodeFrameKey.self, value: [frameID: geometry.frame(in: .global)])
@@ -420,13 +442,14 @@ struct NodeView: View {
                 height: resolveLength(node.props["height"])
             )
         case "Switch":
-            DSSwitch(on: context.bool(node.props, "value"))
+            DSSwitch(on: context.bool(node.props, "value"), event: node.events["change"])
         case "Scrim":
             DSScrim()
         case "Modal":
             DSModal(
                 type: context.string(node.props, "type") ?? "Dialog",
-                text: context.string(node.props, "text")
+                text: context.string(node.props, "text"),
+                scrimEvent: node.events["tapScrim"]
             ) {
                 NodeList(nodes: node.children, context: context, path: frameID)
             } buttons: {
@@ -447,7 +470,8 @@ struct NodeView: View {
                 title: context.string(node.props, "title") ?? "",
                 subtitle: context.string(node.props, "subtitle"),
                 statusBar: context.bool(node.props, "statusBar", default: true),
-                leadIcon: context.bool(node.props, "lead", default: true) ? (context.string(node.props, "leadIcon") ?? "ic-line-chevron-left") : nil
+                leadIcon: context.bool(node.props, "lead", default: true) ? (context.string(node.props, "leadIcon") ?? "ic-line-chevron-left") : nil,
+                leadEvent: node.events["tapLead"]
             ) {
                 NodeList(nodes: node.slots["trail"] ?? [], context: context, path: frameID + "/trail")
             }
@@ -467,7 +491,8 @@ struct NodeView: View {
                 DSModalSheet(
                     title: context.string(node.props, "title"),
                     gap: node.props["gap"].map { resolveLength($0) } ?? Spacing.s12,
-                    hasButtons: !(node.slots["buttons"] ?? []).isEmpty
+                    hasButtons: !(node.slots["buttons"] ?? []).isEmpty,
+                    scrimEvent: node.events["tapScrim"]
                 ) {
                     NodeList(nodes: node.children, context: context, path: frameID)
                 } buttons: {

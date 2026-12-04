@@ -196,6 +196,21 @@ ipcMain.handle('screen:remove', (_event, file) => {
   }
 });
 
+// Plays the project's flow in the simulator, live: real scrolling, taps follow the flow's links.
+ipcMain.handle('play:live', async (_event, start) => {
+  if (!current) return { ok: false, problem: 'Open a project first.' };
+  try {
+    const result = await player.play({ screensDir: path.join(current.dir, 'screens'), flowFile: flows.flowFile(current), start });
+    return result.ok ? { ok: true, windowShown: result.windowShown !== false, detail: result.message } : { ok: false, problem: result.message };
+  } catch (error) {
+    return { ok: false, problem: error.message };
+  }
+});
+ipcMain.handle('play:live:stop', async () => {
+  await player.stopPlay().catch(() => {});
+  return { ok: true };
+});
+
 // Puts a screen just before or after another on the canvas.
 ipcMain.handle('screen:move', (_event, { file, target, after }) => {
   if (!current) return { ok: false };

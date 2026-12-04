@@ -224,6 +224,26 @@ struct ComponentOverrides {
     }
 }
 
+private struct PlayEmitKey: EnvironmentKey {
+    static let defaultValue: ((String) -> Void)? = nil
+}
+
+/// While a flow is played, a tap on the view sends the event. Otherwise it does nothing.
+struct TapEmit: ViewModifier {
+    let event: String?
+    @Environment(\.playEmit) private var emit
+
+    func body(content: Content) -> some View {
+        if let event, let emit {
+            content
+                .contentShape(Rectangle())
+                .onTapGesture { emit(event) }
+        } else {
+            content
+        }
+    }
+}
+
 private struct SheetMinHeightKey: EnvironmentKey {
     static let defaultValue: CGFloat = 0
 }
@@ -245,6 +265,13 @@ extension EnvironmentValues {
     var productFolder: URL? {
         get { self[ProductFolderKey.self] }
         set { self[ProductFolderKey.self] = newValue }
+    }
+
+    /// Set while a flow is being played: components call it with the event they emit.
+    /// Nil when a screen is only being drawn.
+    var playEmit: ((String) -> Void)? {
+        get { self[PlayEmitKey.self] }
+        set { self[PlayEmitKey.self] = newValue }
     }
 
     /// Set for a sheet placed with "y": the height from its top to the bottom of the screen.

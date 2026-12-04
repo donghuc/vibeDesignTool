@@ -143,6 +143,9 @@ Top-level nodes are drawn in layers, back to front: `background`; `Free` nodes; 
 
 Navigation lives here. A screen only emits named events; the flow decides where they go.
 
+### How a flow is played (added 2026-12-04)
+The Player plays a flow itself. A tapped node sends the name under its `on` event (`tap` for most; `tapLead` for the top bar's button; `tapScrim` for a modal or a modal sheet; `change` for a switch). A link `from` the current screen `on` that name leads to its `to`. With no link, the names back, close, cancel and dismiss return to the screen before. A top bar button, or a scrim, that names no event sends "back" or "dismiss".
+
 ## 5. Icon pack
 
 One `icons.json` per icon source (`systems/headless/icons`, `products/kinsense/icons`). The product file's `icons` list names the sources; later sources win. The Player reads the packs at run time, so a new or corrected icon needs no Player build.
