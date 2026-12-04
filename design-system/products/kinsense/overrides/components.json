@@ -1,10 +1,6 @@
 {
-  "note": "KinSense's own values for library components, applied to every instance in KinSense unless a node in a screen file overrides the same key. Keys must be listed under \"overridable\" in the component's manifest entry. All values below were measured on one screen (home/map-view) on 2026-12-02/03; whether they hold for all of KinSense is to be confirmed on a second screen. Avatar fill and text are the library's blue avatar colour; they become an Avatar colour prop once component tokens are generated. InputVerify: every code input on the Join family frames (2026-12-04) is restyled from boxed cells to underlined ones. InputInline: the map screen's restyle turned out to be one instance's, not KinSense-wide, and moved to that screen (2026-12-04).",
+  "note": "KinSense's own values for library components, applied to every instance in KinSense unless a node in a screen file overrides the same key. Keys must be listed under \"overridable\" in the component's manifest entry. All values below were measured on one screen (home/map-view) on 2026-12-02/03; whether they hold for all of KinSense is to be confirmed on a second screen. Avatar fill and text are the library's blue avatar colour; they become an Avatar colour prop once component tokens are generated. InputVerify: every code input on the Join family frames (2026-12-04) is restyled from boxed cells to underlined ones. InputInline: the map screen's restyle turned out to be one instance's, not KinSense-wide, and moved to that screen (2026-12-04). Sheet: radius 32 and the green fade were the map sheet's own; the modal sheets on Family details use the library radius 24 and no fade. Moved to the map screen (2026-12-04).",
   "component": {
-    "Sheet": {
-      "radius": 32,
-      "gradientTop": "#f7fee7"
-    },
     "ListItem": {
       "titleColor": "color.brand.950"
     },

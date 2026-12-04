@@ -112,13 +112,18 @@ enum ScreenLayer {
 
     static let overlayComponents: Set<String> = ["Scrim", "Modal", "Snackbar", "Keyboard"]
 
+    /// A Sheet of type Modal brings its own scrim and belongs with the overlays.
+    static func isModalSheet(_ node: ScreenNode) -> Bool {
+        node.use == "Sheet" && node.props["type"]?.stringValue == "Modal"
+    }
+
     func holds(_ node: ScreenNode) -> Bool {
         switch self {
         case .free: return node.use == "Free"
-        case .overlays: return Self.overlayComponents.contains(node.use)
+        case .overlays: return Self.overlayComponents.contains(node.use) || Self.isModalSheet(node)
         case .flow: return node.use != "Free" && node.use != "Sheet" && !Self.overlayComponents.contains(node.use)
-        case .sheets: return node.use == "Sheet" && node.y == nil
-        case .placedSheets: return node.use == "Sheet" && node.y != nil
+        case .sheets: return node.use == "Sheet" && node.y == nil && !Self.isModalSheet(node)
+        case .placedSheets: return node.use == "Sheet" && node.y != nil && !Self.isModalSheet(node)
         }
     }
 }
@@ -443,8 +448,20 @@ struct NodeView: View {
                 NodeList(nodes: node.slots["trail"] ?? [], context: context, path: frameID + "/trail")
             }
         case "Sheet":
-            DSSheet(nodeOverrides: node.overrides) {
-                NodeList(nodes: node.children, context: context, path: frameID)
+            if ScreenLayer.isModalSheet(node) {
+                DSModalSheet(
+                    title: context.string(node.props, "title"),
+                    gap: node.props["gap"].map { resolveLength($0) } ?? Spacing.s12,
+                    hasButtons: !(node.slots["buttons"] ?? []).isEmpty
+                ) {
+                    NodeList(nodes: node.children, context: context, path: frameID)
+                } buttons: {
+                    NodeList(nodes: node.slots["buttons"] ?? [], context: context, path: frameID + "/buttons")
+                }
+            } else {
+                DSSheet(nodeOverrides: node.overrides) {
+                    NodeList(nodes: node.children, context: context, path: frameID)
+                }
             }
         default:
             UnknownComponent(name: node.use)

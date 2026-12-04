@@ -445,7 +445,11 @@
           }
         }
       ],
-      "y": 404
+      "y": 404,
+      "overrides": {
+        "radius": 32,
+        "gradientTop": "#f7fee7"
+      }
     }
   ]
 }

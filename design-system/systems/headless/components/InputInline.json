@@ -103,6 +103,9 @@
     },
     "paddingHorizontal": {
       "type": "length"
+    },
+    "trailIconSize": {
+      "type": "length"
     }
   }
 }

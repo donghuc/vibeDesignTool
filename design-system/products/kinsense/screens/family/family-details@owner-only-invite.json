@@ -1,0 +1,294 @@
+{
+  "schema": 1,
+  "screen": "family/family-details",
+  "state": "owner-only-invite",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "25988:86445",
+    "note": "Family details / Owner only with the invite sheet open: a Modal sheet with a header, the invite code, a note and a Share code button. Built 2026-12-04."
+  },
+  "background": {
+    "top": "color.brand.50",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.5
+  },
+  "data": {
+    "family": {
+      "name": "Farmers family",
+      "count": "1 member"
+    },
+    "members": [
+      {
+        "name": "Nonchalant bear",
+        "photo": "sample/animal-4",
+        "role": "Owner"
+      }
+    ],
+    "invite": {
+      "code": "L H T 1 2 8"
+    }
+  },
+  "body": [
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "on": {
+        "tapLead": {
+          "emit": "back"
+        }
+      },
+      "slots": {
+        "trail": [
+          {
+            "id": "upgrade",
+            "use": "Button",
+            "type": "Primary",
+            "size": "M",
+            "label": "Upgrade",
+            "on": {
+              "tap": {
+                "emit": "upgrade"
+              }
+            }
+          },
+          {
+            "id": "more",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-dots-horizontal",
+            "on": {
+              "tap": {
+                "emit": "more"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.20",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "name",
+          "use": "Text",
+          "text": "{family.name}",
+          "style": "typography.heading-l",
+          "weight": "semibold",
+          "align": "center"
+        },
+        {
+          "id": "members",
+          "use": "Card",
+          "style": "Shadow",
+          "gap": "spacing.12",
+          "overrides": {
+            "shadow": "center-400",
+            "stroke": "color.neutral.200",
+            "strokeAlign": "outside"
+          },
+          "children": [
+            {
+              "id": "title",
+              "use": "SectionTitle",
+              "title": "{family.count}"
+            },
+            {
+              "id": "member1",
+              "use": "ListItem",
+              "title": "{members.0.name}",
+              "subtitle": "{members.0.role}",
+              "padding": false,
+              "overrides": {
+                "paddingTop": "spacing.12",
+                "paddingBottom": "spacing.12"
+              },
+              "slots": {
+                "lead": [
+                  {
+                    "id": "avatar",
+                    "use": "Avatar",
+                    "size": "40",
+                    "initials": "N",
+                    "image": "{members.0.photo}"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "invite",
+              "use": "Button",
+              "type": "Secondary",
+              "size": "L",
+              "label": "Invite members",
+              "fullWidth": true,
+              "overrides": {
+                "radius": "radius.16"
+              },
+              "on": {
+                "tap": {
+                  "emit": "invite"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "routine",
+          "use": "Card",
+          "style": "Shadow",
+          "gap": "spacing.12",
+          "overrides": {
+            "radius": "radius.16",
+            "shadow": "center-400",
+            "stroke": "color.neutral.200",
+            "strokeAlign": "outside"
+          },
+          "children": [
+            {
+              "id": "title",
+              "use": "SectionTitle",
+              "title": "Routine safety"
+            },
+            {
+              "id": "pitch",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.8",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "picture",
+                  "use": "Free",
+                  "width": 96,
+                  "height": 96,
+                  "children": [
+                    {
+                      "id": "image",
+                      "use": "Image",
+                      "src": "illustration/rollerblading",
+                      "width": 60.5,
+                      "height": 96,
+                      "x": 12.5,
+                      "y": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "text",
+                  "use": "Text",
+                  "text": "When a family member arrives at or leaves a saved place at an unusual time, we’ll let everyone know.",
+                  "style": "typography.body-m",
+                  "weight": "regular",
+                  "wrap": true,
+                  "overrides": {
+                    "color": "sem.text.tertiary"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "upgrade",
+              "use": "Button",
+              "type": "Primary",
+              "size": "L",
+              "label": "Upgrade",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "upgrade"
+                }
+              },
+              "overrides": {
+                "radius": "radius.16"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inviteSheet",
+      "use": "Sheet",
+      "type": "Modal",
+      "height": "Hug Content",
+      "title": "Invite people to {family.name}",
+      "on": {
+        "tapScrim": {
+          "emit": "closeInvite"
+        }
+      },
+      "children": [
+        {
+          "id": "code",
+          "use": "Stack",
+          "axis": "vertical",
+          "stretch": true,
+          "children": [
+            {
+              "id": "field",
+              "use": "InputInline",
+              "size": "L",
+              "value": "{invite.code}",
+              "trailIcon": "ic-line-copy",
+              "on": {
+                "tapTrail": {
+                  "emit": "copyInviteCode"
+                }
+              },
+              "overrides": {
+                "valueStyle": "typography.subheading-m",
+                "valueWeight": "bold",
+                "valueColor": "color.brand.950",
+                "underlineColor": "color.brand.400",
+                "paddingHorizontal": "spacing.16",
+                "trailIconSize": 16
+              }
+            },
+            {
+              "id": "note",
+              "use": "Text",
+              "text": "Share this code so others can join your family. This code is valid for 24 hours.",
+              "style": "typography.body-m",
+              "weight": "regular",
+              "align": "center",
+              "wrap": true,
+              "overrides": {
+                "color": "sem.text.secondary"
+              }
+            }
+          ]
+        }
+      ],
+      "slots": {
+        "buttons": [
+          {
+            "id": "share",
+            "use": "Button",
+            "type": "Primary",
+            "size": "L",
+            "label": "Share code",
+            "fullWidth": true,
+            "overrides": {
+              "radius": "radius.16"
+            },
+            "on": {
+              "tap": {
+                "emit": "shareCode"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

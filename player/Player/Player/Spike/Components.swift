@@ -367,7 +367,7 @@ struct DSInputInline: View {
                 }
             }
             if let trailIcon {
-                IconView(name: trailIcon, size: 20)
+                IconView(name: trailIcon, size: overrides.length("InputInline", "trailIconSize", node: nodeOverrides) ?? 20)
                     .foregroundStyle(SemColor.iconPrimary)
             }
         }
@@ -450,6 +450,54 @@ struct DSModal<Content: View, Buttons: View>: View {
             .background(SemColor.surfaceCont)
             .clipShape(RoundedRectangle(cornerRadius: Radius.r16))
             .padding(Spacing.s24)
+        }
+    }
+}
+
+/// ds-sheet, Type=Modal, Height=Hug Content: a scrim over the whole screen and a white sheet at
+/// the bottom, top corners 24, shadow/up/200. From the top: the handle (20 high), the header
+/// when there is a title (56 high, heading/s semibold), the content, the button dock when there
+/// are buttons, and 20 for the home indicator. Content padding as measured on two Family
+/// details sheets, 2026-12-04: 20 at the sides; 8 above under a header, 20 without; 20 below
+/// above a dock, 32 without. Not built: Full Screen and Fixed heights, the scrollbar, the
+/// header's lead and trail.
+struct DSModalSheet<Content: View, Buttons: View>: View {
+    let title: String?
+    var gap: CGFloat = Spacing.s12
+    let hasButtons: Bool
+    @ViewBuilder let content: () -> Content
+    @ViewBuilder let buttons: () -> Buttons
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            DSScrim()
+            VStack(spacing: 0) {
+                Capsule()
+                    .fill(Color.black.opacity(0.1))
+                    .frame(width: 52, height: 4)
+                    .padding(.vertical, Spacing.s8)
+                if let title {
+                    Text(title)
+                        .tokenText(TextStyles.headingS, weight: .semibold)
+                        .foregroundStyle(SemColor.textPrimary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, Spacing.s20)
+                        .frame(height: 56)
+                }
+                VStack(alignment: .leading, spacing: gap) { content() }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Spacing.s20)
+                    .padding(.top, title == nil ? Spacing.s20 : Spacing.s8)
+                    .padding(.bottom, hasButtons ? Spacing.s20 : 32)
+                if hasButtons {
+                    DSButtonDock { buttons() }
+                }
+                Color.clear.frame(height: 20)
+            }
+            .background(SemColor.surfaceCont)
+            .clipShape(UnevenRoundedRectangle(topLeadingRadius: Radius.r24, topTrailingRadius: Radius.r24))
+            .shadow(color: SemColor.effectShadow, radius: 3, x: 0, y: -4)
+            .shadow(color: SemColor.effectShadow, radius: 1)
         }
     }
 }

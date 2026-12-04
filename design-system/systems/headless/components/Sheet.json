@@ -31,7 +31,7 @@
     }
   },
   "tokens": "component.sheet-bottom",
-  "description": "A bottom sheet with a handle and a content slot.",
+  "description": "A bottom sheet with a handle and a content slot. A Modal sheet goes at the top level of a screen and covers it with a scrim.",
   "props": {
     "type": {
       "type": "enum",
@@ -59,11 +59,18 @@
     "scrollbar": {
       "type": "boolean",
       "default": false
+    },
+    "title": {
+      "type": "text"
+    },
+    "gap": {
+      "type": "length"
     }
   },
   "children": true,
   "events": [
-    "dismiss"
+    "dismiss",
+    "tapScrim"
   ],
   "overridable": {
     "radius": {
@@ -71,6 +78,14 @@
     },
     "gradientTop": {
       "type": "token"
+    }
+  },
+  "note": "Two builds. Type=Suplementary (Figma's spelling): the sheet that sits on a screen, as on the map. Type=Modal, Height=Hug Content: a scrim, the sheet at the bottom with handle, header (when \"title\" is given), content, button dock (when the \"buttons\" slot has buttons). Not built: Full Screen and Fixed heights, the scrollbar, the header's lead and trail.",
+  "slots": {
+    "buttons": {
+      "accepts": [
+        "Button"
+      ]
     }
   }
 }
