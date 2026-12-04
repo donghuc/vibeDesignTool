@@ -178,6 +178,36 @@ ipcMain.handle('library:pull', (_event, file) => {
   }
 });
 
+// Removes a screen from the project, with its options. One undo step brings them back.
+ipcMain.handle('screen:remove', (_event, file) => {
+  if (!current) return { ok: false, problem: 'Open a project first.' };
+  const list = screens();
+  const target = list.find(s => s.file === file);
+  if (!target) return { ok: false, problem: 'That screen is not in this project.' };
+  try {
+    const key = `${target.screen}@${target.state}`;
+    const gone = [target].concat(target.variantOf ? [] : list.filter(s => s.variantOf === key));
+    const files = gone.map(s => ({ file: s.file, text: fs.readFileSync(s.file, 'utf8') }));
+    for (const entry of files) fs.rmSync(entry.file);
+    undoStack.push({ files });
+    return { ok: true, undoCount: undoStack.length, removed: files.length };
+  } catch (error) {
+    return { ok: false, problem: error.message };
+  }
+});
+
+// Puts a screen just before or after another on the canvas.
+ipcMain.handle('screen:move', (_event, { file, target, after }) => {
+  if (!current) return { ok: false };
+  try {
+    const moved = projects.moveScreen(current, file, target, !!after);
+    if (moved) send('library:changed');
+    return { ok: moved };
+  } catch (error) {
+    return { ok: false, problem: error.message };
+  }
+});
+
 // Where an event of a screen leads (to: null removes the link), and which screen a flow starts on.
 ipcMain.handle('flow:link', (_event, { from, on, to }) => {
   if (!current) return { ok: false, problem: 'Open a project first.' };

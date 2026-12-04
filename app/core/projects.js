@@ -84,9 +84,15 @@ function inCanvasOrder(project, root, list) {
   try { order = JSON.parse(fs.readFileSync(orderFile, 'utf8')); } catch { /* first time */ }
   if (!Array.isArray(order)) order = [];
   const names = list.map(s => path.relative(root, s.file));
-  const known = order.filter(name => names.includes(name));
-  const fresh = names.filter(name => !known.includes(name)).sort();
-  const next = known.concat(fresh);
+  const next = order.filter(name => names.includes(name));
+  // A new state of a screen that is already there goes right after that screen's last state,
+  // so the two stay side by side; a screen that is new altogether goes to the end.
+  const sameScreen = (a, b) => a.split('@')[0] === b.split('@')[0];
+  for (const name of names.filter(name => !next.includes(name)).sort()) {
+    let at = -1;
+    next.forEach((other, index) => { if (sameScreen(other, name)) at = index; });
+    if (at >= 0) next.splice(at + 1, 0, name); else next.push(name);
+  }
   if (JSON.stringify(next) !== JSON.stringify(order)) {
     try {
       fs.mkdirSync(path.dirname(orderFile), { recursive: true });
@@ -103,6 +109,21 @@ function inCanvasOrder(project, root, list) {
   // Options whose screen is gone still show, at the end.
   out.push(...list.filter(s => s.variantOf && !out.includes(s)).sort((a, b) => place(a) - place(b)));
   return out;
+}
+
+/** Moves a screen to just before or after another in the canvas order. */
+function moveScreen(project, file, targetFile, after) {
+  const root = path.join(project.dir, 'screens');
+  const order = listProjectScreens(project).filter(s => !s.variantOf).map(s => path.relative(root, s.file));
+  const name = path.relative(root, file), target = path.relative(root, targetFile);
+  if (name === target || !order.includes(name) || !order.includes(target)) return false;
+  const next = order.filter(n => n !== name);
+  next.splice(next.indexOf(target) + (after ? 1 : 0), 0, name);
+  // Options keep their own entries after the plain screens; they are drawn after their screen anyway.
+  const options = listProjectScreens(project).filter(s => s.variantOf).map(s => path.relative(root, s.file));
+  fs.mkdirSync(path.join(project.dir, '.vdt'), { recursive: true });
+  fs.writeFileSync(path.join(project.dir, '.vdt', 'order.json'), JSON.stringify(next.concat(options), null, 2) + '\n');
+  return true;
 }
 
 // Options: alternatives for one screen, each its own file with "variantOf": "<screen>@<state>"
@@ -170,4 +191,4 @@ function pullScreen(project, libraryRoot, libraryFile) {
   return target;
 }
 
-module.exports = { projectsDir, slugify, listProjects, createProject, listProjectScreens, pullScreen, readProject, keepOption, discardOptions };
+module.exports = { projectsDir, slugify, listProjects, createProject, listProjectScreens, moveScreen, pullScreen, readProject, keepOption, discardOptions };

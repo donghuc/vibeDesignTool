@@ -175,7 +175,6 @@ td { word-break: break-word; font-family: ui-monospace, "SF Mono", Menlo, monosp
 /* Moving around the canvas by dragging. */
 #stage.pannable, #stage.pannable * { cursor: grab !important; }
 #stage.panning, #stage.panning * { cursor: grabbing !important; user-select: none; }
-#stage { padding-bottom: 120px; }
 
 /* The name above a frame selects the whole screen. It stays on one line however narrow the frame. */
 .frame figcaption { cursor: pointer; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
@@ -185,3 +184,24 @@ td { word-break: break-word; font-family: ui-monospace, "SF Mono", Menlo, monosp
 /* The fold's label shows only while the pointer is over the frame, so it does not cover the screen. */
 .device .fold span { display: none; }
 .device:hover .fold span { display: block; }
+
+/* Moving a screen: drag its name onto another screen; a bar shows which side it will land on. */
+.frame { position: relative; }
+.frame.dragging { opacity: 0.45; }
+.frame.drop-before::before, .frame.drop-after::after { content: ""; position: absolute; top: 24px; bottom: 0; width: 3px; border-radius: 2px; background: var(--accent); }
+.frame.drop-before::before { left: -26px; }
+.frame.drop-after::after { right: -26px; }
+
+.ghost.danger { color: var(--bad); border-color: rgba(220, 90, 90, 0.4); align-self: flex-start; margin-top: 8px; }
+
+/* Empty room on every side of the frames, so the canvas can be dragged freely and a frame can
+   sit in the middle of the window. The view starts at the frames (see homeView). */
+/* The room is made of spacers and margins, not padding: a box cannot be narrower than its own
+   padding, so padding this large pushed the canvas under the side pane and the bottom bar out. */
+#stage { padding: 24px 40px; align-items: flex-start; }
+#stage::before, #stage::after { content: ""; flex: none; width: 70vw; height: 1px; }
+#stage > .frame { margin-top: 70vh; margin-bottom: 70vh; }
+
+/* The canvas is moved by dragging, swiping or the wheel; it shows no scroll bars. */
+#stage { scrollbar-width: none; }
+#stage::-webkit-scrollbar { display: none; }

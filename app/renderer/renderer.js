@@ -106,8 +106,41 @@ function drawCanvas() {
     const wholeScreen = state.selected && state.selected.file === frame.file && !state.selected.id;
     caption.addEventListener('click', () => select(wholeScreen ? null : { file: frame.file, id: null }));
     if (wholeScreen) caption.classList.add('picked');
-    caption.title = 'Select this screen';
+    caption.title = frame.variantOf ? 'Select this option' : 'Click to select this screen. Drag to move it.';
     figure.append(caption);
+    // Dragging a screen by its name onto another screen puts it before or after that one.
+    if (!frame.variantOf) {
+      caption.draggable = true;
+      caption.addEventListener('dragstart', event => {
+        state.dragFile = frame.file;
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', frame.title);
+        figure.classList.add('dragging');
+      });
+      caption.addEventListener('dragend', () => {
+        state.dragFile = null;
+        for (const node of document.querySelectorAll('.frame.drop-before, .frame.drop-after, .frame.dragging')) node.classList.remove('drop-before', 'drop-after', 'dragging');
+      });
+      const side = event => {
+        const rect = figure.getBoundingClientRect();
+        return event.clientX > rect.left + rect.width / 2;
+      };
+      figure.addEventListener('dragover', event => {
+        if (!state.dragFile || state.dragFile === frame.file) return;
+        event.preventDefault();
+        const after = side(event);
+        figure.classList.toggle('drop-after', after);
+        figure.classList.toggle('drop-before', !after);
+      });
+      figure.addEventListener('dragleave', () => figure.classList.remove('drop-before', 'drop-after'));
+      figure.addEventListener('drop', async event => {
+        if (!state.dragFile || state.dragFile === frame.file) return;
+        event.preventDefault();
+        const file = state.dragFile;
+        state.dragFile = null;
+        await window.vdt.moveScreen({ file, target: frame.file, after: side(event) });
+      });
+    }
 
     const device = make('div', 'device');
     device.style.width = POINT_WIDTH * k + 'px';
@@ -314,6 +347,17 @@ function drawChip() {
   chip.hidden = false;
 }
 
+// Takes a screen (and its options) out of the project. Undo restores it.
+async function removeScreen(frame) {
+  const result = await window.vdt.removeScreen(frame.file);
+  const status = el('status');
+  if (!result.ok) { status.textContent = result.problem; status.className = 'bad'; return; }
+  el('undo').disabled = result.undoCount === 0;
+  status.textContent = `Removed ${frame.title} · ${frame.state}` + (result.removed > 1 ? ` and its ${result.removed - 1} ${result.removed === 2 ? 'option' : 'options'}` : '') + '. Undo brings it back.';
+  status.className = '';
+  select(null);
+}
+
 // ---------- selection pane
 
 function sourceLine(entry) {
@@ -337,6 +381,10 @@ function drawSide() {
     side.append(make('p', 'quiet', frame.variantOf ? frame.note : frame.state));
     if (frame.height > POINT_HEIGHT) side.append(make('p', 'quiet', `${Math.round(frame.height)} pt long; the display shows the first ${POINT_HEIGHT}.`));
     side.append(make('p', 'quiet', 'Your next message is about this screen.'));
+    const remove = make('button', 'ghost danger', frame.variantOf ? 'Remove this option' : 'Remove screen');
+    remove.addEventListener('click', () => removeScreen(frame));
+    side.append(remove);
+    side.append(make('p', 'quiet', 'Or press Delete. Undo brings it back.'));
     if (state.showDiff) drawDifferences(side, null);
     return;
   }
@@ -526,7 +574,7 @@ function toggle(button, key) {
 toggle(el('toggle-diff'), 'showDiff');
 toggle(el('toggle-debug'), 'debug');
 
-el('zoom-fit').addEventListener('click', () => { state.zoom = 'fit'; drawCanvas(); });
+el('zoom-fit').addEventListener('click', () => { state.zoom = 'fit'; drawCanvas(); homeView(); });
 function step(direction) {
   const now = scaleNow();
   const options = direction > 0 ? ZOOMS.filter(z => z > now + 0.001) : ZOOMS.filter(z => z < now - 0.001).reverse();
@@ -535,6 +583,19 @@ function step(direction) {
 el('zoom-in').addEventListener('click', () => step(1));
 el('zoom-out').addEventListener('click', () => step(-1));
 
+// The canvas has empty room on every side of the frames, so they can be dragged to the middle
+// of the window or anywhere else. These are that room's left and top widths.
+function stageRoom() {
+  const first = el('stage').querySelector('.frame');
+  return first ? { left: first.offsetLeft, top: first.offsetTop } : { left: 0, top: 0 };
+}
+// Puts the first frame near the top-left of the window, as when a project is opened.
+function homeView() {
+  const room = stageRoom();
+  el('stage').scrollLeft = room.left - 40;
+  el('stage').scrollTop = room.top - 24;
+}
+
 // Zoom to a scale, keeping the point under (px, py) of the stage where it is.
 function zoomTo(scale, px, py) {
   const stage = el('stage');
@@ -542,16 +603,18 @@ function zoomTo(scale, px, py) {
   const next = Math.max(0.1, Math.min(3, scale));
   if (Math.abs(next - before) < 0.001) return;
   if (px === undefined) { px = stage.clientWidth / 2; py = stage.clientHeight / 2; }
-  const x = (stage.scrollLeft + px) / before, y = (stage.scrollTop + py) / before;
+  // The empty room around the frames does not scale, so it is left out of the sum.
+  const room = stageRoom();
+  const x = (stage.scrollLeft + px - room.left) / before, y = (stage.scrollTop + py - room.top) / before;
   state.zoom = next;
   drawCanvas();
-  stage.scrollLeft = x * next - px;
-  stage.scrollTop = y * next - py;
+  stage.scrollLeft = x * next + room.left - px;
+  stage.scrollTop = y * next + room.top - py;
 }
 // Cmd/Ctrl + and - step through the zoom levels, 0 fits, 1 is 100%.
 window.vdt.onCanvasZoom(action => {
   if (state.play) return;
-  if (action === 'fit') { state.zoom = 'fit'; drawCanvas(); }
+  if (action === 'fit') { state.zoom = 'fit'; drawCanvas(); homeView(); }
   else if (action === 'actual') zoomTo(1);
   else {
     const now = scaleNow();
@@ -747,6 +810,10 @@ el('undo').addEventListener('click', undo);
 window.addEventListener('keydown', event => {
   const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement && document.activeElement.tagName);
   if ((event.metaKey || event.ctrlKey) && event.key === 'z' && !typing) { event.preventDefault(); undo(); }
+  if ((event.key === 'Delete' || event.key === 'Backspace') && !typing && !state.play && state.selected && !state.selected.id) {
+    const frame = frameOf(state.selected.file);
+    if (frame) { event.preventDefault(); removeScreen(frame); }
+  }
   if (event.key === 'Escape') { if (!el('brief').hidden) closeBrief(); else if (state.play) playClose(); else select(null); }
   if (state.play && event.key === 'ArrowLeft' && state.play.history.length) playGo(state.play.history.pop(), true);
 });
@@ -844,6 +911,7 @@ async function load() {
   el('prompt').disabled = !data.project;
   if (!data.project) showNewForm(true);
   drawCanvas();
+  if (switched || !state.homed) { homeView(); state.homed = true; }
   drawChip();
   drawSide();
 }

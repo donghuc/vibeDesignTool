@@ -6,6 +6,8 @@ contextBridge.exposeInMainWorld('vdt', {
   openProject: slug => ipcRenderer.invoke('project:open', slug),
   createProject: project => ipcRenderer.invoke('project:create', project),
   pullScreen: file => ipcRenderer.invoke('library:pull', file),
+  moveScreen: move => ipcRenderer.invoke('screen:move', move),
+  removeScreen: file => ipcRenderer.invoke('screen:remove', file),
   pickReferences: () => ipcRenderer.invoke('reference:pick'),
   pasteReference: picture => ipcRenderer.invoke('reference:paste', picture),
   exportProject: () => ipcRenderer.invoke('export:run'),
