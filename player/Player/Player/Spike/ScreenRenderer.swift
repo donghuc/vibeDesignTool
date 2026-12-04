@@ -237,10 +237,21 @@ struct FreePrimitive: View {
             )
             .overlay(alignment: .topLeading) {
                 ZStack(alignment: .topLeading) {
-                    ForEach(node.children) { child in
+                    ForEach(node.children.filter { $0.bottom == nil }) { child in
                         NodeView(node: child, context: context, frameID: path + "/" + child.id)
                             .fixedSize()
                             .offset(x: child.x ?? 0, y: child.y ?? 0)
+                    }
+                }
+                .fixedSize()
+            }
+            // Children placed from the bottom edge ("bottom"): they grow upwards.
+            .overlay(alignment: .bottomLeading) {
+                ZStack(alignment: .bottomLeading) {
+                    ForEach(node.children.filter { $0.bottom != nil }) { child in
+                        NodeView(node: child, context: context, frameID: path + "/" + child.id)
+                            .fixedSize()
+                            .offset(x: child.x ?? 0, y: -(child.bottom ?? 0))
                     }
                 }
                 .fixedSize()
@@ -378,7 +389,8 @@ struct NodeView: View {
             KSMapPin(
                 initials: context.string(node.props, "initials") ?? "",
                 image: context.string(node.props, "image"),
-                status: context.string(node.props, "status")
+                status: context.string(node.props, "status"),
+                nodeOverrides: node.overrides
             )
         case "AvatarLocation":
             DSAvatarLocation(
@@ -456,6 +468,7 @@ struct NodeView: View {
                 trailIcon: context.string(node.props, "trailIcon"),
                 focus: context.bool(node.props, "focus"),
                 clear: context.bool(node.props, "clear"),
+                placeholder: context.string(node.props, "placeholder"),
                 clearEvent: node.events["tapClear"],
                 trailEvent: node.events["tapTrail"],
                 nodeOverrides: node.overrides
@@ -484,7 +497,8 @@ struct NodeView: View {
             DSModal(
                 type: context.string(node.props, "type") ?? "Dialog",
                 text: context.string(node.props, "text"),
-                scrimEvent: node.events["tapScrim"]
+                scrimEvent: node.events["tapScrim"],
+                buttonsVertical: context.bool(node.props, "buttonsVertical")
             ) {
                 NodeList(nodes: node.children, context: context, path: frameID)
             } buttons: {

@@ -68,7 +68,7 @@ function loadTokens() {
 }
 
 const PLACEHOLDER = /\{([^}]+)\}/g;
-const RESERVED = new Set(['id', 'use', 'each', 'when', 'children', 'slots', 'on', 'overrides', 'x', 'y']);
+const RESERVED = new Set(['id', 'use', 'each', 'when', 'children', 'slots', 'on', 'overrides', 'x', 'y', 'bottom']);
 const ACTIONS = new Set(['present', 'dismiss', 'set', 'toggle', 'emit']);
 
 function lookup(data, path) {
@@ -308,7 +308,8 @@ function validateScreen(file, dsDir, tokens) {
       }
 
       // Placement: x and y belong to a child of "Free"; a top-level Sheet may carry y (where its top sits).
-      for (const key of ['x', 'y']) {
+      if (node.bottom !== undefined && node.y !== undefined) error(`${path}.bottom`, 'give "y" or "bottom", not both');
+      for (const key of ['x', 'y', 'bottom']) {
         if (node[key] === undefined) continue;
         const ok = parentUse === 'Free' || parentUse === 'Overlay' || (parentUse === undefined && parentPath === '' && node.use === 'Sheet' && key === 'y');
         if (!ok) error(`${path}.${key}`, `"${key}" is only for a child of "Free"`);

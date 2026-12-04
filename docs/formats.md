@@ -122,6 +122,7 @@ Many frames in Figma are one screen with other content: Feedback with five diffe
 Three keys sit beside `id` and `use` on a node and are not props:
 
 - `x`, `y`: where a child of a `Free` node sits, in points from the `Free` node's top-left corner. `Free` is the layout primitive for screens that have no auto layout in Figma. At the top level of a screen a `Free` node fills the whole screen from the very top (under the status bar) and is drawn behind everything else.
+- `bottom` (added 2026-12-04): instead of `y`, a child of a `Free` node can be placed from the bottom edge: its bottom sits that many points above the `Free` node's bottom, whatever its height. For a panel that grows upwards when its text takes more lines.
 - `y` on a top-level `Sheet`: where the sheet's top sits, in points from the top of the screen. Without it the sheet sits at the bottom at its own height.
 - `overrides`: values the design changes on this one instance, as Figma's instance overrides do. A component's manifest entry lists what can be overridden under `overridable`. The validator accepts them and lists each one as a warning in system mode, because an override is drift from the component.
 

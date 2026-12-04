@@ -73,6 +73,9 @@
     "clear": {
       "type": "boolean",
       "default": false
+    },
+    "placeholder": {
+      "type": "text"
     }
   },
   "events": [

@@ -82,6 +82,9 @@ struct ScreenNode: Identifiable {
     /// Placement inside a "Free" node, in points from its top-left corner. Nil when not given.
     let x: CGFloat?
     let y: CGFloat?
+    /// Placement inside a "Free" node from its bottom edge: the child's bottom sits this many
+    /// points above it, whatever the child's height. Used instead of "y".
+    let bottom: CGFloat?
     /// What the node sends: event name ("tap", "tapLead", "change"...) -> the name it emits.
     let events: [String: String]
 
@@ -92,7 +95,7 @@ struct ScreenNode: Identifiable {
         self.each = object["each"]?.stringValue
         self.when = object["when"]?.stringValue
         var props = object
-        for key in ["id", "use", "each", "when", "children", "slots", "on", "overrides", "x", "y"] { props[key] = nil }
+        for key in ["id", "use", "each", "when", "children", "slots", "on", "overrides", "x", "y", "bottom"] { props[key] = nil }
         self.overrides = object["overrides"]?.objectValue ?? [:]
         var events: [String: String] = [:]
         for (name, action) in object["on"]?.objectValue ?? [:] {
@@ -101,6 +104,7 @@ struct ScreenNode: Identifiable {
         self.events = events
         self.x = object["x"]?.doubleValue.map { CGFloat($0) }
         self.y = object["y"]?.doubleValue.map { CGFloat($0) }
+        self.bottom = object["bottom"]?.doubleValue.map { CGFloat($0) }
         self.props = props
         let rawChildren = object["children"]?.arrayValue ?? []
         self.children = rawChildren.enumerated().compactMap { index, child in

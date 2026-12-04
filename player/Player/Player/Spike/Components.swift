@@ -310,6 +310,9 @@ struct KSMapPin: View {
     let image: String?
     /// Icon name of the status picture at the top right, or nil for none.
     let status: String?
+    /// Instance overrides; "fill" is the colour behind the picture (white for a place's picture
+    /// with a see-through background).
+    var nodeOverrides: [String: JSONValue] = [:]
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -319,7 +322,7 @@ struct KSMapPin: View {
                 .offset(x: 5, y: 59)
             ZStack(alignment: .topLeading) {
                 IconView(name: "map/pin-56", size: 66, boxWidth: 56)
-                DSAvatar(size: 48, initials: initials, image: image)
+                DSAvatar(size: 48, initials: initials, image: image, nodeOverrides: nodeOverrides)
                     .offset(x: 4, y: 4)
             }
             .compositingGroup()
@@ -345,6 +348,8 @@ struct DSInputInline: View {
     let trailIcon: String?
     var focus: Bool = false
     var clear: Bool = false
+    /// Shown in the quaternary text colour while the value is empty (Figma: Filled=False).
+    var placeholder: String? = nil
     /// What the clear button and the icon after the value emit while a flow is played.
     var clearEvent: String? = nil
     var trailEvent: String? = nil
@@ -358,7 +363,7 @@ struct DSInputInline: View {
 
     @ViewBuilder private func valueView(style: TokenTextStyle, weight: Font.Weight) -> some View {
         if playEmit != nil {
-            TextField("", text: Binding(get: { typed ?? value }, set: { typed = $0 }))
+            TextField("", text: Binding(get: { typed ?? value }, set: { typed = $0 }), prompt: Text(placeholder ?? "").foregroundStyle(SemColor.textQuaternary))
                 .font(.custom(style.family, fixedSize: style.size).weight(weight))
                 .multilineTextAlignment(.center)
                 .autocorrectionDisabled()
@@ -367,7 +372,7 @@ struct DSInputInline: View {
                 .fixedSize(horizontal: !clear, vertical: false)
                 .frame(height: style.lineHeight ?? style.size * 1.3)
         } else {
-            Text(value)
+            Text(value.isEmpty ? (placeholder ?? "") : value)
                 .tokenText(style, weight: weight)
         }
     }
@@ -378,18 +383,19 @@ struct DSInputInline: View {
         HStack(spacing: Spacing.s12) {
             HStack(spacing: Spacing.s8) {
                 valueView(style: style, weight: weight)
-                    .foregroundStyle(overrides.color("InputInline", "valueColor", node: nodeOverrides) ?? SemColor.textPrimary)
+                    .foregroundStyle(value.isEmpty && playEmit == nil ? SemColor.textQuaternary : (overrides.color("InputInline", "valueColor", node: nodeOverrides) ?? SemColor.textPrimary))
                     .overlay(alignment: .bottom) {
                         Rectangle()
                             .fill(overrides.color("InputInline", "underlineColor", node: nodeOverrides) ?? Color.clear)
                             .frame(height: 1)
                             .offset(y: 0.5)
                     }
-                    .overlay(alignment: .trailing) {
-                        // The caret, as Figma draws it: a 22 pt line in the brand colour after the value.
+                    .overlay(alignment: value.isEmpty ? .leading : .trailing) {
+                        // The caret, as Figma draws it: a 22 pt line in the brand colour after the value
+                        // (before the placeholder when there is no value yet).
                         // A played field shows the system's own caret instead.
                         if focus && playEmit == nil {
-                            Rectangle().fill(SemColor.borderBrand).frame(width: 1, height: 22).offset(x: 1)
+                            Rectangle().fill(SemColor.borderBrand).frame(width: 1, height: 22).offset(x: value.isEmpty ? -1 : 1)
                         }
                     }
                     .frame(maxWidth: clear ? .infinity : nil)
@@ -462,6 +468,8 @@ struct DSModal<Content: View, Buttons: View>: View {
     let text: String?
     /// What a tap on the scrim emits while a flow is played; "dismiss" when the screen names none.
     var scrimEvent: String? = nil
+    /// The buttons one under another, each as wide as the box (Figma: Button Vertical=True).
+    var buttonsVertical: Bool = false
     @ViewBuilder let content: () -> Content
     @ViewBuilder let buttons: () -> Buttons
     /// While a flow is played the dialog fades and grows in. A drawn frame shows it in place.
@@ -491,7 +499,7 @@ struct DSModal<Content: View, Buttons: View>: View {
                         .padding(.top, Spacing.s20)
                         .padding(.horizontal, Spacing.s24)
                 }
-                DSButtonDock(insets: simple
+                DSButtonDock(vertical: buttonsVertical, insets: simple
                     ? EdgeInsets(top: 24, leading: 24, bottom: 24, trailing: 24)
                     : EdgeInsets(top: 20, leading: 24, bottom: 20, trailing: 24)) {
                     buttons()

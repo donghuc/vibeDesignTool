@@ -615,6 +615,19 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 ### Pulled-up sheet scrolls in live play (2026-12-04)
 - In a played flow the content of a sheet with a header is a real scroll view: it starts at the state's scrollY and moves there, animated, when the next state of the same screen has another scrollY. Drawn frames are unchanged (still a fixed offset). Not seen running by me; needs a try in Run live.
 
+### Place details, first six states (2026-12-04)
+- `places/place-details@alerts-on` holds the layout; `alerts-off`, `saved-map-pin`, `address-updated` (+message), `name-updated` (+message, name on two lines) and `delete-confirm` (+dialog) take it.
+- New: `bottom` placement in a `Free` node (the close button and card sit 40 above the screen's bottom and grow upwards); icon `weather/clear-night`; images `sample/map-places` and `sample/place-living-room` fetched from Figma (the map on this page is a different picture from the home map's).
+- `download_assets` returns the whole-frame export at 2x (786 x 1704): use it for comparisons instead of the 1x screenshot.
+- First run: 2.6% off Figma at 2x on the base state. One correction: the pin and the card use the same picture (a sofa with a soft glow in its transparency); I had flattened the pin's copy onto a dark background. One file now, `sample/place-living-room`.
+- Rule from Hien: a text in Figma with a name in braces, such as "Delete {place name} from your family?", is a variable the designers leave for localization. Fill it with sample content.
+- Not built: actions-menu sheet (x2), the three edit-name dialogs with keyboard, the map-pin notice dialog. Not matched: the weather pill's shadow, the card's smaller shadow, the other pin picture on Saved map pin.
+
+### Place details, all frames (2026-12-04)
+- Added `actions-menu` (Figma has the frame twice, same content), `edit-name`, `edit-name-empty`, `edit-name-edited`, `map-pin-notice`. All 11 states take the layout of `alerts-on`.
+- New: Modal `buttonsVertical`; InputInline `placeholder` (quaternary colour, caret before it); MapPin `fill` override (white behind a place's see-through picture; the avatar's blue showed through); icons `places/change-address`, `places/remove` (Edit name reuses `family/edit-name`).
+- Primary buttons in these dialogs are the current green (#b4e544), set on the instance (P-11).
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

@@ -25,5 +25,10 @@
   "events": [
     "tap"
   ],
-  "children": false
+  "children": false,
+  "overridable": {
+    "fill": {
+      "type": "token"
+    }
+  }
 }
