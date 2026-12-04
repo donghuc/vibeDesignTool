@@ -126,7 +126,9 @@
               "divider": true,
               "overrides": {
                 "paddingTop": "spacing.12",
-                "titleColor": "color.brand.950"
+                "titleColor": "color.brand.950",
+                "titleStyle": "typography.body-l",
+                "titleWeight": "semibold"
               },
               "slots": {
                 "lead": [
@@ -162,7 +164,9 @@
               "divider": true,
               "overrides": {
                 "paddingTop": "spacing.12",
-                "titleColor": "color.brand.950"
+                "titleColor": "color.brand.950",
+                "titleStyle": "typography.body-l",
+                "titleWeight": "semibold"
               },
               "slots": {
                 "lead": [
@@ -198,7 +202,9 @@
               "divider": true,
               "overrides": {
                 "paddingTop": "spacing.12",
-                "titleColor": "color.brand.950"
+                "titleColor": "color.brand.950",
+                "titleStyle": "typography.body-l",
+                "titleWeight": "semibold"
               },
               "slots": {
                 "lead": [
@@ -234,7 +240,9 @@
               "divider": true,
               "overrides": {
                 "paddingTop": "spacing.12",
-                "titleColor": "color.brand.950"
+                "titleColor": "color.brand.950",
+                "titleStyle": "typography.body-l",
+                "titleWeight": "semibold"
               },
               "slots": {
                 "lead": [
@@ -270,7 +278,9 @@
               "divider": true,
               "overrides": {
                 "paddingTop": "spacing.12",
-                "titleColor": "color.brand.950"
+                "titleColor": "color.brand.950",
+                "titleStyle": "typography.body-l",
+                "titleWeight": "semibold"
               },
               "slots": {
                 "lead": [
@@ -307,7 +317,9 @@
               "overrides": {
                 "paddingTop": "spacing.12",
                 "paddingBottom": "spacing.12",
-                "titleColor": "color.brand.950"
+                "titleColor": "color.brand.950",
+                "titleStyle": "typography.body-l",
+                "titleWeight": "semibold"
               },
               "slots": {
                 "lead": [

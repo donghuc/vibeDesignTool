@@ -1,0 +1,418 @@
+{
+  "schema": 1,
+  "screen": "settings/settings",
+  "state": "registered",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "24974:77160",
+    "note": "Settings / Registered / Default, built 2026-12-04. The picture and the name sit in a Free layer and do not scroll; the white panel starts 377 from the top as in Figma. Not drawn: the panel's faint upward shadow."
+  },
+  "background": {
+    "top": "color.brand.50",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.5
+  },
+  "data": {
+    "profile": {
+      "name": "Banehallow the Lycanthrope XIII",
+      "email": "lehoangthao13@gmail.com",
+      "photo": "sample/profile-hero"
+    },
+    "settings": {
+      "permissions": "All set",
+      "language": "English",
+      "version": "Version 1.0.0 (48)"
+    }
+  },
+  "body": [
+    {
+      "id": "hero",
+      "use": "Free",
+      "children": [
+        {
+          "id": "photo",
+          "use": "AvatarImage",
+          "image": "{profile.photo}",
+          "width": 393,
+          "height": 393,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "nameBox",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 353,
+          "x": 20,
+          "y": 289,
+          "children": [
+            {
+              "id": "name",
+              "use": "RawText",
+              "text": "{profile.name}",
+              "style": "typography.heading-l",
+              "weight": "semibold",
+              "color": "sem.text.primary-ist",
+              "wrap": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "leadIcon": "ic-line-x-mark",
+      "on": {
+        "tapLead": {
+          "emit": "close"
+        }
+      },
+      "slots": {
+        "trail": [
+          {
+            "id": "more",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-dots-horizontal",
+            "on": {
+              "tap": {
+                "emit": "profileActions"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "scroll",
+      "use": "Stack",
+      "axis": "vertical",
+      "paddingTop": 283,
+      "stretch": true,
+      "children": [
+        {
+          "id": "panel",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.12",
+          "padding": "spacing.20",
+          "paddingBottom": 28,
+          "background": "sem.surface.base-alt",
+          "radius": "radius.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "account",
+              "use": "Card",
+              "style": "Alpha",
+              "gap": "spacing.12",
+              "overrides": {
+                "fill": "sem.surface.base-alt",
+                "stroke": "color.neutral.200",
+                "strokeAlign": "center",
+                "shadow": "center-400",
+                "radius": "radius.16"
+              },
+              "on": {
+                "tap": {
+                  "emit": "open-account"
+                }
+              },
+              "children": [
+                {
+                  "id": "row",
+                  "use": "ListItem",
+                  "title": "Account",
+                  "padding": false,
+                  "overrides": {
+                    "titleWeight": "semibold",
+                    "subtitleStyle": "typography.caption-l"
+                  },
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "icon",
+                        "use": "Icon",
+                        "name": "settings/account",
+                        "size": 24
+                      }
+                    ],
+                    "trail": [
+                      {
+                        "id": "chevron",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-right",
+                        "size": 20
+                      }
+                    ]
+                  },
+                  "subtitle": "{profile.email}"
+                }
+              ]
+            },
+            {
+              "id": "permissions",
+              "use": "Card",
+              "style": "Alpha",
+              "gap": "spacing.12",
+              "overrides": {
+                "fill": "sem.surface.base-alt",
+                "stroke": "color.neutral.200",
+                "strokeAlign": "center",
+                "shadow": "center-400",
+                "radius": "radius.16"
+              },
+              "on": {
+                "tap": {
+                  "emit": "open-permissions"
+                }
+              },
+              "children": [
+                {
+                  "id": "row",
+                  "use": "ListItem",
+                  "title": "Permissions",
+                  "padding": false,
+                  "overrides": {
+                    "titleWeight": "semibold",
+                    "subtitleStyle": "typography.caption-l"
+                  },
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "icon",
+                        "use": "Icon",
+                        "name": "settings/permissions",
+                        "size": 24
+                      }
+                    ],
+                    "trail": [
+                      {
+                        "id": "chevron",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-right",
+                        "size": 20
+                      }
+                    ]
+                  },
+                  "subtitle": "{settings.permissions}"
+                }
+              ]
+            },
+            {
+              "id": "language",
+              "use": "Card",
+              "style": "Alpha",
+              "gap": "spacing.12",
+              "overrides": {
+                "fill": "sem.surface.base-alt",
+                "stroke": "color.neutral.200",
+                "strokeAlign": "center",
+                "shadow": "center-400",
+                "radius": "radius.16"
+              },
+              "on": {
+                "tap": {
+                  "emit": "open-language"
+                }
+              },
+              "children": [
+                {
+                  "id": "row",
+                  "use": "ListItem",
+                  "title": "Language",
+                  "padding": false,
+                  "overrides": {
+                    "titleWeight": "semibold",
+                    "subtitleStyle": "typography.caption-l"
+                  },
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "icon",
+                        "use": "Icon",
+                        "name": "settings/language",
+                        "size": 24
+                      }
+                    ],
+                    "trail": [
+                      {
+                        "id": "chevron",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-right",
+                        "size": 20
+                      }
+                    ]
+                  },
+                  "subtitle": "{settings.language}"
+                }
+              ]
+            },
+            {
+              "id": "feedback",
+              "use": "Card",
+              "style": "Alpha",
+              "gap": "spacing.12",
+              "overrides": {
+                "fill": "sem.surface.base-alt",
+                "stroke": "color.neutral.200",
+                "strokeAlign": "center",
+                "shadow": "center-400",
+                "radius": "radius.16"
+              },
+              "on": {
+                "tap": {
+                  "emit": "open-feedback"
+                }
+              },
+              "children": [
+                {
+                  "id": "row",
+                  "use": "ListItem",
+                  "title": "Feedback",
+                  "padding": false,
+                  "overrides": {
+                    "titleWeight": "semibold",
+                    "subtitleStyle": "typography.caption-l"
+                  },
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "icon",
+                        "use": "Icon",
+                        "name": "settings/feedback",
+                        "size": 24
+                      }
+                    ],
+                    "trail": [
+                      {
+                        "id": "chevron",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-right",
+                        "size": 20
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "about",
+              "use": "Card",
+              "style": "Alpha",
+              "gap": "spacing.12",
+              "overrides": {
+                "fill": "sem.surface.base-alt",
+                "stroke": "color.neutral.200",
+                "strokeAlign": "center",
+                "shadow": "center-400",
+                "radius": "radius.16"
+              },
+              "on": {
+                "tap": {
+                  "emit": "open-about"
+                }
+              },
+              "children": [
+                {
+                  "id": "row",
+                  "use": "ListItem",
+                  "title": "About KinSense",
+                  "padding": false,
+                  "overrides": {
+                    "titleWeight": "semibold",
+                    "subtitleStyle": "typography.caption-l"
+                  },
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "icon",
+                        "use": "Image",
+                        "src": "settings/about-app",
+                        "width": 24,
+                        "height": 24
+                      }
+                    ],
+                    "trail": [
+                      {
+                        "id": "chevron",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-right",
+                        "size": 20
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "logout",
+              "use": "Card",
+              "style": "Alpha",
+              "gap": "spacing.12",
+              "overrides": {
+                "fill": "sem.surface.base-alt",
+                "stroke": "color.neutral.200",
+                "strokeAlign": "center",
+                "shadow": "center-400",
+                "radius": "radius.16"
+              },
+              "on": {
+                "tap": {
+                  "emit": "open-logout"
+                }
+              },
+              "children": [
+                {
+                  "id": "row",
+                  "use": "ListItem",
+                  "title": "Log out",
+                  "padding": false,
+                  "overrides": {
+                    "titleWeight": "semibold",
+                    "subtitleStyle": "typography.caption-l"
+                  },
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "icon",
+                        "use": "Icon",
+                        "name": "settings/logout",
+                        "size": 24
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "versionBox",
+              "use": "Stack",
+              "axis": "vertical",
+              "paddingTop": 12,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "version",
+                  "use": "Text",
+                  "text": "{settings.version}",
+                  "style": "typography.caption-l",
+                  "weight": "regular",
+                  "align": "center",
+                  "overrides": {
+                    "color": "sem.text.tertiary"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

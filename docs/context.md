@@ -497,6 +497,14 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - `ListItem`: the sub text wraps. The brand.950 title colour turned out to be set by hand on the map and Family details rows (Settings and Permissions use the primary colour) and moved from the product overrides to those screens. The product overrides now hold only the Avatar colours and the underlined code input; five things first recorded as KinSense-wide were one screen's own.
 - On this screen every card is Style=Alpha restyled by hand to white with a centred stroke, shadow and radius 16, which is what Style=Shadow plus a stroke gives.
 
+### Main Settings screen (2026-12-04)
+- Permissions committed. Built `settings/settings@registered` (Figma 24974:77160): the large picture with the name over it, the white panel, six cards of one row each, the version line. Run on 2026-12-04: every frame matches Figma to the point (picture, name box at 289, panel at 377, cards at 397, 487, 577, 667, 735, 803, icons and chevrons). Pixels that differ at 3x: whole screen 1.46%, 0.71% without the status bar and home indicator; picture 0.54%; panel 0.80%. The About picture chosen was the right one. Map, Family details and Permissions unchanged after the row title default moved. Image: `spikes/compare/2026-12-04-settings-3x.png`. Figma 3x image: `spikes/compare/settings-figma-3x.png`.
+- New component `AvatarImage` (`ds-avatar-image`, Image=Custom): a picture with a dark fade over its lower part.
+- Five more Streamline icons fetched into `icons/svg/settings/` (account, permissions, language, feedback, logout); pack now 19 icons, checker 0 differences. The About row's lead is a picture in Figma ("image 16"), fetched as `images/settings/about-app`. The top picture is `images/sample/profile-hero` (cropped to the square Figma shows, 1179 px).
+- `ListItem` title: the library text is body-m regular. Every screen so far restyles it (body-l semibold on the map, Family details and Permissions; body-m semibold on Settings), so the default is now the library's and each row carries `titleStyle` and `titleWeight` overrides. 37 existing rows were given the body-l semibold override by script.
+- Not drawn on this screen: the panel's faint upward shadow (shadow/up/100). The picture and name are in a `Free` layer, so they stay put while the panel scrolls over them; whether the real app does that is not known from the frame.
+- The top bar's two buttons show #F9FAF8 in this frame where other frames show white for the same button type; not looked into.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

@@ -1,0 +1,34 @@
+{
+  "name": "AvatarImage",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "note": "Built for Image=Custom. The other Image variants were not read.",
+  "figma": {
+    "name": "ds-avatar-image",
+    "props": {
+      "image": {
+        "property": "Image"
+      }
+    }
+  },
+  "description": "A large picture of a person or a place with a dark fade over its lower part, for text on top. Give its size in points.",
+  "props": {
+    "image": {
+      "type": "image",
+      "required": true
+    },
+    "width": {
+      "type": "length",
+      "required": true
+    },
+    "height": {
+      "type": "length",
+      "required": true
+    }
+  },
+  "children": false
+}

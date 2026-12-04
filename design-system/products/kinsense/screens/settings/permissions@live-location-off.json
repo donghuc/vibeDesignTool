@@ -132,7 +132,9 @@
                   "padding": false,
                   "overrides": {
                     "subtitleStyle": "typography.body-m",
-                    "subtitleColor": "sem.text.secondary"
+                    "subtitleColor": "sem.text.secondary",
+                    "titleStyle": "typography.body-l",
+                    "titleWeight": "semibold"
                   }
                 }
               ]
@@ -199,7 +201,9 @@
                   "padding": false,
                   "overrides": {
                     "subtitleStyle": "typography.body-m",
-                    "subtitleColor": "sem.text.secondary"
+                    "subtitleColor": "sem.text.secondary",
+                    "titleStyle": "typography.body-l",
+                    "titleWeight": "semibold"
                   }
                 }
               ]
@@ -266,7 +270,9 @@
                   "padding": false,
                   "overrides": {
                     "subtitleStyle": "typography.body-m",
-                    "subtitleColor": "sem.text.secondary"
+                    "subtitleColor": "sem.text.secondary",
+                    "titleStyle": "typography.body-l",
+                    "titleWeight": "semibold"
                   }
                 }
               ]
@@ -333,7 +339,9 @@
                   "padding": false,
                   "overrides": {
                     "subtitleStyle": "typography.body-m",
-                    "subtitleColor": "sem.text.secondary"
+                    "subtitleColor": "sem.text.secondary",
+                    "titleStyle": "typography.body-l",
+                    "titleWeight": "semibold"
                   }
                 }
               ]
@@ -400,7 +408,9 @@
                   "padding": false,
                   "overrides": {
                     "subtitleStyle": "typography.body-m",
-                    "subtitleColor": "sem.text.secondary"
+                    "subtitleColor": "sem.text.secondary",
+                    "titleStyle": "typography.body-l",
+                    "titleWeight": "semibold"
                   }
                 }
               ]

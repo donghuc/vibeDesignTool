@@ -29,7 +29,7 @@
     },
     "key": "c191aa436b5e4270a0b1b36de7169b3f6629b834"
   },
-  "description": "A row with a lead slot, a title, an optional subtitle and a trail slot. Library styling: subtitle in caption-m and the tertiary text colour, no padding. The divider is drawn 12 below the row.",
+  "description": "A row with a lead slot, a title, an optional subtitle and a trail slot. Library styling: title in body-m regular, subtitle in caption-m and the tertiary text colour, no padding. The divider is drawn 12 below the row.",
   "props": {
     "title": {
       "type": "text",
@@ -94,6 +94,19 @@
     },
     "paddingBottom": {
       "type": "length"
+    },
+    "titleStyle": {
+      "type": "token",
+      "group": "typography"
+    },
+    "titleWeight": {
+      "type": "enum",
+      "values": [
+        "regular",
+        "medium",
+        "semibold",
+        "bold"
+      ]
     }
   }
 }

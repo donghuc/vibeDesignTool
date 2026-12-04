@@ -520,6 +520,43 @@ struct DSSwitch: View {
     }
 }
 
+/// ds-avatar-image, Image=Custom: a picture filling its box with a dark fade over it, clear at
+/// 15% from the top to #070806 at 90% at the bottom, so text over the lower part stays readable.
+/// Measured on Settings / Registered / Default, 2026-12-04. The other Image variants are not built.
+struct DSAvatarImage: View {
+    let image: String?
+    let width: CGFloat
+    let height: CGFloat
+    @Environment(\.productFolder) private var productFolder
+
+    var body: some View {
+        ZStack {
+            #if canImport(UIKit)
+            if let loaded = loadProductImage(image, in: productFolder) {
+                Image(uiImage: loaded)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: width, height: height)
+                    .clipped()
+            } else {
+                SemColor.surfaceTertiary
+            }
+            #else
+            SemColor.surfaceTertiary
+            #endif
+            LinearGradient(
+                stops: [
+                    .init(color: Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 0), location: 0.15),
+                    .init(color: Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 0.9), location: 1)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        }
+        .frame(width: width, height: height)
+    }
+}
+
 /// ds-snackbar, Type=Default, text only: a dark bar, radius 8, 20 from the sides, with
 /// shadow/down/400. Text in caption/l. Measured on Family details / Nickname updated,
 /// 2026-12-04, where its top sits 152 above the bottom of the screen. Not built: the lead
@@ -655,7 +692,7 @@ struct CardShadow: ViewModifier {
     }
 }
 
-/// ds-list-item, Type=Default, Padding=False. Library: main text body/m, sub text caption/m in
+/// ds-list-item, Type=Default, Padding=False. Library: main text body/m regular, sub text caption/m in
 /// the tertiary text colour, no padding. Screens restyle the texts and add padding on single
 /// rows; those come in as overrides. The divider sits 12 below the row, as in Figma, so a list
 /// with a 12 gap shows it at the top edge of the next row.
@@ -670,13 +707,15 @@ struct DSListItem<Lead: View, Trail: View>: View {
 
     var body: some View {
         let subtitleStyle = resolveTextStyle(overrides.value("ListItem", "subtitleStyle", node: nodeOverrides)) ?? TextStyles.captionM
+        let titleStyle = resolveTextStyle(overrides.value("ListItem", "titleStyle", node: nodeOverrides)) ?? TextStyles.bodyM
+        let titleWeight = overrides.value("ListItem", "titleWeight", node: nodeOverrides).map { resolveWeight($0) } ?? .regular
         HStack(spacing: 0) {
             HStack(spacing: Spacing.s16) {
                 lead()
                 VStack(alignment: .leading, spacing: Spacing.s2) {
                     // The title takes the width left over and wraps onto more lines when it must.
                     Text(title)
-                        .tokenParagraph(TextStyles.bodyL, weight: .semibold)
+                        .tokenParagraph(titleStyle, weight: titleWeight)
                         .foregroundStyle(overrides.color("ListItem", "titleColor", node: nodeOverrides) ?? SemColor.textPrimary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if let subtitle {

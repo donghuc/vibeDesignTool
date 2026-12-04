@@ -1,6 +1,6 @@
 # Icon pack report: design-system/products/kinsense/icons
 
-- Icons built: 14
+- Icons built: 19
 - Files that could not be built: 0
 - Icons needing attention: 0
 
@@ -21,4 +21,9 @@
 | `permission/movement-on` | 24 x 24 | 5 | literal x5 |
 | `permission/notifications-on` | 24 x 24 | 6 | literal x6 |
 | `permission/phone-activity-on` | 24 x 24 | 5 | literal x5 |
+| `settings/account` | 24 x 24 | 2 | literal x2 |
+| `settings/feedback` | 24 x 24 | 5 | literal x5 |
+| `settings/language` | 24 x 24 | 5 | literal x5 |
+| `settings/logout` | 24 x 24 | 7 | literal x7 |
+| `settings/permissions` | 24 x 24 | 6 | literal x6 |
 | `weather/fog-cloud` | 16 x 16 | 5 | literal x5 |

@@ -407,6 +407,12 @@ struct NodeView: View {
             }
         case "Keyboard":
             KeyboardPicture(name: context.string(node.props, "src"), height: resolveLength(node.props["height"]))
+        case "AvatarImage":
+            DSAvatarImage(
+                image: context.string(node.props, "image"),
+                width: resolveLength(node.props["width"]),
+                height: resolveLength(node.props["height"])
+            )
         case "Switch":
             DSSwitch(on: context.bool(node.props, "value"))
         case "Scrim":
