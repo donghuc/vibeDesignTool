@@ -416,6 +416,40 @@ function writeJSON(file, value) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n');
 }
+// What the design system looked like the last time each agent worked in a project: component
+// name -> when its entry last changed. A conversation that is continued remembers what the
+// components could do back then, so when this differs the agent is told to read them again.
+const librarySeenFile = project => path.join(project.dir, '.vdt', 'library-seen.json');
+function libraryStamps(product) {
+  const stamps = {};
+  const folders = [path.join(designSystemDir, 'systems', 'headless', 'components'), path.join(designSystemDir, 'products', product, 'components')];
+  for (const folder of folders) {
+    let names = [];
+    try { names = fs.readdirSync(folder); } catch { continue; }
+    for (const name of names) if (name.endsWith('.json')) stamps[name.replace(/\.json$/, '')] = Math.round(fs.statSync(path.join(folder, name)).mtimeMs);
+  }
+  const basics = readJSON(path.join(designSystemDir, 'foundation', 'primitives.json'), {}).components || [];
+  for (const entry of Array.isArray(basics) ? basics : Object.values(basics)) if (entry && entry.name) stamps[entry.name] = stamps[entry.name] || 1;
+  return stamps;
+}
+function libraryNote(project, agentName, continuing) {
+  if (!continuing) return '';
+  const seen = readJSON(librarySeenFile(project), {})[agentName];
+  const now = libraryStamps(project.product);
+  const lead = 'Note from the app, not from the designer: the design system has changed since your last turn in this conversation. ';
+  const tail = ' What you remember about which components exist and what they can do may be out of date. Read these entries again, and look at the component folders, before you decide that something cannot be done or build it by hand.';
+  if (!seen) return lead + 'Components may have been added or changed.' + tail + '\n\n';
+  const added = Object.keys(now).filter(name => !(name in seen));
+  const changed = Object.keys(now).filter(name => name in seen && seen[name] !== now[name]);
+  if (!added.length && !changed.length) return '';
+  return lead + (added.length ? 'New: ' + added.join(', ') + '. ' : '') + (changed.length ? 'Changed: ' + changed.join(', ') + '.' : '') + tail + '\n\n';
+}
+function rememberLibrary(project, agentName) {
+  const saved = readJSON(librarySeenFile(project), {});
+  saved[agentName] = libraryStamps(project.product);
+  writeJSON(librarySeenFile(project), saved);
+}
+
 function setSession(project, key, id) {
   sessions.set(key, id);
   const saved = readJSON(sessionsFile(project), {});
@@ -457,6 +491,9 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName, 
   const rules = fs.readFileSync(path.join(__dirname, 'agent', 'rules.md'), 'utf8')
     .replace(/\{\{repo\}\}/g, repoDir).replace(/\{\{product\}\}/g, project.product) + contextFor(project);
 
+  const agentKey = useCodex ? 'codex' : 'claude';
+  const note = libraryNote(project, agentKey, !!sessions.get(sessionKey));
+  rememberLibrary(project, agentKey);
   const changedSince = () => projects.listProjectScreens(project).some(x => !before.has(x.file) || before.get(x.file) !== fs.readFileSync(x.file, 'utf8'));
   agentBusy = true;
   let outcome;
@@ -464,7 +501,7 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName, 
     activeAgent = useCodex ? codex : agent;
     outcome = await activeAgent.runTurn({
       cwd: project.dir,
-      prompt: agent.buildPrompt({ text, product: project.product, screenFile: focus ? path.relative(project.dir, focus.file) : null, selection, references }),
+      prompt: note + agent.buildPrompt({ text, product: project.product, screenFile: focus ? path.relative(project.dir, focus.file) : null, selection, references }),
       rules,
       repoDir,
       servers: claudeServers,

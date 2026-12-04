@@ -779,10 +779,14 @@ async function send() {
   drawRefs();
 
   const reply = addMessage(make('div', 'bubble theirs'));
-  const line = make('span', 'working', 'Thinking…');
+  // While the agent works: a small shape that keeps changing, and a line on what it is doing.
+  const line = make('span', 'working');
+  const label = make('span', '', '');
+  line.append(make('span', 'morph'), label);
   reply.append(line);
   state.busy = true;
-  state.activity = line;
+  state.activity = label;
+  showActivity('Thinking…');
   el('send').hidden = true;
   el('stop').hidden = false;
 
@@ -790,6 +794,7 @@ async function send() {
 
   state.busy = false;
   state.activity = null;
+  state.activityKind = null;
   el('send').hidden = false;
   el('stop').hidden = true;
   const entry = { role: 'agent', text: result.text || '', problem: result.ok ? null : (result.problem || 'The agent could not finish.'), denied: result.denied || 0, changed: result.changed || [] };
@@ -830,6 +835,25 @@ function agentBubble(entry, reply, live) {
   return reply;
 }
 
+// What the agent reports it is doing, said the way a designer would. The wording changes only
+// when the kind of work changes, so the line does not flicker between phrases.
+const ACTIVITY_WORDS = {
+  'Thinking…': ['Sketching ideas…', 'Sharpening pencils…', 'Staring at the artboard…'],
+  'Reading…': ['Flipping through the library…', 'Studying the design system…', 'Reading the component specs…'],
+  'Editing the screen…': ['Pushing pixels…', 'Nudging things into place…', 'Laying out the screen…'],
+  'Checking the result…': ['Measuring twice…', 'Checking it against the system…'],
+  'Looking at the result…': ['Stepping back for a look…', 'Squinting at the result…'],
+  'Improving the result…': ['One more pass…', 'Tidying the details…'],
+  'Fixing a problem in the result…': ['Fixing a wobble…', 'Straightening something out…'],
+  'Working…': ['Working on it…', 'Moving layers around…'],
+};
+function showActivity(kind) {
+  if (!state.activity || state.activityKind === kind) return;
+  state.activityKind = kind;
+  const words = ACTIVITY_WORDS[kind];
+  state.activity.textContent = words ? words[Math.floor(Math.random() * words.length)] : kind;
+}
+
 // The prompt box grows with what is typed.
 function sizePrompt() {
   const box = el('prompt');
@@ -843,7 +867,7 @@ el('prompt').addEventListener('keydown', event => {
   if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); }
 });
 window.vdt.onAgentEvent(event => {
-  if (state.activity && event.kind === 'activity') state.activity.textContent = event.text;
+  if (state.activity && event.kind === 'activity') showActivity(event.text);
 });
 el('undo').addEventListener('click', undo);
 window.addEventListener('keydown', event => {

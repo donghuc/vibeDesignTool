@@ -229,3 +229,16 @@ td { word-break: break-word; font-family: ui-monospace, "SF Mono", Menlo, monosp
 .picker-row:hover, .picker-row.first { background: rgba(255, 255, 255, 0.05); }
 .picker-row .title { font-weight: 500; }
 .picker-row .state { color: var(--quiet); font-size: 12px; }
+
+/* While the agent works: a small shape that turns from square to circle to diamond, in the
+   product's green and the app's blue. */
+.bubble .working { display: inline-flex; align-items: center; gap: 8px; }
+.morph { flex: none; width: 10px; height: 10px; background: #c6eb6e; border-radius: 2px; animation: morph 2.4s ease-in-out infinite; }
+@keyframes morph {
+  0% { border-radius: 2px; transform: rotate(0deg) scale(1); background: #c6eb6e; }
+  25% { border-radius: 50%; transform: rotate(90deg) scale(0.8); background: #c6eb6e; }
+  50% { border-radius: 2px; transform: rotate(135deg) scale(1); background: var(--accent); }
+  75% { border-radius: 50% 50% 2px 50%; transform: rotate(270deg) scale(0.85); background: var(--accent); }
+  100% { border-radius: 2px; transform: rotate(360deg) scale(1); background: #c6eb6e; }
+}
+@media (prefers-reduced-motion: reduce) { .morph { animation: none; border-radius: 50%; } }
