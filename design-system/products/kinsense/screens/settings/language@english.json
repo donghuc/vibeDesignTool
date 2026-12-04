@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "screen": "settings/language",
+  "state": "english",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "24777:92996",
+    "note": "Language list, built 2026-12-04. In Figma each row has a flag in the lead slot that is faded to 0 (it keeps its 24 pt place, which is what centres the name on the screen), and the check on the rows not chosen is faded to 0; the files leave the lead empty and set `checked`. The frame is named 'Welcome screen' in Figma."
+  },
+  "background": {
+    "top": "#f8fde7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.5
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "on": {
+        "tapLead": {
+          "emit": "back"
+        }
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.24",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "title",
+          "use": "Text",
+          "text": "Language",
+          "style": "typography.heading-l",
+          "weight": "semibold",
+          "align": "center"
+        },
+        {
+          "id": "english",
+          "use": "ListItem",
+          "type": "Setting: Single-Select",
+          "title": "English",
+          "checked": true,
+          "divider": true,
+          "on": {
+            "tap": {
+              "emit": "chooseEnglish"
+            }
+          }
+        },
+        {
+          "id": "spanish",
+          "use": "ListItem",
+          "type": "Setting: Single-Select",
+          "title": "Español (Latinoamérica)",
+          "checked": false,
+          "divider": true,
+          "on": {
+            "tap": {
+              "emit": "chooseSpanish"
+            }
+          }
+        },
+        {
+          "id": "filipino",
+          "use": "ListItem",
+          "type": "Setting: Single-Select",
+          "title": "Filipino",
+          "checked": false,
+          "divider": true,
+          "on": {
+            "tap": {
+              "emit": "chooseFilipino"
+            }
+          }
+        },
+        {
+          "id": "vietnamese",
+          "use": "ListItem",
+          "type": "Setting: Single-Select",
+          "title": "Tiếng Việt",
+          "checked": false,
+          "divider": false,
+          "on": {
+            "tap": {
+              "emit": "chooseVietnamese"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

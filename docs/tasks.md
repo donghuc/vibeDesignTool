@@ -26,6 +26,8 @@ Status: `[ ]` not started, `[~]` in progress, `[x]` done.
 | P-14 | [ ] Join family frames: code input is restyled by hand on every instance (underlined cells); line colours are typed in on eight of nine frames; Continue is faded with opacity instead of Disabled; the screen fade differs from Family details. Decide what belongs in the library or as KinSense variables | DesignOps | M |
 | P-15 | [ ] L and XL buttons with a label have radius 16 set by hand on each instance (Family details, Join family, modals, the map's Upgrade), while the map's round L buttons stay full pills from `unit/button/border-radius/l`. Decide the rule and put it in the brand variables | DesignOps | S |
 | P-16 | [ ] Settings and Permissions: cards are Style=Alpha restyled by hand on every instance (white, stroke, shadow, radius 16); icons are loose Streamline frames with typed-in colours per state. Make a card style and register the icons | DesignOps | M |
+| P-18 | [ ] Settings page, Language screen: the three frames are named "Welcome screen" (24777:92996, 24777:93169, 24777:100296); name them. The rows hide the flag and the unchosen checks by fading them to 0 instead of switching them off, so layer data reads as four flags and four checks. (An earlier note here said the design was unfinished; that was a misreading, withdrawn 2026-12-04.) | DesignOps | S |
+| P-19 | [ ] Family details actions menu: the two tiles and the row are frames named ds-grid-item and ds-list-item, detached from the library. Use the components or decide the tile is a new one | DesignOps | S |
 
 ## Phase 0: spikes
 

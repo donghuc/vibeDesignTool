@@ -509,6 +509,8 @@ struct NodeView: View {
                 title: context.string(node.props, "title") ?? "",
                 subtitle: context.string(node.props, "subtitle"),
                 divider: context.bool(node.props, "divider"),
+                type: context.string(node.props, "type") ?? "Default",
+                checked: context.bool(node.props, "checked"),
                 nodeOverrides: node.overrides
             ) {
                 NodeList(nodes: node.slots["lead"] ?? [], context: context, path: frameID + "/lead")

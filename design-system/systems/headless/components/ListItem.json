@@ -6,7 +6,7 @@
   ],
   "status": "draft",
   "owner": "designops",
-  "note": "Built for Type=Default, Padding=False as measured on the KinSense map screen and Family details (2026-12-04). The other types (form and setting rows), second lines and the top, bottom and inner slots are not built yet.",
+  "note": "Built for Type=Default, Padding=False as measured on the KinSense map screen and Family details, and for Type=Setting: Single-Select as measured on the Language screen (2026-12-04). The other types (form rows, other setting rows), second lines and the top, bottom and inner slots are not built yet.",
   "figma": {
     "name": "ds-list-item",
     "props": {
@@ -21,6 +21,9 @@
       },
       "divider": {
         "property": "Divider"
+      },
+      "checked": {
+        "property": "Checked"
       }
     },
     "slots": {
@@ -29,7 +32,7 @@
     },
     "key": "c191aa436b5e4270a0b1b36de7169b3f6629b834"
   },
-  "description": "A row with a lead slot, a title, an optional subtitle and a trail slot. Library styling: title in body-m regular, subtitle in caption-m and the tertiary text colour, no padding. The divider is drawn 12 below the row.",
+  "description": "A row with a lead slot, a title, an optional subtitle and a trail slot. Library styling: title in body-m regular, subtitle in caption-m and the tertiary text colour, no padding. The divider is drawn 12 below the row. Type 'Setting: Single-Select' is one choice in a list where only one can be chosen: a 24 pt lead place (kept even when empty), the title beside it, both centred in the row, and a check mark at the far right that shows only when `checked` is true. It has no subtitle and no trail slot.",
   "props": {
     "title": {
       "type": "text",
@@ -41,8 +44,10 @@
     "type": {
       "type": "enum",
       "values": [
-        "Default"
-      ]
+        "Default",
+        "Setting: Single-Select"
+      ],
+      "default": "Default"
     },
     "padding": {
       "type": "boolean",
@@ -53,6 +58,10 @@
       "default": false
     },
     "divider": {
+      "type": "boolean",
+      "default": false
+    },
+    "checked": {
       "type": "boolean",
       "default": false
     }
@@ -107,6 +116,9 @@
         "semibold",
         "bold"
       ]
+    },
+    "leadOpacity": {
+      "type": "number"
     }
   }
 }

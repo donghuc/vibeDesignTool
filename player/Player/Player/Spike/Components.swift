@@ -890,6 +890,8 @@ struct DSListItem<Lead: View, Trail: View>: View {
     let title: String
     let subtitle: String?
     var divider: Bool = false
+    var type: String = "Default"
+    var checked: Bool = false
     var nodeOverrides: [String: JSONValue] = [:]
     @ViewBuilder let lead: () -> Lead
     @ViewBuilder let trail: () -> Trail
@@ -900,6 +902,26 @@ struct DSListItem<Lead: View, Trail: View>: View {
         let titleStyle = resolveTextStyle(overrides.value("ListItem", "titleStyle", node: nodeOverrides)) ?? TextStyles.bodyM
         let titleWeight = overrides.value("ListItem", "titleWeight", node: nodeOverrides).map { resolveWeight($0) } ?? .regular
         HStack(spacing: 0) {
+            if type == "Setting: Single-Select" {
+                // One choice in a list: the lead place (24, kept when empty) and the title are
+                // centred together in the row; the check sits at the far right and only shows
+                // on the chosen row, so every row keeps the same layout.
+                HStack(spacing: 0) {
+                    // Color.clear holds the 24 pt place when the lead slot is empty.
+                    Color.clear
+                        .frame(width: 24, height: 24)
+                        .overlay { lead() }
+                        .opacity(Double(overrides.length("ListItem", "leadOpacity", node: nodeOverrides) ?? 1))
+                    Text(title)
+                        .tokenParagraph(titleStyle, weight: titleWeight)
+                        .foregroundStyle(overrides.color("ListItem", "titleColor", node: nodeOverrides) ?? SemColor.textPrimary)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity)
+                IconView(name: "ic-line-check", size: 24)
+                    .foregroundStyle(SemColor.iconBrand)
+                    .opacity(checked ? 1 : 0)
+            } else {
             HStack(spacing: Spacing.s16) {
                 lead()
                 VStack(alignment: .leading, spacing: Spacing.s2) {
@@ -918,6 +940,7 @@ struct DSListItem<Lead: View, Trail: View>: View {
             }
             HStack(spacing: Spacing.s16) {
                 trail()
+            }
             }
         }
         .padding(.top, overrides.length("ListItem", "paddingTop", node: nodeOverrides) ?? 0)
