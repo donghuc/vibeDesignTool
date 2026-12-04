@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "screen": "specimen/nav-top",
+  "state": "default",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "24974:77160, 25835:25909, 25944:141307",
+    "note": "The top bar as used on Settings, Family details and Join family, one under the other. Each includes its own 40 pt status bar area, as in Figma."
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "settings",
+      "use": "NavTop",
+      "leadIcon": "ic-line-x-mark",
+      "on": {
+        "tapLead": {
+          "emit": "close"
+        }
+      },
+      "slots": {
+        "trail": [
+          {
+            "id": "more",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-dots-horizontal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "family",
+      "use": "NavTop",
+      "on": {
+        "tapLead": {
+          "emit": "back"
+        }
+      },
+      "slots": {
+        "trail": [
+          {
+            "id": "upgrade",
+            "use": "Button",
+            "type": "Primary",
+            "size": "M",
+            "label": "Upgrade"
+          },
+          {
+            "id": "more",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-dots-horizontal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "join",
+      "use": "NavTop",
+      "title": "Join a family",
+      "on": {
+        "tapLead": {
+          "emit": "back"
+        }
+      }
+    }
+  ]
+}

@@ -6,7 +6,7 @@
   ],
   "status": "draft",
   "owner": "designops",
-  "note": "Props listed are the ones seen on the KinSense map screen; the full property list has not been read from Figma yet.",
+  "note": "Built for Style=Shadow. Alpha, Border and Selected are not built yet.",
   "figma": {
     "name": "ds-card",
     "props": {
@@ -19,24 +19,52 @@
     },
     "slots": {
       "children": "Slot Content"
-    }
+    },
+    "key": "24fcb408dc0f976cbf848589dd906ca32525e5a4"
   },
   "tokens": "component.card",
-  "description": "A container with a content slot.",
+  "description": "A container with a content slot. Library styling: radius 12, 16 padding, no stroke. \"gap\" is the space between its children.",
   "props": {
     "style": {
       "type": "enum",
       "values": [
+        "Alpha",
+        "Border",
         "Shadow"
       ]
     },
     "selected": {
       "type": "boolean",
       "default": false
+    },
+    "gap": {
+      "type": "length"
     }
   },
   "children": true,
   "events": [
     "tap"
-  ]
+  ],
+  "overridable": {
+    "radius": {
+      "type": "length"
+    },
+    "shadow": {
+      "type": "enum",
+      "values": [
+        "center-200",
+        "center-400"
+      ]
+    },
+    "stroke": {
+      "type": "token"
+    },
+    "strokeAlign": {
+      "type": "enum",
+      "values": [
+        "inside",
+        "outside"
+      ]
+    }
+  }
 }

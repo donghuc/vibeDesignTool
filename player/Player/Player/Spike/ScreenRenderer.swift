@@ -20,18 +20,25 @@ struct NodeFrameKey: PreferenceKey {
 struct ScreenView: View {
     let file: ScreenFile
 
+    private var startsWithNavTop: Bool {
+        file.body.first { ScreenLayer.flow.holds($0) }?.use == "NavTop"
+    }
+
     var body: some View {
         ZStack(alignment: .bottom) {
             ScreenBody(file: file, layer: .free)
                 .ignoresSafeArea()
+            // A screen that starts with the top bar draws from the very top, as in Figma, where
+            // the bar includes the status bar's 40 points. Other screens start below the status bar.
             ScrollView {
                 ScreenBody(file: file, layer: .flow)
             }
+            .ignoresSafeArea(edges: startsWithNavTop ? .top : [])
             ScreenBody(file: file, layer: .sheets)
             ScreenBody(file: file, layer: .placedSheets)
                 .ignoresSafeArea()
         }
-        .background(SemColor.surfaceBase)
+        .background(ScreenBackground(spec: file.background).ignoresSafeArea())
         .ignoresSafeArea(edges: .bottom)
         .environment(\.iconPack, file.icons)
         .environment(\.productFolder, file.productFolder)
@@ -52,10 +59,38 @@ struct SnapshotScreen: View {
             ScreenBody(file: file, layer: .placedSheets)
         }
         .clipped()
-        .background(SemColor.surfaceBase)
+        .background(ScreenBackground(spec: file.background).ignoresSafeArea())
         .environment(\.iconPack, file.icons)
         .environment(\.productFolder, file.productFolder)
         .environment(\.componentOverrides, ComponentOverrides(productFolder: file.productFolder))
+    }
+}
+
+/// What sits behind everything. A screen file may carry
+/// "background": { "top": colour, "bottom": colour, "end": 0...1 }: a top-to-bottom fade that
+/// reaches the bottom colour at "end" of the screen's height. Without it, the base surface.
+struct ScreenBackground: View {
+    let spec: JSONValue?
+
+    var body: some View {
+        if let object = spec?.objectValue, let top = Self.color(object["top"]) {
+            let bottom = Self.color(object["bottom"]) ?? SemColor.surfaceBaseAlt
+            let end: CGFloat = { if case .number(let n)? = object["end"] { return CGFloat(n) }; return 1 }()
+            LinearGradient(
+                stops: [.init(color: top, location: 0), .init(color: bottom, location: min(max(end, 0.01), 1))],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        } else {
+            SemColor.surfaceBase
+        }
+    }
+
+    /// A semantic token, a ramp colour such as "color.brand.50", or a literal.
+    private static func color(_ value: JSONValue?) -> Color? {
+        if let color = resolveColor(value) { return color }
+        guard let name = value?.stringValue else { return nil }
+        return BrandColor.all.first { $0.name == name }?.color
     }
 }
 
@@ -129,9 +164,11 @@ struct FreePrimitive: View {
         // The children sit in an overlay so that their sizes never change this node's size:
         // a map picture wider than the screen must not make the layer wider than the screen.
         Color.clear
+            // A given size is exact; a missing one fills what the parent offers.
+            .frame(width: width > 0 ? width : nil, height: height > 0 ? height : nil)
             .frame(
-                maxWidth: width > 0 ? width : .infinity,
-                maxHeight: height > 0 ? height : .infinity
+                maxWidth: width > 0 ? nil : .infinity,
+                maxHeight: height > 0 ? nil : .infinity
             )
             .overlay(alignment: .topLeading) {
                 ZStack(alignment: .topLeading) {
@@ -265,8 +302,13 @@ struct NodeView: View {
             DSText(
                 text: context.string(node.props, "text") ?? "",
                 style: resolveTextStyle(node.props["style"]) ?? TextStyles.bodyM,
-                weight: resolveWeight(node.props["weight"])
+                weight: resolveWeight(node.props["weight"]),
+                align: node.props["align"]?.stringValue ?? "start",
+                wrap: context.bool(node.props, "wrap"),
+                nodeOverrides: node.overrides
             )
+        case "SectionTitle":
+            DSSectionTitle(title: context.string(node.props, "title") ?? "")
         case "Button":
             DSButton(
                 type: context.string(node.props, "type") ?? "Primary",
@@ -275,7 +317,8 @@ struct NodeView: View {
                 iconOnly: context.bool(node.props, "iconOnly"),
                 leadIcon: context.string(node.props, "leadIcon"),
                 trailIcon: context.string(node.props, "trailIcon"),
-                radiusOverride: node.overrides["radius"].map { resolveLength($0) }
+                radiusOverride: node.overrides["radius"].map { resolveLength($0) },
+                fullWidth: context.bool(node.props, "fullWidth")
             )
         case "Badge":
             DSBadge(label: context.string(node.props, "label") ?? "")
@@ -293,16 +336,31 @@ struct NodeView: View {
                 nodeOverrides: node.overrides
             )
         case "Card":
-            DSCard {
+            DSCard(
+                gap: node.props["gap"].map { resolveLength($0) } ?? Spacing.s16,
+                nodeOverrides: node.overrides
+            ) {
                 NodeList(nodes: node.children, context: context, path: frameID)
+            }
+        case "NavTop":
+            DSNavTop(
+                title: context.string(node.props, "title") ?? "",
+                subtitle: context.string(node.props, "subtitle"),
+                statusBar: context.bool(node.props, "statusBar", default: true),
+                leadIcon: context.bool(node.props, "lead", default: true) ? (context.string(node.props, "leadIcon") ?? "ic-line-chevron-left") : nil
+            ) {
+                NodeList(nodes: node.slots["trail"] ?? [], context: context, path: frameID + "/trail")
             }
         case "ListItem":
             DSListItem(
                 title: context.string(node.props, "title") ?? "",
                 subtitle: context.string(node.props, "subtitle"),
+                divider: context.bool(node.props, "divider"),
                 nodeOverrides: node.overrides
             ) {
                 NodeList(nodes: node.slots["lead"] ?? [], context: context, path: frameID + "/lead")
+            } trail: {
+                NodeList(nodes: node.slots["trail"] ?? [], context: context, path: frameID + "/trail")
             }
         case "Sheet":
             DSSheet(nodeOverrides: node.overrides) {

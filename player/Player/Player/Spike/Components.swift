@@ -23,10 +23,42 @@ struct DSText: View {
     let text: String
     let style: TokenTextStyle
     let weight: Font.Weight
+    /// "start", "center" or "end".
+    var align: String = "start"
+    /// Text that runs over several lines. One line otherwise.
+    var wrap: Bool = false
+    var nodeOverrides: [String: JSONValue] = [:]
+    @Environment(\.componentOverrides) private var overrides
+
+    private var alignment: Alignment {
+        align == "center" ? .center : (align == "end" ? .trailing : .leading)
+    }
 
     var body: some View {
-        Text(text)
-            .tokenText(style, weight: weight)
+        let color = overrides.color("Text", "color", node: nodeOverrides) ?? SemColor.textPrimary
+        Group {
+            if wrap {
+                Text(text)
+                    .tokenParagraph(style, weight: weight)
+                    .multilineTextAlignment(align == "center" ? .center : (align == "end" ? .trailing : .leading))
+            } else {
+                Text(text)
+                    .tokenText(style, weight: weight)
+            }
+        }
+        .foregroundStyle(color)
+        .frame(maxWidth: .infinity, alignment: alignment)
+    }
+}
+
+/// ds-section-title, Size=S, title only: one line in subheading/m semibold.
+/// Measured on Family details, 2026-12-04. Size M, the subtitle and the trail are not built yet.
+struct DSSectionTitle: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .tokenText(TextStyles.subheadingM, weight: .semibold)
             .foregroundStyle(SemColor.textPrimary)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -41,6 +73,8 @@ struct DSButton: View {
     let trailIcon: String?
     /// An instance override from the screen file. The library button is a full pill.
     var radiusOverride: CGFloat? = nil
+    /// Fills the width it is given (Figma: the button is set to fill its container).
+    var fullWidth: Bool = false
 
     private var height: CGFloat {
         switch size {
@@ -58,8 +92,12 @@ struct DSButton: View {
     private var fill: Color {
         if isWhite { return SemColor.surfaceBaseAlt }
         if isGhost || isOutline { return Color.clear }
-        return SemColor.accentBrandBase
+        // Figma: comp/button/primary/fill, #C6EB6E. Same value as sem.accent.brand.subtler;
+        // component tokens are not generated yet (task F-13).
+        return SemColor.accentBrandSubtler
     }
+    /// Size M and smaller use the smaller label style and tighter sides (Figma: 12, text action/m).
+    private var compact: Bool { size != "L" && size != "XL" }
     private var content: Color { SemColor.textPrimary }
     private var radius: CGFloat {
         radiusOverride ?? height / 2
@@ -72,7 +110,7 @@ struct DSButton: View {
             }
             if !iconOnly, let label {
                 Text(label)
-                    .tokenText(TextStyles.actionL, weight: .semibold)
+                    .tokenText(compact ? TextStyles.actionM : TextStyles.actionL, weight: .semibold)
                     .padding(.horizontal, Spacing.s8)
             }
             if let trailIcon {
@@ -80,8 +118,9 @@ struct DSButton: View {
             }
         }
         .foregroundStyle(content)
-        .padding(.horizontal, iconOnly ? 0 : Spacing.s16)
+        .padding(.horizontal, iconOnly ? 0 : (compact ? Spacing.s12 : Spacing.s16))
         .frame(width: iconOnly ? height : nil, height: height)
+        .frame(maxWidth: fullWidth && !iconOnly ? .infinity : nil)
         .background(fill)
         .clipShape(RoundedRectangle(cornerRadius: radius))
         .overlay(
@@ -164,6 +203,52 @@ func loadProductImage(_ name: String?, in productFolder: URL?) -> UIImage? {
     return nil
 }
 #endif
+
+/// ds-nav-top, Multi-Lines Title=False, Stacked=False (the only variant the finished KinSense
+/// pages use, 267 times). Measurements from three instances, read 2026-12-04: a 40 pt status
+/// bar area, then a 54 pt row: lead button 40, title area 44 high with 8 padding, trail slot.
+struct DSNavTop<Trail: View>: View {
+    let title: String
+    let subtitle: String?
+    let statusBar: Bool
+    /// Icon of the round button at the start, or nil for no button.
+    let leadIcon: String?
+    @ViewBuilder let trail: () -> Trail
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if statusBar {
+                Color.clear.frame(height: 40)
+            }
+            HStack(spacing: -4) {
+                if let leadIcon {
+                    DSButton(type: "White-Secondary", size: "M", label: nil, iconOnly: true, leadIcon: leadIcon, trailIcon: nil)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    if !title.isEmpty {
+                        Text(title)
+                            .tokenText(TextStyles.bodyL, weight: .semibold)
+                            .foregroundStyle(SemColor.textPrimary)
+                    }
+                    if let subtitle {
+                        Text(subtitle)
+                            .tokenText(TextStyles.captionM, weight: .regular)
+                            .foregroundStyle(SemColor.textTertiary)
+                    }
+                }
+                .padding(Spacing.s8)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                HStack(spacing: Spacing.s8) {
+                    trail()
+                }
+            }
+            .padding(.top, Spacing.s2)
+            .padding(.bottom, Spacing.s8)
+            .padding(.horizontal, Spacing.s12)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
 
 /// Two soft shadows with no offset, twice the size of CenterShadow200 (Figma: 16 and 8, at 5%).
 struct CenterShadow300: ViewModifier {
@@ -257,48 +342,92 @@ struct DSInputInline: View {
     }
 }
 
+/// ds-card, Style=Shadow. Library: radius 12 (unit/card/border-radius/m), 16 padding, no stroke.
+/// Screens change the radius and the shadow on single cards; both come in as overrides.
 struct DSCard<Content: View>: View {
+    /// Space between the children (Figma: the gap of the card's content slot).
+    var gap: CGFloat = Spacing.s16
+    var nodeOverrides: [String: JSONValue] = [:]
     @ViewBuilder let content: () -> Content
+    @Environment(\.componentOverrides) private var overrides
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s16) {
+        let radius = overrides.length("Card", "radius", node: nodeOverrides) ?? Radius.r12
+        let shadow = overrides.value("Card", "shadow", node: nodeOverrides)?.stringValue ?? "center-200"
+        let stroke = overrides.color("Card", "stroke", node: nodeOverrides)
+        let outside = overrides.value("Card", "strokeAlign", node: nodeOverrides)?.stringValue == "outside"
+        VStack(alignment: .leading, spacing: gap) {
             content()
         }
         .padding(Spacing.s16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(SemColor.surfaceBaseAlt)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.r16))
+        .clipShape(RoundedRectangle(cornerRadius: radius))
         .overlay(
-            RoundedRectangle(cornerRadius: Radius.r16)
-                .stroke(SemColor.borderBase, lineWidth: 1)
+            // The library card has no stroke; screens add one, inside or outside the edge.
+            RoundedRectangle(cornerRadius: radius + (outside ? 1 : 0))
+                .strokeBorder(stroke ?? Color.clear, lineWidth: stroke == nil ? 0 : 1)
+                .padding(outside ? -1 : 0)
         )
-        .modifier(CenterShadow200())
+        .modifier(CardShadow(name: shadow))
     }
 }
 
-struct DSListItem<Lead: View>: View {
+/// Figma's shadow/center styles: 200 is blur 8 and 4, 400 is blur 16 and 8, both at 5%.
+struct CardShadow: ViewModifier {
+    let name: String
+
+    func body(content: Content) -> some View {
+        if name == "center-400" {
+            content.modifier(CenterShadow300())
+        } else {
+            content.modifier(CenterShadow200())
+        }
+    }
+}
+
+/// ds-list-item, Type=Default, Padding=False. Library: main text body/m, sub text caption/m in
+/// the tertiary text colour, no padding. Screens restyle the texts and add padding on single
+/// rows; those come in as overrides. The divider sits 12 below the row, as in Figma, so a list
+/// with a 12 gap shows it at the top edge of the next row.
+struct DSListItem<Lead: View, Trail: View>: View {
     let title: String
     let subtitle: String?
+    var divider: Bool = false
     var nodeOverrides: [String: JSONValue] = [:]
     @ViewBuilder let lead: () -> Lead
+    @ViewBuilder let trail: () -> Trail
     @Environment(\.componentOverrides) private var overrides
 
     var body: some View {
-        HStack(spacing: Spacing.s16) {
-            lead()
-            VStack(alignment: .leading, spacing: Spacing.s2) {
-                Text(title)
-                    .tokenText(TextStyles.bodyL, weight: .semibold)
-                    .foregroundStyle(overrides.color("ListItem", "titleColor", node: nodeOverrides) ?? SemColor.textPrimary)
-                if let subtitle {
-                    Text(subtitle)
-                        .tokenText(TextStyles.bodyM, weight: .regular)
-                        .foregroundStyle(SemColor.textSecondary)
+        let subtitleStyle = resolveTextStyle(overrides.value("ListItem", "subtitleStyle", node: nodeOverrides)) ?? TextStyles.captionM
+        HStack(spacing: 0) {
+            HStack(spacing: Spacing.s16) {
+                lead()
+                VStack(alignment: .leading, spacing: Spacing.s2) {
+                    Text(title)
+                        .tokenText(TextStyles.bodyL, weight: .semibold)
+                        .foregroundStyle(overrides.color("ListItem", "titleColor", node: nodeOverrides) ?? SemColor.textPrimary)
+                    if let subtitle {
+                        Text(subtitle)
+                            .tokenText(subtitleStyle, weight: .regular)
+                            .foregroundStyle(overrides.color("ListItem", "subtitleColor", node: nodeOverrides) ?? SemColor.textTertiary)
+                    }
                 }
             }
             Spacer(minLength: 0)
+            trail()
         }
-        .frame(minHeight: 56)
+        .padding(.top, overrides.length("ListItem", "paddingTop", node: nodeOverrides) ?? 0)
+        .padding(.bottom, overrides.length("ListItem", "paddingBottom", node: nodeOverrides) ?? 0)
+        .overlay(alignment: .bottom) {
+            if divider {
+                Rectangle()
+                    .fill(SemColor.borderBase)
+                    .frame(height: 1)
+                    .offset(y: Spacing.s12)
+            }
+        }
     }
 }
 

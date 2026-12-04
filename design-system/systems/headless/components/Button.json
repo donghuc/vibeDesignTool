@@ -103,6 +103,10 @@
         "focus"
       ],
       "default": "default"
+    },
+    "fullWidth": {
+      "type": "boolean",
+      "default": false
     }
   },
   "children": false,

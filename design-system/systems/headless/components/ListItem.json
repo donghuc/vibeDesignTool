@@ -6,7 +6,7 @@
   ],
   "status": "draft",
   "owner": "designops",
-  "note": "Props listed are the ones seen on the KinSense map screen; the full property list has not been read from Figma yet.",
+  "note": "Built for Type=Default, Padding=False as measured on the KinSense map screen and Family details (2026-12-04). The other types (form and setting rows), second lines and the top, bottom and inner slots are not built yet.",
   "figma": {
     "name": "ds-list-item",
     "props": {
@@ -18,13 +18,18 @@
       },
       "disabled": {
         "property": "Disabled"
+      },
+      "divider": {
+        "property": "Divider"
       }
     },
     "slots": {
-      "lead": "Slot Lead"
-    }
+      "lead": "Slot Lead",
+      "trail": "Slot Trail"
+    },
+    "key": "c191aa436b5e4270a0b1b36de7169b3f6629b834"
   },
-  "description": "A row with a lead slot, a title and a subtitle.",
+  "description": "A row with a lead slot, a title, an optional subtitle and a trail slot. Library styling: subtitle in caption-m and the tertiary text colour, no padding. The divider is drawn 12 below the row.",
   "props": {
     "title": {
       "type": "text",
@@ -46,6 +51,10 @@
     "disabled": {
       "type": "boolean",
       "default": false
+    },
+    "divider": {
+      "type": "boolean",
+      "default": false
     }
   },
   "children": false,
@@ -56,6 +65,13 @@
         "Icon",
         "Image"
       ]
+    },
+    "trail": {
+      "accepts": [
+        "Icon",
+        "Button",
+        "Badge"
+      ]
     }
   },
   "events": [
@@ -64,6 +80,19 @@
   "overridable": {
     "titleColor": {
       "type": "token"
+    },
+    "subtitleStyle": {
+      "type": "token",
+      "group": "typography"
+    },
+    "subtitleColor": {
+      "type": "token"
+    },
+    "paddingTop": {
+      "type": "length"
+    },
+    "paddingBottom": {
+      "type": "length"
     }
   }
 }

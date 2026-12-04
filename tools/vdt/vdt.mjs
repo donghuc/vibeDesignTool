@@ -180,6 +180,18 @@ function validateScreen(file, dsDir, tokens) {
     }
   }
 
+  // What sits behind the screen: a top-to-bottom fade. Optional.
+  if (screen.background !== undefined) {
+    const bg = screen.background;
+    if (!bg || typeof bg !== 'object' || Array.isArray(bg)) error('background', 'must be an object with "top", and optionally "bottom" and "end"');
+    else {
+      for (const key of Object.keys(bg)) if (!['top', 'bottom', 'end'].includes(key)) error(`background.${key}`, 'unknown key (use "top", "bottom", "end")');
+      if (bg.top === undefined) error('background.top', 'missing');
+      for (const key of ['top', 'bottom']) if (bg[key] !== undefined) checkToken(`background.${key}`, bg[key], {});
+      if (bg.end !== undefined && (typeof bg.end !== 'number' || bg.end <= 0 || bg.end > 1)) error('background.end', 'must be a number above 0 and up to 1');
+    }
+  }
+
   function checkNodes(nodes, parentPath, item, allowed, slotName, parentUse) {
     if (!Array.isArray(nodes)) { error(parentPath, 'must be a list of nodes'); return; }
     nodes.forEach((node, index) => {

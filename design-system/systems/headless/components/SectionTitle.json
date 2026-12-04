@@ -1,0 +1,37 @@
+{
+  "name": "SectionTitle",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "note": "Built for Size=S with a title only, as measured on Family details (2026-12-04). Size M, the subtitle and the title trail are not built yet.",
+  "figma": {
+    "name": "ds-section-title",
+    "key": "9da2eed579acf8a3d479e7eadc66abaecf7150fc",
+    "props": {
+      "title": {
+        "property": "Text Title"
+      },
+      "size": {
+        "property": "Size"
+      }
+    }
+  },
+  "description": "The title above a group of rows or a block of content.",
+  "props": {
+    "title": {
+      "type": "text",
+      "required": true
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "S"
+      ],
+      "default": "S"
+    }
+  },
+  "children": false
+}

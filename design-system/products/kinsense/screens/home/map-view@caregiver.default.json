@@ -311,9 +311,17 @@
                     "image": "{members.0.photo}"
                   }
                 ]
+              },
+              "overrides": {
+                "subtitleStyle": "typography.body-m",
+                "subtitleColor": "sem.text.secondary"
               }
             }
-          ]
+          ],
+          "overrides": {
+            "radius": "radius.16",
+            "stroke": "sem.border.base"
+          }
         },
         {
           "id": "second",
@@ -341,9 +349,17 @@
                     "image": "{members.1.photo}"
                   }
                 ]
+              },
+              "overrides": {
+                "subtitleStyle": "typography.body-m",
+                "subtitleColor": "sem.text.secondary"
               }
             }
-          ]
+          ],
+          "overrides": {
+            "radius": "radius.16",
+            "stroke": "sem.border.base"
+          }
         },
         {
           "id": "invite",
@@ -415,7 +431,11 @@
                 }
               ]
             }
-          ]
+          ],
+          "overrides": {
+            "radius": "radius.16",
+            "stroke": "sem.border.base"
+          }
         }
       ],
       "y": 404

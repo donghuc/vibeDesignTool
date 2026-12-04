@@ -1,0 +1,82 @@
+{
+  "name": "NavTop",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "note": "From the component's property definitions and three KinSense instances (read 2026-12-04). Built: Multi-Lines Title=False, Stacked=False, with lead button, title, subtitle and trail slot. Not built yet: the bottom slot, the title lead/trail and subtitle lead/trail slots, title extra, and the Stacked and Multi-Lines variants. The lead button's icon is a nested instance in Figma, exposed here as leadIcon.",
+  "figma": {
+    "name": "ds-nav-top",
+    "key": "51fde467baadc560770d49071b7cb66c075328b6",
+    "props": {
+      "title": {
+        "property": "Text Title"
+      },
+      "subtitle": {
+        "property": "Text Subtitle"
+      },
+      "statusBar": {
+        "property": "Status Bar"
+      },
+      "lead": {
+        "property": "Lead"
+      },
+      "multiLineTitle": {
+        "property": "Multi-Lines Title"
+      },
+      "stacked": {
+        "property": "Stacked"
+      }
+    }
+  },
+  "tokens": "component.navigation-top",
+  "description": "The bar at the top of a screen: a round button at the start (back or close), a title, and actions at the end. Put it first in a screen.",
+  "props": {
+    "title": {
+      "type": "text"
+    },
+    "subtitle": {
+      "type": "text"
+    },
+    "statusBar": {
+      "type": "boolean",
+      "default": true
+    },
+    "lead": {
+      "type": "boolean",
+      "default": true
+    },
+    "leadIcon": {
+      "type": "icon"
+    },
+    "multiLineTitle": {
+      "type": "enum",
+      "values": [
+        "False"
+      ],
+      "default": "False"
+    },
+    "stacked": {
+      "type": "enum",
+      "values": [
+        "False"
+      ],
+      "default": "False"
+    }
+  },
+  "slots": {
+    "trail": {
+      "accepts": [
+        "Button",
+        "Avatar",
+        "Badge"
+      ]
+    }
+  },
+  "events": [
+    "tapLead"
+  ],
+  "children": false
+}

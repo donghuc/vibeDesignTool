@@ -11,6 +11,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 cd "$HERE/.."
 SCREEN="design-system/products/kinsense/screens/home/map-view@caregiver.default.json"
 ICONS="design-system/products/kinsense/screens/specimen/icons@default.json"
+NAV="design-system/products/kinsense/screens/specimen/nav-top@default.json"
+FAMILY="design-system/products/kinsense/screens/family/family-details@4-members.json"
 
 echo "== icon packs"
 if command -v python3 > /dev/null 2>&1; then
@@ -23,11 +25,11 @@ else
 fi
 echo "== validate"
 if command -v node > /dev/null 2>&1; then
-  node tools/vdt/vdt.mjs validate "$SCREEN" "$ICONS" || { echo "FAILED: the screen file does not validate"; exit 1; }
+  node tools/vdt/vdt.mjs validate "$SCREEN" "$ICONS" "$NAV" "$FAMILY" || { echo "FAILED: the screen file does not validate"; exit 1; }
 else
   echo "node not found; skipping validation"
 fi
 echo "== build"
 bash player/run.sh || exit 1
 echo "== render"
-COUNT=2 bash player/serve-test.sh "$SCREEN" "$ICONS"
+COUNT=4 bash player/serve-test.sh "$SCREEN" "$ICONS" "$NAV" "$FAMILY"

@@ -112,6 +112,8 @@ struct ScreenFile {
     let mode: String
     let data: JSONValue
     let body: [ScreenNode]
+    /// What sits behind the screen; see ScreenBackground. Nil for the base surface.
+    let background: JSONValue?
     /// The product's icons. Empty until `load(path:)` or the caller fills it in.
     var icons = IconPack.empty
     /// The product's folder, for images. Nil until `load(path:)` or the caller fills it in.
@@ -152,6 +154,7 @@ struct ScreenFile {
         product = object["product"]?.stringValue ?? ""
         mode = object["mode"]?.stringValue ?? "system"
         data = object["data"] ?? .object([:])
+        background = object["background"]
         body = (object["body"]?.arrayValue ?? []).enumerated().compactMap { index, node in
             ScreenNode(json: node, fallbackID: "node\(index)")
         }
