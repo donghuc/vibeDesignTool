@@ -340,9 +340,10 @@ struct NodeList: View {
                 for (index, item) in items.enumerated() {
                     var itemContext = context
                     itemContext.item = item
+                    guard itemContext.shows(node) else { continue }
                     result.append(Entry(id: "\(prefix)\(node.id)#\(index)", node: node, context: itemContext))
                 }
-            } else {
+            } else if context.shows(node) {
                 result.append(Entry(id: prefix + node.id, node: node, context: context))
             }
         }
@@ -414,7 +415,8 @@ struct NodeView: View {
                 fullWidth: context.bool(node.props, "fullWidth"),
                 opacityOverride: { () -> Double? in if case .number(let n)? = node.overrides["opacity"] { return n }; return nil }(),
                 fillOverride: resolveColor(node.overrides["fill"]),
-                contentOverride: resolveColor(node.overrides["content"])
+                contentOverride: resolveColor(node.overrides["content"]),
+                strokeOverride: resolveColor(node.overrides["stroke"])
             )
         case "Tooltip":
             DSTooltip(
@@ -534,7 +536,13 @@ struct NodeView: View {
                     NodeList(nodes: node.slots["buttons"] ?? [], context: context, path: frameID + "/buttons")
                 }
             } else {
-                DSSheet(nodeOverrides: node.overrides) {
+                DSSheet(
+                    nodeOverrides: node.overrides,
+                    hasHeader: !(node.slots["header"] ?? []).isEmpty,
+                    scrollY: CGFloat(context.number(node.props, "scrollY") ?? 0)
+                ) {
+                    NodeList(nodes: node.slots["header"] ?? [], context: context, path: frameID + "/header")
+                } content: {
                     NodeList(nodes: node.children, context: context, path: frameID)
                 }
             }
@@ -569,6 +577,16 @@ func resolveTextStyle(_ value: JSONValue?) -> TokenTextStyle? {
 /// "sem.text.primary" -> the generated colour. A literal "#rrggbb" is also read (freestyle and drift).
 func resolveColor(_ value: JSONValue?) -> Color? {
     guard let text = value?.stringValue else { return nil }
+    // "#rrggbbaa": a literal colour with its opacity (Figma: a colour at a percentage).
+    if text.hasPrefix("#"), text.count == 9, let rgba = UInt32(text.dropFirst(), radix: 16) {
+        return Color(
+            .sRGB,
+            red: Double((rgba >> 24) & 0xFF) / 255,
+            green: Double((rgba >> 16) & 0xFF) / 255,
+            blue: Double((rgba >> 8) & 0xFF) / 255,
+            opacity: Double(rgba & 0xFF) / 255
+        )
+    }
     if text.hasPrefix("#"), text.count == 7, let rgb = UInt32(text.dropFirst(), radix: 16) {
         return Color(
             .sRGB,

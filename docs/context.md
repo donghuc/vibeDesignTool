@@ -587,6 +587,25 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - So `layoutFrom` now allows `"adds": [ids]`: the body is the source's body followed by the state's own top-level nodes. Validator, `vdt sync`, the app's copy step, the agent rules and `docs/formats.md` updated. The six states converted; their bodies are byte-for-byte what they were (only the two keys were added), so no picture changed and the Player was not touched.
 - Library now: 9 of 22 product states take their layout from another state.
 
+### Places page read and grouped (2026-12-04)
+- Page "✅ Places" (26270:243292): 55 frames in two sections, "Add place from Home" and "Add place from map". Grouped by layout:
+  - A. Places list, 13 frames (Empty, Place added x2, Two places, Three places, Long list, Name updated, Notifications enabled/disabled, Place deleted, Map pin added, Newly added place highlighted, Highlight cleared). Not a new screen: it is the home map with its sheet pulled up to y 106 and scrolled to the Places part. The sheet has a pinned header 96 high (handle, two 48 pt tab buttons, Upgrade) and the content underneath is scrolled by a different amount per frame (the content frame starts at y -78 in Three places). Place row: 48 round button (#effbcd, bell icon), name 18/26 semibold, address 14/20 secondary that wraps, 32 ghost chevron; rows 12 apart inside a card with radius 16 and a 1 pt #25340d@10 stroke; "Add place" Secondary L below. Empty rows: card with #070806@3 fill, #070806@30 stroke, radius 8, a 24 icon and 16/24 tertiary text.
+  - B. Address search, 9 frames (nav, search bar, keyboard; results list; no results).
+  - C. Add place form, 9 frames (nav, sheet with Place name and Address fields, Add, keyboard).
+  - D. Place details, 13 frames (map, card; with actions sheet, edit-name dialog, delete dialog, map-pin dialog, messages).
+  - E. Choose on map, 7 frames (map, pin, address card, Choose this address).
+  - F. Place notifications upsell, 2 frames.
+  - G. Member location, 3 frames (one with a message).
+- The Player cannot draw group A yet: a sheet needs a pinned header and its own scroll offset. Everything else in A exists or is small.
+- Order proposed: A (extends the home screen already in the library, and 13 frames come from one layout plus data), then D, C, B, E, F, G.
+
+### Places list, first four states (2026-12-04)
+- Player: `Sheet` gained a `header` slot that stays in place, `scrollY` (content moved up and cut off at the header) and `scrim`; `when` on any node; number props accept a placeholder; `#rrggbbaa` colours; Button `stroke` override; a lone icon in an S button is 20.
+- Screens: `home/map-view@places.three` holds the layout; `places.two`, `places.empty` and `places.place-added` (adds a message) take it and differ in data. Icons `places/notification-on|home|work|school` fetched from Figma.
+- Assumptions to check against the pictures: the content starts at the header's bottom edge when not scrolled (scroll = 202 minus the content frame's y); the map behind the scrim is the default state's; the first member card shows only its badge.
+- Second run: content area 2.8 to 3.2% off Figma at 1x (was 7.5 to 9%). Corrections: scroll is 206 minus the content frame's y; the dim layer sits in the map layer between the picture and the three top buttons (a filled Stack; the `Shape` primitive is in primitives.json but the Player does not draw it); suggested rows have a dashed border (Card `strokeStyle`); the invite help text is secondary here (tertiary on the Empty frame only, P-20).
+- Not built: touch scrolling of the sheet content in a played flow; the highlighted new row; the bell with a plus (Notification_add); the other nine frames of the group.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

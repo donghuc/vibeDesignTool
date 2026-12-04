@@ -71,6 +71,9 @@ struct ScreenNode: Identifiable {
     let id: String
     let use: String
     let each: String?
+    /// A path in the data; the node is drawn only when the value there is true, a list with items,
+    /// or text that is not empty. Nil: always drawn.
+    let when: String?
     let props: [String: JSONValue]
     let children: [ScreenNode]
     let slots: [String: [ScreenNode]]
@@ -87,8 +90,9 @@ struct ScreenNode: Identifiable {
         self.id = object["id"]?.stringValue ?? fallbackID
         self.use = use
         self.each = object["each"]?.stringValue
+        self.when = object["when"]?.stringValue
         var props = object
-        for key in ["id", "use", "each", "children", "slots", "on", "overrides", "x", "y"] { props[key] = nil }
+        for key in ["id", "use", "each", "when", "children", "slots", "on", "overrides", "x", "y"] { props[key] = nil }
         self.overrides = object["overrides"]?.objectValue ?? [:]
         var events: [String: String] = [:]
         for (name, action) in object["on"]?.objectValue ?? [:] {
@@ -202,6 +206,28 @@ struct RenderContext {
             if case .bool(let value)? = lookup(path) { return value }
         }
         return fallback
+    }
+
+    /// A number, or one placeholder naming a number in the data ("{scroll}").
+    func number(_ props: [String: JSONValue], _ key: String) -> Double? {
+        if case .number(let value)? = props[key] { return value }
+        if case .string(let raw)? = props[key], raw.hasPrefix("{"), raw.hasSuffix("}") {
+            let path = raw.dropFirst().dropLast().split(separator: ".").map(String.init)
+            if case .number(let value)? = lookup(path) { return value }
+        }
+        return nil
+    }
+
+    /// Whether a node with "when" is drawn.
+    func shows(_ node: ScreenNode) -> Bool {
+        guard let when = node.when else { return true }
+        switch lookup(when.split(separator: ".").map(String.init)) {
+        case .bool(let value)?: return value
+        case .array(let value)?: return !value.isEmpty
+        case .string(let value)?: return !value.isEmpty
+        case .number(let value)?: return value != 0
+        default: return false
+        }
     }
 
     func string(_ props: [String: JSONValue], _ key: String) -> String? {

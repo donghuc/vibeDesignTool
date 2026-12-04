@@ -68,7 +68,7 @@ function loadTokens() {
 }
 
 const PLACEHOLDER = /\{([^}]+)\}/g;
-const RESERVED = new Set(['id', 'use', 'each', 'children', 'slots', 'on', 'overrides', 'x', 'y']);
+const RESERVED = new Set(['id', 'use', 'each', 'when', 'children', 'slots', 'on', 'overrides', 'x', 'y']);
 const ACTIONS = new Set(['present', 'dismiss', 'set', 'toggle', 'emit']);
 
 function lookup(data, path) {
@@ -209,7 +209,13 @@ function validateScreen(file, dsDir, tokens) {
         } else if (typeof value !== 'boolean') error(path, 'must be true or false, or a placeholder such as "{chosen.english}"');
         break;
       case 'number':
-        if (typeof value !== 'number') error(path, 'must be a number');
+        // A number, or one placeholder that names a number in the data.
+        if (typeof value === 'string' && /^\{[^}]+\}$/.test(value)) {
+          checkText(path, value, item);
+          const parts = value.slice(1, -1).split('.');
+          const found = parts[0] === 'item' ? (item ? lookup(item, parts.slice(1)) : undefined) : lookup(data, parts);
+          if (found !== undefined && typeof found !== 'number') error(path, `"${value}" must be a number in the data`);
+        } else if (typeof value !== 'number') error(path, 'must be a number, or a placeholder such as "{scroll}"');
         break;
       case 'enum':
         if (typeof value === 'string' && value.includes('{')) checkText(path, value, item);
@@ -277,6 +283,17 @@ function validateScreen(file, dsDir, tokens) {
         }
       }
       const itemFor = nodeItem && nodeItem.__all ? mergeItems(nodeItem.__all) : nodeItem;
+
+      // "when": a path in the data (or "item.<key>" inside a repeat); the node is drawn only when
+      // the value there is true, a list with items, or text that is not empty.
+      if (node.when !== undefined) {
+        if (typeof node.when !== 'string' || node.when === '') error(`${path}.when`, 'must be a path in the data, such as "addPlace" or "item.note"');
+        else {
+          const parts = node.when.split('.');
+          if (parts[0] === 'item') { if (itemFor === undefined) error(`${path}.when`, `"${node.when}" is used outside a repeated node`); }
+          else if (lookup(data, parts) === undefined) error(`${path}.when`, `"${node.when}" is not in the screen's data`);
+        }
+      }
 
       const props = entry.props || {};
       for (const [name, value] of Object.entries(node)) {

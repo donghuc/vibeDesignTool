@@ -80,6 +80,8 @@ struct DSButton: View {
     /// Instance overrides of the button's fill and of its label and icon colour.
     var fillOverride: Color? = nil
     var contentOverride: Color? = nil
+    /// An instance override: a 1 pt border in this colour (the chosen tab on the map's sheet).
+    var strokeOverride: Color? = nil
 
     private var height: CGFloat {
         switch size {
@@ -91,7 +93,8 @@ struct DSButton: View {
         }
     }
     /// An icon beside a label is 20 at size M and below (Figma: "Show less", 123 wide); alone it is 24.
-    private var iconSize: CGFloat { size == "XS" || (!iconOnly && compact) ? 20 : 24 }
+    /// Alone it is 20 at sizes XS and S (Figma: the 32 chevron button of a place row).
+    private var iconSize: CGFloat { size == "XS" || size == "S" || (!iconOnly && compact) ? 20 : 24 }
     private var isWhite: Bool { type.hasPrefix("White") }
     private var isGhost: Bool { type.hasPrefix("Ghost") }
     private var isOutline: Bool { type.hasPrefix("Outline") }
@@ -139,7 +142,7 @@ struct DSButton: View {
         .clipShape(RoundedRectangle(cornerRadius: radius))
         .overlay(
             RoundedRectangle(cornerRadius: radius)
-                .stroke(SemColor.borderBase, lineWidth: isWhite || isOutline ? 1 : 0)
+                .stroke(strokeOverride ?? SemColor.borderBase, lineWidth: strokeOverride != nil || isWhite || isOutline ? 1 : 0)
         )
         .modifier(ShadowIf(active: isWhite))
         .opacity(opacityOverride ?? 1)
@@ -861,8 +864,12 @@ struct DSCard<Content: View>: View {
         .clipShape(RoundedRectangle(cornerRadius: radius))
         .overlay(
             // The library card has no stroke; screens add one, inside, on or outside the edge.
+            // "strokeStyle": "dashed" is Figma's 4 on, 4 off (the suggested addresses on the Places list).
             RoundedRectangle(cornerRadius: radius + out)
-                .strokeBorder(stroke ?? Color.clear, lineWidth: stroke == nil ? 0 : 1)
+                .strokeBorder(stroke ?? Color.clear, style: StrokeStyle(
+                    lineWidth: stroke == nil ? 0 : 1,
+                    dash: overrides.value("Card", "strokeStyle", node: nodeOverrides)?.stringValue == "dashed" ? [4, 4] : []
+                ))
                 .padding(-out)
         )
         .modifier(CardShadow(name: shadow))
@@ -958,8 +965,14 @@ struct DSListItem<Lead: View, Trail: View>: View {
     }
 }
 
-struct DSSheet<Content: View>: View {
+struct DSSheet<Header: View, Content: View>: View {
     var nodeOverrides: [String: JSONValue] = [:]
+    /// A pulled-up sheet: the handle and the "header" slot stay in place (96 high with a row of
+    /// 48 pt buttons: handle 20, 8, the row, 20 below; 20 at the sides) and the content under it
+    /// is moved up by scrollY and cut off at the header. Measured on Places / Three places, 2026-12-04.
+    var hasHeader: Bool = false
+    var scrollY: CGFloat = 0
+    @ViewBuilder let header: () -> Header
     @ViewBuilder let content: () -> Content
     @Environment(\.componentOverrides) private var overrides
     @Environment(\.sheetMinHeight) private var minHeight
@@ -968,6 +981,42 @@ struct DSSheet<Content: View>: View {
         // Library: radius 24 (component.sheet-bottom), no gradient.
         let radius = overrides.length("Sheet", "radius", node: nodeOverrides) ?? Radius.r24
         let gradientTop = overrides.color("Sheet", "gradientTop", node: nodeOverrides) ?? Color.clear
+        if hasHeader {
+            VStack(spacing: 0) {
+                VStack(spacing: Spacing.s8) {
+                    Capsule()
+                        .fill(Color.black.opacity(0.1))
+                        .frame(width: 52, height: 4)
+                        .padding(.vertical, Spacing.s8)
+                    header()
+                }
+                .padding(.horizontal, Spacing.s20)
+                .padding(.bottom, Spacing.s20)
+                .frame(maxWidth: .infinity)
+                .background(overrides.color("Sheet", "headerFill", node: nodeOverrides) ?? SemColor.surfaceBaseAlt)
+                .zIndex(1)
+                Color.clear
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .overlay(alignment: .top) {
+                        VStack(alignment: .leading, spacing: Spacing.s12) {
+                            content()
+                        }
+                        .padding(.horizontal, Spacing.s16)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .offset(y: -scrollY)
+                    }
+                    .clipped()
+            }
+            .frame(height: minHeight, alignment: .top)
+            .background(
+                ZStack {
+                    SemColor.surfaceBaseAlt
+                    LinearGradient(colors: [gradientTop, gradientTop.opacity(0)], startPoint: .top, endPoint: .bottom)
+                }
+            )
+            .clipShape(UnevenRoundedRectangle(topLeadingRadius: radius, topTrailingRadius: radius))
+        } else {
         VStack(spacing: 0) {
             Capsule()
                 .fill(Color.black.opacity(0.1))
@@ -994,6 +1043,7 @@ struct DSSheet<Content: View>: View {
         .clipShape(UnevenRoundedRectangle(topLeadingRadius: radius, topTrailingRadius: radius))
         .shadow(color: SemColor.effectShadow, radius: 6, x: 0, y: -8)
         .shadow(color: SemColor.effectShadow, radius: 1)
+        }
     }
 }
 

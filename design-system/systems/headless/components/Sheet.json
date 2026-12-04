@@ -31,7 +31,7 @@
     }
   },
   "tokens": "component.sheet-bottom",
-  "description": "A bottom sheet with a handle and a content slot. A Modal sheet goes at the top level of a screen and covers it with a scrim.",
+  "description": "A bottom sheet with a handle and a content slot. A Modal sheet goes at the top level of a screen and covers it with a scrim. A Suplementary sheet that is pulled up (a \"y\" near the top) can keep a \"header\" slot in place under its handle; its content is then moved up by \"scrollY\" points and cut off at the header.",
   "props": {
     "type": {
       "type": "enum",
@@ -65,6 +65,9 @@
     },
     "gap": {
       "type": "length"
+    },
+    "scrollY": {
+      "type": "number"
     }
   },
   "children": true,
@@ -78,12 +81,21 @@
     },
     "gradientTop": {
       "type": "token"
+    },
+    "headerFill": {
+      "type": "token"
     }
   },
-  "note": "Two builds. Type=Suplementary (Figma's spelling): the sheet that sits on a screen, as on the map. Type=Modal, Height=Hug Content: a scrim, the sheet at the bottom with handle, header (when \"title\" is given), content, button dock (when the \"buttons\" slot has buttons). Not built: Full Screen and Fixed heights, the scrollbar, the header's lead and trail.",
+  "note": "Two builds. Type=Suplementary (Figma's spelling): the sheet that sits on a screen, as on the map. Type=Modal, Height=Hug Content: a scrim, the sheet at the bottom with handle, header (when \"title\" is given), content, button dock (when the \"buttons\" slot has buttons). Not built: Full Screen and Fixed heights, the scrollbar, the header's lead and trail. The pulled-up build (header slot, scrollY) was measured on Places / Three places, 2026-12-04; in a played flow the content does not scroll by touch yet.",
   "slots": {
     "buttons": {
       "accepts": [
+        "Button"
+      ]
+    },
+    "header": {
+      "accepts": [
+        "Stack",
         "Button"
       ]
     }

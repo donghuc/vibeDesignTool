@@ -112,7 +112,8 @@ Many frames in Figma are one screen with other content: Feedback with five diffe
 - The files stay complete on purpose: the Player, the app and the agents read any state without looking anything up.
 - The validator reports an error when a `layoutFrom` state's body or background differs from its source, when the source is missing, or when the source itself has `layoutFrom`.
 - `node tools/vdt/vdt.mjs sync <file or folder>` copies the layout into every `layoutFrom` state. The app does the same after a direct edit or an agent's turn changes a source state.
-- A true/false prop may be one placeholder naming a true/false value in the data: `"checked": "{chosen.english}"`.
+- A true/false prop may be one placeholder naming a true/false value in the data: `"checked": "{chosen.english}"`. A number prop may be one placeholder naming a number: `"scrollY": "{scroll}"`.
+- `"when": "<path>"` sits beside `id` and `use`: the node is drawn only when the value at that path in the data is true, a list with items, or text that is not empty. Inside a repeat the path may start with `item.`. It lets states with different content share one layout (a card that is there only when there are places; a button some states have).
 - The same screen with something on top (a dialog, a sheet, a message, a keyboard) is the most common case in the library. Such a state also uses `layoutFrom`, and lists the ids of its own top-level nodes in `"adds": ["removeMember"]`. Its body is the source state's body followed by those nodes. An id in `adds` may not be an id the source uses.
 - A screen pulled from the library into a project without its source state loses `layoutFrom` and stands on its own.
 

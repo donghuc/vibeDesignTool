@@ -70,6 +70,13 @@
     },
     "fill": {
       "type": "token"
+    },
+    "strokeStyle": {
+      "type": "enum",
+      "values": [
+        "solid",
+        "dashed"
+      ]
     }
   }
 }
