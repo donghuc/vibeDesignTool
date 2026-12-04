@@ -111,6 +111,14 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
   });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  // Cmd/Ctrl with + - 0 zooms the canvas, not the whole window (which is what the menu would do).
+  win.webContents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown' || !(input.meta || input.control) || input.alt) return;
+    const action = { '=': 'in', '+': 'in', '-': 'out', '_': 'out', '0': 'fit', '1': 'actual' }[input.key];
+    if (!action) return;
+    event.preventDefault();
+    send('canvas:zoom', action);
+  });
   win.on('closed', () => { win = null; });
 }
 

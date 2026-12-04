@@ -19,6 +19,8 @@ struct NodeFrameKey: PreferenceKey {
 /// The on-screen version. Top-level sheets sit at the bottom; everything else scrolls behind them.
 struct ScreenView: View {
     let file: ScreenFile
+    /// Above 0, the content is drawn moved up by this much and sheets and overlays are left out.
+    var scrollY: CGFloat = 0
 
     private var startsWithNavTop: Bool {
         file.body.first { ScreenLayer.flow.holds($0) }?.use == "NavTop"
@@ -27,18 +29,22 @@ struct ScreenView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             ScreenBody(file: file, layer: .free)
+                .offset(y: -scrollY)
                 .ignoresSafeArea()
             // A screen that starts with the top bar draws from the very top, as in Figma, where
             // the bar includes the status bar's 40 points. Other screens start below the status bar.
             ScrollView {
                 ScreenBody(file: file, layer: .flow)
+                    .offset(y: -scrollY)
             }
             .ignoresSafeArea(edges: startsWithNavTop ? .top : [])
-            ScreenBody(file: file, layer: .sheets)
-            ScreenBody(file: file, layer: .placedSheets)
-                .ignoresSafeArea()
-            ScreenBody(file: file, layer: .overlays)
-                .ignoresSafeArea()
+            if scrollY <= 0 {
+                ScreenBody(file: file, layer: .sheets)
+                ScreenBody(file: file, layer: .placedSheets)
+                    .ignoresSafeArea()
+                ScreenBody(file: file, layer: .overlays)
+                    .ignoresSafeArea()
+            }
         }
         .background(ScreenBackground(spec: file.background).ignoresSafeArea())
         .ignoresSafeArea(edges: .bottom)

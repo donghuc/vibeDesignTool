@@ -24,5 +24,6 @@ contextBridge.exposeInMainWorld('vdt', {
   onFrameRendered: handler => ipcRenderer.on('frame:rendered', (_event, payload) => handler(payload)),
   onCanvasChanged: handler => ipcRenderer.on('canvas:changed', () => handler()),
   onLibraryChanged: handler => ipcRenderer.on('library:changed', () => handler()),
+  onCanvasZoom: handler => ipcRenderer.on('canvas:zoom', (_event, action) => handler(action)),
   onAgentEvent: handler => ipcRenderer.on('agent:event', (_event, payload) => handler(payload)),
 });

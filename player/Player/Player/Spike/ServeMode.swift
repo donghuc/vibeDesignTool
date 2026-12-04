@@ -30,6 +30,8 @@ final class ServeBox: @unchecked Sendable {
 struct ShownScreen {
     let id: String
     let file: ScreenFile
+    /// Points the content is moved up by, for pictures of what lies below the first screenful.
+    var scrollY: CGFloat = 0
 }
 
 final class ServeModel: ObservableObject {
@@ -91,13 +93,20 @@ final class ServeModel: ObservableObject {
             // "show": false asks for the off-screen image only; the screen on display is left alone.
             var showOnScreen = true
             if case .bool(false)? = request.value(at: ["show"]) { showOnScreen = false }
+            // "scrollY": the content is drawn moved up by that many points, with sheets and overlays
+            // left out; the caller joins such pictures into one tall one. "snapshot": false skips
+            // the off-screen image.
+            var scrollY: CGFloat = 0
+            if case .number(let value)? = request.value(at: ["scrollY"]) { scrollY = CGFloat(value) }
+            var wantSnapshot = true
+            if case .bool(false)? = request.value(at: ["snapshot"]) { wantSnapshot = false }
 
             var frames: [String: [String: Double]] = [:]
             var didAppear = false
             if showOnScreen {
                 box.appeared = nil
                 box.frames = [:]
-                shown = ShownScreen(id: id, file: file)
+                shown = ShownScreen(id: id, file: file, scrollY: scrollY)
                 var waits = 0
                 while box.appeared != id && waits < 400 {
                     try? await Task.sleep(nanoseconds: 5_000_000)
@@ -120,7 +129,9 @@ final class ServeModel: ObservableObject {
 
             var snapshot = "skipped"
             #if canImport(UIKit)
-            if let png = Snapshotter.png(for: file) {
+            if !wantSnapshot {
+                snapshot = "skipped"
+            } else if let png = Snapshotter.png(for: file) {
                 try png.write(to: URL(fileURLWithPath: prefix + ".png"))
                 snapshot = "ok"
             } else {
@@ -154,7 +165,7 @@ struct ServeView: View {
             SemColor.surfaceBase.ignoresSafeArea()
             if let shown = model.shown {
                 // onAppear sits inside the id, so it fires again for every new screen.
-                ScreenView(file: shown.file)
+                ScreenView(file: shown.file, scrollY: shown.scrollY)
                     .onAppear { box.appeared = shown.id }
                     .id(shown.id)
                     .onPreferenceChange(NodeFrameKey.self) { value in

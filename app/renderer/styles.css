@@ -163,3 +163,16 @@ td { word-break: break-word; font-family: ui-monospace, "SF Mono", Menlo, monosp
 .bubble.mine { word-break: break-word; }
 .plusbtn { width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--soft); font-size: 17px; line-height: 1; padding: 0 0 2px; }
 .plusbtn:hover { color: var(--text); border-color: var(--line2); }
+
+/* Long screens: slices of pictures one under the other, and a line where the display ends. */
+.device .slice { position: absolute; left: 0; right: 0; overflow: hidden; }
+.device .slice img { position: absolute; left: 0; width: 100%; height: auto; }
+.device .fold { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed rgba(120, 130, 150, 0.9); pointer-events: none; }
+.device .fold span { position: absolute; right: 8px; top: 4px; font-size: 10px; padding: 1px 6px; border-radius: 4px; background: rgba(20, 22, 26, 0.75); color: #c9ced8; }
+#stage { align-items: flex-start; }
+#prompt { overflow: hidden; }
+
+/* Moving around the canvas by dragging. */
+#stage.pannable, #stage.pannable * { cursor: grab !important; }
+#stage.panning, #stage.panning * { cursor: grabbing !important; user-select: none; }
+#stage { padding-bottom: 120px; }

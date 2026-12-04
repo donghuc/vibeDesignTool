@@ -509,6 +509,22 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Settings committed (af68087). The library holds 15 screens. Before testing agents on it, `app/agent/rules.md` gained a section on how these screens are put together: the top layer, why nodes carry overrides and that a new row, card or button should copy a neighbour's, that overrides are not to be removed, the Switch's `value`, and where pictures come from.
 - Next step agreed in principle: stop adding screens and test an agent making variations of library screens in the app.
 
+### First agent test on the library, and app changes from it (2026-12-04)
+- Hien ran three prompts in a new project (Project 2) made of library screens, with Claude.
+  - "Add a sixth Do not disturb card to Permissions": the new card copies the neighbours' overrides exactly (card restyle, row text styles), uses `ic-line-moon` because no matching Streamline icon exists, and says so. The rule added to `rules.md` about copying a neighbour's overrides did its job.
+  - "Family details after a member was removed": a new state with five members and a snackbar; it reported that it could not link it because the project has no remove step.
+  - "Three options for Settings where Permissions needs attention": three different ideas (a quiet flag on the row; a tinted card with a button; a prompt card at the top), all from library components, no typed-in colours.
+- Hien's notes and what was done:
+  - New project moved into the project list as its last row; the product name now sits before the list.
+  - Screens appeared in alphabetical order, so a new one could land to the left. The order screens were added in is now kept in the project (`.vdt/order.json`); new ones go to the end, options sit after their screen.
+  - The prompt box grows with its text, no limit.
+  - The selected component is already shown as a chip in the sent message; nothing was selected in the test.
+  - A long screen was cut at the display's height, so the sixth card could not be seen. The canvas now shows the whole length: the app asks the Player for more pictures further down (new request key `scrollY`; sheets and overlays are left out of those) and shows them one under the other, with a dashed line where the display ends. Needs a Player rebuild. Not run when this was written. The picture the agent is shown for its review is still the first screenful only.
+  - The snackbar looked too high to Hien. It is where Figma has it on Family details / Nickname updated: its box from 700 to 772 of 852, the dark bar from 712 to 760. Left as it is; whether Figma's position is intended is his call.
+- Run by Hien after the rebuild: long screens show at full length with the fold line, the pictures join cleanly, the project list and product name changes are in.
+- Added after that, not yet run: canvas zoom with Cmd + / Cmd - (Cmd 0 fits, Cmd 1 is 100%), pinch or Cmd + wheel zooming around the pointer, zoom levels from 25% to 200%; moving around by two-finger swipe or wheel, by dragging the empty canvas, by Space + drag, or with the middle button.
+- Found on the way: the Player's off-screen image (`.png`) is wrong for long screens (content centred, top cut off, no top bar). The app does not use it and now asks the Player to skip it.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

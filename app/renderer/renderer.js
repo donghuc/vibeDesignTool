@@ -4,7 +4,8 @@
 
 const POINT_WIDTH = 393;   // the simulator screen in points
 const POINT_HEIGHT = 852;
-const ZOOMS = [0.4, 0.5, 0.6, 0.75, 1];
+const NEW_PROJECT = '__new__';
+const ZOOMS = [0.25, 0.4, 0.5, 0.6, 0.75, 1, 1.5, 2];
 const RAW_SKIP = new Set(['id', 'use', 'children', 'slots']);
 
 const el = id => document.getElementById(id);
@@ -107,9 +108,29 @@ function drawCanvas() {
     const device = make('div', 'device');
     device.style.width = POINT_WIDTH * k + 'px';
     caption.style.width = POINT_WIDTH * k + 'px';
-    device.style.height = POINT_HEIGHT * k + 'px';
+    const tall = frame.height || POINT_HEIGHT;
+    device.style.height = tall * k + 'px';
     device.style.borderRadius = 30 * k + 'px';
-    if (frame.image) {
+    if (frame.image && frame.slices && frame.slices.length > 1) {
+      // A screen longer than the display: pictures taken further down, one under the other.
+      for (const slice of frame.slices) {
+        const part = make('div', 'slice');
+        part.style.top = slice.from * k + 'px';
+        part.style.height = (slice.to - slice.from) * k + 'px';
+        const img = make('img');
+        img.src = slice.image;
+        img.alt = slice.from ? '' : frame.title + ', ' + frame.state;
+        img.draggable = false;
+        img.style.height = POINT_HEIGHT * k + 'px';
+        img.style.top = -slice.srcY * k + 'px';
+        part.append(img);
+        device.append(part);
+      }
+      const fold = make('div', 'fold');
+      fold.style.top = POINT_HEIGHT * k + 'px';
+      fold.append(make('span', '', 'Bottom of the display'));
+      device.append(fold);
+    } else if (frame.image) {
       const img = make('img');
       img.src = frame.image;
       img.alt = frame.title + ', ' + frame.state;
@@ -129,13 +150,13 @@ function drawCanvas() {
         if (!f) continue;
         const dot = make('span', 'dot');
         dot.style.left = Math.max(2, Math.min(POINT_WIDTH - 12, f.x + 4)) * k + 'px';
-        dot.style.top = Math.max(2, Math.min(POINT_HEIGHT - 12, f.y + 4)) * k + 'px';
+        dot.style.top = Math.max(2, Math.min(tall - 12, f.y + 4)) * k + 'px';
         device.append(dot);
       }
     }
     if (state.selected && state.selected.file === frame.file && frame.frames[state.selected.id]) {
       const box = make('div', 'outline selected');
-      placeBox(box, frame.frames[state.selected.id], k);
+      placeBox(box, frame.frames[state.selected.id], k, tall);
       box.append(make('span', 'tag', componentLabel(frame, state.selected.id)));
       device.append(box);
       device.classList.add('active');
@@ -149,7 +170,7 @@ function drawCanvas() {
       const p = point(event);
       const id = hitTest(frame.frames, p.x, p.y);
       const isSelected = state.selected && state.selected.file === frame.file && state.selected.id === id;
-      if (id && !isSelected) { placeBox(hover, frame.frames[id], k); hover.hidden = false; } else hover.hidden = true;
+      if (id && !isSelected) { placeBox(hover, frame.frames[id], k, tall); hover.hidden = false; } else hover.hidden = true;
     });
     device.addEventListener('mouseleave', () => { hover.hidden = true; });
     device.addEventListener('click', event => {
@@ -246,10 +267,10 @@ function addFrame(k) {
   return figure;
 }
 
-function placeBox(box, f, k) {
+function placeBox(box, f, k, maxHeight = POINT_HEIGHT) {
   // Frames can reach outside the screen (a map picture, a sheet below the fold): show the visible part.
   const left = Math.max(0, f.x), top = Math.max(0, f.y);
-  const right = Math.min(POINT_WIDTH, f.x + f.width), bottom = Math.min(POINT_HEIGHT, f.y + f.height);
+  const right = Math.min(POINT_WIDTH, f.x + f.width), bottom = Math.min(maxHeight, f.y + f.height);
   box.style.left = left * k + 'px';
   box.style.top = top * k + 'px';
   box.style.width = Math.max(0, right - left) * k + 'px';
@@ -495,6 +516,73 @@ function step(direction) {
 }
 el('zoom-in').addEventListener('click', () => step(1));
 el('zoom-out').addEventListener('click', () => step(-1));
+
+// Zoom to a scale, keeping the point under (px, py) of the stage where it is.
+function zoomTo(scale, px, py) {
+  const stage = el('stage');
+  const before = scaleNow();
+  const next = Math.max(0.1, Math.min(3, scale));
+  if (Math.abs(next - before) < 0.001) return;
+  if (px === undefined) { px = stage.clientWidth / 2; py = stage.clientHeight / 2; }
+  const x = (stage.scrollLeft + px) / before, y = (stage.scrollTop + py) / before;
+  state.zoom = next;
+  drawCanvas();
+  stage.scrollLeft = x * next - px;
+  stage.scrollTop = y * next - py;
+}
+// Cmd/Ctrl + and - step through the zoom levels, 0 fits, 1 is 100%.
+window.vdt.onCanvasZoom(action => {
+  if (state.play) return;
+  if (action === 'fit') { state.zoom = 'fit'; drawCanvas(); }
+  else if (action === 'actual') zoomTo(1);
+  else {
+    const now = scaleNow();
+    const options = action === 'in' ? ZOOMS.filter(z => z > now + 0.001) : ZOOMS.filter(z => z < now - 0.001).reverse();
+    if (options.length) zoomTo(options[0]);
+  }
+});
+// Pinch, or the wheel with Cmd/Ctrl held, zooms around the pointer. The plain wheel or a
+// two-finger swipe moves the canvas (the stage scrolls).
+el('stage').addEventListener('wheel', event => {
+  if (!(event.ctrlKey || event.metaKey)) return;
+  event.preventDefault();
+  const rect = el('stage').getBoundingClientRect();
+  zoomTo(scaleNow() * Math.exp(-event.deltaY * 0.01), event.clientX - rect.left, event.clientY - rect.top);
+}, { passive: false });
+// Moving around by dragging: hold Space and drag anywhere, or drag the empty canvas, or drag
+// with the middle button.
+const pan = { space: false, from: null, moved: false };
+window.addEventListener('keydown', event => {
+  const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement && document.activeElement.tagName);
+  if (event.code === 'Space' && !typing && !state.play) { pan.space = true; el('stage').classList.add('pannable'); event.preventDefault(); }
+});
+window.addEventListener('keyup', event => {
+  if (event.code === 'Space') { pan.space = false; el('stage').classList.remove('pannable'); }
+});
+el('stage').addEventListener('mousedown', event => {
+  const onEmpty = event.target === el('stage') || event.target.classList.contains('frame');
+  if (!(pan.space || event.button === 1 || (event.button === 0 && onEmpty))) return;
+  event.preventDefault();
+  pan.from = { x: event.clientX, y: event.clientY, left: el('stage').scrollLeft, top: el('stage').scrollTop };
+  pan.moved = false;
+  el('stage').classList.add('panning');
+});
+window.addEventListener('mousemove', event => {
+  if (!pan.from) return;
+  const dx = event.clientX - pan.from.x, dy = event.clientY - pan.from.y;
+  if (Math.abs(dx) + Math.abs(dy) > 3) pan.moved = true;
+  el('stage').scrollLeft = pan.from.left - dx;
+  el('stage').scrollTop = pan.from.top - dy;
+});
+window.addEventListener('mouseup', () => {
+  if (!pan.from) return;
+  pan.from = null;
+  el('stage').classList.remove('panning');
+});
+// A drag must not also count as a click that selects or clears the selection.
+el('stage').addEventListener('click', event => {
+  if (pan.moved || pan.space) { event.stopPropagation(); event.preventDefault(); pan.moved = false; }
+}, true);
 window.addEventListener('resize', () => { if (state.zoom === 'fit') drawCanvas(); });
 
 el('chip-clear').addEventListener('click', () => select(null));
@@ -565,6 +653,7 @@ async function send() {
   addMessage(userBubble(mineEntry));
   window.vdt.appendChat(mineEntry);
   el('prompt').value = '';
+  sizePrompt();
   state.refs = [];
   drawRefs();
 
@@ -620,6 +709,13 @@ function agentBubble(entry, reply, live) {
   return reply;
 }
 
+// The prompt box grows with what is typed.
+function sizePrompt() {
+  const box = el('prompt');
+  box.style.height = 'auto';
+  box.style.height = box.scrollHeight + 'px';
+}
+el('prompt').addEventListener('input', sizePrompt);
 el('send').addEventListener('click', send);
 el('stop').addEventListener('click', () => window.vdt.stopAgent());
 el('prompt').addEventListener('keydown', event => {
@@ -645,7 +741,10 @@ window.vdt.onFrameRendered(result => {
   frame.issues = (result.validation && result.validation.issues) || [];
   if (result.ok) {
     frame.frames = result.frames || {};
-    frame.image = 'file://' + encodeURI(result.image).replace(/#/g, '%23') + '?t=' + Date.now();
+    const url = file => 'file://' + encodeURI(file).replace(/#/g, '%23') + '?t=' + Date.now();
+    frame.image = url(result.image);
+    frame.height = result.height || POINT_HEIGHT;
+    frame.slices = (result.slices || []).map(slice => ({ ...slice, image: url(slice.image) }));
     frame.message = null;
     const status = el('status');
     const errors = frame.issues.filter(i => i.level === 'error').length;
@@ -677,7 +776,7 @@ async function load() {
   }
   state.frames = data.screens.map(s => old.get(s.file) || ({
     file: s.file, key: s.screen + '@' + s.state, variantOf: s.variantOf, note: s.note, product: s.product, title: s.screen.split('/').map(words).join(' / '), state: s.state,
-    image: null, frames: {}, screen: null, issues: [], ok: false, message: null, ms: 0,
+    image: null, height: POINT_HEIGHT, slices: [], frames: {}, screen: null, issues: [], ok: false, message: null, ms: 0,
   }));
   if (state.selected && !frameOf(state.selected.file)) state.selected = null;
   if (switched) {
@@ -705,6 +804,13 @@ async function load() {
     option.value = p.slug;
     picker.append(option);
   }
+  if (data.projects.length) {
+    const divider = make('option', '', '──────────');
+    divider.disabled = true;
+    const create = make('option', '', 'New project…');
+    create.value = NEW_PROJECT;
+    picker.append(divider, create);
+  }
   picker.hidden = !data.projects.length;
   if (data.project) picker.value = data.project.slug;
   const products = el('new-product');
@@ -725,10 +831,9 @@ async function load() {
 
 function showNewForm(show) {
   el('new-form').hidden = !show;
-  el('new-project').hidden = show;
   if (show) el('new-name').focus();
+  else if (state.project) el('project-select').value = state.project.slug;
 }
-el('new-project').addEventListener('click', () => showNewForm(true));
 el('new-cancel').addEventListener('click', () => showNewForm(false));
 el('new-form').addEventListener('submit', async event => {
   event.preventDefault();
@@ -739,6 +844,8 @@ el('new-form').addEventListener('submit', async event => {
   load();
 });
 el('project-select').addEventListener('change', async () => {
+  if (el('project-select').value === NEW_PROJECT) { showNewForm(true); return; }
+  showNewForm(false);
   await window.vdt.openProject(el('project-select').value);
   load();
 });

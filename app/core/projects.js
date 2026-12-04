@@ -71,7 +71,38 @@ function listProjectScreens(project) {
     }
   };
   walk(root);
-  return out.sort((a, b) => (a.screen + a.state).localeCompare(b.screen + b.state));
+  return inCanvasOrder(project, root, out);
+}
+
+/**
+ * Screens stay where they were first put: the order they were added in is kept in
+ * .vdt/order.json, new ones go to the end, and an option sits right after the screen it is for.
+ */
+function inCanvasOrder(project, root, list) {
+  const orderFile = path.join(project.dir, '.vdt', 'order.json');
+  let order = [];
+  try { order = JSON.parse(fs.readFileSync(orderFile, 'utf8')); } catch { /* first time */ }
+  if (!Array.isArray(order)) order = [];
+  const names = list.map(s => path.relative(root, s.file));
+  const known = order.filter(name => names.includes(name));
+  const fresh = names.filter(name => !known.includes(name)).sort();
+  const next = known.concat(fresh);
+  if (JSON.stringify(next) !== JSON.stringify(order)) {
+    try {
+      fs.mkdirSync(path.dirname(orderFile), { recursive: true });
+      fs.writeFileSync(orderFile, JSON.stringify(next, null, 2) + '\n');
+    } catch { /* the order is then simply not remembered */ }
+  }
+  const place = s => next.indexOf(path.relative(root, s.file));
+  const plain = list.filter(s => !s.variantOf).sort((a, b) => place(a) - place(b));
+  const out = [];
+  for (const s of plain) {
+    out.push(s);
+    out.push(...list.filter(o => o.variantOf === `${s.screen}@${s.state}`).sort((a, b) => place(a) - place(b)));
+  }
+  // Options whose screen is gone still show, at the end.
+  out.push(...list.filter(s => s.variantOf && !out.includes(s)).sort((a, b) => place(a) - place(b)));
+  return out;
 }
 
 // Options: alternatives for one screen, each its own file with "variantOf": "<screen>@<state>"
