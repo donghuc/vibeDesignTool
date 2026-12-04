@@ -28,6 +28,8 @@ Flows (what a tap leads to)
   "<screen>@<state>" is a screen file's "screen" and "state" joined by "@".
 - To connect two screens: make sure the node emits an event (add one only if the component's manifest entry lists that event, such as "tap"), then add or change the link. Create flows/main.json if it does not exist.
 - When you add a new state because the designer asked what happens after an action, link the action to it.
+- How a flow plays: states of one screen (same name before "@") change in place, so a dialog, a sheet or a message added in the next state arrives over the screen that is already there; a different screen slides in. So "what happens when I tap X" is usually a new state of the same screen with a Modal, a Sheet of type Modal or a Snackbar added at the top level, linked from X.
+- Going back needs no link: the top bar's button, a scrim, and any node that emits "back", "close", "cancel" or "dismiss" return to the screen before. Give a dialog's or sheet's cancel button one of those names. Link only what leads somewhere new.
 
 Options (alternatives to compare)
 - When the designer asks for options, alternatives, variations or "a few ways" of something, do not change the original. Make one new file per option next to it, named "<screen>@<state>.option-1.json", "…option-2.json" and so on, each a full copy with the idea applied.

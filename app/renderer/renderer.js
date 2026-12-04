@@ -276,34 +276,73 @@ function addFrame(k) {
   slot.style.width = POINT_WIDTH * k + 'px';
   slot.style.height = POINT_HEIGHT * k + 'px';
   slot.style.borderRadius = 30 * k + 'px';
-  if (!state.adding) {
-    const open = make('button', 'add-open');
-    open.append(make('span', 'plus', '+'), make('span', '', 'Add a screen'), make('span', 'quiet', 'From the ' + words(state.project.product) + ' library'));
-    open.addEventListener('click', () => { state.adding = true; drawCanvas(); });
-    slot.append(open);
-  } else {
-    const list = make('div', 'add-list');
-    list.append(make('h3', '', words(state.project.product) + ' library'));
-    if (!state.library.length) list.append(make('p', 'quiet', 'The library has no screens yet.'));
-    for (const item of state.library) {
-      const row = make('button', 'add-item');
-      row.append(make('span', 'title', item.screen.split('/').map(words).join(' / ')), make('span', 'state', item.state));
-      row.addEventListener('click', async () => {
-        const result = await window.vdt.pullScreen(item.file);
-        if (!result.ok) { el('status').textContent = result.problem; el('status').className = 'bad'; return; }
-        el('undo').disabled = result.undoCount === 0;
-        state.adding = false;
-      });
-      list.append(row);
-    }
-    const cancel = make('button', 'link', 'Cancel');
-    cancel.addEventListener('click', () => { state.adding = false; drawCanvas(); });
-    list.append(cancel);
-    slot.append(list);
-  }
+  const open = make('button', 'add-open');
+  open.append(make('span', 'plus', '+'));
+  // At a small zoom there is only room for the plus.
+  if (k >= 0.5) open.append(make('span', '', 'Add a screen'), make('span', 'quiet', 'From the ' + words(state.project.product) + ' library'));
+  open.title = 'Add a screen from the library';
+  open.addEventListener('click', openPicker);
+  slot.append(open);
   figure.append(slot);
   return figure;
 }
+
+// ---------- the library picker: a window over the canvas, with a search box
+
+function openPicker() {
+  el('picker').hidden = false;
+  el('picker-title').textContent = words(state.project.product) + ' library';
+  el('picker-search').value = '';
+  drawPicker();
+  el('picker-search').focus();
+}
+function closePicker() { el('picker').hidden = true; }
+function drawPicker() {
+  const list = el('picker-list');
+  list.replaceChildren();
+  const terms = el('picker-search').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const label = item => item.screen.split('/').map(words).join(' / ');
+  const matches = state.library.filter(item => {
+    const text = (label(item) + ' ' + item.screen + ' ' + item.state).toLowerCase();
+    return terms.every(term => text.includes(term));
+  });
+  el('picker-count').textContent = matches.length === state.library.length
+    ? `${matches.length} screens`
+    : `${matches.length} of ${state.library.length} screens`;
+  if (!matches.length) { list.append(make('p', 'quiet', state.library.length ? 'No screen matches.' : 'The library has no screens yet.')); return; }
+  // Grouped by area, the first part of a screen's name.
+  const areas = new Map();
+  for (const item of matches) {
+    const area = item.screen.split('/')[0];
+    if (!areas.has(area)) areas.set(area, []);
+    areas.get(area).push(item);
+  }
+  let first = true;
+  for (const [area, items] of areas) {
+    list.append(make('h4', '', words(area)));
+    for (const item of items) {
+      const row = make('button', 'picker-row');
+      const name = item.screen.split('/').slice(1).map(words).join(' / ') || words(item.screen);
+      row.append(make('span', 'title', name), make('span', 'state', item.state));
+      if (first) { row.classList.add('first'); first = false; }
+      row.addEventListener('click', () => pickScreen(item));
+      list.append(row);
+    }
+  }
+}
+async function pickScreen(item) {
+  const result = await window.vdt.pullScreen(item.file);
+  if (!result.ok) { el('picker-count').textContent = result.problem; return; }
+  el('undo').disabled = result.undoCount === 0;
+  closePicker();
+}
+el('picker-search').addEventListener('input', drawPicker);
+el('picker-search').addEventListener('keydown', event => {
+  // Enter adds the first match.
+  if (event.key === 'Enter') { const first = el('picker-list').querySelector('.picker-row'); if (first) first.click(); }
+});
+el('picker-close').addEventListener('click', closePicker);
+el('picker').addEventListener('click', event => { if (event.target === el('picker')) closePicker(); });
 
 function placeBox(box, f, k, maxHeight = POINT_HEIGHT) {
   // Frames can reach outside the screen (a map picture, a sheet below the fold): show the visible part.
@@ -814,6 +853,7 @@ window.addEventListener('keydown', event => {
     const frame = frameOf(state.selected.file);
     if (frame) { event.preventDefault(); removeScreen(frame); }
   }
+  if (event.key === 'Escape' && !el('picker').hidden) { closePicker(); return; }
   if (event.key === 'Escape') { if (!el('brief').hidden) closeBrief(); else if (state.play) playClose(); else select(null); }
   if (state.play && event.key === 'ArrowLeft' && state.play.history.length) playGo(state.play.history.pop(), true);
 });
@@ -931,9 +971,11 @@ el('new-form').addEventListener('submit', async event => {
   load();
 });
 el('project-select').addEventListener('change', async () => {
-  if (el('project-select').value === NEW_PROJECT) { showNewForm(true); return; }
-  showNewForm(false);
-  await window.vdt.openProject(el('project-select').value);
+  const chosen = el('project-select').value;
+  if (chosen === NEW_PROJECT) { showNewForm(true); return; }
+  // Hide the form without letting it put the list back on the project that is open now.
+  el('new-form').hidden = true;
+  await window.vdt.openProject(chosen);
   load();
 });
 window.vdt.onLibraryChanged(load);

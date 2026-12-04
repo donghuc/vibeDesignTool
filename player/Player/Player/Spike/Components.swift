@@ -338,16 +338,39 @@ struct DSInputInline: View {
     let trailIcon: String?
     var focus: Bool = false
     var clear: Bool = false
+    /// What the clear button and the icon after the value emit while a flow is played.
+    var clearEvent: String? = nil
+    var trailEvent: String? = nil
     var nodeOverrides: [String: JSONValue] = [:]
     @Environment(\.componentOverrides) private var overrides
+    /// While a flow is played the value is a real text field: it can be typed into, and the
+    /// system keyboard comes up. What is typed lives only in the play; the screen file is not changed.
+    @Environment(\.playEmit) private var playEmit
+    @State private var typed: String? = nil
+    @FocusState private var typing: Bool
+
+    @ViewBuilder private func valueView(style: TokenTextStyle, weight: Font.Weight) -> some View {
+        if playEmit != nil {
+            TextField("", text: Binding(get: { typed ?? value }, set: { typed = $0 }))
+                .font(.custom(style.family, fixedSize: style.size).weight(weight))
+                .multilineTextAlignment(.center)
+                .autocorrectionDisabled()
+                .tint(SemColor.borderBrand)
+                .focused($typing)
+                .fixedSize(horizontal: !clear, vertical: false)
+                .frame(height: style.lineHeight ?? style.size * 1.3)
+        } else {
+            Text(value)
+                .tokenText(style, weight: weight)
+        }
+    }
 
     var body: some View {
         let style = resolveTextStyle(overrides.value("InputInline", "valueStyle", node: nodeOverrides)) ?? TextStyles.bodyL
         let weight = overrides.value("InputInline", "valueWeight", node: nodeOverrides).map { resolveWeight($0) } ?? .regular
         HStack(spacing: Spacing.s12) {
             HStack(spacing: Spacing.s8) {
-                Text(value)
-                    .tokenText(style, weight: weight)
+                valueView(style: style, weight: weight)
                     .foregroundStyle(overrides.color("InputInline", "valueColor", node: nodeOverrides) ?? SemColor.textPrimary)
                     .overlay(alignment: .bottom) {
                         Rectangle()
@@ -357,7 +380,8 @@ struct DSInputInline: View {
                     }
                     .overlay(alignment: .trailing) {
                         // The caret, as Figma draws it: a 22 pt line in the brand colour after the value.
-                        if focus {
+                        // A played field shows the system's own caret instead.
+                        if focus && playEmit == nil {
                             Rectangle().fill(SemColor.borderBrand).frame(width: 1, height: 22).offset(x: 1)
                         }
                     }
@@ -367,13 +391,21 @@ struct DSInputInline: View {
                         .foregroundStyle(SemColor.iconPrimary)
                         .frame(width: 24, height: 24)
                         .background(Circle().fill(SemColor.surfaceAlpha))
+                        .contentShape(Circle())
+                        .onTapGesture {
+                            guard let playEmit else { return }
+                            typed = ""
+                            if let clearEvent { playEmit(clearEvent) }
+                        }
                 }
             }
             if let trailIcon {
                 IconView(name: trailIcon, size: overrides.length("InputInline", "trailIconSize", node: nodeOverrides) ?? 20)
                     .foregroundStyle(SemColor.iconPrimary)
+                    .modifier(TapEmit(event: trailEvent))
             }
         }
+        .onAppear { if playEmit != nil && focus { typing = true } }
         .padding(.horizontal, overrides.length("InputInline", "paddingHorizontal", node: nodeOverrides) ?? 0)
         .frame(height: 48)
         .frame(maxWidth: .infinity)
@@ -637,13 +669,21 @@ struct DSInputVerify: View {
     var state: String = "Empty"
     var focus: Bool = false
     var hint: String? = nil
+    /// What is emitted, while a flow is played, when the last cell is filled.
+    var completeEvent: String? = nil
     var nodeOverrides: [String: JSONValue] = [:]
     @Environment(\.componentOverrides) private var overrides
+    /// While a flow is played the code can be typed: an unseen text field takes the keys and the
+    /// cells show them. What is typed lives only in the play.
+    @Environment(\.playEmit) private var playEmit
+    @State private var typed: String? = nil
+    @FocusState private var typing: Bool
 
     var body: some View {
         let underline = overrides.value("InputVerify", "cell", node: nodeOverrides)?.stringValue == "underline"
         let invalid = state == "Invalid"
-        let characters = Array(value.prefix(length)).map(String.init)
+        let characters = Array((typed ?? value).prefix(length)).map(String.init)
+        let focus = playEmit != nil ? typing : self.focus
         VStack(spacing: Spacing.s12) {
             HStack(spacing: underline ? Spacing.s12 : Spacing.s8) {
                 ForEach(0..<max(length, 1), id: \.self) { index in
@@ -679,6 +719,23 @@ struct DSInputVerify: View {
             }
         }
         .frame(maxWidth: .infinity)
+        .background {
+            if playEmit != nil {
+                TextField("", text: Binding(
+                    get: { typed ?? value },
+                    set: { typed = String($0.uppercased().prefix(length)) }))
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                    .focused($typing)
+                    .opacity(0.01)
+                    .onChange(of: typed) {
+                        if let typed, typed.count == length, let completeEvent { playEmit?(completeEvent) }
+                    }
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { if playEmit != nil { typing = true } }
+        .onAppear { if playEmit != nil && self.focus { typing = true } }
     }
 }
 

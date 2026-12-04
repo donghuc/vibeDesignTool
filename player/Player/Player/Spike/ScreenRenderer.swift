@@ -291,11 +291,15 @@ struct KeyboardPicture: View {
     let name: String?
     let height: CGFloat
     @Environment(\.productFolder) private var productFolder
+    /// While a flow is played the picture is left out: a focused field brings up the real keyboard.
+    @Environment(\.playEmit) private var playEmit
 
     var body: some View {
         Group {
             #if canImport(UIKit)
-            if let loaded = loadProductImage(name, in: productFolder) {
+            if playEmit != nil {
+                Color.clear
+            } else if let loaded = loadProductImage(name, in: productFolder) {
                 Image(uiImage: loaded).resizable()
             } else {
                 SemColor.surfaceTertiary
@@ -417,6 +421,7 @@ struct NodeView: View {
                 state: context.string(node.props, "state") ?? "Empty",
                 focus: context.bool(node.props, "focus"),
                 hint: context.string(node.props, "hint"),
+                completeEvent: node.events["complete"],
                 nodeOverrides: node.overrides
             )
         case "Badge":
@@ -434,6 +439,8 @@ struct NodeView: View {
                 trailIcon: context.string(node.props, "trailIcon"),
                 focus: context.bool(node.props, "focus"),
                 clear: context.bool(node.props, "clear"),
+                clearEvent: node.events["tapClear"],
+                trailEvent: node.events["tapTrail"],
                 nodeOverrides: node.overrides
             )
         case "ButtonDock":
