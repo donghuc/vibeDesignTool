@@ -20,6 +20,7 @@ OWNER="design-system/products/kinsense/screens/family/family-details@owner-only-
 PERMS="design-system/products/kinsense/screens/settings/permissions@live-location-off.json"
 SETTINGS="design-system/products/kinsense/screens/settings/settings@registered.json"
 TIP="design-system/products/kinsense/screens/home/map-view@caregiver.preview-tip.json"
+MENU="design-system/products/kinsense/screens/family/family-details@actions-menu.json"
 EDIT="design-system/products/kinsense/screens/family/family-details@edit-nickname.json"
 REMOVE="design-system/products/kinsense/screens/family/family-details@remove-member.json"
 UPDATED="design-system/products/kinsense/screens/family/family-details@nickname-updated.json"
@@ -35,11 +36,11 @@ else
 fi
 echo "== validate"
 if command -v node > /dev/null 2>&1; then
-  node tools/vdt/vdt.mjs validate "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" || { echo "FAILED: the screen file does not validate"; exit 1; }
+  node tools/vdt/vdt.mjs validate "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" || { echo "FAILED: the screen file does not validate"; exit 1; }
 else
   echo "node not found; skipping validation"
 fi
 echo "== build"
 bash player/run.sh || exit 1
 echo "== render"
-COUNT=14 bash player/serve-test.sh "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP"
+COUNT=15 bash player/serve-test.sh "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU"
