@@ -2,6 +2,11 @@
   "schema": 1,
   "screen": "family/family-details",
   "state": "edit-nickname",
+  "layoutFrom": "6-members",
+  "adds": [
+    "editNickname",
+    "keyboard"
+  ],
   "product": "kinsense",
   "platform": "ios",
   "mode": "system",

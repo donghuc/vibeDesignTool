@@ -2,6 +2,10 @@
   "schema": 1,
   "screen": "family/family-details",
   "state": "actions-menu",
+  "layoutFrom": "6-members",
+  "adds": [
+    "actions"
+  ],
   "product": "kinsense",
   "platform": "ios",
   "mode": "system",

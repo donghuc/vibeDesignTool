@@ -581,6 +581,12 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Figma's picture tool returns 393 wide whatever size is asked, so comparisons from this point are at 1x unless a 3x export is fetched another way.
 - Not built: keyboard-open state, filled text (long text scrolls inside the field), the "sent recently" dialog, selected chips. The Send button is in a `Free` layer behind the content; taps in live play not checked.
 
+### Shared layout extended to "same screen with something on top" (2026-12-04)
+- Went to convert Family details 4 and 6 members to one layout and found they are not one layout in Figma: 6 members has two icons per row, a wrapped name and Show less. Left as two files.
+- Comparing every state with its siblings showed the common case instead: six library states are another state plus top-level nodes on top (actions-menu, edit-nickname, nickname-updated, remove-member over 6-members; owner-only-invite over owner-only; map preview-tip over the default map).
+- So `layoutFrom` now allows `"adds": [ids]`: the body is the source's body followed by the state's own top-level nodes. Validator, `vdt sync`, the app's copy step, the agent rules and `docs/formats.md` updated. The six states converted; their bodies are byte-for-byte what they were (only the two keys were added), so no picture changed and the Player was not touched.
+- Library now: 9 of 22 product states take their layout from another state.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

@@ -95,6 +95,13 @@ function layoutSource(file, screen) {
   return join(dirname(file), `${stem}@${screen.layoutFrom}.json`);
 }
 const sameJSON = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
+// The body a "layoutFrom" state must have: the source state's body, then the state's own
+// top-level nodes (the ids listed in "adds": a dialog, a sheet, a message on top), in their order.
+function sharedBody(base, screen) {
+  const adds = Array.isArray(screen.adds) ? screen.adds : [];
+  const own = (Array.isArray(screen.body) ? screen.body : []).filter(node => node && adds.includes(node.id));
+  return [...(base.body || []), ...own];
+}
 
 function validateScreen(file, dsDir, tokens) {
   const issues = [];
@@ -128,6 +135,7 @@ function validateScreen(file, dsDir, tokens) {
   const freestyle = screen.mode === 'freestyle';
 
   // Shared layout: the body and background must be the same as the state it names.
+  if (screen.adds !== undefined && screen.layoutFrom === undefined) error('adds', '"adds" is only for a state with "layoutFrom"');
   if (screen.layoutFrom !== undefined) {
     const source = typeof screen.layoutFrom === 'string' ? layoutSource(file, screen) : null;
     if (!source) error('layoutFrom', 'must be the name of another state of this screen');
@@ -137,8 +145,20 @@ function validateScreen(file, dsDir, tokens) {
       let base = null;
       try { base = readJSON(source); } catch { error('layoutFrom', `the state "${screen.layoutFrom}" is not valid JSON`); }
       if (base && base.layoutFrom !== undefined) error('layoutFrom', `"${screen.layoutFrom}" takes its own layout from "${base.layoutFrom}"; name that state instead`);
-      else if (base && (!sameJSON(base.body, screen.body) || !sameJSON(base.background, screen.background))) {
-        error('layoutFrom', `the layout differs from state "${screen.layoutFrom}". States that share a layout may differ only in "data". Change the layout in "${screen.layoutFrom}" (the app copies it here), or remove "layoutFrom" to make this state stand on its own`);
+      else if (base) {
+        const adds = screen.adds;
+        if (adds !== undefined && (!Array.isArray(adds) || adds.some(id => typeof id !== 'string'))) error('adds', 'must be a list of ids of top-level nodes');
+        else {
+          const baseIds = new Set((base.body || []).map(node => node && node.id));
+          const bodyIds = new Set((screen.body || []).map(node => node && node.id));
+          for (const id of adds || []) {
+            if (baseIds.has(id)) error('adds', `"${id}" is already a node of state "${screen.layoutFrom}"; give this state's own node another id`);
+            else if (!bodyIds.has(id)) error('adds', `there is no top-level node "${id}" in this file`);
+          }
+          if (!sameJSON(sharedBody(base, screen), screen.body) || !sameJSON(base.background, screen.background)) {
+            error('layoutFrom', `the layout differs from state "${screen.layoutFrom}". A state that shares a layout may differ only in "data" and in its own top-level nodes listed in "adds", which come after the shared ones. Change the layout in "${screen.layoutFrom}" (the app copies it here), list a new top-level node in "adds", or remove "layoutFrom" to make this state stand on its own`);
+          }
+        }
       }
     }
   }
@@ -351,8 +371,9 @@ function syncLayouts(targets) {
     const source = layoutSource(file, screen);
     if (!existsSync(source)) { console.log(`skip ${file}: no state "${screen.layoutFrom}"`); continue; }
     const base = readJSON(source);
-    if (sameJSON(base.body, screen.body) && sameJSON(base.background, screen.background)) continue;
-    screen.body = base.body;
+    const body = sharedBody(base, screen);
+    if (sameJSON(body, screen.body) && sameJSON(base.background, screen.background)) continue;
+    screen.body = body;
     if (base.background === undefined) delete screen.background; else screen.background = base.background;
     writeFileSync(file, JSON.stringify(screen, null, 2) + '\n');
     console.log(`synced ${file} from "${screen.layoutFrom}"`);

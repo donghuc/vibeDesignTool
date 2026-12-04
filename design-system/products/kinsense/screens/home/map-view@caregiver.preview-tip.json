@@ -2,6 +2,11 @@
   "schema": 1,
   "screen": "home/map-view",
   "state": "caregiver.preview-tip",
+  "layoutFrom": "caregiver.default",
+  "adds": [
+    "dim",
+    "tour"
+  ],
   "product": "kinsense",
   "platform": "ios",
   "mode": "system",

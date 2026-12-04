@@ -1,5 +1,6 @@
 // States that share a layout. A screen file that says "layoutFrom": "<state>" must have the same
-// body and background as that sibling state and may differ only in its data. The validator
+// body and background as that sibling state and may differ only in its data and in its own
+// top-level nodes listed in "adds" (a dialog, a sheet or a message on top). The validator
 // enforces it; this module copies the layout across when the source state changes.
 
 const fs = require('node:fs');
@@ -24,10 +25,13 @@ function syncLayouts(files, only) {
     const from = sourceFile(file, screen);
     const base = read(from);
     if (!base || base.layoutFrom !== undefined) continue;
-    if (same(base.body, screen.body) && same(base.background, screen.background)) continue;
+    // The shared nodes first, then this state's own top-level nodes (the ids in "adds").
+    const adds = Array.isArray(screen.adds) ? screen.adds : [];
+    const body = [...(base.body || []), ...(screen.body || []).filter(node => node && adds.includes(node.id))];
+    if (same(body, screen.body) && same(base.background, screen.background)) continue;
     if (only && !only(from, file)) continue;
     const before = fs.readFileSync(file, 'utf8');
-    screen.body = base.body;
+    screen.body = body;
     if (base.background === undefined) delete screen.background; else screen.background = base.background;
     fs.writeFileSync(file, JSON.stringify(screen, null, 2) + '\n');
     rewritten.push({ file, text: before });

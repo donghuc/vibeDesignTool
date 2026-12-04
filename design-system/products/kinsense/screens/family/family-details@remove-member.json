@@ -2,6 +2,10 @@
   "schema": 1,
   "screen": "family/family-details",
   "state": "remove-member",
+  "layoutFrom": "6-members",
+  "adds": [
+    "removeMember"
+  ],
   "product": "kinsense",
   "platform": "ios",
   "mode": "system",

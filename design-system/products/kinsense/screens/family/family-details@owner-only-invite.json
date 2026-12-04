@@ -2,6 +2,10 @@
   "schema": 1,
   "screen": "family/family-details",
   "state": "owner-only-invite",
+  "layoutFrom": "owner-only",
+  "adds": [
+    "inviteSheet"
+  ],
   "product": "kinsense",
   "platform": "ios",
   "mode": "system",

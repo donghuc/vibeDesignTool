@@ -188,7 +188,7 @@ function pullScreen(project, libraryRoot, libraryFile) {
   let alone = false;
   if (screen && typeof screen.layoutFrom === 'string') {
     const from = path.join(path.dirname(target), `${path.basename(relative).split('@')[0]}@${screen.layoutFrom}.json`);
-    if (!fs.existsSync(from)) { screen = { ...screen }; delete screen.layoutFrom; alone = true; }
+    if (!fs.existsSync(from)) { screen = { ...screen }; delete screen.layoutFrom; delete screen.adds; alone = true; }
   }
   fs.writeFileSync(target, screen && (alone || screen.state !== original) ? JSON.stringify(screen, null, 2) + '\n' : text);
   const file = path.join(project.dir, 'project.json');
