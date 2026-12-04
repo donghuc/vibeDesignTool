@@ -6,7 +6,7 @@
   ],
   "status": "draft",
   "owner": "designops",
-  "note": "Built for Style=Shadow and Style=Alpha. Border and Selected are not built yet.",
+  "note": "Built for Style=Shadow, Style=Alpha and Style=Border. Selected is not built yet.",
   "figma": {
     "name": "ds-card",
     "props": {
@@ -23,7 +23,7 @@
     "key": "24fcb408dc0f976cbf848589dd906ca32525e5a4"
   },
   "tokens": "component.card",
-  "description": "A container with a content slot. Library styling: radius 12, 16 padding, no stroke; Shadow is white with a shadow, Alpha has a faint fill and no shadow. \"gap\" is the space between its children.",
+  "description": "A container with a content slot. Library styling: radius 12, 16 padding; Shadow is white with a shadow and no stroke, Alpha has a faint fill and no shadow, Border has no fill, no shadow and a 1 pt border inside the edge. \"gap\" is the space between its children.",
   "props": {
     "style": {
       "type": "enum",

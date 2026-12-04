@@ -470,6 +470,10 @@ struct NodeView: View {
                 width: resolveLength(node.props["width"]),
                 height: resolveLength(node.props["height"])
             )
+        case "Chip":
+            DSChip(label: context.string(node.props, "label") ?? "")
+        case "InputTextarea":
+            DSInputTextarea(value: context.string(node.props, "value"), placeholder: context.string(node.props, "placeholder"))
         case "Switch":
             DSSwitch(on: context.bool(node.props, "value"), event: node.events["change"])
         case "Scrim":
@@ -601,7 +605,11 @@ struct StackPrimitive: View {
         let radius = resolveLength(node.props["radius"])
         let stretch = context.bool(node.props, "stretch")
         Group {
-            if horizontal {
+            if horizontal && context.bool(node.props, "wrap") {
+                FlowLayout(spacing: gap) {
+                    NodeList(nodes: node.children, context: context, path: path)
+                }
+            } else if horizontal {
                 HStack(alignment: align == "start" ? .top : (align == "end" ? .bottom : .center), spacing: gap) {
                     NodeList(nodes: node.children, context: context, path: path)
                 }

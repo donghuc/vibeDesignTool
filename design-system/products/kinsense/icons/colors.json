@@ -1,5 +1,5 @@
 {
-  "note": "Colour rules for KinSense's own icons. First matching rule wins. The icon/24 colours are the variables the vectors are bound to in Figma (read 2026-12-02 from saved-place, family and pro). Weather icons are plain frames with literal colours in Figma, so they are kept as exported. map/ holds parts of the map pins, which are loose vectors with literal colours in Figma. permission/ holds the Streamline icons on the Permissions screen, fetched from Figma 2026-12-04; they are plain frames with literal colours that differ between the on and off states, so they are kept as drawn, one file per state. settings/ holds the Streamline icons on the main Settings screen, fetched the same way. family/ holds the three Streamline icons of the Family details actions menu.",
+  "note": "Colour rules for KinSense's own icons. First matching rule wins. The icon/24 colours are the variables the vectors are bound to in Figma (read 2026-12-02 from saved-place, family and pro). Weather icons are plain frames with literal colours in Figma, so they are kept as exported. map/ holds parts of the map pins, which are loose vectors with literal colours in Figma. permission/ holds the Streamline icons on the Permissions screen, fetched from Figma 2026-12-04; they are plain frames with literal colours that differ between the on and off states, so they are kept as drawn, one file per state. settings/ holds the Streamline icons on the main Settings screen, fetched the same way. family/ holds the three Streamline icons of the Family details actions menu. feedback/ holds the rating stars (48 pt, filled and empty) and the five faces (20 pt) of the Feedback screen, fetched from Figma 2026-12-04; they are loose Streamline frames with literal colours.",
   "rules": [
     {
       "match": "icon/24/apple",
@@ -47,6 +47,12 @@
     },
     {
       "match": "family/*",
+      "colors": {
+        "*": "keep"
+      }
+    },
+    {
+      "match": "feedback/*",
       "colors": {
         "*": "keep"
       }

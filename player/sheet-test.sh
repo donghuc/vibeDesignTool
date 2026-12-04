@@ -23,6 +23,9 @@ TIP="design-system/products/kinsense/screens/home/map-view@caregiver.preview-tip
 MENU="design-system/products/kinsense/screens/family/family-details@actions-menu.json"
 LANG1="design-system/products/kinsense/screens/settings/language@english.json"
 LANG2="design-system/products/kinsense/screens/settings/language@spanish.json"
+FB0="design-system/products/kinsense/screens/settings/feedback@not-rated.json"
+FB3="design-system/products/kinsense/screens/settings/feedback@rated-3.json"
+FB5="design-system/products/kinsense/screens/settings/feedback@rated-5.json"
 EDIT="design-system/products/kinsense/screens/family/family-details@edit-nickname.json"
 REMOVE="design-system/products/kinsense/screens/family/family-details@remove-member.json"
 UPDATED="design-system/products/kinsense/screens/family/family-details@nickname-updated.json"
@@ -38,11 +41,11 @@ else
 fi
 echo "== validate"
 if command -v node > /dev/null 2>&1; then
-  node tools/vdt/vdt.mjs validate "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" || { echo "FAILED: the screen file does not validate"; exit 1; }
+  node tools/vdt/vdt.mjs validate "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" || { echo "FAILED: the screen file does not validate"; exit 1; }
 else
   echo "node not found; skipping validation"
 fi
 echo "== build"
 bash player/run.sh || exit 1
 echo "== render"
-COUNT=17 bash player/serve-test.sh "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2"
+COUNT=20 bash player/serve-test.sh "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5"

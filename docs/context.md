@@ -574,6 +574,13 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - First use: `settings/language@spanish` takes its layout from `@english`. Feedback (rating card, topic chips, multi-line input still to build) and Family details (with `each`) are next.
 - Open: a direct edit that changes the body of a `layoutFrom` state is not blocked in the app; the validator reports it afterwards.
 
+### Feedback screen (2026-12-04)
+- Built: `settings/feedback@not-rated` and `@rated-1` to `@rated-5`. The five rated states share the layout in `rated-3` (`layoutFrom`) and differ in data: heading, face, filled stars.
+- New: `Chip` (M, square, enabled, label only), `InputTextarea` (L, enabled, placeholder or short value), Card Style=Border, Stack `wrap`, product icons `feedback/star-on|off` and `feedback/face-1..5` (loose Streamline frames in Figma).
+- First comparison at 1x: not-rated 1.1% in the content area; rated states 8.5%, nearly all of it the Send button, which is #b4e544 on this screen while the Player's Primary is the older #C6EB6E (P-11). Set as a fill override on the instance; one edit in `rated-3`, `vdt sync` carried it to the other four.
+- Figma's picture tool returns 393 wide whatever size is asked, so comparisons from this point are at 1x unless a 3x export is fetched another way.
+- Not built: keyboard-open state, filled text (long text scrolls inside the field), the "sent recently" dialog, selected chips. The Send button is in a `Free` layer behind the content; taps in live play not checked.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

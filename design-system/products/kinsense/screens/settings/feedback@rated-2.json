@@ -1,0 +1,352 @@
+{
+  "schema": 1,
+  "screen": "settings/feedback",
+  "state": "rated-2",
+  "layoutFrom": "rated-3",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "25011:87372",
+    "note": "Feedback after a rating of 2. Takes its layout from rated-3."
+  },
+  "background": {
+    "top": "#f8fde7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.5
+  },
+  "data": {
+    "heading": "Thanks for being honest",
+    "rating": 2,
+    "stars": [
+      "on",
+      "on",
+      "off",
+      "off",
+      "off"
+    ]
+  },
+  "body": [
+    {
+      "id": "bottom",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sendBox",
+          "use": "Stack",
+          "width": 353,
+          "x": 20,
+          "y": 756,
+          "children": [
+            {
+              "id": "send",
+              "use": "Button",
+              "type": "Primary",
+              "size": "XL",
+              "label": "Send feedback",
+              "fullWidth": true,
+              "overrides": {
+                "radius": "radius.16",
+                "fill": "sem.accent.brand.subtle"
+              },
+              "on": {
+                "tap": {
+                  "emit": "send"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "on": {
+        "tapLead": {
+          "emit": "back"
+        }
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.20",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "intro",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.8",
+          "stretch": true,
+          "children": [
+            {
+              "id": "title",
+              "use": "Text",
+              "text": "Feedback",
+              "style": "typography.heading-l",
+              "weight": "semibold",
+              "align": "center",
+              "overrides": {
+                "color": "color.brand.950"
+              }
+            },
+            {
+              "id": "lead",
+              "use": "RawText",
+              "text": "Love KinSense? Tell others. Missing something? Tell us.",
+              "style": "typography.body-m",
+              "weight": "regular",
+              "color": "sem.text.secondary",
+              "wrap": true,
+              "align": "center"
+            }
+          ]
+        },
+        {
+          "id": "form",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.12",
+          "stretch": true,
+          "children": [
+            {
+              "id": "card",
+              "use": "Card",
+              "style": "Border",
+              "children": [
+                {
+                  "id": "inner",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": "spacing.20",
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "stars",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "gap": "spacing.12",
+                      "children": [
+                        {
+                          "id": "star1",
+                          "use": "Stack",
+                          "children": [
+                            {
+                              "id": "icon",
+                              "use": "Icon",
+                              "name": "feedback/star-{stars.0}",
+                              "size": 48
+                            }
+                          ],
+                          "on": {
+                            "tap": {
+                              "emit": "rate1"
+                            }
+                          }
+                        },
+                        {
+                          "id": "star2",
+                          "use": "Stack",
+                          "children": [
+                            {
+                              "id": "icon",
+                              "use": "Icon",
+                              "name": "feedback/star-{stars.1}",
+                              "size": 48
+                            }
+                          ],
+                          "on": {
+                            "tap": {
+                              "emit": "rate2"
+                            }
+                          }
+                        },
+                        {
+                          "id": "star3",
+                          "use": "Stack",
+                          "children": [
+                            {
+                              "id": "icon",
+                              "use": "Icon",
+                              "name": "feedback/star-{stars.2}",
+                              "size": 48
+                            }
+                          ],
+                          "on": {
+                            "tap": {
+                              "emit": "rate3"
+                            }
+                          }
+                        },
+                        {
+                          "id": "star4",
+                          "use": "Stack",
+                          "children": [
+                            {
+                              "id": "icon",
+                              "use": "Icon",
+                              "name": "feedback/star-{stars.3}",
+                              "size": 48
+                            }
+                          ],
+                          "on": {
+                            "tap": {
+                              "emit": "rate4"
+                            }
+                          }
+                        },
+                        {
+                          "id": "star5",
+                          "use": "Stack",
+                          "children": [
+                            {
+                              "id": "icon",
+                              "use": "Icon",
+                              "name": "feedback/star-{stars.4}",
+                              "size": 48
+                            }
+                          ],
+                          "on": {
+                            "tap": {
+                              "emit": "rate5"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "headingRow",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "gap": "spacing.8",
+                      "align": "center",
+                      "children": [
+                        {
+                          "id": "heading",
+                          "use": "RawText",
+                          "text": "{heading}",
+                          "style": "typography.body-m",
+                          "weight": "regular",
+                          "color": "sem.text.tertiary"
+                        },
+                        {
+                          "id": "face",
+                          "use": "Icon",
+                          "name": "feedback/face-{rating}",
+                          "size": 20
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "prompt",
+              "use": "RawText",
+              "text": "Tell us how we can improve (optional)",
+              "style": "typography.body-m",
+              "weight": "regular",
+              "color": "sem.text.tertiary"
+            },
+            {
+              "id": "topics",
+              "use": "Stack",
+              "axis": "horizontal",
+              "wrap": true,
+              "gap": "spacing.12",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "topic1",
+                  "use": "Chip",
+                  "label": "Map accuracy",
+                  "on": {
+                    "tap": {
+                      "emit": "topic1"
+                    }
+                  }
+                },
+                {
+                  "id": "topic2",
+                  "use": "Chip",
+                  "label": "Activity detection",
+                  "on": {
+                    "tap": {
+                      "emit": "topic2"
+                    }
+                  }
+                },
+                {
+                  "id": "topic3",
+                  "use": "Chip",
+                  "label": "Incorrect info",
+                  "on": {
+                    "tap": {
+                      "emit": "topic3"
+                    }
+                  }
+                },
+                {
+                  "id": "topic4",
+                  "use": "Chip",
+                  "label": "Notifications",
+                  "on": {
+                    "tap": {
+                      "emit": "topic4"
+                    }
+                  }
+                },
+                {
+                  "id": "topic5",
+                  "use": "Chip",
+                  "label": "Ease of use",
+                  "on": {
+                    "tap": {
+                      "emit": "topic5"
+                    }
+                  }
+                },
+                {
+                  "id": "topic6",
+                  "use": "Chip",
+                  "label": "Payment issues",
+                  "on": {
+                    "tap": {
+                      "emit": "topic6"
+                    }
+                  }
+                },
+                {
+                  "id": "topic7",
+                  "use": "Chip",
+                  "label": "App performance",
+                  "on": {
+                    "tap": {
+                      "emit": "topic7"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "more",
+              "use": "InputTextarea",
+              "placeholder": "Tell us more…",
+              "on": {
+                "tap": {
+                  "emit": "write"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

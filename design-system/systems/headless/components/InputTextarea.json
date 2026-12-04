@@ -1,0 +1,52 @@
+{
+  "name": "InputTextarea",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "note": "Built for Size=L, State=Enabled, empty (placeholder) and with a short value, as measured on the KinSense Feedback screen (2026-12-04). Not built: label, hint, counter, lead and trail, focus, the Invalid and Disabled states, the other sizes, and long text that scrolls inside the field.",
+  "figma": {
+    "name": "ds-input-textarea",
+    "key": "fc255516584ff51cf08cdcfe9f7b2bf0a0906783",
+    "props": {
+      "value": {
+        "property": "Text Value"
+      },
+      "size": {
+        "property": "Size"
+      },
+      "state": {
+        "property": "State"
+      }
+    }
+  },
+  "description": "A text field for several lines. Library styling: a faint fill, radius 8, 12 and 16 padding, text in body-s, at least 72 high. \"placeholder\" shows in the tertiary colour while \"value\" is empty.",
+  "props": {
+    "value": {
+      "type": "text"
+    },
+    "placeholder": {
+      "type": "text"
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "L"
+      ],
+      "default": "L"
+    },
+    "state": {
+      "type": "enum",
+      "values": [
+        "Enabled"
+      ],
+      "default": "Enabled"
+    }
+  },
+  "children": false,
+  "events": [
+    "tap"
+  ]
+}

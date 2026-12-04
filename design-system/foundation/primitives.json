@@ -9,7 +9,7 @@
         "macos",
         "web"
       ],
-      "description": "Lays children out in a row or a column.",
+      "description": "Lays children out in a row or a column. A horizontal Stack with \"wrap\": true continues on the next line when a child does not fit, with the same gap between lines (for groups of chips).",
       "props": {
         "axis": {
           "type": "enum",
@@ -61,6 +61,10 @@
           "type": "length"
         },
         "stretch": {
+          "type": "boolean",
+          "default": false
+        },
+        "wrap": {
           "type": "boolean",
           "default": false
         }

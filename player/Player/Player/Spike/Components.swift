@@ -844,9 +844,11 @@ struct DSCard<Content: View>: View {
     var body: some View {
         let radius = overrides.length("Card", "radius", node: nodeOverrides) ?? Radius.r12
         let alpha = style == "Alpha"
-        let shadow = overrides.value("Card", "shadow", node: nodeOverrides)?.stringValue ?? (alpha ? "none" : "center-200")
-        let fill = overrides.color("Card", "fill", node: nodeOverrides) ?? (alpha ? SemColor.surfaceAlpha : SemColor.surfaceBaseAlt)
-        let stroke = overrides.color("Card", "stroke", node: nodeOverrides)
+        // Border: no fill, no shadow, a 1 pt border inside the edge (measured on Feedback).
+        let border = style == "Border"
+        let shadow = overrides.value("Card", "shadow", node: nodeOverrides)?.stringValue ?? (alpha || border ? "none" : "center-200")
+        let fill = overrides.color("Card", "fill", node: nodeOverrides) ?? (border ? Color.clear : (alpha ? SemColor.surfaceAlpha : SemColor.surfaceBaseAlt))
+        let stroke = overrides.color("Card", "stroke", node: nodeOverrides) ?? (border ? SemColor.borderBase : nil)
         let align = overrides.value("Card", "strokeAlign", node: nodeOverrides)?.stringValue ?? "inside"
         // How far the 1 pt stroke sits outside the card's edge: inside 0, centre 0.5, outside 1.
         let out: CGFloat = align == "outside" ? 1 : (align == "center" ? 0.5 : 0)
@@ -992,5 +994,90 @@ struct DSSheet<Content: View>: View {
         .clipShape(UnevenRoundedRectangle(topLeadingRadius: radius, topTrailingRadius: radius))
         .shadow(color: SemColor.effectShadow, radius: 6, x: 0, y: -8)
         .shadow(color: SemColor.effectShadow, radius: 1)
+    }
+}
+
+/// ds-chip, Icon Chip=False, Size=M, State=Enabled, Square=True: 40 high, 8 and 12 padding, white
+/// fill, a 0.5 pt border of #070806 at 30% on the edge, radius 8, label 14/20 medium.
+/// Measured on the Feedback screen, 2026-12-04. Not built: other sizes, states, icons, the pill shape.
+struct DSChip: View {
+    let label: String
+
+    var body: some View {
+        Text(label)
+            .tokenText(TextStyles.captionL, weight: .medium)
+            .foregroundStyle(SemColor.textPrimary)
+            .lineLimit(1)
+            .padding(.horizontal, Spacing.s12)
+            .frame(height: 40)
+            .background(SemColor.surfaceBaseAlt)
+            .clipShape(RoundedRectangle(cornerRadius: Radius.r8))
+            .overlay(
+                RoundedRectangle(cornerRadius: Radius.r8)
+                    .stroke(Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 0.3), lineWidth: 0.5)
+            )
+    }
+}
+
+/// ds-input-textarea, Size=L, State=Enabled: a field with a faint fill (#070806 at 3%), radius 8,
+/// 16 at the sides, text 15/22 starting 13 from the top, at least 72 high. The placeholder is in
+/// the tertiary colour. Measured on the Feedback screen, 2026-12-04. Not built: label, hint,
+/// counter, focus, other states and sizes, long text that scrolls inside the field.
+struct DSInputTextarea: View {
+    let value: String?
+    let placeholder: String?
+
+    var body: some View {
+        let empty = (value ?? "").isEmpty
+        Text(empty ? (placeholder ?? "") : (value ?? ""))
+            .tokenParagraph(TextStyles.bodyS, weight: .regular)
+            .foregroundStyle(empty ? SemColor.textTertiary : SemColor.textPrimary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Spacing.s16)
+            .padding(.vertical, 13)
+            .frame(minHeight: 72, alignment: .top)
+            .background(SemColor.surfaceAlpha)
+            .clipShape(RoundedRectangle(cornerRadius: Radius.r8))
+    }
+}
+
+/// A row that continues on the next line when a child does not fit. The same gap is used between
+/// children and between lines. Used by a horizontal Stack with "wrap": true.
+struct FlowLayout: Layout {
+    var spacing: CGFloat
+
+    private func arrange(width: CGFloat, subviews: Subviews) -> (size: CGSize, origins: [CGPoint]) {
+        var origins: [CGPoint] = []
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var lineHeight: CGFloat = 0
+        var widest: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x > 0, x + size.width > width + 0.01 {
+                x = 0
+                y += lineHeight + spacing
+                lineHeight = 0
+            }
+            origins.append(CGPoint(x: x, y: y))
+            x += size.width
+            widest = max(widest, x)
+            x += spacing
+            lineHeight = max(lineHeight, size.height)
+        }
+        return (CGSize(width: widest, height: y + lineHeight), origins)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let given = proposal.width.flatMap { $0.isFinite ? $0 : nil }
+        let result = arrange(width: given ?? .greatestFiniteMagnitude, subviews: subviews)
+        return CGSize(width: given ?? result.size.width, height: result.size.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let result = arrange(width: bounds.width, subviews: subviews)
+        for (index, subview) in subviews.enumerated() {
+            subview.place(at: CGPoint(x: bounds.minX + result.origins[index].x, y: bounds.minY + result.origins[index].y), proposal: .unspecified)
+        }
     }
 }
