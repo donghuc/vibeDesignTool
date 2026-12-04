@@ -714,7 +714,7 @@ async function load() {
     option.value = name;
     products.append(option);
   }
-  el('product').textContent = data.project ? words(data.project.product) : '';
+  el('product').textContent = data.project ? data.project.productName : '';
   el('undo').disabled = !data.undoCount;
   el('prompt').disabled = !data.project;
   if (!data.project) showNewForm(true);

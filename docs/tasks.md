@@ -202,8 +202,8 @@ Broken into tasks at the start of each phase.
 
 | ID | Task | Owner |
 |---|---|---|
-| L-1 | [ ] List every KinSense 2.0 screen by area, screen and state | DesignOps |
-| L-2 | [ ] Rank components by how many screens use them; build in that order | Hien |
+| L-1 | [~] List every KinSense 2.0 screen by area, screen and state. Counted per page and section on 2026-12-03 (`reviews/figma/2026-12-03-kinsense-inventory.md`); proper names for the frames still called "Map view - caregiver" are DesignOps' | DesignOps |
+| L-2 | [x] Rank components by how many screens use them; build in that order. Done from Figma on 2026-12-03, same note; order starts with `ds-nav-top` | Hien |
 | L-3 | [ ] Register local components and weather icons as KinSense product assets | DesignOps |
 | L-4 | [ ] Pre-built screens, verified against Figma, area by area | Hien, DesignOps |
 | L-5 | [ ] Run the token check after every token export | DesignOps |

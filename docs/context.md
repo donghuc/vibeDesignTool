@@ -433,6 +433,14 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Not built: sending results back to Figma. That is a write into a Figma file and needs its own decision on where it may write.
 - Not run yet when this was written.
 
+### KinSense inventory from Figma (2026-12-03)
+- Full note: `reviews/figma/2026-12-03-kinsense-inventory.md` (outside the repo, with the other reviews).
+- 361 screens on the seven finished pages (Onboarding 111, Settings 69, Places 55, Family 49, Pricing 40, Home 26, Profile 11); 818 phone-sized frames in the whole file including Playground, Bin and App concept.
+- 39 design system components are in use. The Player covers 12 of them (two of those are the status bar and home indicator, which iOS draws). The biggest gap is `ds-nav-top`, used by 486 frames: no screen outside Home can be shown without it.
+- 75 distinct icons are used: 35 of KinSense's own (6 in the pack) and 40 Headless ones (all in the pack except the two `icc-brand-` logos).
+- Many finished frames are still named "Map view - caregiver" whatever they show, so frame names cannot serve as screen ids for most of Home, Profile and Settings/Permissions.
+- Hand-off was run by Hien: the PDF sheet works. Fixed after it: a link from a button built of basic elements was named by its id ("inviteButton") and is now named by the text inside it; the product shows as "KinSense" (new `name` in the product file) and no longer "Kinsense".
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

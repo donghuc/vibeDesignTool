@@ -99,6 +99,10 @@ assert.ok(em.some(e => e.id === 'sheet/invite/content/code/field' && e.trigger =
   assert.deepStrictEqual(flows.readFlow(p).links, []);
 }
 
+assert.strictEqual(flows.nodeLabel(screen, findNode(screen, 'sheet/invite/content/inviteButton')), 'Invite members');
+assert.strictEqual(flows.nodeLabel(screen, findNode(screen, 'map/familySwitch')), screen.data.family);
+assert.strictEqual(flows.nodeLabel(screen, findNode(screen, 'map/profile')), 'profile');
+
 const codexAgent = require('../core/agent-codex');
 assert.deepStrictEqual(codexAgent.buildArgs({ prompt: 'P', rules: 'R', cwd: '/p' }), ['exec', '--json', '--sandbox', 'workspace-write', '--skip-git-repo-check', '-C', '/p', 'R\n\n---\n\nP']);
 assert.deepStrictEqual(codexAgent.buildArgs({ prompt: 'P', rules: 'R', cwd: '/p', resume: 't1' }).slice(-3), ['resume', 't1', 'P']);

@@ -131,7 +131,7 @@ ipcMain.handle('canvas:load', () => {
   return {
     projects: all.map(p => ({ slug: p.slug, name: p.name, product: p.product })),
     products,
-    project: { slug: current.slug, name: current.name, product: current.product },
+    project: { slug: current.slug, name: current.name, product: current.product, productName: productName(current.product) },
     screens: list,
     components: { [current.product]: loadComponents(designSystemDir, current.product) },
     library: library(current.product).map(s => ({ file: s.file, screen: s.screen, state: s.state })),
@@ -286,6 +286,7 @@ function rememberServers(servers) {
 
 // Hand-off: the project's frames as pictures plus one PDF sheet (frames, notes, where each tap
 // leads), written into the project's "export" folder.
+const productName = product => readJSON(path.join(designSystemDir, 'products', product, 'product.json'), {}).name || pretty(product);
 const escapeHTML = text => String(text).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const pretty = name => name.split('/').map(part => part.replace(/[-_]/g, ' ').replace(/^./, c => c.toUpperCase())).join(' / ');
 
@@ -315,7 +316,7 @@ ipcMain.handle('export:run', async () => {
     if (!from || !to) continue;
     const sender = flows.emitters(from.screenJSON).find(e => e.event === link.on);
     const node = sender ? require('./core/screens').findNode(from.screenJSON, sender.id) : null;
-    const what = node ? (node.label || node.title || node.text || node.id) : link.on;
+    const what = node ? flows.nodeLabel(from.screenJSON, node) : link.on;
     linkLines.push(`${pretty(from.screen)} · ${from.state}: tapping “${what}” goes to ${pretty(to.screen)} · ${to.state}`);
   }
   const brief = readIfThere(briefFile(project));
@@ -331,7 +332,7 @@ ipcMain.handle('export:run', async () => {
     h2 { font-size: 13pt; margin: 10mm 0 3mm; break-after: avoid; } li { margin-bottom: 1.5mm; }
   </style></head><body>
     <h1>${escapeHTML(project.name)}</h1>
-    <div class="meta">${escapeHTML(pretty(project.product))} · ${new Date().toISOString().slice(0, 10)} · ${frames.length} ${frames.length === 1 ? 'screen' : 'screens'}</div>
+    <div class="meta">${escapeHTML(productName(project.product))} · ${new Date().toISOString().slice(0, 10)} · ${frames.length} ${frames.length === 1 ? 'screen' : 'screens'}</div>
     ${brief ? `<div class="brief">${escapeHTML(brief)}</div>` : ''}
     <div class="grid">${frames.map(f => `<figure><img src="${encodeURI(f.picture)}"><figcaption>${escapeHTML(f.variantOf ? 'Option: ' + (f.note || f.state) : pretty(f.screen))} <span>${escapeHTML(f.variantOf ? '' : f.state)}</span></figcaption></figure>`).join('')}</div>
     ${linkLines.length ? `<h2>Flow</h2><ul>${linkLines.map(l => `<li>${escapeHTML(l)}</li>`).join('')}</ul>` : ''}

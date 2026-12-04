@@ -64,4 +64,29 @@ function emitters(screen) {
   return out;
 }
 
-module.exports = { flowFile, screenKey, readFlow, setLink, setStart, emitters };
+/**
+ * What a designer would call a node: its own text if it has one, else the first text found
+ * inside it, else its id. Placeholders are filled from the screen's sample data.
+ */
+function nodeLabel(screen, node) {
+  const fill = value => String(value).replace(/\{([^{}]+)\}/g, (whole, key) => {
+    let v = screen && screen.data;
+    for (const part of key.split('.')) v = v === null || typeof v !== 'object' ? undefined : (Array.isArray(v) ? v[Number(part)] : v[part]);
+    return v === undefined || typeof v === 'object' ? whole : String(v);
+  });
+  const own = n => ['label', 'title', 'text', 'value'].map(k => n[k]).find(v => typeof v === 'string' && v);
+  const search = n => {
+    if (!n || typeof n !== 'object') return null;
+    const found = own(n);
+    if (found) return found;
+    for (const child of [...(n.children || []), ...Object.values(n.slots || {}).flat()]) {
+      const inner = search(child);
+      if (inner) return inner;
+    }
+    return null;
+  };
+  const text = search(node);
+  return text ? fill(text) : (node && node.id) || '';
+}
+
+module.exports = { flowFile, screenKey, readFlow, setLink, setStart, emitters, nodeLabel };
