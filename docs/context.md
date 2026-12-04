@@ -612,6 +612,9 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Read from Figma: the highlight is #91bf35 at 15% on the row's 48 pt content frame; names are cut after one line on the long lists and wrap on Name updated; addresses are cut after two lines; the two notification frames label the button under the list "Cancel"; two frames say "10 places" and draw eight.
 - 13 states, one layout file: every later correction to this screen is one edit.
 
+### Pulled-up sheet scrolls in live play (2026-12-04)
+- In a played flow the content of a sheet with a header is a real scroll view: it starts at the state's scrollY and moves there, animated, when the next state of the same screen has another scrollY. Drawn frames are unchanged (still a fixed offset). Not seen running by me; needs a try in Run live.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

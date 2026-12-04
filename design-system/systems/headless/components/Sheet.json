@@ -86,7 +86,7 @@
       "type": "token"
     }
   },
-  "note": "Two builds. Type=Suplementary (Figma's spelling): the sheet that sits on a screen, as on the map. Type=Modal, Height=Hug Content: a scrim, the sheet at the bottom with handle, header (when \"title\" is given), content, button dock (when the \"buttons\" slot has buttons). Not built: Full Screen and Fixed heights, the scrollbar, the header's lead and trail. The pulled-up build (header slot, scrollY) was measured on Places / Three places, 2026-12-04; in a played flow the content does not scroll by touch yet.",
+  "note": "Two builds. Type=Suplementary (Figma's spelling): the sheet that sits on a screen, as on the map. Type=Modal, Height=Hug Content: a scrim, the sheet at the bottom with handle, header (when \"title\" is given), content, button dock (when the \"buttons\" slot has buttons). Not built: Full Screen and Fixed heights, the scrollbar, the header's lead and trail. The pulled-up build (header slot, scrollY) was measured on Places / Three places, 2026-12-04. In a played flow the content scrolls by touch, starting at scrollY.",
   "slots": {
     "buttons": {
       "accepts": [

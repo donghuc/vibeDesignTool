@@ -976,6 +976,16 @@ struct DSSheet<Header: View, Content: View>: View {
     @ViewBuilder let content: () -> Content
     @Environment(\.componentOverrides) private var overrides
     @Environment(\.sheetMinHeight) private var minHeight
+    @Environment(\.playEmit) private var playEmit
+
+    /// The content of a pulled-up sheet, as it is laid out under the header.
+    private var scrolledContent: some View {
+        VStack(alignment: .leading, spacing: Spacing.s12) {
+            content()
+        }
+        .padding(.horizontal, Spacing.s16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
 
     var body: some View {
         // Library: radius 24 (component.sheet-bottom), no gradient.
@@ -995,18 +1005,36 @@ struct DSSheet<Header: View, Content: View>: View {
                 .frame(maxWidth: .infinity)
                 .background(overrides.color("Sheet", "headerFill", node: nodeOverrides) ?? SemColor.surfaceBaseAlt)
                 .zIndex(1)
-                Color.clear
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .overlay(alignment: .top) {
-                        VStack(alignment: .leading, spacing: Spacing.s12) {
-                            content()
+                if playEmit != nil {
+                    // While a flow is played the content scrolls by touch. It starts at scrollY, and
+                    // moves there again when the next state of the same screen has another scrollY.
+                    ScrollViewReader { proxy in
+                        ScrollView(.vertical, showsIndicators: false) {
+                            scrolledContent
+                                .padding(.bottom, Spacing.s40)
+                                .overlay(alignment: .top) {
+                                    VStack(spacing: 0) {
+                                        Color.clear.frame(height: max(0, scrollY))
+                                        Color.clear.frame(height: 1).id("sheet-start")
+                                    }
+                                    .allowsHitTesting(false)
+                                }
                         }
-                        .padding(.horizontal, Spacing.s16)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .offset(y: -scrollY)
+                        .onAppear { proxy.scrollTo("sheet-start", anchor: .top) }
+                        .onChange(of: scrollY) {
+                            withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo("sheet-start", anchor: .top) }
+                        }
                     }
-                    .clipped()
+                } else {
+                    Color.clear
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .overlay(alignment: .top) {
+                            scrolledContent
+                                .fixedSize(horizontal: false, vertical: true)
+                                .offset(y: -scrollY)
+                        }
+                        .clipped()
+                }
             }
             .frame(height: minHeight, alignment: .top)
             .background(
