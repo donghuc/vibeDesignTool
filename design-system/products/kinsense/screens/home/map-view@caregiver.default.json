@@ -314,7 +314,8 @@
               },
               "overrides": {
                 "subtitleStyle": "typography.body-m",
-                "subtitleColor": "sem.text.secondary"
+                "subtitleColor": "sem.text.secondary",
+                "titleColor": "color.brand.950"
               }
             }
           ],
@@ -352,7 +353,8 @@
               },
               "overrides": {
                 "subtitleStyle": "typography.body-m",
-                "subtitleColor": "sem.text.secondary"
+                "subtitleColor": "sem.text.secondary",
+                "titleColor": "color.brand.950"
               }
             }
           ],

@@ -25,6 +25,7 @@ Status: `[ ]` not started, `[~]` in progress, `[x]` done.
 | P-13 | [ ] Family details: the cards add a stroke by hand (outside, Color/Olive Gray/200) and the 16 pt edit icons carry a hand-added 0.5 stroke. Decide whether the library card and a 16 pt icon size should provide these | DesignOps | S |
 | P-14 | [ ] Join family frames: code input is restyled by hand on every instance (underlined cells); line colours are typed in on eight of nine frames; Continue is faded with opacity instead of Disabled; the screen fade differs from Family details. Decide what belongs in the library or as KinSense variables | DesignOps | M |
 | P-15 | [ ] L and XL buttons with a label have radius 16 set by hand on each instance (Family details, Join family, modals, the map's Upgrade), while the map's round L buttons stay full pills from `unit/button/border-radius/l`. Decide the rule and put it in the brand variables | DesignOps | S |
+| P-16 | [ ] Settings and Permissions: cards are Style=Alpha restyled by hand on every instance (white, stroke, shadow, radius 16); icons are loose Streamline frames with typed-in colours per state. Make a card style and register the icons | DesignOps | M |
 
 ## Phase 0: spikes
 

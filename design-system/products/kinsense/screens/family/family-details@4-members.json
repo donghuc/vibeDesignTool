@@ -117,7 +117,8 @@
               "padding": false,
               "divider": true,
               "overrides": {
-                "paddingTop": "spacing.12"
+                "paddingTop": "spacing.12",
+                "titleColor": "color.brand.950"
               },
               "slots": {
                 "lead": [
@@ -146,7 +147,8 @@
               "padding": false,
               "divider": true,
               "overrides": {
-                "paddingTop": "spacing.12"
+                "paddingTop": "spacing.12",
+                "titleColor": "color.brand.950"
               },
               "slots": {
                 "lead": [
@@ -175,7 +177,8 @@
               "padding": false,
               "divider": true,
               "overrides": {
-                "paddingTop": "spacing.12"
+                "paddingTop": "spacing.12",
+                "titleColor": "color.brand.950"
               },
               "slots": {
                 "lead": [
@@ -197,7 +200,8 @@
               "divider": false,
               "overrides": {
                 "paddingTop": "spacing.12",
-                "paddingBottom": "spacing.12"
+                "paddingBottom": "spacing.12",
+                "titleColor": "color.brand.950"
               },
               "slots": {
                 "lead": [

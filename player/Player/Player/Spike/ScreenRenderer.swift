@@ -407,6 +407,8 @@ struct NodeView: View {
             }
         case "Keyboard":
             KeyboardPicture(name: context.string(node.props, "src"), height: resolveLength(node.props["height"]))
+        case "Switch":
+            DSSwitch(on: context.bool(node.props, "value"))
         case "Scrim":
             DSScrim()
         case "Modal":
@@ -422,6 +424,7 @@ struct NodeView: View {
             DSSnackbar(text: context.string(node.props, "text") ?? "")
         case "Card":
             DSCard(
+                style: context.string(node.props, "style") ?? "Shadow",
                 gap: node.props["gap"].map { resolveLength($0) } ?? Spacing.s16,
                 nodeOverrides: node.overrides
             ) {

@@ -1,0 +1,40 @@
+{
+  "name": "Switch",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "note": "Built for Size=L, on and off. Not built: the other sizes, disabled, hover and focus.",
+  "figma": {
+    "name": "ds-switch",
+    "key": "ff1c9a15572d3748bda83a5e353e6df409555598",
+    "props": {
+      "value": {
+        "property": "On"
+      },
+      "size": {
+        "property": "Size"
+      }
+    }
+  },
+  "description": "An on/off switch. \"value\": true is on. (The prop is not called \"on\" because \"on\" holds a node's events.)",
+  "props": {
+    "value": {
+      "type": "boolean",
+      "default": false
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "L"
+      ],
+      "default": "L"
+    }
+  },
+  "children": false,
+  "events": [
+    "change"
+  ]
+}

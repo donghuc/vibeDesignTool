@@ -70,7 +70,8 @@
       "accepts": [
         "Icon",
         "Button",
-        "Badge"
+        "Badge",
+        "Switch"
       ]
     }
   },

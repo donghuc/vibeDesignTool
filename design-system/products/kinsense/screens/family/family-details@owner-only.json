@@ -109,7 +109,8 @@
               "padding": false,
               "overrides": {
                 "paddingTop": "spacing.12",
-                "paddingBottom": "spacing.12"
+                "paddingBottom": "spacing.12",
+                "titleColor": "color.brand.950"
               },
               "slots": {
                 "lead": [

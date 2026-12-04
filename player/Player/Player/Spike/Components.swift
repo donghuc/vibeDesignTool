@@ -502,6 +502,24 @@ struct DSModalSheet<Content: View, Buttons: View>: View {
     }
 }
 
+/// ds-switch, Size=L: a 52 x 32 pill with a 24 white thumb, 4 from the edge. Off: #070806 at
+/// 10% (sem/surface/alpha-bolder). On: sem/surface/brand. Thumb shadow shadow/down/100.
+/// Measured on the Permissions screen, 2026-12-04. Not built: the other sizes, disabled.
+struct DSSwitch: View {
+    let on: Bool
+
+    var body: some View {
+        Circle()
+            .fill(Color.white)
+            .frame(width: 24, height: 24)
+            .shadow(color: SemColor.effectShadow, radius: 2, x: 0, y: 2)
+            .shadow(color: SemColor.effectShadow, radius: 1)
+            .padding(4)
+            .frame(width: 52, height: 32, alignment: on ? .trailing : .leading)
+            .background(Capsule().fill(on ? SemColor.surfaceBrand : Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 0.1)))
+    }
+}
+
 /// ds-snackbar, Type=Default, text only: a dark bar, radius 8, 20 from the sides, with
 /// shadow/down/400. Text in caption/l. Measured on Family details / Nickname updated,
 /// 2026-12-04, where its top sits 152 above the bottom of the screen. Not built: the lead
@@ -588,6 +606,8 @@ struct DSInputVerify: View {
 /// ds-card, Style=Shadow. Library: radius 12 (unit/card/border-radius/m), 16 padding, no stroke.
 /// Screens change the radius and the shadow on single cards; both come in as overrides.
 struct DSCard<Content: View>: View {
+    /// "Shadow" (white, shadow/center/200) or "Alpha" (a faint fill, no shadow).
+    var style: String = "Shadow"
     /// Space between the children (Figma: the gap of the card's content slot).
     var gap: CGFloat = Spacing.s16
     var nodeOverrides: [String: JSONValue] = [:]
@@ -596,21 +616,25 @@ struct DSCard<Content: View>: View {
 
     var body: some View {
         let radius = overrides.length("Card", "radius", node: nodeOverrides) ?? Radius.r12
-        let shadow = overrides.value("Card", "shadow", node: nodeOverrides)?.stringValue ?? "center-200"
+        let alpha = style == "Alpha"
+        let shadow = overrides.value("Card", "shadow", node: nodeOverrides)?.stringValue ?? (alpha ? "none" : "center-200")
+        let fill = overrides.color("Card", "fill", node: nodeOverrides) ?? (alpha ? SemColor.surfaceAlpha : SemColor.surfaceBaseAlt)
         let stroke = overrides.color("Card", "stroke", node: nodeOverrides)
-        let outside = overrides.value("Card", "strokeAlign", node: nodeOverrides)?.stringValue == "outside"
+        let align = overrides.value("Card", "strokeAlign", node: nodeOverrides)?.stringValue ?? "inside"
+        // How far the 1 pt stroke sits outside the card's edge: inside 0, centre 0.5, outside 1.
+        let out: CGFloat = align == "outside" ? 1 : (align == "center" ? 0.5 : 0)
         VStack(alignment: .leading, spacing: gap) {
             content()
         }
         .padding(Spacing.s16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(SemColor.surfaceBaseAlt)
+        .background(fill)
         .clipShape(RoundedRectangle(cornerRadius: radius))
         .overlay(
-            // The library card has no stroke; screens add one, inside or outside the edge.
-            RoundedRectangle(cornerRadius: radius + (outside ? 1 : 0))
+            // The library card has no stroke; screens add one, inside, on or outside the edge.
+            RoundedRectangle(cornerRadius: radius + out)
                 .strokeBorder(stroke ?? Color.clear, lineWidth: stroke == nil ? 0 : 1)
-                .padding(outside ? -1 : 0)
+                .padding(-out)
         )
         .modifier(CardShadow(name: shadow))
     }
@@ -623,6 +647,8 @@ struct CardShadow: ViewModifier {
     func body(content: Content) -> some View {
         if name == "center-400" {
             content.modifier(CenterShadow300())
+        } else if name == "none" {
+            content
         } else {
             content.modifier(CenterShadow200())
         }
@@ -655,8 +681,9 @@ struct DSListItem<Lead: View, Trail: View>: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if let subtitle {
                         Text(subtitle)
-                            .tokenText(subtitleStyle, weight: .regular)
+                            .tokenParagraph(subtitleStyle, weight: .regular)
                             .foregroundStyle(overrides.color("ListItem", "subtitleColor", node: nodeOverrides) ?? SemColor.textTertiary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
             }
