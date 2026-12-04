@@ -993,21 +993,55 @@ function drawPlay(animate) {
   device.style.height = POINT_HEIGHT * k + 'px';
   device.style.borderRadius = 30 * k + 'px';
   device.replaceChildren();
+  device.scrollTop = 0;
   if (!frame || !frame.image) { device.append(make('p', 'waiting', 'This screen has not been drawn yet.')); return; }
-  const img = make('img');
-  img.src = frame.image;
-  img.alt = frameLabel(frame);
-  img.draggable = false;
-  if (animate) img.className = 'enter';
-  device.append(img);
-  el('play-title').textContent = frameLabel(frame);
+  // The page is as long as the screen's content; the device shows one display's worth and scrolls.
+  const tall = frame.height || POINT_HEIGHT;
+  const page = make('div', 'page');
+  page.style.height = tall * k + 'px';
+  if (animate) page.classList.add('enter');
+  const slices = frame.slices && frame.slices.length > 1 ? frame.slices : [{ image: frame.image, from: 0, to: POINT_HEIGHT, srcY: 0 }];
+  for (const slice of slices) {
+    const part = make('div', 'slice');
+    part.style.top = slice.from * k + 'px';
+    part.style.height = (slice.to - slice.from) * k + 'px';
+    const img = make('img');
+    img.src = slice.image;
+    img.alt = slice.from ? '' : frameLabel(frame);
+    img.draggable = false;
+    img.style.height = POINT_HEIGHT * k + 'px';
+    img.style.top = -slice.srcY * k + 'px';
+    part.append(img);
+    page.append(part);
+  }
+  device.append(page);
+  el('play-title').textContent = frameLabel(frame) + (tall > POINT_HEIGHT ? ' · scrolls' : '');
   el('play-back').disabled = !state.play.history.length;
 
   const live = emitters(frame.screen)
     .map(e => ({ ...e, f: frame.frames[e.id], link: linkFor(frame, e.event) }))
     .filter(e => e.f && e.link);
+  // Scrolling is done here, not left to the browser: the wheel or a two-finger swipe moves the
+  // page, and so does dragging it up and down like a phone screen.
+  const maxScroll = () => Math.max(0, page.offsetHeight - device.clientHeight);
+  device.onwheel = event => {
+    if (!maxScroll()) return;
+    event.preventDefault();
+    device.scrollTop = Math.max(0, Math.min(maxScroll(), device.scrollTop + event.deltaY));
+  };
+  let drag = null;
+  let dragged = false;
+  device.onmousedown = event => { drag = { y: event.clientY, top: device.scrollTop }; dragged = false; };
+  device.onmousemove = event => {
+    if (!drag || !(event.buttons & 1)) { drag = null; return; }
+    if (Math.abs(event.clientY - drag.y) > 4) dragged = true;
+    if (dragged) device.scrollTop = Math.max(0, Math.min(maxScroll(), drag.top - (event.clientY - drag.y)));
+  };
+  device.onmouseup = () => { drag = null; };
+  device.onmouseleave = () => { drag = null; };
   device.onclick = event => {
-    const rect = device.getBoundingClientRect();
+    if (dragged) { dragged = false; return; } // the end of a drag is not a tap
+    const rect = page.getBoundingClientRect();
     const x = (event.clientX - rect.left) / k, y = (event.clientY - rect.top) / k;
     // The innermost linked component under the pointer wins.
     const hit = live
@@ -1017,8 +1051,8 @@ function drawPlay(animate) {
     // Nothing here leads anywhere: show what does, briefly.
     for (const e of live) {
       const spot = make('div', 'hotspot');
-      placeBox(spot, e.f, k);
-      device.append(spot);
+      placeBox(spot, e.f, k, tall);
+      page.append(spot);
       setTimeout(() => spot.remove(), 600);
     }
   };

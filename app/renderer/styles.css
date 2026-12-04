@@ -205,3 +205,11 @@ td { word-break: break-word; font-family: ui-monospace, "SF Mono", Menlo, monosp
 /* The canvas is moved by dragging, swiping or the wheel; it shows no scroll bars. */
 #stage { scrollbar-width: none; }
 #stage::-webkit-scrollbar { display: none; }
+
+/* Play: a long screen scrolls inside the device. */
+#play-device { overflow: hidden; }
+#play-device::-webkit-scrollbar { display: none; }
+#play-device .page { position: relative; width: 100%; }
+#play-device .slice { position: absolute; left: 0; right: 0; overflow: hidden; }
+#play-device .slice img { position: absolute; left: 0; width: 100%; height: auto; }
+#play-device .page.enter { animation: enter 180ms ease-out; }
