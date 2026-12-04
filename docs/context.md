@@ -567,6 +567,13 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Built: `ListItem` type "Setting: Single-Select" with `checked` (24 pt lead place kept when empty, title centred, brand-colour check at the far right shown only when checked) and library screens `settings/language@english` and `@spanish`. The middle frame (a loading box over a scrim while the language changes) is not built.
 - Hien asked how one screen with different member counts is handled. Answer given: one screen name with a complete file per state; the layout is copied into each. The format's `each` repeat is supported by the Player and validator but no library screen uses it. Proposed next: convert Family details to `each` and check the pictures do not change.
 
+### States that share a layout (2026-12-04)
+- Hien's case: Feedback has five frames that are one screen with another heading; Family details with 4 or 6 members is the same kind.
+- Built: a state can say `"layoutFrom": "<state>"`. Its body and background are copies of that state's and only `data` differs. The validator rejects a difference; `vdt sync` and the app (after a direct edit or an agent's turn on the source state) copy the layout across. True/false props accept a placeholder (`"checked": "{chosen.english}"`). Described in `docs/formats.md` and in the agent's rules.
+- Not the first plan. I first proposed small files holding only data. Dropped because every reader of a screen file (Player in three places, validator, and about eight places in the app: edits, flows, the picker, options, selection) would have had to look the layout up, and each is a place for a fault. Keeping the files complete and checking they agree gives the same guarantee with none of the readers changed.
+- First use: `settings/language@spanish` takes its layout from `@english`. Feedback (rating card, topic chips, multi-line input still to build) and Family details (with `each`) are next.
+- Open: a direct edit that changes the body of a `layoutFrom` state is not blocked in the app; the validator reports it afterwards.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

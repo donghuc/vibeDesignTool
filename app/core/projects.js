@@ -183,7 +183,14 @@ function pullScreen(project, libraryRoot, libraryFile) {
   }
   fs.mkdirSync(path.dirname(target), { recursive: true });
   const original = (() => { try { return JSON.parse(text).state; } catch { return null; } })();
-  fs.writeFileSync(target, screen && screen.state !== original ? JSON.stringify(screen, null, 2) + '\n' : text);
+  // A state that shares another state's layout stands on its own in the project unless that
+  // state is in the project too.
+  let alone = false;
+  if (screen && typeof screen.layoutFrom === 'string') {
+    const from = path.join(path.dirname(target), `${path.basename(relative).split('@')[0]}@${screen.layoutFrom}.json`);
+    if (!fs.existsSync(from)) { screen = { ...screen }; delete screen.layoutFrom; alone = true; }
+  }
+  fs.writeFileSync(target, screen && (alone || screen.state !== original) ? JSON.stringify(screen, null, 2) + '\n' : text);
   const file = path.join(project.dir, 'project.json');
   const data = JSON.parse(fs.readFileSync(file, 'utf8'));
   data.pulled = [...(data.pulled || []), { from: relative, to: path.relative(path.join(project.dir, 'screens'), target), at: new Date().toISOString() }];

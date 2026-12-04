@@ -196,6 +196,11 @@ struct RenderContext {
 
     func bool(_ props: [String: JSONValue], _ key: String, default fallback: Bool = false) -> Bool {
         if case .bool(let value)? = props[key] { return value }
+        // One placeholder naming a true/false value in the data, for example "{chosen.english}".
+        if case .string(let raw)? = props[key], raw.hasPrefix("{"), raw.hasSuffix("}") {
+            let path = raw.dropFirst().dropLast().split(separator: ".").map(String.init)
+            if case .bool(let value)? = lookup(path) { return value }
+        }
         return fallback
     }
 

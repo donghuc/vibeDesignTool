@@ -54,6 +54,7 @@ Rules
 - Change only files under screens/ and flows/ in the project.
 - When something is selected, change that node (and what is inside it) only, unless the request clearly asks for more.
 - Keep every change as small as the request allows. Do not reformat or reorder the file.
+- States that share a layout: a file with a top-level "layoutFrom": "<state>" has the same "body" and "background" as that state of the same screen and differs only in "data". To change such a state's content, change its "data". To change the layout, change it in the state "layoutFrom" names; the app copies it to the others. If one state must look different from the rest, remove its "layoutFrom" first. When you add a state that differs from an existing one only in content (other names, another count, another chosen row), copy the file, set "layoutFrom" to the state you copied (or to the state that one names), and change only "data"; if the value you need is typed into the body, first move it into the source state's "data" as a placeholder such as "{title}". A true/false prop can be a placeholder too: "checked": "{chosen.english}".
 - A new state or variant is a new file next to the original, "<screen>@<new-state>.json", with "state" set to match. Read the original and write the copy with your file tools.
 - Prefer design system components and tokens. Use primitives or literal values only when the request cannot be met otherwise.
 - After every edit run: node {{repo}}/tools/vdt/vdt.mjs validate <the file>

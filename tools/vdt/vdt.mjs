@@ -2,12 +2,15 @@
 // vdt: the command the agent and the app use for local checks.
 //
 //   node tools/vdt/vdt.mjs validate <screen.json> [more.json ...] [--json] [--design-system <dir>]
+//   node tools/vdt/vdt.mjs sync <screen.json or folder> [more ...]
+//
+// `sync` copies the layout (body and background) into every state that says "layoutFrom".
 //
 // Checks a screen file against the product's component manifest. Exit code 0 when there
 // are no errors (warnings are allowed), 1 when there are errors, 2 for a usage problem.
 
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { readFileSync, readdirSync, existsSync, writeFileSync, statSync } from 'node:fs';
+import { dirname, join, resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -83,6 +86,16 @@ function lookup(data, path) {
   return value;
 }
 
+// A state that says "layoutFrom": "<state>" shares the layout of that sibling state: the file
+// "<same name>@<state>.json" in the same folder. Returns that file's path.
+function layoutSource(file, screen) {
+  const name = basename(file).replace(/\.json$/, '');
+  const at = name.indexOf('@');
+  const stem = at === -1 ? name : name.slice(0, at);
+  return join(dirname(file), `${stem}@${screen.layoutFrom}.json`);
+}
+const sameJSON = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
+
 function validateScreen(file, dsDir, tokens) {
   const issues = [];
   const error = (path, message) => issues.push({ level: 'error', path, message });
@@ -113,6 +126,22 @@ function validateScreen(file, dsDir, tokens) {
   if (!(product.platforms || []).includes(screen.platform)) error('platform', `product "${screen.product}" does not list platform "${screen.platform}"`);
 
   const freestyle = screen.mode === 'freestyle';
+
+  // Shared layout: the body and background must be the same as the state it names.
+  if (screen.layoutFrom !== undefined) {
+    const source = typeof screen.layoutFrom === 'string' ? layoutSource(file, screen) : null;
+    if (!source) error('layoutFrom', 'must be the name of another state of this screen');
+    else if (screen.layoutFrom === screen.state) error('layoutFrom', 'a state cannot take its layout from itself');
+    else if (!existsSync(source)) error('layoutFrom', `there is no state "${screen.layoutFrom}" of this screen in the same folder`);
+    else {
+      let base = null;
+      try { base = readJSON(source); } catch { error('layoutFrom', `the state "${screen.layoutFrom}" is not valid JSON`); }
+      if (base && base.layoutFrom !== undefined) error('layoutFrom', `"${screen.layoutFrom}" takes its own layout from "${base.layoutFrom}"; name that state instead`);
+      else if (base && (!sameJSON(base.body, screen.body) || !sameJSON(base.background, screen.background))) {
+        error('layoutFrom', `the layout differs from state "${screen.layoutFrom}". States that share a layout may differ only in "data". Change the layout in "${screen.layoutFrom}" (the app copies it here), or remove "layoutFrom" to make this state stand on its own`);
+      }
+    }
+  }
   const productOverridesPath = join(dsDir, 'products', screen.product, 'overrides', 'components.json');
 
   const data = screen.data || {};
@@ -151,7 +180,13 @@ function validateScreen(file, dsDir, tokens) {
         else checkText(path, value, item);
         break;
       case 'boolean':
-        if (typeof value !== 'boolean') error(path, 'must be true or false');
+        // true, false, or one placeholder that names a true/false value in the data.
+        if (typeof value === 'string' && /^\{[^}]+\}$/.test(value)) {
+          checkText(path, value, item);
+          const parts = value.slice(1, -1).split('.');
+          const found = parts[0] === 'item' ? (item ? lookup(item, parts.slice(1)) : undefined) : lookup(data, parts);
+          if (found !== undefined && typeof found !== 'boolean') error(path, `"${value}" must be true or false in the data`);
+        } else if (typeof value !== 'boolean') error(path, 'must be true or false, or a placeholder such as "{chosen.english}"');
         break;
       case 'number':
         if (typeof value !== 'number') error(path, 'must be a number');
@@ -301,11 +336,41 @@ function validateScreen(file, dsDir, tokens) {
   return issues;
 }
 
+// Copies body and background from the named state into every state that says "layoutFrom".
+function syncLayouts(targets) {
+  const files = [];
+  for (const target of targets) {
+    if (statSync(target).isDirectory()) for (const name of readdirSync(target)) { if (name.endsWith('.json')) files.push(join(target, name)); }
+    else files.push(target);
+  }
+  let changed = 0;
+  for (const file of files) {
+    let screen;
+    try { screen = readJSON(file); } catch { continue; }
+    if (typeof screen.layoutFrom !== 'string') continue;
+    const source = layoutSource(file, screen);
+    if (!existsSync(source)) { console.log(`skip ${file}: no state "${screen.layoutFrom}"`); continue; }
+    const base = readJSON(source);
+    if (sameJSON(base.body, screen.body) && sameJSON(base.background, screen.background)) continue;
+    screen.body = base.body;
+    if (base.background === undefined) delete screen.background; else screen.background = base.background;
+    writeFileSync(file, JSON.stringify(screen, null, 2) + '\n');
+    console.log(`synced ${file} from "${screen.layoutFrom}"`);
+    changed++;
+  }
+  console.log(`${changed} file${changed === 1 ? '' : 's'} changed`);
+}
+
 function main() {
   const args = process.argv.slice(2);
   const command = args.shift();
+  if (command === 'sync') {
+    if (!args.length) { console.error('vdt sync: give at least one screen file or folder'); process.exit(2); }
+    syncLayouts(args);
+    process.exit(0);
+  }
   if (command !== 'validate') {
-    console.error('usage: vdt validate <screen.json> [more.json ...] [--json] [--design-system <dir>]');
+    console.error('usage: vdt validate <screen.json> [more.json ...] [--json] [--design-system <dir>]\n       vdt sync <screen.json or folder> [more ...]');
     process.exit(2);
   }
   const asJSON = args.includes('--json');

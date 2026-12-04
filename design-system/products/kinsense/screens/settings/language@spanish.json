@@ -2,6 +2,7 @@
   "schema": 1,
   "screen": "settings/language",
   "state": "spanish",
+  "layoutFrom": "english",
   "product": "kinsense",
   "platform": "ios",
   "mode": "system",
@@ -14,7 +15,15 @@
     "bottom": "sem.surface.base-alt",
     "end": 0.5
   },
-  "data": {},
+  "data": {
+    "title": "Idioma",
+    "chosen": {
+      "english": false,
+      "spanish": true,
+      "filipino": false,
+      "vietnamese": false
+    }
+  },
   "body": [
     {
       "id": "nav",
@@ -36,7 +45,7 @@
         {
           "id": "title",
           "use": "Text",
-          "text": "Idioma",
+          "text": "{title}",
           "style": "typography.heading-l",
           "weight": "semibold",
           "align": "center"
@@ -46,7 +55,7 @@
           "use": "ListItem",
           "type": "Setting: Single-Select",
           "title": "English",
-          "checked": false,
+          "checked": "{chosen.english}",
           "divider": true,
           "on": {
             "tap": {
@@ -59,7 +68,7 @@
           "use": "ListItem",
           "type": "Setting: Single-Select",
           "title": "Español (Latinoamérica)",
-          "checked": true,
+          "checked": "{chosen.spanish}",
           "divider": true,
           "on": {
             "tap": {
@@ -72,7 +81,7 @@
           "use": "ListItem",
           "type": "Setting: Single-Select",
           "title": "Filipino",
-          "checked": false,
+          "checked": "{chosen.filipino}",
           "divider": true,
           "on": {
             "tap": {
@@ -85,7 +94,7 @@
           "use": "ListItem",
           "type": "Setting: Single-Select",
           "title": "Tiếng Việt",
-          "checked": false,
+          "checked": "{chosen.vietnamese}",
           "divider": false,
           "on": {
             "tap": {

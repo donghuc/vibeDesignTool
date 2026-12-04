@@ -10,6 +10,7 @@ const { PlayerClient } = require('./core/player');
 const { listScreens } = require('./core/screens');
 const { loadComponents } = require('./core/manifest');
 const { validate } = require('./core/validate');
+const { syncLayouts } = require('./core/layouts');
 const { editFile } = require('./core/edit');
 const projects = require('./core/projects');
 const flows = require('./core/flows');
@@ -259,7 +260,9 @@ ipcMain.handle('node:edit', (_event, { file, idPath, prop, value }) => {
   if (!screens().some(s => s.file === file)) return { ok: false, problem: 'Unknown screen file.' };
   try {
     const before = editFile(file, idPath, prop, value);
-    undoStack.push({ files: [{ file, text: before }] });
+    // States that take their layout from this one follow it, in the same undo step.
+    const followers = syncLayouts(screens().map(s => s.file), from => from === file);
+    undoStack.push({ files: [{ file, text: before }, ...followers] });
     if (undoStack.length > 200) undoStack.shift();
     return { ok: true, undoCount: undoStack.length };
   } catch (error) {
@@ -530,6 +533,13 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName, 
   }
   if (outcome.session) setSession(project, sessionKey, outcome.session);
   if (!useCodex) rememberServers(outcome.servers);
+
+  // States that share a layout: when the agent changed the state the layout comes from, the others
+  // follow, unless the agent also touched them (then the validator reports the difference).
+  if (outcome.ok) {
+    const touched = f => !before.has(f) || before.get(f) !== fs.readFileSync(f, 'utf8');
+    syncLayouts(projects.listProjectScreens(project).map(s => s.file), (from, follower) => touched(from) && !touched(follower));
+  }
 
   // The tool checks the result itself; it does not rely on the agent having run the validator.
   // Errors go back to the agent once. If they remain, the turn's changes are not kept.

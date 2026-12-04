@@ -103,6 +103,18 @@ Prop types: text, number, boolean, enum, icon, image, token.
 - In-screen actions: `present`, `dismiss`, `set`, `toggle`, `emit`.
 - Each state of a screen is a complete file.
 
+### States that share a layout (added 2026-12-04)
+
+Many frames in Figma are one screen with other content: Feedback with five different headings, a family with 4 or 6 members, a list with another row chosen. Those states share a layout:
+
+- The state the layout comes from is an ordinary, complete file. Everything that varies is in its `data` and the body reads it with placeholders (`"text": "{title}"`, `"each": "members"`).
+- Every other such state has a top-level `"layoutFrom": "<state>"`, naming that state of the same screen (the file `<screen>@<state>.json` in the same folder). Its `body` and `background` are copies; only `data` (and `state`, `source`) differ.
+- The files stay complete on purpose: the Player, the app and the agents read any state without looking anything up.
+- The validator reports an error when a `layoutFrom` state's body or background differs from its source, when the source is missing, or when the source itself has `layoutFrom`.
+- `node tools/vdt/vdt.mjs sync <file or folder>` copies the layout into every `layoutFrom` state. The app does the same after a direct edit or an agent's turn changes a source state.
+- A true/false prop may be one placeholder naming a true/false value in the data: `"checked": "{chosen.english}"`.
+- A screen pulled from the library into a project without its source state loses `layoutFrom` and stands on its own.
+
 ### Placement and instance overrides (added 2026-12-03)
 
 Three keys sit beside `id` and `use` on a node and are not props:
