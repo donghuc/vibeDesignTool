@@ -7,7 +7,7 @@
   "mode": "system",
   "source": {
     "figma": "25938:133119",
-    "note": "Edit nickname / Current value: a Dialog modal holding an inline input, over the keyboard. The screen underneath is the 4-member Family details; Figma's frame has a 6-member list under it."
+    "note": "Edit nickname / Current value: a Dialog modal holding an inline input, over the keyboard. The screen underneath is the 6-member Family details."
   },
   "background": {
     "top": "color.brand.50",
@@ -17,7 +17,7 @@
   "data": {
     "family": {
       "name": "Farmers family",
-      "count": "4 members"
+      "count": "6 members"
     },
     "members": [
       {
@@ -31,6 +31,14 @@
       {
         "name": "Tenacious horsey",
         "photo": "sample/animal-3"
+      },
+      {
+        "name": "Grumpy hawk",
+        "photo": "sample/animal-5"
+      },
+      {
+        "name": "Joyful reindeer der Valhalla",
+        "photo": "sample/animal-6"
       },
       {
         "name": "Nonchalant bear",
@@ -138,6 +146,12 @@
                     "use": "Icon",
                     "name": "ic-line-edit-alt",
                     "size": 16
+                  },
+                  {
+                    "id": "more",
+                    "use": "Icon",
+                    "name": "ic-solid-dots-vertical",
+                    "size": 16
                   }
                 ]
               }
@@ -167,6 +181,12 @@
                     "use": "Icon",
                     "name": "ic-line-edit-alt",
                     "size": 16
+                  },
+                  {
+                    "id": "more",
+                    "use": "Icon",
+                    "name": "ic-solid-dots-vertical",
+                    "size": 16
                   }
                 ]
               }
@@ -189,6 +209,20 @@
                     "initials": "N",
                     "image": "{members.2.photo}"
                   }
+                ],
+                "trail": [
+                  {
+                    "id": "edit",
+                    "use": "Icon",
+                    "name": "ic-line-edit-alt",
+                    "size": 16
+                  },
+                  {
+                    "id": "more",
+                    "use": "Icon",
+                    "name": "ic-solid-dots-vertical",
+                    "size": 16
+                  }
                 ]
               }
             },
@@ -197,10 +231,9 @@
               "use": "ListItem",
               "title": "{members.3.name}",
               "padding": false,
-              "divider": false,
+              "divider": true,
               "overrides": {
-                "paddingTop": "spacing.12",
-                "paddingBottom": "spacing.12"
+                "paddingTop": "spacing.12"
               },
               "slots": {
                 "lead": [
@@ -218,10 +251,95 @@
                     "use": "Icon",
                     "name": "ic-line-edit-alt",
                     "size": 16
+                  },
+                  {
+                    "id": "more",
+                    "use": "Icon",
+                    "name": "ic-solid-dots-vertical",
+                    "size": 16
+                  }
+                ]
+              }
+            },
+            {
+              "id": "member5",
+              "use": "ListItem",
+              "title": "{members.4.name}",
+              "padding": false,
+              "divider": true,
+              "overrides": {
+                "paddingTop": "spacing.12"
+              },
+              "slots": {
+                "lead": [
+                  {
+                    "id": "avatar",
+                    "use": "Avatar",
+                    "size": "40",
+                    "initials": "N",
+                    "image": "{members.4.photo}"
+                  }
+                ],
+                "trail": [
+                  {
+                    "id": "edit",
+                    "use": "Icon",
+                    "name": "ic-line-edit-alt",
+                    "size": 16
+                  },
+                  {
+                    "id": "more",
+                    "use": "Icon",
+                    "name": "ic-solid-dots-vertical",
+                    "size": 16
+                  }
+                ]
+              }
+            },
+            {
+              "id": "member6",
+              "use": "ListItem",
+              "title": "{members.5.name}",
+              "padding": false,
+              "divider": false,
+              "overrides": {
+                "paddingTop": "spacing.12",
+                "paddingBottom": "spacing.12"
+              },
+              "slots": {
+                "lead": [
+                  {
+                    "id": "avatar",
+                    "use": "Avatar",
+                    "size": "40",
+                    "initials": "N",
+                    "image": "{members.5.photo}"
                   }
                 ]
               },
-              "subtitle": "{members.3.role}"
+              "subtitle": "{members.5.role}"
+            },
+            {
+              "id": "toggle",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "showLess",
+                  "use": "Button",
+                  "type": "Ghost-Secondary",
+                  "size": "M",
+                  "label": "Show less",
+                  "trailIcon": "ic-line-chevron-up",
+                  "on": {
+                    "tap": {
+                      "emit": "showLess"
+                    }
+                  }
+                }
+              ]
             }
           ]
         },
@@ -291,6 +409,9 @@
                 "tap": {
                   "emit": "upgrade"
                 }
+              },
+              "overrides": {
+                "radius": "radius.16"
               }
             }
           ]
@@ -330,6 +451,9 @@
               "tap": {
                 "emit": "cancel"
               }
+            },
+            "overrides": {
+              "radius": "radius.16"
             }
           },
           {
@@ -343,6 +467,9 @@
               "tap": {
                 "emit": "save"
               }
+            },
+            "overrides": {
+              "radius": "radius.16"
             }
           }
         ]

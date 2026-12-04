@@ -288,6 +288,9 @@
                 "tap": {
                   "emit": "upgrade"
                 }
+              },
+              "overrides": {
+                "radius": "radius.16"
               }
             }
           ]

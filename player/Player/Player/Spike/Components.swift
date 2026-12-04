@@ -87,7 +87,8 @@ struct DSButton: View {
         default: return 40
         }
     }
-    private var iconSize: CGFloat { size == "XS" ? 20 : 24 }
+    /// An icon beside a label is 20 at size M and below (Figma: "Show less", 123 wide); alone it is 24.
+    private var iconSize: CGFloat { size == "XS" || (!iconOnly && compact) ? 20 : 24 }
     private var isWhite: Bool { type.hasPrefix("White") }
     private var isGhost: Bool { type.hasPrefix("Ghost") }
     private var isOutline: Bool { type.hasPrefix("Outline") }
@@ -599,9 +600,11 @@ struct DSListItem<Lead: View, Trail: View>: View {
             HStack(spacing: Spacing.s16) {
                 lead()
                 VStack(alignment: .leading, spacing: Spacing.s2) {
+                    // The title takes the width left over and wraps onto more lines when it must.
                     Text(title)
-                        .tokenText(TextStyles.bodyL, weight: .semibold)
+                        .tokenParagraph(TextStyles.bodyL, weight: .semibold)
                         .foregroundStyle(overrides.color("ListItem", "titleColor", node: nodeOverrides) ?? SemColor.textPrimary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     if let subtitle {
                         Text(subtitle)
                             .tokenText(subtitleStyle, weight: .regular)
@@ -609,8 +612,9 @@ struct DSListItem<Lead: View, Trail: View>: View {
                     }
                 }
             }
-            Spacer(minLength: 0)
-            trail()
+            HStack(spacing: Spacing.s16) {
+                trail()
+            }
         }
         .padding(.top, overrides.length("ListItem", "paddingTop", node: nodeOverrides) ?? 0)
         .padding(.bottom, overrides.length("ListItem", "paddingBottom", node: nodeOverrides) ?? 0)

@@ -97,7 +97,8 @@
           "label": "Continue",
           "fullWidth": true,
           "overrides": {
-            "opacity": 0.3
+            "opacity": 0.3,
+            "radius": "radius.16"
           },
           "on": {
             "tap": {

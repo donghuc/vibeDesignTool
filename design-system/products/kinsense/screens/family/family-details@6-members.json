@@ -1,0 +1,419 @@
+{
+  "schema": 1,
+  "screen": "family/family-details",
+  "state": "6-members",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "25938:134850",
+    "note": "The 6-member Family details that sits under Figma's Nickname updated, Edit nickname and Remove member frames: two icons at the end of each row, a name on two lines, and Show less. Built 2026-12-04."
+  },
+  "background": {
+    "top": "color.brand.50",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.5
+  },
+  "data": {
+    "family": {
+      "name": "Farmers family",
+      "count": "6 members"
+    },
+    "members": [
+      {
+        "name": "Leisure hen",
+        "photo": "sample/animal-1"
+      },
+      {
+        "name": "Funny coyote",
+        "photo": "sample/animal-2"
+      },
+      {
+        "name": "Tenacious horsey",
+        "photo": "sample/animal-3"
+      },
+      {
+        "name": "Angry hawk",
+        "photo": "sample/animal-5"
+      },
+      {
+        "name": "Joyful reindeer der Valhalla",
+        "photo": "sample/animal-6"
+      },
+      {
+        "name": "Nonchalant bear",
+        "photo": "sample/animal-4",
+        "role": "Owner"
+      }
+    ]
+  },
+  "body": [
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "on": {
+        "tapLead": {
+          "emit": "back"
+        }
+      },
+      "slots": {
+        "trail": [
+          {
+            "id": "upgrade",
+            "use": "Button",
+            "type": "Primary",
+            "size": "M",
+            "label": "Upgrade",
+            "on": {
+              "tap": {
+                "emit": "upgrade"
+              }
+            }
+          },
+          {
+            "id": "more",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-dots-horizontal",
+            "on": {
+              "tap": {
+                "emit": "more"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.20",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "name",
+          "use": "Text",
+          "text": "{family.name}",
+          "style": "typography.heading-l",
+          "weight": "semibold",
+          "align": "center"
+        },
+        {
+          "id": "members",
+          "use": "Card",
+          "style": "Shadow",
+          "gap": "spacing.12",
+          "overrides": {
+            "shadow": "center-400",
+            "stroke": "color.neutral.200",
+            "strokeAlign": "outside"
+          },
+          "children": [
+            {
+              "id": "title",
+              "use": "SectionTitle",
+              "title": "{family.count}"
+            },
+            {
+              "id": "member1",
+              "use": "ListItem",
+              "title": "{members.0.name}",
+              "padding": false,
+              "divider": true,
+              "overrides": {
+                "paddingTop": "spacing.12"
+              },
+              "slots": {
+                "lead": [
+                  {
+                    "id": "avatar",
+                    "use": "Avatar",
+                    "size": "40",
+                    "initials": "N",
+                    "image": "{members.0.photo}"
+                  }
+                ],
+                "trail": [
+                  {
+                    "id": "edit",
+                    "use": "Icon",
+                    "name": "ic-line-edit-alt",
+                    "size": 16
+                  },
+                  {
+                    "id": "more",
+                    "use": "Icon",
+                    "name": "ic-solid-dots-vertical",
+                    "size": 16
+                  }
+                ]
+              }
+            },
+            {
+              "id": "member2",
+              "use": "ListItem",
+              "title": "{members.1.name}",
+              "padding": false,
+              "divider": true,
+              "overrides": {
+                "paddingTop": "spacing.12"
+              },
+              "slots": {
+                "lead": [
+                  {
+                    "id": "avatar",
+                    "use": "Avatar",
+                    "size": "40",
+                    "initials": "N",
+                    "image": "{members.1.photo}"
+                  }
+                ],
+                "trail": [
+                  {
+                    "id": "edit",
+                    "use": "Icon",
+                    "name": "ic-line-edit-alt",
+                    "size": 16
+                  },
+                  {
+                    "id": "more",
+                    "use": "Icon",
+                    "name": "ic-solid-dots-vertical",
+                    "size": 16
+                  }
+                ]
+              }
+            },
+            {
+              "id": "member3",
+              "use": "ListItem",
+              "title": "{members.2.name}",
+              "padding": false,
+              "divider": true,
+              "overrides": {
+                "paddingTop": "spacing.12"
+              },
+              "slots": {
+                "lead": [
+                  {
+                    "id": "avatar",
+                    "use": "Avatar",
+                    "size": "40",
+                    "initials": "N",
+                    "image": "{members.2.photo}"
+                  }
+                ],
+                "trail": [
+                  {
+                    "id": "edit",
+                    "use": "Icon",
+                    "name": "ic-line-edit-alt",
+                    "size": 16
+                  },
+                  {
+                    "id": "more",
+                    "use": "Icon",
+                    "name": "ic-solid-dots-vertical",
+                    "size": 16
+                  }
+                ]
+              }
+            },
+            {
+              "id": "member4",
+              "use": "ListItem",
+              "title": "{members.3.name}",
+              "padding": false,
+              "divider": true,
+              "overrides": {
+                "paddingTop": "spacing.12"
+              },
+              "slots": {
+                "lead": [
+                  {
+                    "id": "avatar",
+                    "use": "Avatar",
+                    "size": "40",
+                    "initials": "N",
+                    "image": "{members.3.photo}"
+                  }
+                ],
+                "trail": [
+                  {
+                    "id": "edit",
+                    "use": "Icon",
+                    "name": "ic-line-edit-alt",
+                    "size": 16
+                  },
+                  {
+                    "id": "more",
+                    "use": "Icon",
+                    "name": "ic-solid-dots-vertical",
+                    "size": 16
+                  }
+                ]
+              }
+            },
+            {
+              "id": "member5",
+              "use": "ListItem",
+              "title": "{members.4.name}",
+              "padding": false,
+              "divider": true,
+              "overrides": {
+                "paddingTop": "spacing.12"
+              },
+              "slots": {
+                "lead": [
+                  {
+                    "id": "avatar",
+                    "use": "Avatar",
+                    "size": "40",
+                    "initials": "N",
+                    "image": "{members.4.photo}"
+                  }
+                ],
+                "trail": [
+                  {
+                    "id": "edit",
+                    "use": "Icon",
+                    "name": "ic-line-edit-alt",
+                    "size": 16
+                  },
+                  {
+                    "id": "more",
+                    "use": "Icon",
+                    "name": "ic-solid-dots-vertical",
+                    "size": 16
+                  }
+                ]
+              }
+            },
+            {
+              "id": "member6",
+              "use": "ListItem",
+              "title": "{members.5.name}",
+              "padding": false,
+              "divider": false,
+              "overrides": {
+                "paddingTop": "spacing.12",
+                "paddingBottom": "spacing.12"
+              },
+              "slots": {
+                "lead": [
+                  {
+                    "id": "avatar",
+                    "use": "Avatar",
+                    "size": "40",
+                    "initials": "N",
+                    "image": "{members.5.photo}"
+                  }
+                ]
+              },
+              "subtitle": "{members.5.role}"
+            },
+            {
+              "id": "toggle",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "showLess",
+                  "use": "Button",
+                  "type": "Ghost-Secondary",
+                  "size": "M",
+                  "label": "Show less",
+                  "trailIcon": "ic-line-chevron-up",
+                  "on": {
+                    "tap": {
+                      "emit": "showLess"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "routine",
+          "use": "Card",
+          "style": "Shadow",
+          "gap": "spacing.12",
+          "overrides": {
+            "radius": "radius.16",
+            "shadow": "center-400",
+            "stroke": "color.neutral.200",
+            "strokeAlign": "outside"
+          },
+          "children": [
+            {
+              "id": "title",
+              "use": "SectionTitle",
+              "title": "Routine safety"
+            },
+            {
+              "id": "pitch",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.8",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "picture",
+                  "use": "Free",
+                  "width": 96,
+                  "height": 96,
+                  "children": [
+                    {
+                      "id": "image",
+                      "use": "Image",
+                      "src": "illustration/rollerblading",
+                      "width": 60.5,
+                      "height": 96,
+                      "x": 12.5,
+                      "y": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "text",
+                  "use": "Text",
+                  "text": "When a family member arrives at or leaves a saved place at an unusual time, we’ll let everyone know.",
+                  "style": "typography.body-m",
+                  "weight": "regular",
+                  "wrap": true,
+                  "overrides": {
+                    "color": "sem.text.tertiary"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "upgrade",
+              "use": "Button",
+              "type": "Primary",
+              "size": "L",
+              "label": "Upgrade",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "upgrade"
+                }
+              },
+              "overrides": {
+                "radius": "radius.16"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
