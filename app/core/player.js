@@ -30,7 +30,7 @@ const MAX_HEIGHT = 852 * 6;
 const FIRST_ROWS = 800;
 // Of a later picture, rows above this are not used (the status bar is drawn over them).
 const SKIP_TOP = 60;
-const FIXED = new Set(['Free', 'Sheet', 'Scrim', 'Modal', 'Snackbar', 'Keyboard']);
+const FIXED = new Set(['Free', 'Sheet', 'Scrim', 'Modal', 'Snackbar', 'Keyboard', 'Overlay']);
 
 /** Where the scrolling content of a screen ends, in points from the top. */
 function contentBottom(screenFile, frames) {

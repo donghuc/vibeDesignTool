@@ -275,6 +275,17 @@
         }
       },
       "children": false
+    },
+    {
+      "name": "Overlay",
+      "primitive": true,
+      "layout": true,
+      "platforms": [
+        "ios"
+      ],
+      "description": "Like Free, but drawn over the whole screen in the top layer, in file order with Scrim, Modal and Snackbar: children are placed by x and y from the screen's top-left corner. For things that float over a scrim, such as a Tooltip and the copy of the element it points at. Top level of a screen only.",
+      "props": {},
+      "children": true
     }
   ]
 }

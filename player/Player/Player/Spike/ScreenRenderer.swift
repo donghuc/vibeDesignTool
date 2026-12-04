@@ -130,7 +130,7 @@ enum ScreenLayer {
     /// Scrim, Modal, Snackbar and Keyboard: over everything, each filling the whole screen, in file order.
     case overlays
 
-    static let overlayComponents: Set<String> = ["Scrim", "Modal", "Snackbar", "Keyboard"]
+    static let overlayComponents: Set<String> = ["Scrim", "Modal", "Snackbar", "Keyboard", "Overlay"]
 
     /// A Sheet of type Modal brings its own scrim and belongs with the overlays.
     static func isModalSheet(_ node: ScreenNode) -> Bool {
@@ -412,8 +412,23 @@ struct NodeView: View {
                 trailIcon: context.string(node.props, "trailIcon"),
                 radiusOverride: node.overrides["radius"].map { resolveLength($0) },
                 fullWidth: context.bool(node.props, "fullWidth"),
-                opacityOverride: { () -> Double? in if case .number(let n)? = node.overrides["opacity"] { return n }; return nil }()
+                opacityOverride: { () -> Double? in if case .number(let n)? = node.overrides["opacity"] { return n }; return nil }(),
+                fillOverride: resolveColor(node.overrides["fill"]),
+                contentOverride: resolveColor(node.overrides["content"])
             )
+        case "Tooltip":
+            DSTooltip(
+                title: context.string(node.props, "title"),
+                text: context.string(node.props, "text"),
+                arrow: context.string(node.props, "arrow") ?? "down",
+                steps: { () -> Int in if case .number(let n)? = node.props["steps"] { return Int(n) }; return 0 }(),
+                step: { () -> Int in if case .number(let n)? = node.props["step"] { return Int(n) }; return 1 }(),
+                hasButtons: !(node.slots["buttons"] ?? []).isEmpty
+            ) {
+                NodeList(nodes: node.slots["buttons"] ?? [], context: context, path: frameID + "/buttons")
+            }
+        case "Overlay":
+            FreePrimitive(node: node, context: context, path: frameID)
         case "InputVerify":
             DSInputVerify(
                 value: context.string(node.props, "value") ?? "",

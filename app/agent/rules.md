@@ -15,6 +15,7 @@ What a screen file is
 
 How this product's screens are put together
 - Read {{repo}}/docs/formats.md, "Layers of a screen" and "Screen background", before adding anything at the top level of a screen. A Modal, a Sheet of type Modal, a Snackbar, a Scrim and a Keyboard go at the top level, after everything else; they draw over the whole screen.
+- To point at something over a darkened screen (a tip, a tour step): a Scrim, then an Overlay holding a Tooltip in a Stack with a width, placed so its arrow touches the target, and, if the target should stay lit, a copy of it in the Overlay at the target's own position. The library screen home/map-view@caregiver.preview-tip shows the pattern.
 - A component's manifest entry gives its library look. This product restyles many instances by hand, and the screen files record that as "overrides" on the node (text style, colour, radius, padding, stroke, shadow). So when you add a row, a card or a button next to existing ones, copy the "overrides" of a neighbour of the same kind, or the new one will look different from the rest. The same goes for a new screen: start from the library screen closest to it and keep its overrides.
 - For the same reason, do not remove or "clean up" overrides you did not add.
 - A Switch is on with "value": true. ("on" is where a node's events go.)

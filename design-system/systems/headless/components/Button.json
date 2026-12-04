@@ -122,6 +122,12 @@
     },
     "radiusLarge": {
       "type": "length"
+    },
+    "fill": {
+      "type": "token"
+    },
+    "content": {
+      "type": "token"
     }
   },
   "note": "Built: Primary, Secondary, Critical, the White, Ghost and Outline families; sizes XS to XL. \"radiusLarge\" is a product-level override for sizes L and XL."

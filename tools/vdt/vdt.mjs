@@ -236,7 +236,7 @@ function validateScreen(file, dsDir, tokens) {
       // Placement: x and y belong to a child of "Free"; a top-level Sheet may carry y (where its top sits).
       for (const key of ['x', 'y']) {
         if (node[key] === undefined) continue;
-        const ok = parentUse === 'Free' || (parentUse === undefined && parentPath === '' && node.use === 'Sheet' && key === 'y');
+        const ok = parentUse === 'Free' || parentUse === 'Overlay' || (parentUse === undefined && parentPath === '' && node.use === 'Sheet' && key === 'y');
         if (!ok) error(`${path}.${key}`, `"${key}" is only for a child of "Free"`);
         else if (typeof node[key] !== 'number') error(`${path}.${key}`, 'must be a number of points');
       }

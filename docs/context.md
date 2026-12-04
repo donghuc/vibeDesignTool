@@ -546,6 +546,12 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - From Hien before committing: switching projects did nothing (a bug from moving New project into the list: hiding the form reset the list to the open project before its value was read; fixed). The library list inside the add slot broke at small zoom and was getting long: replaced by a picker window over the canvas with a search box (matches on screen name and state, Enter adds the first match), grouped by area. `state.adding` is no longer used. Not yet run.
 - Still not built in play: what a typed value does on the next screen, and a switch's change beyond a link.
 
+### Tooltip and the overlay layer (2026-12-04)
+- Why now: in Hien's Invite flow project the agent, asked to add the map view's preview-tip state from a Figma link, reported it had no way to draw the dark overlay or the tip's pointer, and built the tip into the list instead.
+- Built from Figma 25409:62742: `Tooltip` (`ds-tooltip`, Type=Complex: title, description, step dots, buttons, arrow down or up) and a basic element `Overlay` (like `Free`, but in the top layer, for things that float over a scrim). `Button` gained the overrides `fill` and `content`; the tip's Next button is a Primary L restyled dark by hand.
+- New library screen `home/map-view@caregiver.preview-tip`: scrim, the tip, and a copy of the first member's card lit above the scrim. The tip is as measured; the sheet underneath is the default state's, so tip and card sit at this state's card (y 556), not at Figma's (y 465, with the sheet pulled up). Figma 3x image of the tip alone: `spikes/compare/tooltip-figma-3x.png`. Run on 2026-12-04: built; the tip is 350x202 with its button 80x48 at the same place as in Figma; scrim darkens by the right amount (white reads 119). The description wraps differently (iOS keeps "like this." together; Figma leaves "this." alone on the second line). Side by side: `spikes/compare/2026-12-04-tooltip-3x.png`.
+- Live play typing and the library picker were committed before their Player build; both then ran (Hien: "all done").
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

@@ -77,6 +77,9 @@ struct DSButton: View {
     var fullWidth: Bool = false
     /// An instance override: KinSense fades a button to 0.3 where it cannot be used yet.
     var opacityOverride: Double? = nil
+    /// Instance overrides of the button's fill and of its label and icon colour.
+    var fillOverride: Color? = nil
+    var contentOverride: Color? = nil
 
     private var height: CGFloat {
         switch size {
@@ -93,6 +96,7 @@ struct DSButton: View {
     private var isGhost: Bool { type.hasPrefix("Ghost") }
     private var isOutline: Bool { type.hasPrefix("Outline") }
     private var fill: Color {
+        if let fillOverride { return fillOverride }
         if isWhite { return SemColor.surfaceBaseAlt }
         if isGhost || isOutline { return Color.clear }
         // Figma: comp/button/secondary/fill is #070806 at 10%, comp/button/critical/fill #FF917C.
@@ -104,7 +108,7 @@ struct DSButton: View {
     }
     /// Size M and smaller use the smaller label style and tighter sides (Figma: 12, text action/m).
     private var compact: Bool { size != "L" && size != "XL" }
-    private var content: Color { SemColor.textPrimary }
+    private var content: Color { contentOverride ?? SemColor.textPrimary }
     /// The library button is a full pill. A product may give sizes L and XL their own radius.
     private var radius: CGFloat {
         if let radiusOverride { return radiusOverride }
@@ -628,6 +632,93 @@ struct DSAvatarImage: View {
             )
         }
         .frame(width: width, height: height)
+    }
+}
+
+/// ds-tooltip, Type=Complex: a white box (radius 12, hairline stroke, shadow/down/400) with a
+/// title (body/l semibold), a description (body/m, secondary colour), and a bottom row holding
+/// the step dots on the left and buttons on the right. An arrow, 20 wide and 12.5 high, points
+/// down from the middle of its bottom edge, or up from its top. 16 of clear space all round.
+/// Measured on the map view's preview tip (25409:64276), 2026-12-04. Not built: Type=Simple,
+/// arrows to the left and right, custom content.
+struct DSTooltip<Buttons: View>: View {
+    let title: String?
+    let text: String?
+    /// "down", "up" or "none".
+    var arrow: String = "down"
+    /// Step dots (ds-indicator, Type=Dot): how many, and which one is current, counted from 1.
+    var steps: Int = 0
+    var step: Int = 1
+    let hasButtons: Bool
+    @ViewBuilder let buttons: () -> Buttons
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if arrow == "up" {
+                TooltipArrow().rotation(.degrees(180)).fill(SemColor.surfaceContSecondary)
+                    .frame(width: 20, height: 12.5)
+                    .padding(.bottom, -0.5)
+                    .padding(.top, 4)
+            }
+            VStack(alignment: .leading, spacing: Spacing.s12) {
+                VStack(alignment: .leading, spacing: Spacing.s4) {
+                    if let title {
+                        Text(title)
+                            .tokenParagraph(TextStyles.bodyL, weight: .semibold)
+                            .foregroundStyle(SemColor.textPrimary)
+                    }
+                    if let text {
+                        Text(text)
+                            .tokenParagraph(TextStyles.bodyM, weight: .regular)
+                            .foregroundStyle(SemColor.textSecondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if steps > 0 || hasButtons {
+                    HStack(spacing: 0) {
+                        HStack(spacing: 9) {
+                            ForEach(0..<max(steps, 0), id: \.self) { index in
+                                Circle()
+                                    .fill(index == step - 1 ? Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 1) : SemColor.borderHandle)
+                                    .frame(width: 6, height: 6)
+                            }
+                        }
+                        Spacer(minLength: Spacing.s12)
+                        HStack(spacing: Spacing.s12) { buttons() }
+                    }
+                    .frame(minHeight: hasButtons ? 48 : 6)
+                }
+            }
+            .padding(Spacing.s16)
+            .background(SemColor.surfaceContSecondary)
+            .clipShape(RoundedRectangle(cornerRadius: Radius.r12))
+            .overlay(RoundedRectangle(cornerRadius: Radius.r12).strokeBorder(SemColor.borderBase, lineWidth: 0.5))
+            if arrow == "down" {
+                TooltipArrow().fill(SemColor.surfaceContSecondary)
+                    .frame(width: 20, height: 12.5)
+                    .padding(.top, -0.5)
+                    .padding(.bottom, 4)
+            }
+        }
+        .shadow(color: SemColor.effectShadow, radius: 6, x: 0, y: 8)
+        .shadow(color: SemColor.effectShadow, radius: 1)
+        .padding(.top, arrow == "up" ? 0 : Spacing.s16)
+        .padding(.bottom, arrow == "down" ? 0 : Spacing.s16)
+        .padding(.horizontal, Spacing.s16)
+    }
+}
+
+/// The tooltip's pointer: a triangle with its flat side on top and a slightly rounded tip below.
+struct TooltipArrow: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let tip = CGPoint(x: rect.midX, y: rect.maxY)
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: tip.x + 2, y: tip.y - 2.5))
+        path.addQuadCurve(to: CGPoint(x: tip.x - 2, y: tip.y - 2.5), control: tip)
+        path.closeSubpath()
+        return path
     }
 }
 

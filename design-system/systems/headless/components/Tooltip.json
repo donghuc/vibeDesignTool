@@ -1,0 +1,64 @@
+{
+  "name": "Tooltip",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "note": "Built for Type=Complex with the arrow pointing down or up, as measured on the map view's preview tip (2026-12-04). Not built: Type=Simple, arrows to the left and right, custom content.",
+  "figma": {
+    "name": "ds-tooltip",
+    "key": "f68634e5c7ed6dcb8fe0bce639558918f019362a",
+    "props": {
+      "title": {
+        "property": "Text Title"
+      },
+      "text": {
+        "property": "Text Desc"
+      },
+      "type": {
+        "property": "Type"
+      }
+    }
+  },
+  "description": "A tip that points at something: title, description, step dots and buttons. It has 16 of clear space around it and takes the width it is given; put it in a Stack with a width inside an Overlay, with the arrow's tip touching what it points at. \"steps\" and \"step\" draw the dots (how many, which is current). The buttons in Figma are dark: a Primary L button with overrides fill sem.surface.primary-inv and content sem.text.primary-inv.",
+  "props": {
+    "title": {
+      "type": "text"
+    },
+    "text": {
+      "type": "text"
+    },
+    "type": {
+      "type": "enum",
+      "values": [
+        "Complex"
+      ],
+      "default": "Complex"
+    },
+    "arrow": {
+      "type": "enum",
+      "values": [
+        "down",
+        "up",
+        "none"
+      ],
+      "default": "down"
+    },
+    "steps": {
+      "type": "number"
+    },
+    "step": {
+      "type": "number"
+    }
+  },
+  "children": false,
+  "slots": {
+    "buttons": {
+      "accepts": [
+        "Button"
+      ]
+    }
+  }
+}

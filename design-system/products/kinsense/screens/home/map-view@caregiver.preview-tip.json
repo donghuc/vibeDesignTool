@@ -1,0 +1,624 @@
+{
+  "schema": 1,
+  "screen": "home/map-view",
+  "state": "caregiver.preview-tip",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "25409:62742",
+    "note": "The map view with a preview tip pointing at the first member's card, over a scrim. The tooltip is as measured in Figma; the sheet underneath is the default state's, not the pulled-up one in Figma's frame, so the tip and the lit card sit where this state's card is (y 556), not at Figma's y 465. Built 2026-12-04."
+  },
+  "data": {
+    "family": "The Samarins",
+    "members": [
+      {
+        "name": "Mommy ❤️",
+        "status": "Using the phone at work",
+        "badge": "Safe",
+        "weather": "35° Partly cloudy",
+        "initials": "N",
+        "photo": "sample/member-1",
+        "pinStatus": "map/phone-scroll-01"
+      },
+      {
+        "name": "Yulia Samarin",
+        "status": "Location unavailable",
+        "initials": "N",
+        "photo": "sample/member-2"
+      }
+    ],
+    "inviteCode": "L H T 1 2 8",
+    "me": {
+      "initials": "N",
+      "photo": "sample/member-3"
+    },
+    "map": "sample/map"
+  },
+  "body": [
+    {
+      "id": "map",
+      "use": "Free",
+      "children": [
+        {
+          "id": "image",
+          "use": "Image",
+          "x": -618,
+          "y": -15,
+          "src": "{map}",
+          "width": 1025,
+          "height": 865
+        },
+        {
+          "id": "pin1",
+          "use": "MapPin",
+          "x": 71,
+          "y": 168,
+          "initials": "{members.0.initials}",
+          "image": "{members.0.photo}",
+          "status": "{members.0.pinStatus}",
+          "on": {
+            "tap": {
+              "emit": "openMember"
+            }
+          }
+        },
+        {
+          "id": "pin2",
+          "use": "MapPin",
+          "x": 169,
+          "y": 240,
+          "initials": "{members.1.initials}",
+          "image": "{members.1.photo}",
+          "on": {
+            "tap": {
+              "emit": "openMember"
+            }
+          }
+        },
+        {
+          "id": "me",
+          "use": "AvatarLocation",
+          "x": 151,
+          "y": 452,
+          "initials": "{me.initials}",
+          "image": "{me.photo}"
+        },
+        {
+          "id": "profile",
+          "use": "Button",
+          "x": 12,
+          "y": 44,
+          "type": "White-Primary",
+          "size": "L",
+          "iconOnly": true,
+          "leadIcon": "icon/24/profile",
+          "on": {
+            "tap": {
+              "emit": "openProfile"
+            }
+          }
+        },
+        {
+          "id": "familySwitch",
+          "use": "Button",
+          "x": 115,
+          "y": 44,
+          "type": "White-Primary",
+          "size": "L",
+          "label": "{family}",
+          "trailIcon": "ic-line-chevron-down",
+          "on": {
+            "tap": {
+              "emit": "switchFamily"
+            }
+          }
+        },
+        {
+          "id": "messages",
+          "use": "Button",
+          "x": 333,
+          "y": 44,
+          "type": "White-Primary",
+          "size": "L",
+          "iconOnly": true,
+          "leadIcon": "icon/24/messages/filled",
+          "on": {
+            "tap": {
+              "emit": "openMessages"
+            }
+          }
+        },
+        {
+          "id": "recenter",
+          "use": "Button",
+          "x": 333,
+          "y": 344,
+          "type": "White-Primary",
+          "size": "L",
+          "iconOnly": true,
+          "leadIcon": "icon/24/recenter",
+          "on": {
+            "tap": {
+              "emit": "recenter"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sheet",
+      "use": "Sheet",
+      "type": "Suplementary",
+      "height": "Hug Content",
+      "header": false,
+      "buttonDock": false,
+      "children": [
+        {
+          "id": "actions",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": "spacing.8",
+          "paddingBottom": "spacing.8",
+          "children": [
+            {
+              "id": "places",
+              "use": "Button",
+              "type": "White-Primary",
+              "size": "L",
+              "iconOnly": true,
+              "leadIcon": "icon/24/saved-place",
+              "on": {
+                "tap": {
+                  "emit": "openPlaces"
+                }
+              },
+              "overrides": {
+                "radius": "radius.12"
+              }
+            },
+            {
+              "id": "family",
+              "use": "Button",
+              "type": "White-Primary",
+              "size": "L",
+              "iconOnly": true,
+              "leadIcon": "icon/24/family",
+              "on": {
+                "tap": {
+                  "emit": "openFamily"
+                }
+              },
+              "overrides": {
+                "radius": "radius.12"
+              }
+            },
+            {
+              "id": "gap",
+              "use": "Spacer"
+            },
+            {
+              "id": "upgrade",
+              "use": "Button",
+              "type": "White-Secondary",
+              "size": "L",
+              "label": "Upgrade",
+              "leadIcon": "icon/24/pro",
+              "on": {
+                "tap": {
+                  "emit": "openUpgrade"
+                }
+              },
+              "overrides": {
+                "radius": "radius.16"
+              }
+            }
+          ],
+          "align": "center"
+        },
+        {
+          "id": "count",
+          "use": "Text",
+          "text": "1 member",
+          "style": "typography.heading-m",
+          "weight": "semibold"
+        },
+        {
+          "id": "first",
+          "use": "Card",
+          "style": "Shadow",
+          "on": {
+            "tap": {
+              "emit": "openMember"
+            }
+          },
+          "children": [
+            {
+              "id": "status",
+              "use": "Stack",
+              "axis": "horizontal",
+              "gap": "spacing.4",
+              "children": [
+                {
+                  "id": "badge",
+                  "use": "Badge",
+                  "label": "{members.0.badge}",
+                  "type": "Text",
+                  "size": "M",
+                  "style": "Brand",
+                  "strong": true,
+                  "square": true
+                },
+                {
+                  "id": "weather",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "gap": "spacing.8",
+                  "paddingLeading": "spacing.4",
+                  "paddingTrailing": "spacing.4",
+                  "children": [
+                    {
+                      "id": "icon",
+                      "use": "Icon",
+                      "name": "weather/fog-cloud",
+                      "size": 16,
+                      "color": "sem.text.tertiary"
+                    },
+                    {
+                      "id": "label",
+                      "use": "RawText",
+                      "text": "{members.0.weather}",
+                      "style": "typography.caption-l",
+                      "weight": "medium",
+                      "color": "sem.text.tertiary"
+                    }
+                  ],
+                  "align": "center"
+                },
+                {
+                  "id": "gap",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "close",
+                  "use": "Button",
+                  "type": "Ghost-Secondary",
+                  "size": "XS",
+                  "iconOnly": true,
+                  "leadIcon": "ic-line-x-mark",
+                  "on": {
+                    "tap": {
+                      "emit": "dismissStatus"
+                    }
+                  }
+                }
+              ],
+              "align": "center"
+            },
+            {
+              "id": "row",
+              "use": "ListItem",
+              "title": "{members.0.name}",
+              "subtitle": "{members.0.status}",
+              "padding": false,
+              "slots": {
+                "lead": [
+                  {
+                    "id": "avatar",
+                    "use": "Avatar",
+                    "size": "56",
+                    "initials": "{members.0.initials}",
+                    "image": "{members.0.photo}"
+                  }
+                ]
+              },
+              "overrides": {
+                "subtitleStyle": "typography.body-m",
+                "subtitleColor": "sem.text.secondary",
+                "titleColor": "color.brand.950",
+                "titleStyle": "typography.body-l",
+                "titleWeight": "semibold"
+              }
+            }
+          ],
+          "overrides": {
+            "radius": "radius.16",
+            "stroke": "sem.border.base"
+          }
+        },
+        {
+          "id": "second",
+          "use": "Card",
+          "style": "Shadow",
+          "on": {
+            "tap": {
+              "emit": "openMember"
+            }
+          },
+          "children": [
+            {
+              "id": "row",
+              "use": "ListItem",
+              "title": "{members.1.name}",
+              "subtitle": "{members.1.status}",
+              "padding": false,
+              "slots": {
+                "lead": [
+                  {
+                    "id": "avatar",
+                    "use": "Avatar",
+                    "size": "56",
+                    "initials": "{members.1.initials}",
+                    "image": "{members.1.photo}"
+                  }
+                ]
+              },
+              "overrides": {
+                "subtitleStyle": "typography.body-m",
+                "subtitleColor": "sem.text.secondary",
+                "titleColor": "color.brand.950",
+                "titleStyle": "typography.body-l",
+                "titleWeight": "semibold"
+              }
+            }
+          ],
+          "overrides": {
+            "radius": "radius.16",
+            "stroke": "sem.border.base"
+          }
+        },
+        {
+          "id": "invite",
+          "use": "Card",
+          "style": "Shadow",
+          "children": [
+            {
+              "id": "content",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.12",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "code",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "field",
+                      "use": "InputInline",
+                      "size": "L",
+                      "value": "{inviteCode}",
+                      "trailIcon": "ic-line-copy",
+                      "on": {
+                        "tapTrail": {
+                          "emit": "copyInviteCode"
+                        }
+                      },
+                      "overrides": {
+                        "valueStyle": "typography.subheading-m",
+                        "valueWeight": "bold",
+                        "valueColor": "color.brand.950",
+                        "underlineColor": "color.brand.400",
+                        "paddingHorizontal": "spacing.16"
+                      }
+                    },
+                    {
+                      "id": "help",
+                      "use": "RawText",
+                      "text": "Share this code so others can join your family. This code is valid for 24 hours.",
+                      "style": "typography.body-m",
+                      "color": "sem.text.tertiary",
+                      "wrap": true,
+                      "align": "center"
+                    }
+                  ]
+                },
+                {
+                  "id": "inviteButton",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "width": 146,
+                  "height": 48,
+                  "background": "#070806",
+                  "radius": "radius.16",
+                  "on": {
+                    "tap": {
+                      "emit": "inviteMembers"
+                    }
+                  },
+                  "children": [
+                    {
+                      "id": "label",
+                      "use": "RawText",
+                      "text": "Invite members",
+                      "style": "typography.action.l",
+                      "weight": "semibold",
+                      "color": "#f8fde7"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "overrides": {
+            "radius": "radius.16",
+            "stroke": "sem.border.base"
+          }
+        }
+      ],
+      "y": 404,
+      "overrides": {
+        "radius": 32,
+        "gradientTop": "#f7fee7"
+      }
+    },
+    {
+      "id": "dim",
+      "use": "Scrim",
+      "on": {
+        "tap": {
+          "emit": "dismiss"
+        }
+      }
+    },
+    {
+      "id": "tour",
+      "use": "Overlay",
+      "children": [
+        {
+          "id": "lit",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 361,
+          "x": 16,
+          "y": 556,
+          "children": [
+            {
+              "id": "card",
+              "use": "Card",
+              "style": "Shadow",
+              "children": [
+                {
+                  "id": "status",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "gap": "spacing.4",
+                  "children": [
+                    {
+                      "id": "badge",
+                      "use": "Badge",
+                      "label": "{members.0.badge}",
+                      "type": "Text",
+                      "size": "M",
+                      "style": "Brand",
+                      "strong": true,
+                      "square": true
+                    },
+                    {
+                      "id": "weather",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "gap": "spacing.8",
+                      "paddingLeading": "spacing.4",
+                      "paddingTrailing": "spacing.4",
+                      "children": [
+                        {
+                          "id": "icon",
+                          "use": "Icon",
+                          "name": "weather/fog-cloud",
+                          "size": 16,
+                          "color": "sem.text.tertiary"
+                        },
+                        {
+                          "id": "label",
+                          "use": "RawText",
+                          "text": "{members.0.weather}",
+                          "style": "typography.caption-l",
+                          "weight": "medium",
+                          "color": "sem.text.tertiary"
+                        }
+                      ],
+                      "align": "center"
+                    },
+                    {
+                      "id": "gap",
+                      "use": "Spacer"
+                    },
+                    {
+                      "id": "close",
+                      "use": "Button",
+                      "type": "Ghost-Secondary",
+                      "size": "XS",
+                      "iconOnly": true,
+                      "leadIcon": "ic-line-x-mark",
+                      "on": {
+                        "tap": {
+                          "emit": "dismissStatus"
+                        }
+                      }
+                    }
+                  ],
+                  "align": "center"
+                },
+                {
+                  "id": "row",
+                  "use": "ListItem",
+                  "title": "{members.0.name}",
+                  "subtitle": "{members.0.status}",
+                  "padding": false,
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "avatar",
+                        "use": "Avatar",
+                        "size": "56",
+                        "initials": "{members.0.initials}",
+                        "image": "{members.0.photo}"
+                      }
+                    ]
+                  },
+                  "overrides": {
+                    "subtitleStyle": "typography.body-m",
+                    "subtitleColor": "sem.text.secondary",
+                    "titleColor": "color.brand.950",
+                    "titleStyle": "typography.body-l",
+                    "titleWeight": "semibold"
+                  }
+                }
+              ],
+              "overrides": {
+                "radius": "radius.16",
+                "stroke": "sem.border.base"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tipBox",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 350,
+          "x": 21,
+          "y": 354,
+          "children": [
+            {
+              "id": "tip",
+              "use": "Tooltip",
+              "title": "Here’s a preview",
+              "text": "Your loved ones will appear here, like this.",
+              "arrow": "down",
+              "steps": 3,
+              "step": 1,
+              "slots": {
+                "buttons": [
+                  {
+                    "id": "next",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "L",
+                    "label": "Next",
+                    "overrides": {
+                      "radius": "radius.16",
+                      "fill": "sem.surface.primary-inv",
+                      "content": "sem.text.primary-inv"
+                    },
+                    "on": {
+                      "tap": {
+                        "emit": "nextTip"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
