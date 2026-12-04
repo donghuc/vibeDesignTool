@@ -23,6 +23,7 @@ Status: `[ ]` not started, `[~]` in progress, `[x]` done.
 | P-11 | [ ] Family details (25835:25909): the "Upgrade" button in the Routine safety card shows #B4E544; the same variable gives #C6EB6E in the top bar. The card's button points at an older version of `comp/button/primary/fill`; update the instance | DesignOps | S |
 | P-12 | [ ] The screen fade (brand.50 to white at half height) on Family details, Join family and others is typed-in colours; make it a style or variables | DesignOps | S |
 | P-13 | [ ] Family details: the cards add a stroke by hand (outside, Color/Olive Gray/200) and the 16 pt edit icons carry a hand-added 0.5 stroke. Decide whether the library card and a 16 pt icon size should provide these | DesignOps | S |
+| P-14 | [ ] Join family frames: code input is restyled by hand on every instance (underlined cells); line colours are typed in on eight of nine frames; Continue is faded with opacity instead of Disabled; the screen fade differs from Family details. Decide what belongs in the library or as KinSense variables | DesignOps | M |
 
 ## Phase 0: spikes
 

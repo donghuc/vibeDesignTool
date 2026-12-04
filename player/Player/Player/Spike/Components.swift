@@ -75,6 +75,8 @@ struct DSButton: View {
     var radiusOverride: CGFloat? = nil
     /// Fills the width it is given (Figma: the button is set to fill its container).
     var fullWidth: Bool = false
+    /// An instance override: KinSense fades a button to 0.3 where it cannot be used yet.
+    var opacityOverride: Double? = nil
 
     private var height: CGFloat {
         switch size {
@@ -110,7 +112,7 @@ struct DSButton: View {
             }
             if !iconOnly, let label {
                 Text(label)
-                    .tokenText(compact ? TextStyles.actionM : TextStyles.actionL, weight: .semibold)
+                    .tokenText(size == "XL" ? TextStyles.actionXl : (compact ? TextStyles.actionM : TextStyles.actionL), weight: .semibold)
                     .padding(.horizontal, Spacing.s8)
             }
             if let trailIcon {
@@ -118,7 +120,7 @@ struct DSButton: View {
             }
         }
         .foregroundStyle(content)
-        .padding(.horizontal, iconOnly ? 0 : (compact ? Spacing.s12 : Spacing.s16))
+        .padding(.horizontal, iconOnly ? 0 : (size == "XL" ? Spacing.s20 : (compact ? Spacing.s12 : Spacing.s16)))
         .frame(width: iconOnly ? height : nil, height: height)
         .frame(maxWidth: fullWidth && !iconOnly ? .infinity : nil)
         .background(fill)
@@ -128,6 +130,7 @@ struct DSButton: View {
                 .stroke(SemColor.borderBase, lineWidth: isWhite || isOutline ? 1 : 0)
         )
         .modifier(ShadowIf(active: isWhite))
+        .opacity(opacityOverride ?? 1)
     }
 }
 
@@ -338,6 +341,65 @@ struct DSInputInline: View {
         }
         .padding(.horizontal, Spacing.s16)
         .frame(height: 48)
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// ds-input-verify: one cell per character of a code.
+/// Library look ("box"): cells 54 high on a faint fill with radius 8, 8 apart; a critical
+/// stroke when invalid. KinSense look ("underline", a product override): no fill, a 1.5 line
+/// under each cell, 12 apart; the line of the cell being typed is in the brand colour.
+/// Characters in heading/m bold. The hint sits 12 below in caption/s.
+/// Measured on the Join family frames and the component set, 2026-12-04. Not built: hidden
+/// characters and the validating state; the library look of a focused cell was not read.
+struct DSInputVerify: View {
+    let value: String
+    var length: Int = 6
+    /// "Empty", "Typing-Show", "Filled-Show" or "Invalid".
+    var state: String = "Empty"
+    var focus: Bool = false
+    var hint: String? = nil
+    var nodeOverrides: [String: JSONValue] = [:]
+    @Environment(\.componentOverrides) private var overrides
+
+    var body: some View {
+        let underline = overrides.value("InputVerify", "cell", node: nodeOverrides)?.stringValue == "underline"
+        let invalid = state == "Invalid"
+        let characters = Array(value.prefix(length)).map(String.init)
+        VStack(spacing: Spacing.s12) {
+            HStack(spacing: underline ? Spacing.s12 : Spacing.s8) {
+                ForEach(0..<max(length, 1), id: \.self) { index in
+                    let focused = focus && !invalid && index == characters.count
+                    Text(index < characters.count ? characters[index] : "")
+                        .tokenText(TextStyles.headingM, weight: .bold)
+                        .foregroundStyle(overrides.color("InputVerify", "valueColor", node: nodeOverrides) ?? SemColor.textPrimary)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 54)
+                        .background(underline ? Color.clear : Color.black.opacity(0.03))
+                        .clipShape(RoundedRectangle(cornerRadius: underline ? 0 : Radius.r8))
+                        .overlay {
+                            if !underline && invalid {
+                                RoundedRectangle(cornerRadius: Radius.r8).strokeBorder(SemColor.borderCritical, lineWidth: 1)
+                            }
+                        }
+                        .overlay(alignment: .bottom) {
+                            if underline {
+                                // Figma: a 1.5 stroke on the bottom side only, centred on the edge.
+                                Rectangle()
+                                    .fill(invalid ? SemColor.borderCritical : (focused ? SemColor.borderBrand : SemColor.borderBolder))
+                                    .frame(height: 1.5)
+                                    .offset(y: 0.75)
+                            }
+                        }
+                }
+            }
+            if let hint {
+                Text(hint)
+                    .tokenText(TextStyles.captionS, weight: .regular)
+                    .foregroundStyle(invalid ? SemColor.textCritical : SemColor.textTertiary)
+                    .frame(maxWidth: .infinity)
+            }
+        }
         .frame(maxWidth: .infinity)
     }
 }

@@ -1,0 +1,69 @@
+{
+  "name": "InputVerify",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "note": "Built from the component set and the Join family frames (2026-12-04). Not built: hidden characters (the -Hide states), the validating states and Invalid-Disabled. The library look of a focused cell was not read.",
+  "figma": {
+    "name": "ds-input-verify",
+    "key": "041dfc668f1520de03775d514d7dadea42c39a1b",
+    "props": {
+      "state": {
+        "property": "State"
+      },
+      "focus": {
+        "property": "Focus"
+      },
+      "hint": {
+        "property": "Text Hint"
+      }
+    }
+  },
+  "description": "A code input: one cell per character. \"value\" holds the characters typed so far; with \"focus\" the next empty cell is marked. The hint line shows only when \"hint\" is given.",
+  "props": {
+    "value": {
+      "type": "text"
+    },
+    "length": {
+      "type": "number",
+      "default": 6
+    },
+    "state": {
+      "type": "enum",
+      "values": [
+        "Empty",
+        "Typing-Show",
+        "Filled-Show",
+        "Invalid"
+      ],
+      "default": "Empty"
+    },
+    "focus": {
+      "type": "boolean",
+      "default": false
+    },
+    "hint": {
+      "type": "text"
+    }
+  },
+  "children": false,
+  "events": [
+    "change",
+    "complete"
+  ],
+  "overridable": {
+    "cell": {
+      "type": "enum",
+      "values": [
+        "box",
+        "underline"
+      ]
+    },
+    "valueColor": {
+      "type": "token"
+    }
+  }
+}

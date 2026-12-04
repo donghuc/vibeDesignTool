@@ -318,7 +318,17 @@ struct NodeView: View {
                 leadIcon: context.string(node.props, "leadIcon"),
                 trailIcon: context.string(node.props, "trailIcon"),
                 radiusOverride: node.overrides["radius"].map { resolveLength($0) },
-                fullWidth: context.bool(node.props, "fullWidth")
+                fullWidth: context.bool(node.props, "fullWidth"),
+                opacityOverride: { () -> Double? in if case .number(let n)? = node.overrides["opacity"] { return n }; return nil }()
+            )
+        case "InputVerify":
+            DSInputVerify(
+                value: context.string(node.props, "value") ?? "",
+                length: { () -> Int in if case .number(let n)? = node.props["length"] { return Int(n) }; return 6 }(),
+                state: context.string(node.props, "state") ?? "Empty",
+                focus: context.bool(node.props, "focus"),
+                hint: context.string(node.props, "hint"),
+                nodeOverrides: node.overrides
             )
         case "Badge":
             DSBadge(label: context.string(node.props, "label") ?? "")

@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "screen": "onboarding/join-family",
+  "state": "code-partial",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "25944:141315",
+    "note": "Join family, rebuilt on 2026-12-04. The keyboard is Figma's picture of it, placed where Figma has it. The Continue button is faded to 0.3 on the instance in Figma, not set to Disabled."
+  },
+  "background": {
+    "top": "#f7fee7",
+    "bottom": "sem.surface.base-alt",
+    "end": 1
+  },
+  "data": {
+    "code": "LH"
+  },
+  "body": [
+    {
+      "id": "keyboardLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "keyboard",
+          "use": "Image",
+          "src": "system/keyboard-alphabetic-light",
+          "width": 393,
+          "height": 291,
+          "x": 0,
+          "y": 561
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "on": {
+        "tapLead": {
+          "emit": "back"
+        }
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.48",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "intro",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "title",
+              "use": "Text",
+              "text": "Your family is waiting",
+              "style": "typography.heading-l",
+              "weight": "semibold",
+              "align": "center"
+            },
+            {
+              "id": "instruction",
+              "use": "RawText",
+              "text": "Enter the 6-letter code your family sent you.",
+              "style": "typography.body-m",
+              "weight": "regular",
+              "color": "sem.text.secondary",
+              "wrap": true,
+              "align": "center"
+            }
+          ]
+        },
+        {
+          "id": "code",
+          "use": "InputVerify",
+          "value": "{code}",
+          "state": "Typing-Show",
+          "focus": true,
+          "on": {
+            "complete": {
+              "emit": "codeComplete"
+            }
+          }
+        },
+        {
+          "id": "continue",
+          "use": "Button",
+          "type": "Primary",
+          "size": "XL",
+          "label": "Continue",
+          "fullWidth": true,
+          "overrides": {
+            "radius": "radius.16",
+            "opacity": 0.3
+          },
+          "on": {
+            "tap": {
+              "emit": "continue"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

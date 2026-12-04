@@ -460,7 +460,15 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Read from Figma on the way: the library card has no stroke. Both cards here add one by hand, outside the edge, in the style Color/Olive Gray/200 (`color.neutral.200`). `Card` now draws no stroke unless an override gives one (`stroke`, `strokeAlign`). The map screen's cards keep their inside stroke as an override; whether Figma has it there was not re-read.
 - The 16 pt edit icon looks heavier in Figma than the 24 pt icon scaled down: the instance carries a hand-added 0.5 stroke on its vector. The Player draws the library icon scaled, so it is thinner there (18.6% of the icon's pixels differ).
 - Text sits a fraction of a point off: titles in Hanken Grotesk 0.33 lower than Figma, the section title in Brygada 0.67 to 1 higher. Not tuned.
+- Second run (2026-12-04): fixes confirmed. Divider and card edge are pixel-identical to Figma. Whole screen 6.71% of pixels differ at 3x; leaving out the card's stale-green button, the status bar and the home indicator, 1.54% (`spikes/compare/2026-12-04-family-details-3x.png`). Committed as 85b8816.
 - Assets fetched from Figma into the product: the four member pictures (`images/sample/animal-1` to `-4`, 240x240) and the rollerblading drawing (`images/illustration/rollerblading`, SVG and a 3x PNG made from it).
+
+### Join family, code input (2026-12-04)
+- Screen files `onboarding/join-family@code-empty` and `@code-partial` rebuild Figma frames 25944:141307 and 25944:141315. Not yet built or compared when this was written. Figma's 3x images are in `spikes/compare/join-code-*-figma-3x.png`.
+- New component `InputVerify` (`ds-input-verify`). The library draws boxed cells (52x54, faint fill, radius 8, 8 apart). Every code input on the nine Join family frames is restyled on the instance: no fill, a 1.5 line under each cell, 12 apart, the hint hidden, the current cell's line in the brand colour. That restyle is a KinSense product override (`InputVerify.cell: underline`).
+- The keyboard is Figma's picture of it (`images/system/keyboard-alphabetic-light`), placed in a `Free` layer at Figma's position. No keyboard component.
+- `Button`: size XL built (56 high, action-xl, 20 sides); new override `opacity`, because the Continue button is faded to 0.3 on the instance in Figma instead of using Disabled=True.
+- Inconsistencies seen in Figma, for DesignOps: the cell lines use the variable `sem/border/bolder` on the first frame and typed-in colours on the other eight (#0b0c08 at 25%; #fe0c0c at 25% when invalid); the screen fade here is #f7fee7 to white over the full height, while Family details uses #f8fde7 (brand.50) to white at half height; the Continue button uses the older green on six frames and black on two.
 
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
