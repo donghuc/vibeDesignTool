@@ -176,3 +176,12 @@ td { word-break: break-word; font-family: ui-monospace, "SF Mono", Menlo, monosp
 #stage.pannable, #stage.pannable * { cursor: grab !important; }
 #stage.panning, #stage.panning * { cursor: grabbing !important; user-select: none; }
 #stage { padding-bottom: 120px; }
+
+/* The name above a frame selects the whole screen. It stays on one line however narrow the frame. */
+.frame figcaption { cursor: pointer; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+.frame figcaption button { flex: none; white-space: nowrap; }
+.frame figcaption:hover .title { text-decoration: underline; }
+.frame figcaption.picked .title { color: var(--accent); }
+/* The fold's label shows only while the pointer is over the frame, so it does not cover the screen. */
+.device .fold span { display: none; }
+.device:hover .fold span { display: block; }

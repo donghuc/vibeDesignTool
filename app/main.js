@@ -492,7 +492,11 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName, 
     const drawn = [];
     for (const f of changedFiles().slice(0, 4)) {
       const rendered = await renderFile(f, 'agent turn');
-      if (rendered && rendered.ok && rendered.image) drawn.push(`- ${path.relative(project.dir, f)} -> ${rendered.image}`);
+      if (!rendered || !rendered.ok || !rendered.image) continue;
+      // A screen longer than the display comes as several pictures, each taken further down.
+      const more = (rendered.slices || []).slice(1).map(slice => `${slice.image} (from ${Math.round(slice.from)} pt down)`);
+      drawn.push(`- ${path.relative(project.dir, f)} -> ${rendered.image}`
+        + (more.length ? `\n  This screen is ${Math.round(rendered.height)} pt long, longer than the display (852 pt). Further down: ${more.join(', ')}` : ''));
     }
     if (drawn.length) {
       const afterFirst = new Map(changedFiles().map(f => [f, fs.readFileSync(f, 'utf8')]));
@@ -502,7 +506,7 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName, 
         const review = await activeAgent.runTurn({
           cwd: project.dir,
           prompt: 'Your change has been drawn. Each line is a screen file and the picture of how it looks now:\n' + drawn.join('\n')
-            + '\n\nOpen each picture and look at it. If something is visibly wrong, fix it in the screen file, then give the designer your answer again in full; it replaces your earlier answer. If nothing needs changing, reply with exactly: OK',
+            + '\n\nOpen each picture and look at it. For a long screen open the "further down" pictures too, so you see all of it and above all the part you changed; in those pictures the system status bar is drawn over the top 60 pt and sheets, dialogs and messages are left out, which is not a fault. If something is visibly wrong, fix it in the screen file, then give the designer your answer again in full; it replaces your earlier answer. If nothing needs changing, reply with exactly: OK',
           rules, repoDir, servers: claudeServers, resume: sessions.get(sessionKey), logFile: turnLog(),
           onEvent: event => { if (event.kind === 'activity' && /Editing/.test(event.text)) send('agent:event', { kind: 'activity', text: 'Improving the result…' }); },
         });

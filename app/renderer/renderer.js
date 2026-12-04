@@ -102,7 +102,11 @@ function drawCanvas() {
         caption.append(drop);
       }
     }
-    caption.addEventListener('click', () => select(null));
+    // Clicking the name selects the whole screen: the next message is about this screen.
+    const wholeScreen = state.selected && state.selected.file === frame.file && !state.selected.id;
+    caption.addEventListener('click', () => select(wholeScreen ? null : { file: frame.file, id: null }));
+    if (wholeScreen) caption.classList.add('picked');
+    caption.title = 'Select this screen';
     figure.append(caption);
 
     const device = make('div', 'device');
@@ -143,6 +147,7 @@ function drawCanvas() {
     const hover = make('div', 'outline hover');
     hover.hidden = true;
     device.append(hover);
+    if (wholeScreen) device.classList.add('active');
 
     if (state.showDiff) {
       for (const id of new Set(frame.issues.map(issueNode))) {
@@ -302,7 +307,8 @@ function select(selection) {
 function drawChip() {
   const chip = el('chip');
   const frame = state.selected && frameOf(state.selected.file);
-  const node = frame && findNode(frame.screen, state.selected.id);
+  const node = frame && state.selected.id && findNode(frame.screen, state.selected.id);
+  if (frame && !state.selected.id) { el('chip-text').textContent = 'Screen · ' + frameLabel(frame); chip.hidden = false; return; }
   if (!node) { chip.hidden = true; return; }
   el('chip-text').textContent = words(node.use) + ' · ' + selectionHint(frame, node);
   chip.hidden = false;
@@ -321,7 +327,19 @@ function drawSide() {
   const side = el('side');
   side.replaceChildren();
   const frame = state.selected && frameOf(state.selected.file);
-  const node = frame && findNode(frame.screen, state.selected.id);
+  const node = frame && state.selected.id && findNode(frame.screen, state.selected.id);
+  if (frame && !state.selected.id) {
+    // The whole screen is selected.
+    const head = make('div', 'head');
+    head.append(make('h2', '', 'Screen'), make('span', 'quiet', frame.variantOf ? 'An option' : 'In this project'));
+    side.append(head);
+    side.append(make('p', '', frame.title));
+    side.append(make('p', 'quiet', frame.variantOf ? frame.note : frame.state));
+    if (frame.height > POINT_HEIGHT) side.append(make('p', 'quiet', `${Math.round(frame.height)} pt long; the display shows the first ${POINT_HEIGHT}.`));
+    side.append(make('p', 'quiet', 'Your next message is about this screen.'));
+    if (state.showDiff) drawDifferences(side, null);
+    return;
+  }
   if (!frame || !node) {
     side.append(make('p', 'quiet', 'Nothing selected.'));
     if (state.showDiff) drawDifferences(side, null);
@@ -645,11 +663,12 @@ async function send() {
   if (!text || state.busy) return;
   const frame = (state.selected && frameOf(state.selected.file)) || frameOf(state.focusFile) || state.frames[0];
   if (!frame) return;
-  const node = state.selected ? findNode(frame.screen, state.selected.id) : null;
+  const node = state.selected && state.selected.id ? findNode(frame.screen, state.selected.id) : null;
   const selection = node ? { id: state.selected.id, use: node.use, hint: selectionHint(frame, node) } : null;
+  const wholeScreen = state.selected && !state.selected.id && frameOf(state.selected.file) === frame;
 
   const references = [...state.refs, ...linksIn(text)];
-  const mineEntry = { role: 'user', text, chip: selection ? words(node.use) + ' · ' + selection.hint : null, refs: state.refs.map(ref => ref.name) };
+  const mineEntry = { role: 'user', text, chip: selection ? words(node.use) + ' · ' + selection.hint : (wholeScreen ? 'Screen · ' + frameLabel(frame) : null), refs: state.refs.map(ref => ref.name) };
   addMessage(userBubble(mineEntry));
   window.vdt.appendChat(mineEntry);
   el('prompt').value = '';
@@ -753,7 +772,7 @@ window.vdt.onFrameRendered(result => {
   } else {
     frame.message = result.readProblem ? 'This screen file cannot be read: ' + result.readProblem : result.message;
   }
-  if (state.selected && state.selected.file === frame.file && !frame.frames[state.selected.id]) state.selected = null;
+  if (state.selected && state.selected.file === frame.file && state.selected.id && !frame.frames[state.selected.id]) state.selected = null;
   drawCanvas();
   drawChip();
   if (state.play && state.play.file === frame.file) drawPlay(false);
