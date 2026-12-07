@@ -939,3 +939,31 @@ frame), `illustration/upgrade-shield`, `pattern/switcher-card`. A Modal sheet wi
 `titleSize: "M"` now always has its content directly under the header, also with a lead button.
 Left on the Pricing page: family map x3 (27091:83910 free, 27725:72864 + plan-limit dialog,
 27228:152857 Care active): the home map with three members, an Upgrade button or the plan badge.
+
+### Family switcher confirmed; family map built: the Pricing page is covered (2026-12-07)
+
+Switcher (committed by Hien as 7c8bfe8): care-selected 4.6%, protect-selected 4.4%, reminder 3.9%.
+Hien asked whether every screen is built; answered: no, the Player is built once and draws a
+screen from its JSON file when asked; rebuilds are only for new Player abilities.
+
+Built, not yet compiled when written: `home/map-view@plan.free` (layout), `plan.free-limit`
+(adds the plan-limit dialog), `plan.care-active`. The newer home sheet from the Pricing page:
+actions row with Upgrade or the plan badge, one members card (members by `each`, badges Safe /
+Low / weather by `when`), Invite members, Places with the three suggestions. It uses the plain
+sheet (no pinned header), so it matches Figma's frame but does not scroll by touch in live play.
+New icon `member/battery-low`. Not drawn: the pattern Figma lays over the Care sheet's content.
+
+Pricing page, all 40 frames: built as 9 + 6 + 10 + 5 + 4 + 3 = 37 states (paywall 9 + purchase
+placeholder, plan notices 6, family details 10, create account 2, redeem 2, switcher 4, map 3).
+Not built: the scrolled paywall (27641:94521), the tall Protect paywall (same screen as the 852
+one), and Figma's two Free-plan family details frames are covered by the existing 4-members
+layout plus `plan-limit`.
+
+### Family map, first run (2026-12-07)
+
+Build ok, 90 screens. plan.free 9.1%, plan.care-active 9.9% off Figma. Two faults fixed in the
+screen files after the run (no Player change; not re-run yet): the Places button was green (copied
+from the Places states, where that tab is active) and is now white; everything under the
+"3 members" title sat 4 high, because Figma gives that title a 36-high box. The rest of the
+difference on Care is the pattern over the sheet, which is not drawn.
+Next page: Onboarding (111 frames).

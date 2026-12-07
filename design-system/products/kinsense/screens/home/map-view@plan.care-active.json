@@ -1,0 +1,456 @@
+{
+  "schema": 1,
+  "screen": "home/map-view",
+  "state": "plan.care-active",
+  "layoutFrom": "plan.free",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "27228:152857",
+    "note": "The same family with the Care plan: the plan's badge instead of the Upgrade button. Figma also lays a pattern over the sheet's content; not drawn."
+  },
+  "data": {
+    "family": "The Samarins",
+    "map": "sample/map",
+    "free": false,
+    "plan": {
+      "active": true,
+      "label": "CARE",
+      "fill": "#effbcdff",
+      "stroke": "#b4e544ff",
+      "text": "#191a16ff"
+    },
+    "membersTitle": "3 members",
+    "placesTitle": "Places",
+    "members": [
+      {
+        "name": "Daddy",
+        "status": "In a vehicle",
+        "photo": "sample/family-daddy",
+        "safe": false,
+        "low": true,
+        "weather": ""
+      },
+      {
+        "name": "Mommy ❤️",
+        "status": "At Home, using phone",
+        "photo": "sample/family-mommy",
+        "safe": true,
+        "low": false,
+        "weather": "35° Partly cloudy"
+      },
+      {
+        "name": "Tín khò khò",
+        "status": "At work",
+        "photo": "sample/family-child",
+        "safe": true,
+        "low": true,
+        "weather": "35° Partly cloudy"
+      }
+    ],
+    "emptySuggestions": [
+      {
+        "label": "Add home address",
+        "icon": "places/home"
+      },
+      {
+        "label": "Add work address",
+        "icon": "places/work"
+      },
+      {
+        "label": "Add school address",
+        "icon": "places/school"
+      }
+    ]
+  },
+  "body": [
+    {
+      "id": "map",
+      "use": "Free",
+      "children": [
+        {
+          "id": "image",
+          "use": "Image",
+          "x": -618,
+          "y": -15,
+          "src": "{map}",
+          "width": 1025,
+          "height": 865
+        },
+        {
+          "id": "dim",
+          "use": "Stack",
+          "background": "#0708068c",
+          "width": 393,
+          "height": 852,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "profile",
+          "use": "Button",
+          "x": 12,
+          "y": 44,
+          "type": "White-Primary",
+          "size": "L",
+          "iconOnly": true,
+          "leadIcon": "icon/24/profile",
+          "on": {
+            "tap": {
+              "emit": "openProfile"
+            }
+          }
+        },
+        {
+          "id": "familySwitch",
+          "use": "Button",
+          "x": 115,
+          "y": 44,
+          "type": "White-Primary",
+          "size": "L",
+          "label": "{family}",
+          "trailIcon": "ic-line-chevron-down",
+          "on": {
+            "tap": {
+              "emit": "switchFamily"
+            }
+          }
+        },
+        {
+          "id": "messages",
+          "use": "Button",
+          "x": 333,
+          "y": 44,
+          "type": "White-Primary",
+          "size": "L",
+          "iconOnly": true,
+          "leadIcon": "icon/24/messages/filled",
+          "on": {
+            "tap": {
+              "emit": "openMessages"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sheet",
+      "use": "Sheet",
+      "type": "Suplementary",
+      "height": "Hug Content",
+      "header": false,
+      "buttonDock": false,
+      "y": 108,
+      "overrides": {
+        "radius": 32,
+        "gradientTop": "#f7fee7"
+      },
+      "children": [
+        {
+          "id": "actions",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": "spacing.8",
+          "children": [
+            {
+              "id": "places",
+              "use": "Button",
+              "type": "White-Primary",
+              "size": "L",
+              "iconOnly": true,
+              "leadIcon": "icon/24/saved-place",
+              "on": {
+                "tap": {
+                  "emit": "openPlaces"
+                }
+              },
+              "overrides": {
+                "radius": "radius.16"
+              }
+            },
+            {
+              "id": "family",
+              "use": "Button",
+              "type": "White-Primary",
+              "size": "L",
+              "iconOnly": true,
+              "leadIcon": "icon/24/family",
+              "on": {
+                "tap": {
+                  "emit": "openFamily"
+                }
+              },
+              "overrides": {
+                "radius": "radius.16"
+              }
+            },
+            {
+              "id": "gap",
+              "use": "Spacer"
+            },
+            {
+              "id": "upgrade",
+              "use": "Button",
+              "type": "White-Secondary",
+              "size": "L",
+              "label": "Upgrade",
+              "leadIcon": "icon/24/pro",
+              "on": {
+                "tap": {
+                  "emit": "openUpgrade"
+                }
+              },
+              "overrides": {
+                "radius": "radius.16"
+              },
+              "when": "free"
+            },
+            {
+              "id": "plan",
+              "use": "Badge",
+              "when": "plan.active",
+              "label": "{plan.label}",
+              "size": "L",
+              "overrides": {
+                "fill": "{plan.fill}",
+                "stroke": "{plan.stroke}",
+                "text": "{plan.text}"
+              },
+              "on": {
+                "tap": {
+                  "emit": "viewPlan"
+                }
+              }
+            }
+          ],
+          "align": "center",
+          "stretch": true,
+          "paddingBottom": 8
+        },
+        {
+          "id": "countBox",
+          "use": "Stack",
+          "axis": "vertical",
+          "height": 36,
+          "children": [
+            {
+              "id": "count",
+              "use": "Text",
+              "text": "{membersTitle}",
+              "style": "typography.heading-m",
+              "weight": "semibold",
+              "overrides": {
+                "color": "color.brand.950"
+              }
+            }
+          ]
+        },
+        {
+          "id": "members",
+          "use": "Card",
+          "style": "Shadow",
+          "gap": "spacing.24",
+          "overrides": {
+            "radius": "radius.16",
+            "stroke": "sem.border.base"
+          },
+          "children": [
+            {
+              "id": "member",
+              "use": "Stack",
+              "each": "members",
+              "axis": "vertical",
+              "gap": "spacing.8",
+              "stretch": true,
+              "on": {
+                "tap": {
+                  "emit": "openMember"
+                }
+              },
+              "children": [
+                {
+                  "id": "badges",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "gap": "spacing.8",
+                  "align": "center",
+                  "height": 20,
+                  "children": [
+                    {
+                      "id": "safe",
+                      "use": "Badge",
+                      "when": "item.safe",
+                      "label": "Safe",
+                      "type": "Text",
+                      "size": "M",
+                      "style": "Brand",
+                      "strong": true,
+                      "square": true
+                    },
+                    {
+                      "id": "low",
+                      "use": "Stack",
+                      "when": "item.low",
+                      "axis": "horizontal",
+                      "gap": "spacing.8",
+                      "align": "center",
+                      "height": 20,
+                      "paddingLeading": "spacing.4",
+                      "paddingTrailing": "spacing.4",
+                      "background": "#fde6c4ff",
+                      "radius": "radius.4",
+                      "children": [
+                        {
+                          "id": "icon",
+                          "use": "Icon",
+                          "name": "member/battery-low",
+                          "size": 16
+                        },
+                        {
+                          "id": "label",
+                          "use": "RawText",
+                          "text": "Low",
+                          "style": "typography.caption-l",
+                          "weight": "medium",
+                          "color": "sem.text.primary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "weather",
+                      "use": "Stack",
+                      "when": "item.weather",
+                      "axis": "horizontal",
+                      "gap": "spacing.8",
+                      "align": "center",
+                      "height": 20,
+                      "paddingLeading": "spacing.4",
+                      "paddingTrailing": "spacing.4",
+                      "children": [
+                        {
+                          "id": "icon",
+                          "use": "Icon",
+                          "name": "weather/fog-cloud",
+                          "size": 16
+                        },
+                        {
+                          "id": "label",
+                          "use": "RawText",
+                          "text": "{item.weather}",
+                          "style": "typography.caption-l",
+                          "weight": "medium",
+                          "color": "#73766eff"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "row",
+                  "use": "ListItem",
+                  "title": "{item.name}",
+                  "subtitle": "{item.status}",
+                  "padding": false,
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "avatar",
+                        "use": "Avatar",
+                        "size": "56",
+                        "initials": "N",
+                        "image": "{item.photo}"
+                      }
+                    ]
+                  },
+                  "overrides": {
+                    "subtitleStyle": "typography.body-m",
+                    "subtitleColor": "sem.text.secondary",
+                    "titleColor": "color.brand.950",
+                    "titleStyle": "typography.body-l",
+                    "titleWeight": "semibold"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "invite",
+              "use": "Button",
+              "type": "Secondary",
+              "size": "L",
+              "label": "Invite members",
+              "fullWidth": true,
+              "overrides": {
+                "radius": "radius.16"
+              },
+              "on": {
+                "tap": {
+                  "emit": "inviteMembers"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "placesHeader",
+          "use": "Stack",
+          "paddingTop": "spacing.16",
+          "children": [
+            {
+              "id": "placesTitle",
+              "use": "Text",
+              "text": "{placesTitle}",
+              "style": "typography.heading-m",
+              "weight": "semibold",
+              "overrides": {
+                "color": "color.brand.950"
+              }
+            }
+          ]
+        },
+        {
+          "id": "starter",
+          "use": "Card",
+          "style": "Alpha",
+          "each": "emptySuggestions",
+          "overrides": {
+            "radius": "radius.8",
+            "stroke": "#0708064d",
+            "strokeAlign": "center",
+            "strokeStyle": "dashed"
+          },
+          "on": {
+            "tap": {
+              "emit": "addSuggested"
+            }
+          },
+          "children": [
+            {
+              "id": "row",
+              "use": "Stack",
+              "axis": "horizontal",
+              "gap": "spacing.16",
+              "align": "center",
+              "children": [
+                {
+                  "id": "icon",
+                  "use": "Icon",
+                  "name": "{item.icon}",
+                  "size": 24
+                },
+                {
+                  "id": "label",
+                  "use": "RawText",
+                  "text": "{item.label}",
+                  "style": "typography.body-m",
+                  "weight": "regular",
+                  "color": "sem.text.tertiary"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

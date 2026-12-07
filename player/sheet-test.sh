@@ -93,6 +93,9 @@ SW1="design-system/products/kinsense/screens/family/family-switcher@care-selecte
 SW2="design-system/products/kinsense/screens/family/family-switcher@protect-selected.json"
 SW3="design-system/products/kinsense/screens/family/family-switcher@upgrade-reminder-trial.json"
 SW4="design-system/products/kinsense/screens/family/family-switcher@upgrade-reminder-no-trial.json"
+MP1="design-system/products/kinsense/screens/home/map-view@plan.free.json"
+MP2="design-system/products/kinsense/screens/home/map-view@plan.free-limit.json"
+MP3="design-system/products/kinsense/screens/home/map-view@plan.care-active.json"
 EDIT="design-system/products/kinsense/screens/family/family-details@edit-nickname.json"
 REMOVE="design-system/products/kinsense/screens/family/family-details@remove-member.json"
 UPDATED="design-system/products/kinsense/screens/family/family-details@nickname-updated.json"
@@ -108,11 +111,11 @@ else
 fi
 echo "== validate"
 if command -v node > /dev/null 2>&1; then
-  node tools/vdt/vdt.mjs validate "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" "$AP1" "$AP2" "$AP3" "$AP4" "$CM1" "$CM2" "$CM3" "$CM4" "$NL1" "$NL2" "$ML1" "$ML2" "$PW1" "$PW2" "$PW3" "$PW4" "$PW5" "$PW6" "$PW7" "$PW8" "$PW9" "$PN1" "$PN2" "$PN3" "$PN4" "$PN5" "$PN6" "$FP1" "$FP2" "$FP3" "$FP4" "$FP5" "$FP6" "$FP7" "$FP8" "$FP9" "$FP10" "$SM1" "$SM2" "$SM3" "$SM4" "$SM5" "$SW1" "$SW2" "$SW3" "$SW4" || { echo "FAILED: the screen file does not validate"; exit 1; }
+  node tools/vdt/vdt.mjs validate "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" "$AP1" "$AP2" "$AP3" "$AP4" "$CM1" "$CM2" "$CM3" "$CM4" "$NL1" "$NL2" "$ML1" "$ML2" "$PW1" "$PW2" "$PW3" "$PW4" "$PW5" "$PW6" "$PW7" "$PW8" "$PW9" "$PN1" "$PN2" "$PN3" "$PN4" "$PN5" "$PN6" "$FP1" "$FP2" "$FP3" "$FP4" "$FP5" "$FP6" "$FP7" "$FP8" "$FP9" "$FP10" "$SM1" "$SM2" "$SM3" "$SM4" "$SM5" "$SW1" "$SW2" "$SW3" "$SW4" "$MP1" "$MP2" "$MP3" || { echo "FAILED: the screen file does not validate"; exit 1; }
 else
   echo "node not found; skipping validation"
 fi
 echo "== build"
 bash player/run.sh || exit 1
 echo "== render"
-COUNT=87 bash player/serve-test.sh "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" "$AP1" "$AP2" "$AP3" "$AP4" "$CM1" "$CM2" "$CM3" "$CM4" "$NL1" "$NL2" "$ML1" "$ML2" "$PW1" "$PW2" "$PW3" "$PW4" "$PW5" "$PW6" "$PW7" "$PW8" "$PW9" "$PN1" "$PN2" "$PN3" "$PN4" "$PN5" "$PN6" "$FP1" "$FP2" "$FP3" "$FP4" "$FP5" "$FP6" "$FP7" "$FP8" "$FP9" "$FP10" "$SM1" "$SM2" "$SM3" "$SM4" "$SM5" "$SW1" "$SW2" "$SW3" "$SW4"
+COUNT=90 bash player/serve-test.sh "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" "$AP1" "$AP2" "$AP3" "$AP4" "$CM1" "$CM2" "$CM3" "$CM4" "$NL1" "$NL2" "$ML1" "$ML2" "$PW1" "$PW2" "$PW3" "$PW4" "$PW5" "$PW6" "$PW7" "$PW8" "$PW9" "$PN1" "$PN2" "$PN3" "$PN4" "$PN5" "$PN6" "$FP1" "$FP2" "$FP3" "$FP4" "$FP5" "$FP6" "$FP7" "$FP8" "$FP9" "$FP10" "$SM1" "$SM2" "$SM3" "$SM4" "$SM5" "$SW1" "$SW2" "$SW3" "$SW4" "$MP1" "$MP2" "$MP3"
