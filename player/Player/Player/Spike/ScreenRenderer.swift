@@ -426,7 +426,7 @@ struct NodeView: View {
                 trailIcon: context.string(node.props, "trailIcon"),
                 radiusOverride: node.overrides["radius"].map { resolveLength($0) },
                 fullWidth: context.bool(node.props, "fullWidth"),
-                opacityOverride: { () -> Double? in if case .number(let n)? = node.overrides["opacity"] { return n }; return nil }(),
+                opacityOverride: { () -> Double? in if case .number(let n)? = context.resolved(node.overrides["opacity"]) { return n }; return nil }(),
                 fillOverride: resolveColor(context.resolved(node.overrides["fill"])),
                 contentOverride: resolveColor(node.overrides["content"]),
                 strokeOverride: resolveColor(node.overrides["stroke"])
@@ -461,6 +461,18 @@ struct NodeView: View {
                 size: CGFloat(Double(context.string(node.props, "size") ?? "48") ?? 48),
                 initials: context.string(node.props, "initials") ?? "",
                 image: context.string(node.props, "image"),
+                nodeOverrides: node.overrides
+            )
+        case "InputInline" where node.props["label"] != nil:
+            DSInputLabeled(
+                label: context.string(node.props, "label") ?? "",
+                value: context.string(node.props, "value") ?? "",
+                placeholder: context.string(node.props, "placeholder"),
+                required: context.bool(node.props, "required"),
+                focus: context.bool(node.props, "focus"),
+                clear: context.bool(node.props, "clear"),
+                disabled: context.bool(node.props, "disabled"),
+                clearEvent: node.events["tapClear"],
                 nodeOverrides: node.overrides
             )
         case "InputInline":
@@ -551,7 +563,10 @@ struct NodeView: View {
                     title: context.string(node.props, "title"),
                     gap: node.props["gap"].map { resolveLength($0) } ?? Spacing.s12,
                     hasButtons: !(node.slots["buttons"] ?? []).isEmpty,
-                    scrimEvent: node.events["tapScrim"]
+                    scrimEvent: node.events["tapScrim"],
+                    fullScreen: context.string(node.props, "height") == "Full Screen",
+                    leadIcon: context.string(node.props, "headerLead"),
+                    leadEvent: node.events["tapLead"]
                 ) {
                     NodeList(nodes: node.children, context: context, path: frameID)
                 } buttons: {

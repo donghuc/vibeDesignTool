@@ -29,6 +29,7 @@ Status: `[ ]` not started, `[~]` in progress, `[x]` done.
 | P-18 | [ ] Settings page, Language screen: the three frames are named "Welcome screen" (24777:92996, 24777:93169, 24777:100296); name them. The rows hide the flag and the unchosen checks by fading them to 0 instead of switching them off, so layer data reads as four flags and four checks. (An earlier note here said the design was unfinished; that was a misreading, withdrawn 2026-12-04.) | DesignOps | S |
 | P-19 | [ ] Family details actions menu: the two tiles and the row are frames named ds-grid-item and ds-list-item, detached from the library. Use the components or decide the tile is a new one | DesignOps | S |
 | P-20 | [ ] Places list (home map, sheet pulled up): the help text under the invite code is the tertiary colour on Places / Empty and the secondary colour on the other frames; the content is a frame placed by hand above the header instead of a scrolled layout; the header buttons are detached frames named ds-button. Pick one colour and rebuild on the sheet component | DesignOps | S |
+| P-21 | [ ] Add-place form: the heading under the sheet stays "Add home address" on the frames titled "Add a place"; the name placeholder is written two ways ("e.g. home, work, school" and "e.g home, work, school"); "Address without name" shows the clear button on an empty field | DesignOps | S |
 
 ## Phase 0: spikes
 

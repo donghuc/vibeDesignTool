@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "screen": "places/add-place",
+  "state": "member-location-empty",
+  "layoutFrom": "home-default",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "26387:108714",
+    "note": "Opened from a member's location, no name yet. Takes its layout from home-default."
+  },
+  "background": {
+    "top": "#f8fde7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.5
+  },
+  "data": {
+    "underTitle": "Add home address",
+    "title": "Add a place",
+    "name": "",
+    "placeholder": "e.g home, work, school",
+    "clear": false,
+    "address": "669 Las Vegas Blvd",
+    "addOpacity": 0.3
+  },
+  "body": [
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "on": {
+        "tapLead": {
+          "emit": "back"
+        }
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.20",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "underTitle",
+          "use": "Text",
+          "text": "{underTitle}",
+          "style": "typography.heading-m",
+          "weight": "semibold"
+        }
+      ]
+    },
+    {
+      "id": "form",
+      "use": "Sheet",
+      "type": "Modal",
+      "height": "Full Screen",
+      "title": "{title}",
+      "headerLead": "ic-line-chevron-left",
+      "gap": "spacing.20",
+      "on": {
+        "tapLead": {
+          "emit": "back"
+        },
+        "tapScrim": {
+          "emit": "dismiss"
+        }
+      },
+      "children": [
+        {
+          "id": "name",
+          "use": "InputInline",
+          "size": "L",
+          "label": "Place name",
+          "required": true,
+          "value": "{name}",
+          "placeholder": "{placeholder}",
+          "focus": true,
+          "clear": "{clear}",
+          "overrides": {
+            "valueWeight": "semibold"
+          }
+        },
+        {
+          "id": "addressBox",
+          "use": "Stack",
+          "axis": "vertical",
+          "stretch": true,
+          "paddingBottom": "spacing.24",
+          "children": [
+            {
+              "id": "address",
+              "use": "InputInline",
+              "size": "L",
+              "label": "Address",
+              "required": true,
+              "value": "{address}",
+              "disabled": true,
+              "overrides": {
+                "valueWeight": "semibold"
+              }
+            }
+          ]
+        },
+        {
+          "id": "add",
+          "use": "Button",
+          "type": "Primary",
+          "size": "XL",
+          "label": "Add",
+          "fullWidth": true,
+          "overrides": {
+            "radius": "radius.16",
+            "fill": "sem.accent.brand.subtle",
+            "opacity": "{addOpacity}"
+          },
+          "on": {
+            "tap": {
+              "emit": "add"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "use": "Keyboard",
+      "src": "system/keyboard-alphabet-ios",
+      "height": 336
+    }
+  ]
+}

@@ -38,7 +38,7 @@
     "key": "eed8d311ffc24dca9ac1d93e4cee5fc64f2df575"
   },
   "tokens": "component.input-inline",
-  "description": "A value shown inline, without a field box. Library styling: value in body-l. \"focus\" draws the brand-colour line under the field and the caret; \"clear\" adds the round clear button.",
+  "description": "A value shown inline, without a field box. Library styling: value in body-l. \"focus\" draws the brand-colour line under the field and the caret; \"clear\" adds the round clear button. With \"label\" the field is the form version: the label above (with a red asterisk when \"required\"), the value at the left, a line under the field, and \"disabled\" fades it.",
   "props": {
     "size": {
       "type": "enum",
@@ -76,6 +76,17 @@
     },
     "placeholder": {
       "type": "text"
+    },
+    "label": {
+      "type": "text"
+    },
+    "required": {
+      "type": "boolean",
+      "default": false
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false
     }
   },
   "events": [

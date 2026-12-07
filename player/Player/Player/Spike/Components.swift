@@ -531,6 +531,13 @@ struct DSModalSheet<Content: View, Buttons: View>: View {
     let hasButtons: Bool
     /// What a tap on the scrim emits while a flow is played; "dismiss" when the screen names none.
     var scrimEvent: String? = nil
+    /// Height=Full Screen: the sheet's top sits 40 below the top of the screen and it reaches the
+    /// bottom. Measured on the add-place form, 2026-12-07.
+    var fullScreen: Bool = false
+    /// The header's lead button (Ghost-Secondary, M, icon only) before the title; the title is
+    /// then body/l semibold. Nil: no button.
+    var leadIcon: String? = nil
+    var leadEvent: String? = nil
     @ViewBuilder let content: () -> Content
     @ViewBuilder let buttons: () -> Buttons
     /// While a flow is played the sheet slides up and its scrim fades in. A drawn frame shows it in place.
@@ -548,7 +555,19 @@ struct DSModalSheet<Content: View, Buttons: View>: View {
                     .fill(Color.black.opacity(0.1))
                     .frame(width: 52, height: 4)
                     .padding(.vertical, Spacing.s8)
-                if let title {
+                if let leadIcon {
+                    HStack(spacing: -4) {
+                        DSButton(type: "Ghost-Secondary", size: "M", label: nil, iconOnly: true, leadIcon: leadIcon, trailIcon: nil)
+                            .modifier(TapEmit(event: leadEvent ?? "back"))
+                        Text(title ?? "")
+                            .tokenText(TextStyles.bodyL, weight: .semibold)
+                            .foregroundStyle(SemColor.textPrimary)
+                            .padding(.horizontal, Spacing.s8)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(.horizontal, Spacing.s12)
+                    .frame(height: 56)
+                } else if let title {
                     Text(title)
                         .tokenText(TextStyles.headingS, weight: .semibold)
                         .foregroundStyle(SemColor.textPrimary)
@@ -559,18 +578,21 @@ struct DSModalSheet<Content: View, Buttons: View>: View {
                 VStack(alignment: .leading, spacing: gap) { content() }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, Spacing.s20)
-                    .padding(.top, title == nil ? Spacing.s20 : Spacing.s8)
+                    .padding(.top, title == nil || leadIcon != nil ? Spacing.s20 : Spacing.s8)
                     .padding(.bottom, hasButtons ? Spacing.s20 : 32)
                 if hasButtons {
                     DSButtonDock { buttons() }
                 }
+                if fullScreen { Spacer(minLength: 0) }
                 Color.clear.frame(height: 20)
             }
+            .frame(maxHeight: fullScreen ? .infinity : nil, alignment: .top)
             .background(SemColor.surfaceCont)
             .clipShape(UnevenRoundedRectangle(topLeadingRadius: Radius.r24, topTrailingRadius: Radius.r24))
             .shadow(color: SemColor.effectShadow, radius: 3, x: 0, y: -4)
             .shadow(color: SemColor.effectShadow, radius: 1)
-            .offset(y: inPlace ? 0 : 700)
+            .padding(.top, fullScreen ? 40 : 0)
+            .offset(y: inPlace ? 0 : 900)
         }
         .onAppear {
             guard playEmit != nil else { return }
@@ -1197,9 +1219,13 @@ struct DSSearchBar: View {
                         .focused($typing)
                         .foregroundStyle(SemColor.textPrimary)
                 } else {
+                    // Not tokenText: that never shrinks, and a long search text must be cut at the field's edge.
                     Text(value.isEmpty ? (placeholder ?? "") : value)
-                        .tokenText(TextStyles.bodyL, weight: .regular)
+                        .font(.custom(TextStyles.bodyL.family, fixedSize: TextStyles.bodyL.size))
+                        .tracking(TextStyles.bodyL.tracking)
                         .lineLimit(1)
+                        .truncationMode(.tail)
+                        .frame(height: TextStyles.bodyL.lineHeight ?? 26)
                         .foregroundStyle(value.isEmpty ? SemColor.textQuaternary : SemColor.textPrimary)
                         .overlay(alignment: value.isEmpty ? .leading : .trailing) {
                             if focus {
@@ -1229,5 +1255,91 @@ struct DSSearchBar: View {
                 .frame(height: 1)
         }
         .onAppear { if playEmit != nil && focus { typing = true } }
+    }
+}
+
+/// ds-input-inline, Size=L, with a label: the label (caption/l, secondary) with an optional red
+/// asterisk, then a 48 pt field with the value at the left in body/l, a 1 pt line under it
+/// (#070806 at 15%; the active colour with a caret when focused) and an optional clear button.
+/// Disabled fades the field to 0.3. Measured on the add-place form, 2026-12-07.
+struct DSInputLabeled: View {
+    let label: String
+    let value: String
+    var placeholder: String? = nil
+    var required: Bool = false
+    var focus: Bool = false
+    var clear: Bool = false
+    var disabled: Bool = false
+    var clearEvent: String? = nil
+    var nodeOverrides: [String: JSONValue] = [:]
+    @Environment(\.componentOverrides) private var overrides
+    /// While a flow is played an enabled field is real: it can be typed into.
+    @Environment(\.playEmit) private var playEmit
+    @State private var typed: String? = nil
+    @FocusState private var typing: Bool
+
+    var body: some View {
+        let weight = overrides.value("InputInline", "valueWeight", node: nodeOverrides).map { resolveWeight($0) } ?? .regular
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 0) {
+                Text(label)
+                    .tokenText(TextStyles.captionL, weight: .regular)
+                    .foregroundStyle(SemColor.textSecondary)
+                if required {
+                    Text("*")
+                        .font(.custom(TextStyles.captionL.family, fixedSize: 13).weight(.medium))
+                        .foregroundStyle(SemColor.textCritical)
+                }
+            }
+            .frame(height: 20)
+            HStack(spacing: Spacing.s8) {
+                Group {
+                    if playEmit != nil && !disabled {
+                        TextField("", text: Binding(get: { typed ?? value }, set: { typed = $0 }), prompt: Text(placeholder ?? "").foregroundStyle(SemColor.textQuaternary))
+                            .font(.custom(TextStyles.bodyL.family, fixedSize: TextStyles.bodyL.size).weight(weight))
+                            .autocorrectionDisabled()
+                            .tint(SemColor.borderActive)
+                            .focused($typing)
+                            .foregroundStyle(SemColor.textPrimary)
+                    } else {
+                        // Not tokenText: that never shrinks, and a long address must be cut at the field's edge.
+                        Text(value.isEmpty ? (placeholder ?? "") : value)
+                            .font(.custom(TextStyles.bodyL.family, fixedSize: TextStyles.bodyL.size).weight(value.isEmpty ? .regular : weight))
+                            .tracking(TextStyles.bodyL.tracking)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                            .frame(height: TextStyles.bodyL.lineHeight ?? 26)
+                            .foregroundStyle(value.isEmpty ? SemColor.textQuaternary : SemColor.textPrimary)
+                            .overlay(alignment: value.isEmpty ? .leading : .trailing) {
+                                if focus {
+                                    Rectangle().fill(SemColor.borderActive).frame(width: 1, height: 22).offset(x: value.isEmpty ? -0.5 : 0.5)
+                                }
+                            }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if clear {
+                    IconView(name: "ic-line-x-mark", size: 16)
+                        .foregroundStyle(SemColor.iconPrimary)
+                        .frame(width: 24, height: 24)
+                        .background(Circle().fill(SemColor.surfaceAlpha))
+                        .contentShape(Circle())
+                        .onTapGesture {
+                            guard let playEmit else { return }
+                            typed = ""
+                            if let clearEvent { playEmit(clearEvent) }
+                        }
+                }
+            }
+            .frame(height: 48)
+            .opacity(disabled ? 0.3 : 1)
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .fill((focus || typing) && !disabled ? SemColor.borderActive : Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 0.15))
+                    .frame(height: 1)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onAppear { if playEmit != nil && focus && !disabled { typing = true } }
     }
 }

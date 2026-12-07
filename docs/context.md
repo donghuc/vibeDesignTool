@@ -638,6 +638,11 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - New: `SearchBar` component (L; placeholder, value, focus line and caret, clear; a real field in live play); `when` now also works on top-level nodes (the keyboard is one node, present by data); icons `places/pin`, `places/map-search`.
 - Next in Places: the add-place form (9 frames). It needs a full-screen modal sheet with a header and a back button, and the inline input with a label, an asterisk, a left-aligned value and a disabled look.
 
+### Add-place form, 10 frames (2026-12-07)
+- `places/add-place@home-default` holds the layout; nine more states take it (name empty or typed; opened from search, from a point on the map, from a map pin, from a member's location). Counted 10 frames, not 9 as grouped on 2026-12-04.
+- New: Sheet Type=Modal, Height=Full Screen with a header lead button (`headerLead`, event `tapLead`); InputInline with `label`, `required`, `disabled` (the form version: label above, value at the left, line under the field; a real field in live play); a Button's opacity override accepts a placeholder.
+- As drawn in Figma and kept: the heading under the sheet says "Add home address" on every frame, also under "Add a place"; one frame's placeholder has a full stop ("e.g. home, work, school") the others lack; "Address without name" shows the clear button on an empty field.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.
