@@ -1219,3 +1219,15 @@ Left for batch 2b: the guest states (24993:82208 default, 1033 tall, with the de
 "Keep your family data safe" card; 25270:158440 actions; 25270:158982 and 25270:159523 account
 required; 25270:160136 = guest default).
 `player/sheet-test.sh` draws 176 screens (SB1..SB11 after ST5). No Player change.
+
+### Settings batch 2 checked; a quick test script (2026-12-07)
+
+Run with 176 screens (461027b): the eleven new states draw as in Figma apart from the replaced
+photos (looked at side by side; a pixel figure means nothing there because the photo differs).
+Hien asked why sheet-test.sh takes longer each time: it rebuilds the Player and draws every
+library screen twice (shown and off screen), about 2.5 min for the shown pass alone at 176 screens.
+New `player/quick-test.sh`: draws only the screen files changed since the last commit (or the
+files named), shown pass only, into `player/out/serve-quick/`, and rebuilds the Player only when a
+Swift file is newer than `player/out/built.stamp` (touched by both scripts after a build).
+`serve-test.sh` takes `SERVE_NAME` and `PASSES`. Rule: quick-test for a batch of new screens;
+sheet-test before committing a Player change or a change to a shared layout.

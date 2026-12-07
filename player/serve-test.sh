@@ -11,8 +11,13 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="$HERE/out"
-SERVE="$OUT/serve"
-REPORT="$OUT/serve.txt"
+# SERVE_NAME: the results folder and report under out/ (default "serve"; quick-test.sh uses
+# "serve-quick" so a quick run does not wipe the full run's pictures).
+# PASSES: "both" (default) or "shown" (skip the off-screen pass).
+SERVE_NAME="${SERVE_NAME:-serve}"
+PASSES="${PASSES:-both}"
+SERVE="$OUT/$SERVE_NAME"
+REPORT="$OUT/$SERVE_NAME.txt"
 COUNT="${COUNT:-20}"
 now() { perl -MTime::HiRes=time -e 'printf "%.3f\n", time'; }
 say() { echo "$1" | tee -a "$REPORT"; }
@@ -98,7 +103,7 @@ run_pass() {
 }
 
 run_pass "shown" true yes
-run_pass "offscreen" false no
+if [ "$PASSES" = "both" ]; then run_pass "offscreen" false no; fi
 
 say ""
 say "failed: $FAILED"
