@@ -230,7 +230,13 @@ function validateScreen(file, dsDir, tokens) {
         }
         break;
       case 'length':
-        if (typeof value === 'string' && !/^(spacing|radius)\./.test(value)) error(path, `"${value}" is not a spacing or radius token`);
+        // A token, a number, or one placeholder that names a number in the data.
+        if (typeof value === 'string' && /^\{[^{}]+\}$/.test(value)) {
+          checkText(path, value, item);
+          const parts = value.slice(1, -1).split('.');
+          const found = parts[0] === 'item' ? (item ? lookup(item, parts.slice(1)) : undefined) : lookup(data, parts);
+          if (found !== undefined && typeof found !== 'number') error(path, `"${value}" must be a number in the data`);
+        } else if (typeof value === 'string' && !/^(spacing|radius)\./.test(value)) error(path, `"${value}" is not a spacing or radius token`);
         else checkToken(path, value, {});
         break;
       case 'token':

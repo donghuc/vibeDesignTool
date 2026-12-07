@@ -761,14 +761,32 @@ struct TooltipArrow: Shape {
 /// icon, the button and the other types.
 struct DSSnackbar: View {
     let text: String
+    /// A text button at the right (13 pt semibold in the brand text colour, in a 32 pt box 8 from
+    /// the edge). Measured on Member location / Place added, 2026-12-07.
+    var button: String? = nil
+    var buttonEvent: String? = nil
 
     var body: some View {
-        Text(text)
-            .tokenText(TextStyles.captionL, weight: .regular)
-            .foregroundStyle(SemColor.textPrimaryInv)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 14)
-            .padding(.horizontal, Spacing.s16)
+        HStack(spacing: Spacing.s4) {
+            Text(text)
+                .tokenText(TextStyles.captionL, weight: .regular)
+                .foregroundStyle(SemColor.textPrimaryInv)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, Spacing.s16)
+            if let button {
+                Text(button)
+                    .font(.custom(TextStyles.captionL.family, fixedSize: 13).weight(.semibold))
+                    .foregroundStyle(SemColor.textBrand)
+                    .padding(.horizontal, Spacing.s16)
+                    .frame(height: 32)
+                    .padding(.trailing, Spacing.s8)
+                    .modifier(TapEmit(event: buttonEvent))
+            } else {
+                Color.clear.frame(width: Spacing.s12, height: 1)
+            }
+        }
+            // 48 high either way: 14 around the text, or 8 around the 32 pt button.
+            .padding(.vertical, button == nil ? 14 : 8)
             .background(Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 1))
             .clipShape(RoundedRectangle(cornerRadius: Radius.r8))
             .overlay(RoundedRectangle(cornerRadius: Radius.r8).strokeBorder(SemColor.borderBase, lineWidth: 0.5))

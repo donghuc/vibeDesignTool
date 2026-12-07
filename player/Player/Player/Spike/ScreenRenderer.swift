@@ -525,7 +525,7 @@ struct NodeView: View {
                 NodeList(nodes: node.slots["buttons"] ?? [], context: context, path: frameID + "/buttons")
             }
         case "Snackbar":
-            DSSnackbar(text: context.string(node.props, "text") ?? "")
+            DSSnackbar(text: context.string(node.props, "text") ?? "", button: context.string(node.props, "button"), buttonEvent: node.events["tapButton"])
         case "Card":
             DSCard(
                 style: context.string(node.props, "style") ?? "Shadow",
@@ -675,8 +675,9 @@ struct StackPrimitive: View {
             }
         }
         .padding(padding)
-        .padding(.top, resolveLength(node.props["paddingTop"]))
-        .padding(.bottom, resolveLength(node.props["paddingBottom"]))
+        // A padding may be one placeholder naming a number in the data ("{pad.top}").
+        .padding(.top, resolveLength(context.resolved(node.props["paddingTop"])))
+        .padding(.bottom, resolveLength(context.resolved(node.props["paddingBottom"])))
         .padding(.leading, resolveLength(node.props["paddingLeading"]))
         .padding(.trailing, resolveLength(node.props["paddingTrailing"]))
         .frame(width: width > 0 ? width : nil, height: height > 0 ? height : nil)
@@ -701,7 +702,7 @@ struct TextPrimitive: View {
 
     var body: some View {
         let style = resolveTextStyle(node.props["style"]) ?? TextStyles.bodyM
-        let color = resolveColor(node.props["color"]) ?? SemColor.textPrimary
+        let color = resolveColor(context.resolved(node.props["color"])) ?? SemColor.textPrimary
         if context.bool(node.props, "wrap") {
             let align = node.props["align"]?.stringValue ?? "start"
             Text(context.string(node.props, "text") ?? "")

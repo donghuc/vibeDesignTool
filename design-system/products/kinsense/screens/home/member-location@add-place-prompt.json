@@ -1,0 +1,322 @@
+{
+  "schema": 1,
+  "screen": "home/member-location",
+  "state": "add-place-prompt",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "26387:108494",
+    "note": "A member's location on the map with her card, offering to save the place she is near. The layout of the member-location states lives here. Built 2026-12-07 from the Places page only; the member-location screen has not been read from its own page, so the neighbouring members' cards are drawn as plain white edges at both sides. The card's paddings are in data because Figma's two frames set them differently."
+  },
+  "data": {
+    "map": "sample/map-places",
+    "weather": {
+      "icon": "weather/clear-night",
+      "label": "Clear sky"
+    },
+    "member": {
+      "name": "Mommy ❤️",
+      "initials": "N",
+      "photo": "sample/member-mommy",
+      "status": "Near 669 Las Vegas Blvd",
+      "statusColor": "sem.text.secondary",
+      "badge": ""
+    },
+    "place": {
+      "picture": "sample/place-new"
+    },
+    "prompt": "Add this place to know when family comes and goes",
+    "lift": 0,
+    "cardPad": {
+      "top": 16,
+      "bottom": 16
+    }
+  },
+  "body": [
+    {
+      "id": "map",
+      "use": "Free",
+      "children": [
+        {
+          "id": "image",
+          "use": "Image",
+          "x": -490,
+          "y": -13,
+          "src": "{map}",
+          "width": 1025,
+          "height": 865
+        },
+        {
+          "id": "weather",
+          "use": "Stack",
+          "x": 128,
+          "y": 40,
+          "axis": "horizontal",
+          "align": "center",
+          "height": 56,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "background": "sem.surface.base-alt",
+          "radius": 28,
+          "children": [
+            {
+              "id": "icon",
+              "use": "Icon",
+              "name": "{weather.icon}",
+              "size": 24
+            },
+            {
+              "id": "labelBox",
+              "use": "Stack",
+              "paddingLeading": "spacing.8",
+              "paddingTrailing": "spacing.8",
+              "children": [
+                {
+                  "id": "label",
+                  "use": "RawText",
+                  "text": "{weather.label}",
+                  "style": "typography.action.l",
+                  "weight": "semibold"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pin",
+          "use": "MapPin",
+          "x": 169,
+          "y": 309,
+          "initials": "{member.initials}",
+          "image": "{member.photo}"
+        },
+        {
+          "id": "previous",
+          "use": "Stack",
+          "x": -341,
+          "y": 622,
+          "width": 353,
+          "height": 208,
+          "radius": "radius.12",
+          "background": "sem.surface.base-alt"
+        },
+        {
+          "id": "next",
+          "use": "Stack",
+          "x": 381,
+          "y": 622,
+          "width": 353,
+          "height": 208,
+          "radius": "radius.12",
+          "background": "sem.surface.base-alt"
+        },
+        {
+          "id": "panel",
+          "use": "Stack",
+          "x": 20,
+          "bottom": 32,
+          "width": 353,
+          "axis": "vertical",
+          "gap": "spacing.8",
+          "paddingBottom": "{lift}",
+          "children": [
+            {
+              "id": "buttons",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "close",
+                  "use": "Button",
+                  "type": "White-Secondary",
+                  "size": "L",
+                  "iconOnly": true,
+                  "leadIcon": "ic-line-x-mark",
+                  "on": {
+                    "tap": {
+                      "emit": "close"
+                    }
+                  }
+                },
+                {
+                  "id": "gap",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "layers",
+                  "use": "Button",
+                  "type": "White-Secondary",
+                  "size": "L",
+                  "iconOnly": true,
+                  "leadIcon": "places/map-layers",
+                  "on": {
+                    "tap": {
+                      "emit": "mapLayers"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "card",
+              "use": "Card",
+              "style": "Shadow",
+              "overrides": {
+                "stroke": "sem.border.base"
+              },
+              "children": [
+                {
+                  "id": "inner",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": "spacing.20",
+                  "stretch": true,
+                  "paddingTop": "{cardPad.top}",
+                  "paddingBottom": "{cardPad.bottom}",
+                  "children": [
+                    {
+                      "id": "top",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "align": "center",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "avatar",
+                          "use": "Avatar",
+                          "size": "64",
+                          "initials": "{member.initials}",
+                          "image": "{member.photo}"
+                        },
+                        {
+                          "id": "gap",
+                          "use": "Spacer"
+                        },
+                        {
+                          "id": "badge",
+                          "use": "Stack",
+                          "axis": "horizontal",
+                          "gap": "spacing.4",
+                          "align": "center",
+                          "height": 28,
+                          "paddingLeading": "spacing.8",
+                          "paddingTrailing": "spacing.8",
+                          "radius": 6,
+                          "background": "sem.accent.brand.subtle",
+                          "when": "member.badge",
+                          "children": [
+                            {
+                              "id": "icon",
+                              "use": "Icon",
+                              "name": "member/safe",
+                              "size": 20
+                            },
+                            {
+                              "id": "label",
+                              "use": "RawText",
+                              "text": "{member.badge}",
+                              "style": "typography.caption-l",
+                              "weight": "semibold"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "who",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "gap": "spacing.8",
+                      "align": "start",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "texts",
+                          "use": "Stack",
+                          "axis": "vertical",
+                          "gap": "spacing.4",
+                          "stretch": true,
+                          "children": [
+                            {
+                              "id": "name",
+                              "use": "Text",
+                              "text": "{member.name}",
+                              "style": "typography.heading-m",
+                              "weight": "semibold"
+                            },
+                            {
+                              "id": "status",
+                              "use": "RawText",
+                              "text": "{member.status}",
+                              "style": "typography.body-m",
+                              "weight": "regular",
+                              "color": "{member.statusColor}",
+                              "wrap": true
+                            }
+                          ]
+                        },
+                        {
+                          "id": "place",
+                          "use": "Image",
+                          "src": "{place.picture}",
+                          "width": 64,
+                          "height": 64
+                        }
+                      ]
+                    },
+                    {
+                      "id": "line",
+                      "use": "Stack",
+                      "stretch": true,
+                      "height": 0.5,
+                      "background": "#0708061a",
+                      "when": "prompt"
+                    },
+                    {
+                      "id": "prompt",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "gap": "spacing.16",
+                      "align": "center",
+                      "stretch": true,
+                      "when": "prompt",
+                      "children": [
+                        {
+                          "id": "text",
+                          "use": "RawText",
+                          "text": "{prompt}",
+                          "style": "typography.body-m",
+                          "weight": "regular",
+                          "color": "sem.text.secondary",
+                          "wrap": true
+                        },
+                        {
+                          "id": "add",
+                          "use": "Button",
+                          "type": "Outline-Secondary",
+                          "size": "M",
+                          "label": "Add",
+                          "overrides": {
+                            "radius": "radius.16"
+                          },
+                          "on": {
+                            "tap": {
+                              "emit": "addPlace"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -643,6 +643,19 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - New: Sheet Type=Modal, Height=Full Screen with a header lead button (`headerLead`, event `tapLead`); InputInline with `label`, `required`, `disabled` (the form version: label above, value at the left, line under the field; a real field in live play); a Button's opacity override accepts a placeholder.
 - As drawn in Figma and kept: the heading under the sheet says "Add home address" on every frame, also under "Add a place"; one frame's placeholder has a full stop ("e.g. home, work, school") the others lack; "Address without name" shows the clear button on an empty field.
 
+### Choose on map, 7 frames (2026-12-07)
+- `places/choose-on-map@place-and-address` holds the layout; `loading`, `address-only`, `coordinates-only`, `change-move-pin`, `change-map-selection`, `change-new-map-address` take it.
+- New: a length prop may be a placeholder naming a number (Stack paddings read it); icon `places/map-layers`; image `sample/place-new` (the island picture in a new place's pin).
+- Figma's spacing inside the card differs by frame (a 50 pt list row, a text with 12 above and below everything, a plain text); kept through two padding pairs in data. Logged as P-22.
+- Not matched: the map picture's shifted position on "New map address"; the skeleton bars' gradient.
+
+### Places finished: upsell and member location (2026-12-07)
+- Choose on map checked: 1.2 to 2% off Figma at 1x on three states; the fourth (New map address) differs only by the map picture Figma shifts on that frame.
+- `places/notification-limit@after-adding` and `@turning-on` (one layout, the body text differs). Picture `illustration/place-limit` exported from Figma as one image.
+- `home/member-location@add-place-prompt` and `@place-added` (one layout; Figma has place-added twice with the same content). New: Snackbar `button` with event `tapButton`; icon `member/safe`; images `sample/member-mommy`, `sample/place-office`. A token prop reads a placeholder for the status colour.
+- Places page: 56 frames, all covered by 51 states (two pairs of frames are identical). Hien said larger batches are fine (2026-12-07): build several groups per test run.
+- Member location was built from the Places page only; the screen's own page (Home) has not been read.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.

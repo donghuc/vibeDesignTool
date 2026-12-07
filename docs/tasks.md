@@ -30,6 +30,7 @@ Status: `[ ]` not started, `[~]` in progress, `[x]` done.
 | P-19 | [ ] Family details actions menu: the two tiles and the row are frames named ds-grid-item and ds-list-item, detached from the library. Use the components or decide the tile is a new one | DesignOps | S |
 | P-20 | [ ] Places list (home map, sheet pulled up): the help text under the invite code is the tertiary colour on Places / Empty and the secondary colour on the other frames; the content is a frame placed by hand above the header instead of a scrolled layout; the header buttons are detached frames named ds-button. Pick one colour and rebuild on the sheet component | DesignOps | S |
 | P-21 | [ ] Add-place form: the heading under the sheet stays "Add home address" on the frames titled "Add a place"; the name placeholder is written two ways ("e.g. home, work, school" and "e.g home, work, school"); "Address without name" shows the clear button on an empty field | DesignOps | S |
+| P-22 | [ ] Choose on map: the address in the card is built three ways across seven frames (a ds-list-item 50 high, a ds-text with 12 pt added above and below the whole content, a ds-text with 12 below), which gives cards of different heights for the same content. Pick one | DesignOps | S |
 
 ## Phase 0: spikes
 

@@ -6,7 +6,7 @@
   ],
   "status": "draft",
   "owner": "designops",
-  "note": "Built for Type=Default with text only. Not built: the lead icon, the button and the loading, processing and countdown types.",
+  "note": "Built for Type=Default with text and an optional text button. Not built: the lead icon and the loading, processing and countdown types.",
   "figma": {
     "name": "ds-snackbar",
     "key": "862cbaef10b2e68b1ac667786ea1b89b4876eb9b",
@@ -31,7 +31,13 @@
         "Default"
       ],
       "default": "Default"
+    },
+    "button": {
+      "type": "text"
     }
   },
-  "children": false
+  "children": false,
+  "events": [
+    "tapButton"
+  ]
 }

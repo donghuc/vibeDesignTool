@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "screen": "places/notification-limit",
+  "state": "after-adding",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "26313:285519",
+    "note": "Shown after a place was added when the family's plan allows no more place notifications. The layout lives here. Built 2026-12-07. The picture and the Upgrade button sit at fixed places, as in Figma; the picture is exported from Figma as one image."
+  },
+  "background": {
+    "top": "#f8fde7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.5
+  },
+  "data": {
+    "body": "Your place was added successfully. To enable arrival & departure notifications for this place, upgrade your family plan or disable notifications for another place."
+  },
+  "body": [
+    {
+      "id": "fixed",
+      "use": "Free",
+      "children": [
+        {
+          "id": "picture",
+          "use": "Image",
+          "src": "illustration/place-limit",
+          "width": 240,
+          "height": 240,
+          "x": 77,
+          "y": 344
+        },
+        {
+          "id": "upgradeBox",
+          "use": "Stack",
+          "width": 353,
+          "x": 20,
+          "bottom": 40,
+          "children": [
+            {
+              "id": "upgrade",
+              "use": "Button",
+              "type": "Primary",
+              "size": "XL",
+              "label": "Upgrade",
+              "fullWidth": true,
+              "overrides": {
+                "radius": "radius.16",
+                "fill": "sem.accent.brand.subtle"
+              },
+              "on": {
+                "tap": {
+                  "emit": "upgrade"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "on": {
+        "tapLead": {
+          "emit": "back"
+        }
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.20",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "title",
+          "use": "Text",
+          "text": "You’ve reached your place notification limit",
+          "style": "typography.heading-m",
+          "weight": "semibold",
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "body",
+          "use": "RawText",
+          "text": "{body}",
+          "style": "typography.body-m",
+          "weight": "regular",
+          "color": "sem.text.secondary",
+          "wrap": true,
+          "align": "center"
+        }
+      ]
+    }
+  ]
+}

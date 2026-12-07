@@ -1,6 +1,6 @@
 # Icon pack report: design-system/products/kinsense/icons
 
-- Icons built: 39
+- Icons built: 41
 - Files that could not be built: 0
 - Icons needing attention: 0
 
@@ -26,6 +26,7 @@
 | `icon/24/saved-place` | 24 x 24 | 6 | token x6 |
 | `map/phone-scroll-01` | 32 x 32 | 9 | literal x9 |
 | `map/pin-56` | 56 x 66 | 1 | literal x1 |
+| `member/safe` | 20 x 20 | 4 | literal x4 |
 | `permission/family-location-on` | 24 x 24 | 6 | literal x6 |
 | `permission/live-location-off` | 24 x 24 | 7 | literal x7 |
 | `permission/movement-on` | 24 x 24 | 5 | literal x5 |
@@ -33,6 +34,7 @@
 | `permission/phone-activity-on` | 24 x 24 | 5 | literal x5 |
 | `places/change-address` | 24 x 24 | 5 | literal x5 |
 | `places/home` | 24 x 24 | 4 | literal x4 |
+| `places/map-layers` | 24 x 24 | 6 | literal x6 |
 | `places/map-search` | 20 x 20 | 8 | literal x8 |
 | `places/notification-add` | 24 x 24 | 6 | literal x6 |
 | `places/notification-on` | 24 x 24 | 6 | literal x6 |

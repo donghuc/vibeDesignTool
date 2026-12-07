@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "screen": "places/choose-on-map",
+  "state": "change-move-pin",
+  "layoutFrom": "place-and-address",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "26411:84588",
+    "note": "Changing the address of a place saved from a map pin: the same content as coordinates-only. Takes its layout from place-and-address."
+  },
+  "data": {
+    "map": "sample/map-places",
+    "pin": "sample/place-new",
+    "name": "",
+    "address": "(1.290270, 103.851959)",
+    "loading": false,
+    "ready": true,
+    "layers": false,
+    "outerPad": {
+      "top": 12,
+      "bottom": 12
+    },
+    "addressPad": {
+      "top": 0,
+      "bottom": 0
+    }
+  },
+  "body": [
+    {
+      "id": "map",
+      "use": "Free",
+      "children": [
+        {
+          "id": "image",
+          "use": "Image",
+          "x": -490,
+          "y": -13,
+          "src": "{map}",
+          "width": 1025,
+          "height": 865
+        },
+        {
+          "id": "pin",
+          "use": "MapPin",
+          "x": 169,
+          "y": 268,
+          "initials": "",
+          "image": "{pin}",
+          "overrides": {
+            "fill": "sem.surface.base-alt"
+          }
+        },
+        {
+          "id": "panel",
+          "use": "Stack",
+          "x": 20,
+          "bottom": 40,
+          "width": 353,
+          "axis": "vertical",
+          "gap": "spacing.8",
+          "children": [
+            {
+              "id": "buttons",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "close",
+                  "use": "Button",
+                  "type": "White-Secondary",
+                  "size": "L",
+                  "iconOnly": true,
+                  "leadIcon": "ic-line-x-mark",
+                  "on": {
+                    "tap": {
+                      "emit": "close"
+                    }
+                  }
+                },
+                {
+                  "id": "gap",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "layers",
+                  "use": "Button",
+                  "type": "White-Secondary",
+                  "size": "L",
+                  "iconOnly": true,
+                  "leadIcon": "places/map-layers",
+                  "when": "layers",
+                  "on": {
+                    "tap": {
+                      "emit": "mapLayers"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "card",
+              "use": "Card",
+              "style": "Shadow",
+              "children": [
+                {
+                  "id": "inner",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "stretch": true,
+                  "paddingTop": "spacing.8",
+                  "paddingBottom": "spacing.8",
+                  "children": [
+                    {
+                      "id": "loading",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.12",
+                      "stretch": true,
+                      "when": "loading",
+                      "children": [
+                        {
+                          "id": "line1",
+                          "use": "Stack",
+                          "stretch": true,
+                          "height": 20,
+                          "radius": 4,
+                          "background": "#191a160d"
+                        },
+                        {
+                          "id": "line2",
+                          "use": "Stack",
+                          "stretch": true,
+                          "height": 20,
+                          "radius": 4,
+                          "background": "#191a160d"
+                        },
+                        {
+                          "id": "button",
+                          "use": "Stack",
+                          "stretch": true,
+                          "height": 36,
+                          "radius": 4,
+                          "background": "#191a160d"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "info",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.20",
+                      "stretch": true,
+                      "when": "ready",
+                      "paddingTop": "{outerPad.top}",
+                      "paddingBottom": "{outerPad.bottom}",
+                      "children": [
+                        {
+                          "id": "texts",
+                          "use": "Stack",
+                          "axis": "vertical",
+                          "gap": "spacing.8",
+                          "stretch": true,
+                          "children": [
+                            {
+                              "id": "name",
+                              "use": "Text",
+                              "text": "{name}",
+                              "style": "typography.heading-m",
+                              "weight": "semibold",
+                              "wrap": true,
+                              "when": "name"
+                            },
+                            {
+                              "id": "addressBox",
+                              "use": "Stack",
+                              "axis": "vertical",
+                              "stretch": true,
+                              "paddingTop": "{addressPad.top}",
+                              "paddingBottom": "{addressPad.bottom}",
+                              "children": [
+                                {
+                                  "id": "address",
+                                  "use": "RawText",
+                                  "text": "{address}",
+                                  "style": "typography.body-m",
+                                  "weight": "regular",
+                                  "color": "sem.text.secondary",
+                                  "wrap": true,
+                                  "maxLines": 2
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "choose",
+                          "use": "Button",
+                          "type": "Primary",
+                          "size": "XL",
+                          "label": "Choose this address",
+                          "fullWidth": true,
+                          "overrides": {
+                            "radius": "radius.16",
+                            "fill": "sem.accent.brand.subtle"
+                          },
+                          "on": {
+                            "tap": {
+                              "emit": "chooseAddress"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
