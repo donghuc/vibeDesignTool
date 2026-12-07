@@ -297,6 +297,8 @@ function openPicker() {
   el('picker-search').focus();
 }
 function closePicker() { el('picker').hidden = true; }
+/** Areas folded in the picker. */
+const foldedAreas = new Set();
 function drawPicker() {
   const list = el('picker-list');
   list.replaceChildren();
@@ -317,9 +319,21 @@ function drawPicker() {
     if (!areas.has(area)) areas.set(area, []);
     areas.get(area).push(item);
   }
+  // A group can be folded by a click on its heading; folded groups are remembered while the app
+  // is open. While searching every group with a match is shown open.
   let first = true;
   for (const [area, items] of areas) {
-    list.append(make('h4', '', words(area)));
+    const folded = !terms.length && foldedAreas.has(area);
+    const heading = make('button', 'picker-group');
+    heading.setAttribute('aria-expanded', String(!folded));
+    heading.append(make('span', 'chevron', folded ? '▸' : '▾'), make('span', 'name', words(area)), make('span', 'count', String(items.length)));
+    heading.addEventListener('click', () => {
+      if (terms.length) return;
+      if (foldedAreas.has(area)) foldedAreas.delete(area); else foldedAreas.add(area);
+      drawPicker();
+    });
+    list.append(heading);
+    if (folded) continue;
     for (const item of items) {
       const row = make('button', 'picker-row');
       const name = item.screen.split('/').slice(1).map(words).join(' / ') || words(item.screen);

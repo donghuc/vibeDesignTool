@@ -225,6 +225,11 @@ td { word-break: break-word; font-family: ui-monospace, "SF Mono", Menlo, monosp
 #picker-list { overflow: auto; display: flex; flex-direction: column; gap: 2px; min-height: 120px; }
 #picker-list h4 { margin: 10px 0 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--quiet); }
 #picker-list h4:first-child { margin-top: 0; }
+.picker-group { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 4px; border: 0; border-radius: 6px; background: transparent; text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--quiet); cursor: pointer; }
+.picker-group:first-child { margin-top: 0; }
+.picker-group:hover { background: rgba(255, 255, 255, 0.05); }
+.picker-group .chevron { width: 12px; text-transform: none; }
+.picker-group .count { margin-left: auto; font-weight: 500; letter-spacing: 0; }
 .picker-row { display: flex; align-items: baseline; gap: 10px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; text-align: left; }
 .picker-row:hover, .picker-row.first { background: rgba(255, 255, 255, 0.05); }
 .picker-row .title { font-weight: 500; }
