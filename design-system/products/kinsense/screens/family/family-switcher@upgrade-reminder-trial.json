@@ -1,0 +1,620 @@
+{
+  "schema": 1,
+  "screen": "family/family-switcher",
+  "state": "upgrade-reminder-trial",
+  "layoutFrom": "care-selected",
+  "adds": [
+    "reminder"
+  ],
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "27659:107159",
+    "note": "A reminder to upgrade a family on the Free plan, with a free trial on offer. Figma shows {family_name}; filled with sample content."
+  },
+  "background": {
+    "top": "#f7fee7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.7
+  },
+  "data": {
+    "first": {
+      "name": "Farmers family",
+      "detail": "4 members",
+      "plan": true,
+      "badge": {
+        "label": "PROTECT",
+        "fill": "#191a16ff",
+        "stroke": "#c6eb6eff",
+        "text": "#b4e544ff"
+      },
+      "selected": true,
+      "stroke": "#91bf35ff",
+      "strokeWidth": 2,
+      "pattern": "pattern/switcher-card",
+      "avatars": [
+        {
+          "photo": "sample/animal-2"
+        },
+        {
+          "photo": "sample/animal-1"
+        },
+        {
+          "photo": "sample/animal-3"
+        },
+        {
+          "photo": "sample/animal-5"
+        }
+      ]
+    },
+    "second": {
+      "name": "The Samarins ❤️",
+      "detail": "3 members • 12 places",
+      "plan": true,
+      "badge": {
+        "label": "CARE",
+        "fill": "#effbcdff",
+        "stroke": "#b4e544ff",
+        "text": "#191a16ff"
+      },
+      "selected": false,
+      "stroke": "#0708061a",
+      "strokeWidth": 1,
+      "pattern": "",
+      "avatars": [
+        {
+          "photo": "sample/family-daddy"
+        },
+        {
+          "photo": "sample/family-mommy"
+        },
+        {
+          "photo": "sample/family-child"
+        }
+      ]
+    },
+    "third": {
+      "name": "The Medicis",
+      "detail": "4 members",
+      "plan": false,
+      "badge": {
+        "label": "",
+        "fill": "#00000000",
+        "stroke": "#00000000",
+        "text": "#00000000"
+      },
+      "selected": false,
+      "stroke": "#0708061a",
+      "strokeWidth": 1,
+      "pattern": "",
+      "avatars": [
+        {
+          "photo": "sample/medici-1"
+        },
+        {
+          "photo": "sample/medici-2"
+        },
+        {
+          "photo": "sample/medici-3"
+        },
+        {
+          "photo": "sample/medici-4"
+        }
+      ]
+    }
+  },
+  "body": [
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "leadIcon": "ic-line-x-mark",
+      "on": {
+        "tapLead": {
+          "emit": "close"
+        }
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.16",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "first",
+          "use": "Card",
+          "style": "Shadow",
+          "gap": "spacing.12",
+          "overrides": {
+            "radius": "radius.16",
+            "stroke": "{first.stroke}",
+            "strokeWidth": "{first.strokeWidth}",
+            "strokeAlign": "center",
+            "image": "{first.pattern}"
+          },
+          "on": {
+            "tap": {
+              "emit": "chooseFirst"
+            }
+          },
+          "children": [
+            {
+              "id": "plan",
+              "use": "Badge",
+              "when": "first.plan",
+              "label": "{first.badge.label}",
+              "size": "L",
+              "overrides": {
+                "fill": "{first.badge.fill}",
+                "stroke": "{first.badge.stroke}",
+                "text": "{first.badge.text}"
+              }
+            },
+            {
+              "id": "names",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 0,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "top",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "name",
+                      "use": "RawText",
+                      "text": "{first.name}",
+                      "style": "typography.heading-m",
+                      "weight": "semibold",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "gap",
+                      "use": "Spacer"
+                    },
+                    {
+                      "id": "check",
+                      "use": "Icon",
+                      "when": "first.selected",
+                      "name": "ic-solid-check-circle",
+                      "size": 32,
+                      "color": "sem.accent.brand.base"
+                    }
+                  ]
+                },
+                {
+                  "id": "detail",
+                  "use": "RawText",
+                  "text": "{first.detail}",
+                  "style": "typography.body-m",
+                  "weight": "regular",
+                  "color": "#73766eff"
+                }
+              ]
+            },
+            {
+              "id": "people",
+              "use": "Stack",
+              "axis": "horizontal",
+              "gap": -8,
+              "children": [
+                {
+                  "id": "avatar",
+                  "use": "Avatar",
+                  "each": "first.avatars",
+                  "size": "56",
+                  "initials": "N",
+                  "image": "{item.photo}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "second",
+          "use": "Card",
+          "style": "Shadow",
+          "gap": "spacing.12",
+          "overrides": {
+            "radius": "radius.16",
+            "stroke": "{second.stroke}",
+            "strokeWidth": "{second.strokeWidth}",
+            "strokeAlign": "center",
+            "image": "{second.pattern}"
+          },
+          "on": {
+            "tap": {
+              "emit": "chooseSecond"
+            }
+          },
+          "children": [
+            {
+              "id": "plan",
+              "use": "Badge",
+              "when": "second.plan",
+              "label": "{second.badge.label}",
+              "size": "L",
+              "overrides": {
+                "fill": "{second.badge.fill}",
+                "stroke": "{second.badge.stroke}",
+                "text": "{second.badge.text}"
+              }
+            },
+            {
+              "id": "names",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 0,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "top",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "name",
+                      "use": "RawText",
+                      "text": "{second.name}",
+                      "style": "typography.heading-m",
+                      "weight": "semibold",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "gap",
+                      "use": "Spacer"
+                    },
+                    {
+                      "id": "check",
+                      "use": "Icon",
+                      "when": "second.selected",
+                      "name": "ic-solid-check-circle",
+                      "size": 32,
+                      "color": "sem.accent.brand.base"
+                    }
+                  ]
+                },
+                {
+                  "id": "detail",
+                  "use": "RawText",
+                  "text": "{second.detail}",
+                  "style": "typography.body-m",
+                  "weight": "regular",
+                  "color": "#73766eff"
+                }
+              ]
+            },
+            {
+              "id": "people",
+              "use": "Stack",
+              "axis": "horizontal",
+              "gap": -8,
+              "children": [
+                {
+                  "id": "avatar",
+                  "use": "Avatar",
+                  "each": "second.avatars",
+                  "size": "56",
+                  "initials": "N",
+                  "image": "{item.photo}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "third",
+          "use": "Card",
+          "style": "Shadow",
+          "gap": "spacing.12",
+          "overrides": {
+            "radius": "radius.16",
+            "stroke": "{third.stroke}",
+            "strokeWidth": "{third.strokeWidth}",
+            "strokeAlign": "center",
+            "image": "{third.pattern}"
+          },
+          "on": {
+            "tap": {
+              "emit": "chooseThird"
+            }
+          },
+          "children": [
+            {
+              "id": "plan",
+              "use": "Badge",
+              "when": "third.plan",
+              "label": "{third.badge.label}",
+              "size": "L",
+              "overrides": {
+                "fill": "{third.badge.fill}",
+                "stroke": "{third.badge.stroke}",
+                "text": "{third.badge.text}"
+              }
+            },
+            {
+              "id": "names",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 0,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "top",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "name",
+                      "use": "RawText",
+                      "text": "{third.name}",
+                      "style": "typography.heading-m",
+                      "weight": "semibold",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "gap",
+                      "use": "Spacer"
+                    },
+                    {
+                      "id": "check",
+                      "use": "Icon",
+                      "when": "third.selected",
+                      "name": "ic-solid-check-circle",
+                      "size": 32,
+                      "color": "sem.accent.brand.base"
+                    }
+                  ]
+                },
+                {
+                  "id": "detail",
+                  "use": "RawText",
+                  "text": "{third.detail}",
+                  "style": "typography.body-m",
+                  "weight": "regular",
+                  "color": "#73766eff"
+                }
+              ]
+            },
+            {
+              "id": "people",
+              "use": "Stack",
+              "axis": "horizontal",
+              "gap": -8,
+              "children": [
+                {
+                  "id": "avatar",
+                  "use": "Avatar",
+                  "each": "third.avatars",
+                  "size": "56",
+                  "initials": "N",
+                  "image": "{item.photo}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tiles",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": "spacing.12",
+          "stretch": true,
+          "children": [
+            {
+              "id": "create",
+              "use": "Card",
+              "style": "Border",
+              "gap": 0,
+              "overrides": {
+                "radius": "radius.16",
+                "fill": "#f3f5f0ff",
+                "stroke": "#0708064d",
+                "strokeStyle": "dashed",
+                "padding": "spacing.12"
+              },
+              "on": {
+                "tap": {
+                  "emit": "createFamily"
+                }
+              },
+              "children": [
+                {
+                  "id": "box",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "gap": 0,
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "lead",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 48,
+                      "height": 48,
+                      "children": [
+                        {
+                          "id": "icon",
+                          "use": "Icon",
+                          "name": "family/create-family",
+                          "size": 24
+                        }
+                      ]
+                    },
+                    {
+                      "id": "label",
+                      "use": "RawText",
+                      "text": "Create a family",
+                      "style": "typography.body-m",
+                      "weight": "regular",
+                      "color": "sem.text.primary"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "join",
+              "use": "Card",
+              "style": "Border",
+              "gap": 0,
+              "overrides": {
+                "radius": "radius.16",
+                "fill": "#f3f5f0ff",
+                "stroke": "#0708064d",
+                "strokeStyle": "dashed",
+                "padding": "spacing.12"
+              },
+              "on": {
+                "tap": {
+                  "emit": "joinFamily"
+                }
+              },
+              "children": [
+                {
+                  "id": "box",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "gap": 0,
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "lead",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 48,
+                      "height": 48,
+                      "children": [
+                        {
+                          "id": "icon",
+                          "use": "Icon",
+                          "name": "family/join-family",
+                          "size": 24
+                        }
+                      ]
+                    },
+                    {
+                      "id": "label",
+                      "use": "RawText",
+                      "text": "Join a family",
+                      "style": "typography.body-m",
+                      "weight": "regular",
+                      "color": "sem.text.primary"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reminder",
+      "use": "Sheet",
+      "type": "Modal",
+      "height": "Hug Content",
+      "headerLead": "ic-line-x-mark",
+      "titleSize": "M",
+      "gap": "spacing.20",
+      "on": {
+        "tapScrim": {
+          "emit": "dismiss"
+        },
+        "tapLead": {
+          "emit": "dismiss"
+        }
+      },
+      "children": [
+        {
+          "id": "title",
+          "use": "RawText",
+          "text": "Unlock more protection for The Medicis",
+          "style": "typography.heading-m",
+          "weight": "semibold",
+          "color": "sem.text.primary",
+          "wrap": true
+        },
+        {
+          "id": "pictureBox",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "stretch": true,
+          "children": [
+            {
+              "id": "picture",
+              "use": "Image",
+              "src": "illustration/upgrade-shield",
+              "width": 240,
+              "height": 240
+            }
+          ]
+        },
+        {
+          "id": "text",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.8",
+          "stretch": true,
+          "children": [
+            {
+              "id": "pitch",
+              "use": "RawText",
+              "text": "Upgrade to KinSense Care or Protect for smarter safety features and greater peace of mind.",
+              "style": "typography.body-m",
+              "weight": "regular",
+              "color": "#40423cff",
+              "wrap": true
+            },
+            {
+              "id": "offer",
+              "use": "RawText",
+              "text": "Up to 30 days free. Cancel anytime.",
+              "style": "typography.body-m",
+              "weight": "regular",
+              "color": "#40423cff",
+              "wrap": true
+            }
+          ]
+        }
+      ],
+      "slots": {
+        "buttons": [
+          {
+            "id": "view",
+            "use": "Button",
+            "type": "Primary",
+            "size": "XL",
+            "label": "View plans",
+            "fullWidth": true,
+            "on": {
+              "tap": {
+                "emit": "viewPlans"
+              }
+            },
+            "overrides": {
+              "radius": "radius.16",
+              "fill": "sem.accent.brand.subtle"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

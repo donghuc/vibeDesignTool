@@ -646,7 +646,7 @@ struct DSModalSheet<Content: View, Buttons: View>: View {
                 VStack(alignment: .leading, spacing: gap) { content() }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, Spacing.s20)
-                    .padding(.top, title == nil || leadIcon != nil ? Spacing.s20 : (largeTitle ? 0 : Spacing.s8))
+                    .padding(.top, largeTitle ? 0 : (title == nil || leadIcon != nil ? Spacing.s20 : Spacing.s8))
                     .padding(.bottom, hasButtons ? Spacing.s20 : 32)
                 if hasButtons {
                     DSButtonDock { buttons() }

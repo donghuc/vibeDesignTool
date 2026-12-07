@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "screen": "onboarding/create-account",
+  "state": "purchase",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "27137:126575",
+    "note": "Create an account, reached from the paywall. The layout lives here. Built 2026-12-07. The picture is exported from Figma with the screen's pale background in it."
+  },
+  "background": {
+    "top": "#f7fee7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.7
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "choices",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "buttons",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.12",
+          "width": 353,
+          "x": 20,
+          "bottom": 40,
+          "children": [
+            {
+              "id": "apple",
+              "use": "Button",
+              "type": "Secondary",
+              "size": "L",
+              "label": "Continue with Apple",
+              "leadIcon": "icon/24/apple",
+              "fullWidth": true,
+              "overrides": {
+                "radius": "radius.16"
+              },
+              "on": {
+                "tap": {
+                  "emit": "continueApple"
+                }
+              }
+            },
+            {
+              "id": "google",
+              "use": "Button",
+              "type": "Secondary",
+              "size": "L",
+              "label": "Continue with Google",
+              "leadIcon": "icon/24/google",
+              "fullWidth": true,
+              "overrides": {
+                "radius": "radius.16"
+              },
+              "on": {
+                "tap": {
+                  "emit": "continueGoogle"
+                }
+              }
+            },
+            {
+              "id": "email",
+              "use": "Button",
+              "type": "Secondary",
+              "size": "L",
+              "label": "Continue with email",
+              "leadIcon": "ic-solid-envelope",
+              "fullWidth": true,
+              "overrides": {
+                "radius": "radius.16"
+              },
+              "on": {
+                "tap": {
+                  "emit": "continueEmail"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "on": {
+        "tapLead": {
+          "emit": "back"
+        }
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 0,
+      "stretch": true,
+      "paddingTop": "spacing.20",
+      "paddingLeading": "spacing.20",
+      "paddingTrailing": "spacing.20",
+      "children": [
+        {
+          "id": "title",
+          "use": "Text",
+          "text": "Create an account",
+          "style": "typography.heading-l",
+          "weight": "semibold",
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "gap",
+          "use": "Spacer",
+          "size": 95
+        },
+        {
+          "id": "pictureBox",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "stretch": true,
+          "children": [
+            {
+              "id": "picture",
+              "use": "Image",
+              "src": "illustration/create-account",
+              "width": 240,
+              "height": 240
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

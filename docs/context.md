@@ -908,3 +908,34 @@ Build ok, 78 screens. care-active 6.9%, protect 5.1%, actions menu 3.1% off Figm
 the screen (leave-paying, the plan details sheets): the title and subtitle are now cut at the edge,
 and the sample titles use "The Farmers". The members' pictures were wrong; the three avatars are
 now cut from Figma's card (`sample/family-daddy`, `family-mommy`, `family-child`).
+
+### Family details with a plan confirmed; five small Pricing screens built (2026-12-07)
+
+Second run of the family group (committed by Hien as f7d6ca9): leave-paying 3.7%, plan details
+purchaser 4.0 / 4.5%, care-active 5.9%. Plan details for another member 13 to 14%: our sheet is 12
+taller, because Figma puts the Done button inside the content there instead of in a dock. Left so.
+
+Built, not yet compiled when written:
+- `onboarding/create-account@purchase` and `@redeem` (the same frame twice in Figma): picture
+  `illustration/create-account`, three Secondary L buttons docked 40 above the bottom, icons
+  `icon/24/apple`, `icon/24/google` (new, kept as drawn) and `ic-solid-envelope`.
+- `pricing/redeem-code@code-entered`: picture `illustration/app-icon`; the code is plain text in
+  heading-xl, not an InputInline (Figma uses ds-input-inline there).
+- `pricing/redeem-offer@confirmation`: picture `illustration/redeem-offer`, a white dock without shadow.
+- `pricing/paywall@purchase-confirm`: Figma's placeholder for the system purchase sheet, as a titled dialog.
+Left on the Pricing page: family switcher x4 and family map x3.
+
+### Small Pricing screens confirmed; family switcher built (2026-12-07)
+
+Run with 83 screens: create account 3.0%, redeem code 1.8%, redeem offer 3.1% off Figma. The
+purchase placeholder differs by design (Figma shows a bare grey frame).
+
+Built, not yet compiled when written: `family/family-switcher`, four states on the layout
+`care-selected`: protect-selected, upgrade-reminder-trial, upgrade-reminder-no-trial (a sheet with
+a close button in its header). Three family cards drawn from the data (`first`, `second`, `third`:
+badge, name, detail, chosen or not, avatars by `each`), two dashed tiles. New: icons
+`family/create-family`, `family/join-family`; pictures `sample/medici-1..4` (cut from Figma's
+frame), `illustration/upgrade-shield`, `pattern/switcher-card`. A Modal sheet with
+`titleSize: "M"` now always has its content directly under the header, also with a lead button.
+Left on the Pricing page: family map x3 (27091:83910 free, 27725:72864 + plan-limit dialog,
+27228:152857 Care active): the home map with three members, an Upgrade button or the plan badge.

@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "screen": "pricing/redeem-offer",
+  "state": "confirmation",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "27040:117934",
+    "note": "The offer to redeem, with its terms. Built 2026-12-07. The dock is drawn white without the library dock's shadow."
+  },
+  "background": {
+    "top": "#f7fee7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.7
+  },
+  "data": {
+    "plan": "KinSense Care",
+    "terms": "1 month free, then $5.99/month"
+  },
+  "body": [
+    {
+      "id": "dockLayer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "dockBox",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 393,
+          "x": 0,
+          "bottom": 0,
+          "background": "sem.surface.base-alt",
+          "paddingBottom": "spacing.20",
+          "children": [
+            {
+              "id": "dock",
+              "use": "ButtonDock",
+              "vertical": true,
+              "slots": {
+                "buttons": [
+                  {
+                    "id": "redeem",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "L",
+                    "label": "Redeem offer",
+                    "fullWidth": true,
+                    "overrides": {
+                      "radius": "radius.16",
+                      "fill": "sem.accent.brand.subtle"
+                    },
+                    "on": {
+                      "tap": {
+                        "emit": "redeem"
+                      }
+                    }
+                  },
+                  {
+                    "id": "terms",
+                    "use": "Button",
+                    "type": "Ghost-Secondary",
+                    "size": "XL",
+                    "label": "Terms and Conditions",
+                    "fullWidth": true,
+                    "overrides": {
+                      "radius": "radius.16"
+                    },
+                    "on": {
+                      "tap": {
+                        "emit": "openTerms"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "lead": false
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 0,
+      "align": "center",
+      "stretch": true,
+      "paddingTop": 46,
+      "paddingLeading": "spacing.20",
+      "paddingTrailing": "spacing.20",
+      "children": [
+        {
+          "id": "picture",
+          "use": "Image",
+          "src": "illustration/redeem-offer",
+          "width": 260,
+          "height": 260
+        },
+        {
+          "id": "gap1",
+          "use": "Spacer",
+          "size": 42
+        },
+        {
+          "id": "plan",
+          "use": "RawText",
+          "text": "{plan}",
+          "style": "typography.heading-xl",
+          "weight": "semibold",
+          "color": "#40423cff"
+        },
+        {
+          "id": "gap2",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "terms",
+          "use": "RawText",
+          "text": "{terms}",
+          "style": "typography.body-l",
+          "weight": "regular",
+          "color": "#73766eff"
+        }
+      ]
+    }
+  ]
+}

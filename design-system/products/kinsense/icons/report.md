@@ -1,6 +1,6 @@
 # Icon pack report: design-system/products/kinsense/icons
 
-- Icons built: 44
+- Icons built: 48
 - Files that could not be built: 0
 - Icons needing attention: 0
 
@@ -8,8 +8,10 @@
 
 | Icon | Size | Layers | Colours |
 |---|---|---|---|
+| `family/create-family` | 24 x 24 | 4 | literal x4 |
 | `family/edit-name` | 24 x 24 | 6 | literal x6 |
 | `family/invite-members` | 24 x 24 | 4 | literal x4 |
+| `family/join-family` | 24 x 24 | 7 | literal x7 |
 | `family/leave` | 24 x 24 | 7 | literal x7 |
 | `family/view-plan` | 24 x 24 | 5 | literal x5 |
 | `feedback/face-1` | 20 x 20 | 9 | literal x9 |
@@ -19,7 +21,9 @@
 | `feedback/face-5` | 20 x 20 | 9 | literal x9 |
 | `feedback/star-off` | 48 x 48 | 2 | literal x2 |
 | `feedback/star-on` | 48 x 48 | 2 | literal x2 |
+| `icon/24/apple` | 24 x 24 | 1 | literal x1 |
 | `icon/24/family` | 24 x 24 | 11 | token x11 |
+| `icon/24/google` | 24 x 24 | 4 | literal x4 |
 | `icon/24/messages/filled` | 24 x 24 | 5 | token x5 |
 | `icon/24/pro` | 24 x 24 | 4 | token x4 |
 | `icon/24/profile` | 24 x 24 | 4 | token x4 |
