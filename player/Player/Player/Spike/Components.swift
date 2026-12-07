@@ -165,14 +165,33 @@ struct ShadowIf: ViewModifier {
 
 struct DSBadge: View {
     let label: String
+    /// "L": 13/18 semibold, 10 at the sides and 4 above and below (26 high), radius 4, a 2 pt
+    /// border inside the edge. Measured on the plan badges of Family details, 2026-12-07.
+    var size: String = "M"
+    var nodeOverrides: [String: JSONValue] = [:]
+    @Environment(\.componentOverrides) private var overrides
 
     var body: some View {
-        Text(label)
-            .tokenText(TextStyles.captionL, weight: .medium)
-            .foregroundStyle(BrandColor.brand950)
-            .padding(.horizontal, Spacing.s8)
-            .background(SemColor.accentBrandSubtle)
-            .clipShape(RoundedRectangle(cornerRadius: Radius.r4))
+        if size == "L" {
+            Text(label)
+                .tokenText(TextStyles.actionS, weight: .semibold)
+                .foregroundStyle(overrides.color("Badge", "text", node: nodeOverrides) ?? SemColor.textPrimary)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(overrides.color("Badge", "fill", node: nodeOverrides) ?? SemColor.accentBrandSubtlest)
+                .clipShape(RoundedRectangle(cornerRadius: Radius.r4))
+                .overlay(
+                    RoundedRectangle(cornerRadius: Radius.r4)
+                        .strokeBorder(overrides.color("Badge", "stroke", node: nodeOverrides) ?? SemColor.accentBrandSubtle, lineWidth: 2)
+                )
+        } else {
+            Text(label)
+                .tokenText(TextStyles.captionL, weight: .medium)
+                .foregroundStyle(BrandColor.brand950)
+                .padding(.horizontal, Spacing.s8)
+                .background(SemColor.accentBrandSubtle)
+                .clipShape(RoundedRectangle(cornerRadius: Radius.r4))
+        }
     }
 }
 
@@ -565,6 +584,11 @@ struct DSModalSheet<Content: View, Buttons: View>: View {
     /// then body/l semibold. Nil: no button.
     var leadIcon: String? = nil
     var leadEvent: String? = nil
+    /// A line under the title (caption/l, tertiary); the header is then 70 high.
+    var subtitle: String? = nil
+    /// "titleSize": "M": the title in heading/m and the content directly under the header.
+    /// Measured on the plan details and leave-family sheets, 2026-12-07.
+    var largeTitle: Bool = false
     @ViewBuilder let content: () -> Content
     @ViewBuilder let buttons: () -> Buttons
     /// While a flow is played the sheet slides up and its scrim fades in. A drawn frame shows it in place.
@@ -595,17 +619,34 @@ struct DSModalSheet<Content: View, Buttons: View>: View {
                     .padding(.horizontal, Spacing.s12)
                     .frame(height: 56)
                 } else if let title {
-                    Text(title)
-                        .tokenText(TextStyles.headingS, weight: .semibold)
-                        .foregroundStyle(SemColor.textPrimary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, Spacing.s20)
-                        .frame(height: 56)
+                    // Not tokenText: that never shrinks, and a long title must be cut at the sheet's
+                    // edge instead of making the sheet wider than the screen (seen 2026-12-07).
+                    let titleStyle = largeTitle ? TextStyles.headingM : TextStyles.headingS
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title)
+                            .font(.custom(titleStyle.family, fixedSize: titleStyle.size).weight(.semibold))
+                            .tracking(titleStyle.tracking)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                            .frame(height: titleStyle.lineHeight ?? 32)
+                            .foregroundStyle(SemColor.textPrimary)
+                        if let subtitle {
+                            Text(subtitle)
+                                .font(.custom(TextStyles.captionL.family, fixedSize: TextStyles.captionL.size))
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                                .frame(height: TextStyles.captionL.lineHeight ?? 20)
+                                .foregroundStyle(SemColor.textTertiary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Spacing.s20)
+                    .frame(height: subtitle == nil ? 56 : 70)
                 }
                 VStack(alignment: .leading, spacing: gap) { content() }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, Spacing.s20)
-                    .padding(.top, title == nil || leadIcon != nil ? Spacing.s20 : Spacing.s8)
+                    .padding(.top, title == nil || leadIcon != nil ? Spacing.s20 : (largeTitle ? 0 : Spacing.s8))
                     .padding(.bottom, hasButtons ? Spacing.s20 : 32)
                 if hasButtons {
                     DSButtonDock { buttons() }

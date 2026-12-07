@@ -12,7 +12,7 @@
   "background": {
     "top": "#f7fee7",
     "bottom": "sem.surface.base-alt",
-    "end": 1
+    "end": 0.7
   },
   "data": {
     "family": "The Samarins",

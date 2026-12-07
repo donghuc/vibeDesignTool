@@ -1,0 +1,214 @@
+{
+  "schema": 1,
+  "screen": "pricing/plan-notice",
+  "state": "payment-failed-care",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "27040:117814",
+    "note": "The purchaser's payment failed and the family is back on the Free plan. The layout of the six plan notices (payment failed, cancelled, activated) lives here. Built 2026-12-07. The pictures are exported from Figma with the screen's pale background in them, so they belong at this place on this background. Braces in Figma's texts are localization variables, filled with sample content."
+  },
+  "background": {
+    "top": "#f7fee7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.7
+  },
+  "data": {
+    "title": "Your payment failed",
+    "picture": "illustration/payment-failed",
+    "message": "Your payment for **The Samarins** couldn’t be completed. This family has been moved to the Free plan. Renew Care to restore these benefits:",
+    "benefits": [
+      {
+        "text": "Smart arrival & departure notifications for up to 5 saved places"
+      },
+      {
+        "text": "Routine safety alerts for off-routine events"
+      },
+      {
+        "text": "Advanced activity status for family members"
+      }
+    ],
+    "footnote": "",
+    "button": {
+      "type": "Primary",
+      "fill": "#b4e544ff",
+      "label": "Renew Care"
+    }
+  },
+  "body": [
+    {
+      "id": "dockLayer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "dockBox",
+          "use": "Stack",
+          "width": 393,
+          "x": 0,
+          "bottom": 0,
+          "children": [
+            {
+              "id": "dock",
+              "use": "ButtonDock",
+              "vertical": true,
+              "surface": true,
+              "slots": {
+                "buttons": [
+                  {
+                    "id": "action",
+                    "use": "Button",
+                    "type": "{button.type}",
+                    "size": "XL",
+                    "label": "{button.label}",
+                    "fullWidth": true,
+                    "overrides": {
+                      "radius": "radius.16",
+                      "fill": "{button.fill}"
+                    },
+                    "on": {
+                      "tap": {
+                        "emit": "action"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "leadIcon": "ic-line-x-mark",
+      "on": {
+        "tapLead": {
+          "emit": "close"
+        }
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 0,
+      "stretch": true,
+      "paddingTop": "spacing.20",
+      "paddingLeading": "spacing.20",
+      "paddingTrailing": "spacing.20",
+      "children": [
+        {
+          "id": "title",
+          "use": "Text",
+          "text": "{title}",
+          "style": "typography.heading-l",
+          "weight": "semibold",
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "gap1",
+          "use": "Spacer",
+          "size": 20
+        },
+        {
+          "id": "pictureBox",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "stretch": true,
+          "children": [
+            {
+              "id": "picture",
+              "use": "Image",
+              "src": "{picture}",
+              "width": 240,
+              "height": 240
+            }
+          ]
+        },
+        {
+          "id": "gap2",
+          "use": "Spacer",
+          "size": 20
+        },
+        {
+          "id": "message",
+          "use": "RawText",
+          "text": "{message}",
+          "style": "typography.body-m",
+          "weight": "regular",
+          "color": "#40423cff",
+          "boldColor": "sem.text.primary",
+          "wrap": true
+        },
+        {
+          "id": "gap3",
+          "use": "Spacer",
+          "size": 20
+        },
+        {
+          "id": "benefits",
+          "use": "Card",
+          "style": "Shadow",
+          "gap": "spacing.8",
+          "overrides": {
+            "stroke": "#0708061a"
+          },
+          "children": [
+            {
+              "id": "benefit",
+              "use": "Stack",
+              "each": "benefits",
+              "axis": "horizontal",
+              "gap": "spacing.16",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "tick",
+                  "use": "Icon",
+                  "name": "pricing/check-on",
+                  "size": 16
+                },
+                {
+                  "id": "text",
+                  "use": "RawText",
+                  "text": "{item.text}",
+                  "style": "typography.body-m",
+                  "weight": "regular",
+                  "color": "#40423cff",
+                  "wrap": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gap4",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "footnote",
+          "use": "RawText",
+          "when": "footnote",
+          "text": "{footnote}",
+          "style": "typography.caption-l",
+          "weight": "regular",
+          "color": "#73766eff",
+          "boldColor": "sem.text.primary",
+          "wrap": true
+        },
+        {
+          "id": "end",
+          "use": "Spacer",
+          "size": 136
+        }
+      ]
+    }
+  ]
+}

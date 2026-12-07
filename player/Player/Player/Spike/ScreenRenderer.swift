@@ -513,7 +513,11 @@ struct NodeView: View {
                 nodeOverrides: node.overrides
             )
         case "Badge":
-            DSBadge(label: context.string(node.props, "label") ?? "")
+            DSBadge(
+                label: context.string(node.props, "label") ?? "",
+                size: context.string(node.props, "size") ?? "M",
+                nodeOverrides: node.overrides.mapValues { context.resolved($0) ?? $0 }
+            )
         case "Avatar":
             DSAvatar(
                 size: CGFloat(Double(context.string(node.props, "size") ?? "48") ?? 48),
@@ -633,7 +637,9 @@ struct NodeView: View {
                     scrimEvent: node.events["tapScrim"],
                     fullScreen: context.string(node.props, "height") == "Full Screen",
                     leadIcon: context.string(node.props, "headerLead"),
-                    leadEvent: node.events["tapLead"]
+                    leadEvent: node.events["tapLead"],
+                    subtitle: context.string(node.props, "subtitle"),
+                    largeTitle: context.string(node.props, "titleSize") == "M"
                 ) {
                     NodeList(nodes: node.children, context: context, path: frameID)
                 } buttons: {

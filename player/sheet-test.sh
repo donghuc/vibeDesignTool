@@ -68,6 +68,22 @@ PW6="design-system/products/kinsense/screens/pricing/paywall@server-error.json"
 PW7="design-system/products/kinsense/screens/pricing/paywall@continue-on-android.json"
 PW8="design-system/products/kinsense/screens/pricing/paywall@continue-on-ios.json"
 PW9="design-system/products/kinsense/screens/pricing/paywall@purchaser-required.json"
+PN1="design-system/products/kinsense/screens/pricing/plan-notice@payment-failed-care.json"
+PN2="design-system/products/kinsense/screens/pricing/plan-notice@payment-failed-protect.json"
+PN3="design-system/products/kinsense/screens/pricing/plan-notice@cancelled-care.json"
+PN4="design-system/products/kinsense/screens/pricing/plan-notice@cancelled-protect.json"
+PN5="design-system/products/kinsense/screens/pricing/plan-notice@activated-care.json"
+PN6="design-system/products/kinsense/screens/pricing/plan-notice@activated-protect.json"
+FP1="design-system/products/kinsense/screens/family/family-details@care-active.json"
+FP2="design-system/products/kinsense/screens/family/family-details@protect-active-notifications-off.json"
+FP3="design-system/products/kinsense/screens/family/family-details@care-actions-menu.json"
+FP4="design-system/products/kinsense/screens/family/family-details@leave-paying.json"
+FP5="design-system/products/kinsense/screens/family/family-details@leave-confirm.json"
+FP6="design-system/products/kinsense/screens/family/family-details@plan-purchaser-care.json"
+FP7="design-system/products/kinsense/screens/family/family-details@plan-purchaser-protect.json"
+FP8="design-system/products/kinsense/screens/family/family-details@plan-member-care.json"
+FP9="design-system/products/kinsense/screens/family/family-details@plan-member-protect.json"
+FP10="design-system/products/kinsense/screens/family/family-details@plan-limit.json"
 EDIT="design-system/products/kinsense/screens/family/family-details@edit-nickname.json"
 REMOVE="design-system/products/kinsense/screens/family/family-details@remove-member.json"
 UPDATED="design-system/products/kinsense/screens/family/family-details@nickname-updated.json"
@@ -83,11 +99,11 @@ else
 fi
 echo "== validate"
 if command -v node > /dev/null 2>&1; then
-  node tools/vdt/vdt.mjs validate "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" "$AP1" "$AP2" "$AP3" "$AP4" "$CM1" "$CM2" "$CM3" "$CM4" "$NL1" "$NL2" "$ML1" "$ML2" "$PW1" "$PW2" "$PW3" "$PW4" "$PW5" "$PW6" "$PW7" "$PW8" "$PW9" || { echo "FAILED: the screen file does not validate"; exit 1; }
+  node tools/vdt/vdt.mjs validate "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" "$AP1" "$AP2" "$AP3" "$AP4" "$CM1" "$CM2" "$CM3" "$CM4" "$NL1" "$NL2" "$ML1" "$ML2" "$PW1" "$PW2" "$PW3" "$PW4" "$PW5" "$PW6" "$PW7" "$PW8" "$PW9" "$PN1" "$PN2" "$PN3" "$PN4" "$PN5" "$PN6" "$FP1" "$FP2" "$FP3" "$FP4" "$FP5" "$FP6" "$FP7" "$FP8" "$FP9" "$FP10" || { echo "FAILED: the screen file does not validate"; exit 1; }
 else
   echo "node not found; skipping validation"
 fi
 echo "== build"
 bash player/run.sh || exit 1
 echo "== render"
-COUNT=62 bash player/serve-test.sh "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" "$AP1" "$AP2" "$AP3" "$AP4" "$CM1" "$CM2" "$CM3" "$CM4" "$NL1" "$NL2" "$ML1" "$ML2" "$PW1" "$PW2" "$PW3" "$PW4" "$PW5" "$PW6" "$PW7" "$PW8" "$PW9"
+COUNT=78 bash player/serve-test.sh "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" "$AP1" "$AP2" "$AP3" "$AP4" "$CM1" "$CM2" "$CM3" "$CM4" "$NL1" "$NL2" "$ML1" "$ML2" "$PW1" "$PW2" "$PW3" "$PW4" "$PW5" "$PW6" "$PW7" "$PW8" "$PW9" "$PN1" "$PN2" "$PN3" "$PN4" "$PN5" "$PN6" "$FP1" "$FP2" "$FP3" "$FP4" "$FP5" "$FP6" "$FP7" "$FP8" "$FP9" "$FP10"

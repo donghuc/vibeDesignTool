@@ -71,6 +71,17 @@
     },
     "headerLead": {
       "type": "icon"
+    },
+    "subtitle": {
+      "type": "text"
+    },
+    "titleSize": {
+      "type": "enum",
+      "values": [
+        "S",
+        "M"
+      ],
+      "default": "S"
     }
   },
   "children": true,
@@ -90,7 +101,7 @@
       "type": "token"
     }
   },
-  "note": "Two builds. Type=Suplementary (Figma's spelling): the sheet that sits on a screen, as on the map. Type=Modal, Height=Hug Content: a scrim, the sheet at the bottom with handle, header (when \"title\" is given), content, button dock (when the \"buttons\" slot has buttons). Not built: Full Screen and Fixed heights, the scrollbar, the header's lead and trail. The pulled-up build (header slot, scrollY) was measured on Places / Three places, 2026-12-04. In a played flow the content scrolls by touch, starting at scrollY. Type=Modal, Height=Full Screen (top 40 below the screen top, reaching the bottom) and a header with a lead button (\"headerLead\") were measured on the add-place form, 2026-12-07.",
+  "note": "Two builds. Type=Suplementary (Figma's spelling): the sheet that sits on a screen, as on the map. Type=Modal, Height=Hug Content: a scrim, the sheet at the bottom with handle, header (when \"title\" is given), content, button dock (when the \"buttons\" slot has buttons). Not built: Full Screen and Fixed heights, the scrollbar, the header's lead and trail. The pulled-up build (header slot, scrollY) was measured on Places / Three places, 2026-12-04. In a played flow the content scrolls by touch, starting at scrollY. Type=Modal, Height=Full Screen (top 40 below the screen top, reaching the bottom) and a header with a lead button (\"headerLead\") were measured on the add-place form, 2026-12-07. A Modal sheet's header with \"titleSize\": \"M\" (heading/m, content directly under the header) and a \"subtitle\" (caption/l under the title, header 70 high) was measured on the plan details and leave-family sheets, 2026-12-07.",
   "slots": {
     "buttons": {
       "accepts": [

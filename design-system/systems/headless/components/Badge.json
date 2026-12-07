@@ -6,7 +6,7 @@
   ],
   "status": "draft",
   "owner": "designops",
-  "note": "Props listed are the ones seen on the KinSense map screen; the full property list has not been read from Figma yet.",
+  "note": "Size M as on the KinSense map screen. Size L (13/18 semibold, 26 high, radius 4, a 2 pt border) was measured on the plan badges of Family details, 2026-12-07; its fill, border and text colour are instance overrides and may come from the data. The full property list has not been read from Figma yet.",
   "figma": {
     "name": "ds-badge",
     "props": {
@@ -42,7 +42,8 @@
     "size": {
       "type": "enum",
       "values": [
-        "M"
+        "M",
+        "L"
       ]
     },
     "style": {
@@ -60,5 +61,19 @@
       "default": false
     }
   },
-  "children": false
+  "children": false,
+  "overridable": {
+    "fill": {
+      "type": "token"
+    },
+    "stroke": {
+      "type": "token"
+    },
+    "text": {
+      "type": "token"
+    }
+  },
+  "events": [
+    "tap"
+  ]
 }

@@ -864,3 +864,47 @@ earlier (iOS avoids a lone last word), the Protect pattern's place.
 Found and fixed after the run (needs a rebuild to confirm): Primary-Alt buttons were drawn green;
 they are now dark (#070806) with light text. The payer notice's sample text was shortened so it
 takes four lines as in Figma.
+
+### Plan notices built (2026-12-07, not yet compiled when written)
+
+`pricing/plan-notice`: six states on one layout (`payment-failed-care`): payment failed and
+cancelled for Care and Protect (button "Renew ..."), activated for Care and Protect (dark
+"I understand", a line under the card). Pictures `illustration/payment-failed`, `plan-cancelled`,
+`plan-care`, `plan-protect`: Figma's 240 pt frames exported at 3x; the export carries the screen's
+pale background, so a transparent version is still needed for the plan details sheet (white).
+Paywall confirmed after the second run: dark Primary-Alt buttons, notices 3 to 9% (the payer notice
+differs by its sample text). Committed by Hien as e47e63a.
+Still to build on the Pricing page: plan details x4 (a sheet over family details with a plan),
+family map x3, family details x5, family switcher x4, leave family x2, sign in x2, redeem x2,
+purchase system confirmation x1.
+
+### Plan notices checked; Family details with a plan built (2026-12-07)
+
+Plan notices, second run: 6.4 to 9.5% off Figma, the rest being iOS line breaks ("off-routine",
+"for family members"). The pale square around the pictures came from the screen's fade: Figma's
+reaches white near 0.7 of the height, so the paywall and notice backgrounds now end at 0.7.
+
+Built, not yet compiled when written: ten more states of `family/family-details`.
+- New layout `care-active` (Family details with a plan): pattern picture behind the content
+  (`pattern/family-care`, `pattern/family-protect`, made from Figma's pattern frames 27599:156654
+  and 27599:156585, centred; place not matched exactly), plan badge in the top bar (Badge size L
+  with fill, stroke and text from the data), members by `each`, routine safety "Activated",
+  a notifications prompt (`when`: notificationsOff).
+  States on it: protect-active-notifications-off, care-actions-menu (the old menu plus "View your
+  plan", icon `family/view-plan`), leave-paying (sheet), leave-confirm (dialog), plan-purchaser-care,
+  plan-purchaser-protect, plan-member-care, plan-member-protect (the plan details sheet).
+- `plan-limit`: the "can't purchase another plan" dialog over the existing `4-members` layout
+  (Figma's Free plan frame is that screen).
+- Sheet (Modal): `titleSize: "M"` and `subtitle`. Badge: size L and overrides.
+- Pictures `illustration/plan-care-clear`, `plan-protect-clear`: the plan pictures with the
+  background cut away, for the white sheet.
+Left on the Pricing page: family switcher x4, family map x3, sign in x2, redeem x2, purchase
+system confirmation x1 (see `docs/notes/pricing-rest.md`).
+
+### Family details with a plan, first run (2026-12-07)
+
+Build ok, 78 screens. care-active 6.9%, protect 5.1%, actions menu 3.1% off Figma. Found and fixed
+(needs a rebuild to confirm): a sheet title longer than the screen made the whole sheet wider than
+the screen (leave-paying, the plan details sheets): the title and subtitle are now cut at the edge,
+and the sample titles use "The Farmers". The members' pictures were wrong; the three avatars are
+now cut from Figma's card (`sample/family-daddy`, `family-mommy`, `family-child`).

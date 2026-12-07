@@ -1,6 +1,6 @@
 # Icon pack report: design-system/products/kinsense/icons
 
-- Icons built: 43
+- Icons built: 44
 - Files that could not be built: 0
 - Icons needing attention: 0
 
@@ -11,6 +11,7 @@
 | `family/edit-name` | 24 x 24 | 6 | literal x6 |
 | `family/invite-members` | 24 x 24 | 4 | literal x4 |
 | `family/leave` | 24 x 24 | 7 | literal x7 |
+| `family/view-plan` | 24 x 24 | 5 | literal x5 |
 | `feedback/face-1` | 20 x 20 | 9 | literal x9 |
 | `feedback/face-2` | 20 x 20 | 7 | literal x7 |
 | `feedback/face-3` | 20 x 20 | 5 | literal x5 |
