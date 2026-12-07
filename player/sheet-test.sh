@@ -59,6 +59,15 @@ NL1="design-system/products/kinsense/screens/places/notification-limit@after-add
 NL2="design-system/products/kinsense/screens/places/notification-limit@turning-on.json"
 ML1="design-system/products/kinsense/screens/home/member-location@add-place-prompt.json"
 ML2="design-system/products/kinsense/screens/home/member-location@place-added.json"
+PW1="design-system/products/kinsense/screens/pricing/paywall@protect-yearly.json"
+PW2="design-system/products/kinsense/screens/pricing/paywall@care-monthly.json"
+PW3="design-system/products/kinsense/screens/pricing/paywall@protect-current-plan.json"
+PW4="design-system/products/kinsense/screens/pricing/paywall@account-required.json"
+PW5="design-system/products/kinsense/screens/pricing/paywall@account-required-redeem.json"
+PW6="design-system/products/kinsense/screens/pricing/paywall@server-error.json"
+PW7="design-system/products/kinsense/screens/pricing/paywall@continue-on-android.json"
+PW8="design-system/products/kinsense/screens/pricing/paywall@continue-on-ios.json"
+PW9="design-system/products/kinsense/screens/pricing/paywall@purchaser-required.json"
 EDIT="design-system/products/kinsense/screens/family/family-details@edit-nickname.json"
 REMOVE="design-system/products/kinsense/screens/family/family-details@remove-member.json"
 UPDATED="design-system/products/kinsense/screens/family/family-details@nickname-updated.json"
@@ -74,11 +83,11 @@ else
 fi
 echo "== validate"
 if command -v node > /dev/null 2>&1; then
-  node tools/vdt/vdt.mjs validate "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" "$AP1" "$AP2" "$AP3" "$AP4" "$CM1" "$CM2" "$CM3" "$CM4" "$NL1" "$NL2" "$ML1" "$ML2" || { echo "FAILED: the screen file does not validate"; exit 1; }
+  node tools/vdt/vdt.mjs validate "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" "$AP1" "$AP2" "$AP3" "$AP4" "$CM1" "$CM2" "$CM3" "$CM4" "$NL1" "$NL2" "$ML1" "$ML2" "$PW1" "$PW2" "$PW3" "$PW4" "$PW5" "$PW6" "$PW7" "$PW8" "$PW9" || { echo "FAILED: the screen file does not validate"; exit 1; }
 else
   echo "node not found; skipping validation"
 fi
 echo "== build"
 bash player/run.sh || exit 1
 echo "== render"
-COUNT=53 bash player/serve-test.sh "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" "$AP1" "$AP2" "$AP3" "$AP4" "$CM1" "$CM2" "$CM3" "$CM4" "$NL1" "$NL2" "$ML1" "$ML2"
+COUNT=62 bash player/serve-test.sh "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" "$AP1" "$AP2" "$AP3" "$AP4" "$CM1" "$CM2" "$CM3" "$CM4" "$NL1" "$NL2" "$ML1" "$ML2" "$PW1" "$PW2" "$PW3" "$PW4" "$PW5" "$PW6" "$PW7" "$PW8" "$PW9"

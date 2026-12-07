@@ -6,7 +6,7 @@
   ],
   "status": "draft",
   "owner": "designops",
-  "note": "Built for the row of buttons (Button Vertical False and True). Not built: the hint and the bottom bar.",
+  "note": "Built for the row of buttons (Button Vertical False and True) and for the dock of a whole screen (\"surface\"). Not built: the hint and the bottom bar.",
   "figma": {
     "name": "ds-buttom-dock",
     "key": "f3110fa477215548c6404b30b9f4f6b352577cd1",
@@ -19,9 +19,16 @@
       "buttons": "Slot Buttons"
     }
   },
-  "description": "The buttons at the bottom of a sheet, a modal or a screen, 12 apart. Give each button \"fullWidth\": true to share the row equally.",
+  "description": "The buttons at the bottom of a sheet, a modal or a screen, 12 apart (\"gap\" changes that). Give each button \"fullWidth\": true to share the row equally. \"surface\": true is the dock of a whole screen: white with a shadow upwards, 20 around its content and 20 more below for the home indicator; it may then also hold a row of cards and a line of text above its button.",
   "props": {
     "vertical": {
+      "type": "boolean",
+      "default": false
+    },
+    "gap": {
+      "type": "length"
+    },
+    "surface": {
       "type": "boolean",
       "default": false
     }
@@ -30,7 +37,10 @@
   "slots": {
     "buttons": {
       "accepts": [
-        "Button"
+        "Button",
+        "Stack",
+        "RawText",
+        "Card"
       ]
     }
   }

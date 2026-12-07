@@ -105,13 +105,15 @@ struct DSButton: View {
         // Figma: comp/button/secondary/fill is #070806 at 10%, comp/button/critical/fill #FF917C.
         if type == "Secondary" { return Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 0.1) }
         if type == "Critical" { return Color(.sRGB, red: 1, green: 145 / 255, blue: 124 / 255, opacity: 1) }
+        // Primary-Alt: the dark button (#070806), with light content. Measured on the paywall's notices, 2026-12-07.
+        if type == "Primary-Alt" { return Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 1) }
         // Figma: comp/button/primary/fill, #C6EB6E. Same value as sem.accent.brand.subtler;
         // component tokens are not generated yet (task F-13).
         return SemColor.accentBrandSubtler
     }
     /// Size M and smaller use the smaller label style and tighter sides (Figma: 12, text action/m).
     private var compact: Bool { size != "L" && size != "XL" }
-    private var content: Color { contentOverride ?? SemColor.textPrimary }
+    private var content: Color { contentOverride ?? (type == "Primary-Alt" ? SemColor.textPrimaryInv : SemColor.textPrimary) }
     /// The library button is a full pill. A product may give sizes L and XL their own radius.
     private var radius: CGFloat {
         if let radiusOverride { return radiusOverride }
@@ -435,18 +437,30 @@ struct DSInputInline: View {
 struct DSButtonDock<Buttons: View>: View {
     var vertical: Bool = false
     var insets: EdgeInsets = EdgeInsets(top: 12, leading: 20, bottom: 20, trailing: 20)
+    /// Space between what the dock holds (12 in the library; the paywall's dock has 20).
+    var gap: CGFloat = Spacing.s12
+    /// The dock of a whole screen: white, shadow/up/100, 20 around its content and 20 more below
+    /// for the home indicator. Measured on the paywall, 2026-12-07.
+    var surface: Bool = false
     @ViewBuilder let buttons: () -> Buttons
 
     var body: some View {
         Group {
             if vertical {
-                VStack(spacing: Spacing.s12) { buttons() }
+                VStack(spacing: gap) { buttons() }
             } else {
-                HStack(spacing: Spacing.s12) { buttons() }
+                HStack(spacing: gap) { buttons() }
             }
         }
-        .padding(insets)
+        .padding(surface ? EdgeInsets(top: 20, leading: 20, bottom: 40, trailing: 20) : insets)
         .frame(maxWidth: .infinity, alignment: .trailing)
+        .background {
+            if surface {
+                SemColor.surfaceBaseAlt
+                    .shadow(color: SemColor.effectShadow, radius: 2, x: 0, y: -2)
+                    .shadow(color: SemColor.effectShadow, radius: 1)
+            }
+        }
     }
 }
 
@@ -470,6 +484,10 @@ struct DSModal<Content: View, Buttons: View>: View {
     var scrimEvent: String? = nil
     /// The buttons one under another, each as wide as the box (Figma: Button Vertical=True).
     var buttonsVertical: Bool = false
+    /// Type=Dialog with a title: heading/m semibold, then the text in body/m 8 below, 24 around,
+    /// and the buttons with 24 around. "**...**" in the text is a semibold part in the primary
+    /// colour. Measured on the paywall's three notices, 2026-12-07.
+    var title: String? = nil
     @ViewBuilder let content: () -> Content
     @ViewBuilder let buttons: () -> Buttons
     /// While a flow is played the dialog fades and grows in. A drawn frame shows it in place.
@@ -477,7 +495,7 @@ struct DSModal<Content: View, Buttons: View>: View {
     @State private var arrived = false
 
     var body: some View {
-        let simple = type == "Dialog-Simple"
+        let simple = type == "Dialog-Simple" || title != nil
         let inPlace = playEmit == nil || arrived
         ZStack {
             DSScrim()
@@ -485,14 +503,23 @@ struct DSModal<Content: View, Buttons: View>: View {
                 .modifier(TapEmit(event: scrimEvent ?? "dismiss"))
             VStack(spacing: 0) {
                 if simple {
-                    if let text {
-                        Text(text)
-                            .tokenParagraph(TextStyles.bodyL, weight: .regular)
-                            .foregroundStyle(SemColor.textSecondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, Spacing.s24)
-                            .padding(.horizontal, Spacing.s24)
+                    let textStyle = title == nil ? TextStyles.bodyL : TextStyles.bodyM
+                    VStack(alignment: .leading, spacing: Spacing.s8) {
+                        if let title {
+                            Text(title)
+                                .tokenParagraph(TextStyles.headingM, weight: .semibold)
+                                .foregroundStyle(SemColor.textPrimary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        if let text {
+                            richText(text, style: textStyle, boldColor: SemColor.textPrimary)
+                                .tokenParagraph(textStyle, weight: .regular)
+                                .foregroundStyle(SemColor.textSecondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
+                    .padding(.top, Spacing.s24)
+                    .padding(.horizontal, Spacing.s24)
                 } else {
                     VStack(alignment: .leading, spacing: Spacing.s20) { content() }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -598,6 +625,30 @@ struct DSModalSheet<Content: View, Buttons: View>: View {
             guard playEmit != nil else { return }
             withAnimation(.spring(response: 0.38, dampingFraction: 0.88)) { arrived = true }
         }
+    }
+}
+
+/// ds-radio, Size=M: a 24 pt white circle with a 1.5 ring inside its edge, #070806 at 30% when
+/// off; on, the ring and a 14 pt dot are #91bf35 (sem/accent/brand/base). Measured on the
+/// paywall's price cards, 2026-12-07. Not built: the other sizes, disabled.
+struct DSRadio: View {
+    let selected: Bool
+
+    var body: some View {
+        Circle()
+            .fill(Color.white)
+            .frame(width: 24, height: 24)
+            .overlay(
+                Circle().strokeBorder(
+                    selected ? SemColor.accentBrandBase : Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 0.3),
+                    lineWidth: 1.5
+                )
+            )
+            .overlay {
+                if selected {
+                    Circle().fill(SemColor.accentBrandBase).frame(width: 14, height: 14)
+                }
+            }
     }
 }
 
@@ -891,9 +942,15 @@ struct DSCard<Content: View>: View {
     var nodeOverrides: [String: JSONValue] = [:]
     @ViewBuilder let content: () -> Content
     @Environment(\.componentOverrides) private var overrides
+    @Environment(\.productFolder) private var productFolder
 
     var body: some View {
         let radius = overrides.length("Card", "radius", node: nodeOverrides) ?? Radius.r12
+        // Per instance: the padding (16 in the library), the stroke's width (1), and a picture
+        // drawn over the fill, stretched to the card (the pattern of the paywall's plan cards).
+        let padding = overrides.length("Card", "padding", node: nodeOverrides) ?? Spacing.s16
+        let strokeWidth: CGFloat = { if case .number(let n)? = overrides.value("Card", "strokeWidth", node: nodeOverrides) { return CGFloat(n) }; return 1 }()
+        let picture = overrides.value("Card", "image", node: nodeOverrides)?.stringValue
         let alpha = style == "Alpha"
         // Border: no fill, no shadow, a 1 pt border inside the edge (measured on Feedback).
         let border = style == "Border"
@@ -902,20 +959,29 @@ struct DSCard<Content: View>: View {
         let stroke = overrides.color("Card", "stroke", node: nodeOverrides) ?? (border ? SemColor.borderBase : nil)
         let align = overrides.value("Card", "strokeAlign", node: nodeOverrides)?.stringValue ?? "inside"
         // How far the 1 pt stroke sits outside the card's edge: inside 0, centre 0.5, outside 1.
-        let out: CGFloat = align == "outside" ? 1 : (align == "center" ? 0.5 : 0)
+        let out: CGFloat = align == "outside" ? strokeWidth : (align == "center" ? strokeWidth / 2 : 0)
         VStack(alignment: .leading, spacing: gap) {
             content()
         }
-        .padding(Spacing.s16)
+        .padding(padding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(fill)
+        .background {
+            ZStack {
+                fill
+                #if canImport(UIKit)
+                if let loaded = loadProductImage(picture, in: productFolder) {
+                    Image(uiImage: loaded).resizable()
+                }
+                #endif
+            }
+        }
         .clipShape(RoundedRectangle(cornerRadius: radius))
         .overlay(
             // The library card has no stroke; screens add one, inside, on or outside the edge.
             // "strokeStyle": "dashed" is Figma's 4 on, 4 off (the suggested addresses on the Places list).
             RoundedRectangle(cornerRadius: radius + out)
                 .strokeBorder(stroke ?? Color.clear, style: StrokeStyle(
-                    lineWidth: stroke == nil ? 0 : 1,
+                    lineWidth: stroke == nil ? 0 : strokeWidth,
                     dash: overrides.value("Card", "strokeStyle", node: nodeOverrides)?.stringValue == "dashed" ? [4, 4] : []
                 ))
                 .padding(-out)

@@ -1,6 +1,6 @@
 # Icon pack report: design-system/products/kinsense/icons
 
-- Icons built: 41
+- Icons built: 43
 - Files that could not be built: 0
 - Icons needing attention: 0
 
@@ -42,6 +42,8 @@
 | `places/remove` | 24 x 24 | 6 | literal x6 |
 | `places/school` | 24 x 24 | 7 | literal x7 |
 | `places/work` | 24 x 24 | 10 | literal x10 |
+| `pricing/check-off` | 16 x 16 | 2 | literal x2 |
+| `pricing/check-on` | 16 x 16 | 2 | literal x2 |
 | `settings/account` | 24 x 24 | 2 | literal x2 |
 | `settings/feedback` | 24 x 24 | 5 | literal x5 |
 | `settings/language` | 24 x 24 | 5 | literal x5 |

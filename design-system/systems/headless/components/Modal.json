@@ -6,7 +6,7 @@
   ],
   "status": "draft",
   "owner": "designops",
-  "note": "Built for Type=Dialog (the screen file's own content) and Dialog-Simple (a description). Buttons side by side, or one under another with \"buttonsVertical\": true. Not built: the title, the image, the close button, Promotional and Loading.",
+  "note": "Built for Type=Dialog (the screen file's own content, or a title with a text) and Dialog-Simple (a description). Buttons side by side, or one under another with \"buttonsVertical\": true. Not built: the image, the close button, Promotional and Loading.",
   "figma": {
     "name": "ds-modal",
     "key": "f34ace40f64cf5d626944f3d6693b790cf340f66",
@@ -38,6 +38,9 @@
     "buttonsVertical": {
       "type": "boolean",
       "default": false
+    },
+    "title": {
+      "type": "text"
     }
   },
   "children": true,

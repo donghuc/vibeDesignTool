@@ -1,0 +1,39 @@
+{
+  "name": "Radio",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "note": "Built for Size=M, selected and not. Not built: the other sizes, disabled, hover and focus. The component key was not read.",
+  "figma": {
+    "name": "ds-radio",
+    "props": {
+      "selected": {
+        "property": "Selected"
+      },
+      "size": {
+        "property": "Size"
+      }
+    }
+  },
+  "description": "A radio button: one of a set is selected. \"selected\" may be a placeholder naming a true/false value in the data.",
+  "props": {
+    "selected": {
+      "type": "boolean",
+      "default": false
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "M"
+      ],
+      "default": "M"
+    }
+  },
+  "children": false,
+  "events": [
+    "tap"
+  ]
+}

@@ -6,7 +6,7 @@
   ],
   "status": "draft",
   "owner": "designops",
-  "note": "Built for Style=Shadow, Style=Alpha and Style=Border. Selected is not built yet.",
+  "note": "Built for Style=Shadow, Style=Alpha and Style=Border. Selected is not built as a prop: a selected card is drawn with instance overrides (stroke, strokeWidth, fill, shadow, image), which may come from the data.",
   "figma": {
     "name": "ds-card",
     "props": {
@@ -77,6 +77,15 @@
         "solid",
         "dashed"
       ]
+    },
+    "padding": {
+      "type": "length"
+    },
+    "strokeWidth": {
+      "type": "number"
+    },
+    "image": {
+      "type": "image"
     }
   }
 }

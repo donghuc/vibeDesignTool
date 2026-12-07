@@ -1,0 +1,707 @@
+{
+  "schema": 1,
+  "screen": "pricing/paywall",
+  "state": "continue-on-android",
+  "layoutFrom": "protect-yearly",
+  "adds": [
+    "dialog"
+  ],
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "27607:166066",
+    "note": "The purchaser bought the plan on Android and must change it there."
+  },
+  "background": {
+    "top": "#f7fee7",
+    "bottom": "sem.surface.base-alt",
+    "end": 1
+  },
+  "data": {
+    "family": "The Samarins",
+    "redeem": false,
+    "care": {
+      "selected": true,
+      "fill": "#effbcdff",
+      "stroke": "#b4e544ff",
+      "strokeWidth": 2,
+      "shadow": "center-200",
+      "image": "pricing/plan-pattern-care",
+      "nameColor": "#191a16ff",
+      "captionColor": "#40423cff",
+      "columnFill": "#effbcdff",
+      "columnRadius": 0,
+      "headerLine": "#0708061a",
+      "labelColor": "#191a16ff",
+      "labelWeight": "regular",
+      "valueColor": "#191a16ff",
+      "valueWeight": "semibold",
+      "check": "pricing/check-on"
+    },
+    "protect": {
+      "selected": false,
+      "fill": "#00000000",
+      "stroke": "#0708061a",
+      "strokeWidth": 1,
+      "shadow": "none",
+      "image": "",
+      "nameColor": "#191a16ff",
+      "captionColor": "#73766eff",
+      "columnFill": "#00000000",
+      "columnRadius": 0,
+      "headerLine": "#0708061a",
+      "labelColor": "#73766eff",
+      "labelWeight": "regular",
+      "valueColor": "#73766eff",
+      "valueWeight": "regular",
+      "check": "pricing/check-off"
+    },
+    "monthly": {
+      "selected": true,
+      "stroke": "#b4e544ff",
+      "amount": "89,000",
+      "weight": "semibold"
+    },
+    "yearly": {
+      "selected": false,
+      "stroke": "#0708061a",
+      "amount": "899,000",
+      "weight": "regular"
+    },
+    "terms": "14 days free, then ₫89,000/month. Cancel anytime.",
+    "buttonLabel": "Purchase Care",
+    "buttonOpacity": 1,
+    "rows": [
+      {
+        "title": "Arrival & departure notifications",
+        "height": 72,
+        "care": "10 places",
+        "protect": "Unlimited",
+        "check": false
+      },
+      {
+        "title": "Advanced activity status",
+        "height": 48,
+        "care": "",
+        "protect": "",
+        "check": true
+      },
+      {
+        "title": "“Safe” badge by AI",
+        "height": 48,
+        "care": "",
+        "protect": "",
+        "check": true
+      },
+      {
+        "title": "Routine safety by AI",
+        "height": 48,
+        "care": "",
+        "protect": "",
+        "check": true
+      },
+      {
+        "title": "Weather information",
+        "height": 48,
+        "care": "",
+        "protect": "",
+        "check": true
+      },
+      {
+        "title": "Encrypted data",
+        "height": 48,
+        "care": "",
+        "protect": "",
+        "check": true
+      },
+      {
+        "title": "No location stored",
+        "height": 48,
+        "care": "",
+        "protect": "",
+        "check": true
+      },
+      {
+        "title": "Ad-free",
+        "height": 48,
+        "care": "",
+        "protect": "",
+        "check": true
+      }
+    ]
+  },
+  "body": [
+    {
+      "id": "dockLayer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "dockBox",
+          "use": "Stack",
+          "width": 393,
+          "x": 0,
+          "bottom": 0,
+          "children": [
+            {
+              "id": "dock",
+              "use": "ButtonDock",
+              "vertical": true,
+              "surface": true,
+              "gap": "spacing.20",
+              "slots": {
+                "buttons": [
+                  {
+                    "id": "prices",
+                    "use": "Stack",
+                    "axis": "horizontal",
+                    "gap": "spacing.12",
+                    "stretch": true,
+                    "children": [
+                      {
+                        "id": "monthly",
+                        "use": "Card",
+                        "style": "Border",
+                        "gap": "spacing.8",
+                        "overrides": {
+                          "fill": "#ffffffff",
+                          "stroke": "{monthly.stroke}",
+                          "strokeAlign": "center",
+                          "padding": "spacing.12"
+                        },
+                        "on": {
+                          "tap": {
+                            "emit": "chooseMonthly"
+                          }
+                        },
+                        "children": [
+                          {
+                            "id": "radio",
+                            "use": "Radio",
+                            "selected": "{monthly.selected}"
+                          },
+                          {
+                            "id": "text",
+                            "use": "Stack",
+                            "axis": "vertical",
+                            "gap": 0,
+                            "children": [
+                              {
+                                "id": "price",
+                                "use": "Stack",
+                                "axis": "horizontal",
+                                "gap": 2,
+                                "align": "center",
+                                "children": [
+                                  {
+                                    "id": "currency",
+                                    "use": "RawText",
+                                    "text": "₫",
+                                    "style": "typography.caption-s",
+                                    "weight": "regular",
+                                    "color": "#73766eff"
+                                  },
+                                  {
+                                    "id": "amount",
+                                    "use": "RawText",
+                                    "text": "{monthly.amount}",
+                                    "style": "typography.body-m",
+                                    "weight": "{monthly.weight}",
+                                    "color": "#191a16ff"
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "period",
+                                "use": "RawText",
+                                "text": "Monthly",
+                                "style": "typography.caption-l",
+                                "weight": "regular",
+                                "color": "#73766eff"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "yearly",
+                        "use": "Card",
+                        "style": "Border",
+                        "gap": "spacing.8",
+                        "overrides": {
+                          "fill": "#ffffffff",
+                          "stroke": "{yearly.stroke}",
+                          "strokeAlign": "center",
+                          "padding": "spacing.12"
+                        },
+                        "on": {
+                          "tap": {
+                            "emit": "chooseYearly"
+                          }
+                        },
+                        "children": [
+                          {
+                            "id": "radio",
+                            "use": "Radio",
+                            "selected": "{yearly.selected}"
+                          },
+                          {
+                            "id": "text",
+                            "use": "Stack",
+                            "axis": "vertical",
+                            "gap": 0,
+                            "children": [
+                              {
+                                "id": "price",
+                                "use": "Stack",
+                                "axis": "horizontal",
+                                "gap": 2,
+                                "align": "center",
+                                "children": [
+                                  {
+                                    "id": "currency",
+                                    "use": "RawText",
+                                    "text": "₫",
+                                    "style": "typography.caption-s",
+                                    "weight": "regular",
+                                    "color": "#73766eff"
+                                  },
+                                  {
+                                    "id": "amount",
+                                    "use": "RawText",
+                                    "text": "{yearly.amount}",
+                                    "style": "typography.body-m",
+                                    "weight": "{yearly.weight}",
+                                    "color": "#191a16ff"
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "period",
+                                "use": "RawText",
+                                "text": "Yearly",
+                                "style": "typography.caption-l",
+                                "weight": "regular",
+                                "color": "#73766eff"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "terms",
+                    "use": "RawText",
+                    "text": "{terms}",
+                    "style": "typography.caption-l",
+                    "weight": "regular",
+                    "color": "#73766eff",
+                    "wrap": true
+                  },
+                  {
+                    "id": "purchase",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "XL",
+                    "label": "{buttonLabel}",
+                    "fullWidth": true,
+                    "overrides": {
+                      "radius": "radius.16",
+                      "fill": "sem.accent.brand.subtle",
+                      "opacity": "{buttonOpacity}"
+                    },
+                    "on": {
+                      "tap": {
+                        "emit": "purchase"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "leadIcon": "ic-line-x-mark",
+      "on": {
+        "tapLead": {
+          "emit": "close"
+        }
+      },
+      "slots": {
+        "trail": [
+          {
+            "id": "redeem",
+            "use": "Button",
+            "when": "redeem",
+            "type": "White-Secondary",
+            "size": "M",
+            "label": "Redeem code",
+            "on": {
+              "tap": {
+                "emit": "redeem"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 0,
+      "stretch": true,
+      "paddingTop": "spacing.20",
+      "paddingLeading": "spacing.20",
+      "paddingTrailing": "spacing.20",
+      "children": [
+        {
+          "id": "title",
+          "use": "Text",
+          "text": "Protect your family without limits",
+          "style": "typography.heading-l",
+          "weight": "semibold",
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "gap1",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "lead",
+          "use": "RawText",
+          "text": "Choose the best plan for **{family}**",
+          "style": "typography.body-m",
+          "weight": "regular",
+          "color": "#40423cff",
+          "boldColor": "sem.text.primary",
+          "wrap": true,
+          "align": "center"
+        },
+        {
+          "id": "gap2",
+          "use": "Spacer",
+          "size": 20
+        },
+        {
+          "id": "plans",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": "spacing.12",
+          "stretch": true,
+          "children": [
+            {
+              "id": "care",
+              "use": "Card",
+              "style": "Border",
+              "gap": "spacing.8",
+              "overrides": {
+                "fill": "{care.fill}",
+                "stroke": "{care.stroke}",
+                "strokeWidth": "{care.strokeWidth}",
+                "strokeAlign": "center",
+                "shadow": "{care.shadow}",
+                "image": "{care.image}"
+              },
+              "on": {
+                "tap": {
+                  "emit": "chooseCare"
+                }
+              },
+              "children": [
+                {
+                  "id": "name",
+                  "use": "RawText",
+                  "text": "Care",
+                  "style": "typography.heading-m",
+                  "weight": "semibold",
+                  "color": "{care.nameColor}"
+                },
+                {
+                  "id": "caption",
+                  "use": "RawText",
+                  "text": "Most popular",
+                  "style": "typography.caption-l",
+                  "weight": "regular",
+                  "color": "{care.captionColor}",
+                  "wrap": true
+                },
+                {
+                  "id": "fill",
+                  "use": "Spacer",
+                  "size": 12
+                }
+              ]
+            },
+            {
+              "id": "protect",
+              "use": "Card",
+              "style": "Border",
+              "gap": "spacing.8",
+              "overrides": {
+                "fill": "{protect.fill}",
+                "stroke": "{protect.stroke}",
+                "strokeWidth": "{protect.strokeWidth}",
+                "strokeAlign": "center",
+                "shadow": "{protect.shadow}",
+                "image": "{protect.image}"
+              },
+              "on": {
+                "tap": {
+                  "emit": "chooseProtect"
+                }
+              },
+              "children": [
+                {
+                  "id": "name",
+                  "use": "RawText",
+                  "text": "Protect",
+                  "style": "typography.heading-m",
+                  "weight": "semibold",
+                  "color": "{protect.nameColor}"
+                },
+                {
+                  "id": "caption",
+                  "use": "RawText",
+                  "text": "Great for busy families",
+                  "style": "typography.caption-l",
+                  "weight": "regular",
+                  "color": "{protect.captionColor}",
+                  "wrap": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gap3",
+          "use": "Spacer",
+          "size": 20
+        },
+        {
+          "id": "table",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": 0,
+          "children": [
+            {
+              "id": "labels",
+              "use": "Stack",
+              "axis": "vertical",
+              "width": 198,
+              "children": [
+                {
+                  "id": "header",
+                  "use": "Stack",
+                  "width": 198,
+                  "height": 47
+                },
+                {
+                  "id": "line",
+                  "use": "Stack",
+                  "width": 198,
+                  "height": 1,
+                  "background": "#0708061a"
+                },
+                {
+                  "id": "row",
+                  "use": "Stack",
+                  "each": "rows",
+                  "axis": "vertical",
+                  "width": 198,
+                  "height": "{item.height}",
+                  "children": [
+                    {
+                      "id": "title",
+                      "use": "RawText",
+                      "text": "{item.title}",
+                      "style": "typography.body-m",
+                      "weight": "regular",
+                      "color": "#191a16ff",
+                      "wrap": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "careColumn",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "width": 77.5,
+              "background": "{care.columnFill}",
+              "radius": "{care.columnRadius}",
+              "corners": "top",
+              "children": [
+                {
+                  "id": "header",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "width": 77.5,
+                  "height": 47,
+                  "children": [
+                    {
+                      "id": "label",
+                      "use": "RawText",
+                      "text": "Care",
+                      "style": "typography.caption-l",
+                      "weight": "{care.labelWeight}",
+                      "color": "{care.labelColor}"
+                    }
+                  ]
+                },
+                {
+                  "id": "line",
+                  "use": "Stack",
+                  "width": 77.5,
+                  "height": 1,
+                  "background": "{care.headerLine}"
+                },
+                {
+                  "id": "cell",
+                  "use": "Stack",
+                  "each": "rows",
+                  "axis": "vertical",
+                  "align": "center",
+                  "width": 77.5,
+                  "height": "{item.height}",
+                  "children": [
+                    {
+                      "id": "value",
+                      "use": "RawText",
+                      "when": "item.care",
+                      "text": "{item.care}",
+                      "style": "typography.caption-l",
+                      "weight": "{care.valueWeight}",
+                      "color": "{care.valueColor}"
+                    },
+                    {
+                      "id": "check",
+                      "use": "Icon",
+                      "when": "item.check",
+                      "name": "{care.check}",
+                      "size": 16
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "protectColumn",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "width": 77.5,
+              "background": "{protect.columnFill}",
+              "radius": "{protect.columnRadius}",
+              "corners": "top",
+              "children": [
+                {
+                  "id": "header",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "width": 77.5,
+                  "height": 47,
+                  "children": [
+                    {
+                      "id": "label",
+                      "use": "RawText",
+                      "text": "Protect",
+                      "style": "typography.caption-l",
+                      "weight": "{protect.labelWeight}",
+                      "color": "{protect.labelColor}"
+                    }
+                  ]
+                },
+                {
+                  "id": "line",
+                  "use": "Stack",
+                  "width": 77.5,
+                  "height": 1,
+                  "background": "{protect.headerLine}"
+                },
+                {
+                  "id": "cell",
+                  "use": "Stack",
+                  "each": "rows",
+                  "axis": "vertical",
+                  "align": "center",
+                  "width": 77.5,
+                  "height": "{item.height}",
+                  "children": [
+                    {
+                      "id": "value",
+                      "use": "RawText",
+                      "when": "item.protect",
+                      "text": "{item.protect}",
+                      "style": "typography.caption-l",
+                      "weight": "{protect.valueWeight}",
+                      "color": "{protect.valueColor}"
+                    },
+                    {
+                      "id": "check",
+                      "use": "Icon",
+                      "when": "item.check",
+                      "name": "{protect.check}",
+                      "size": 16
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "use": "Spacer",
+          "size": 300
+        }
+      ]
+    },
+    {
+      "id": "dialog",
+      "use": "Modal",
+      "type": "Dialog",
+      "title": "Continue on your Android device",
+      "text": "Your subscription was purchased on an Android device. To change or manage it, please continue on your Android device.",
+      "buttonsVertical": true,
+      "on": {
+        "tapScrim": {
+          "emit": "dismiss"
+        }
+      },
+      "slots": {
+        "buttons": [
+          {
+            "id": "understand",
+            "use": "Button",
+            "type": "Primary-Alt",
+            "size": "XL",
+            "label": "I understand",
+            "fullWidth": true,
+            "on": {
+              "tap": {
+                "emit": "dismiss"
+              }
+            },
+            "overrides": {
+              "radius": "radius.16"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

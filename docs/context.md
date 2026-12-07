@@ -812,6 +812,55 @@ Hien confirmed place details is clickable after the fix. Then:
   drawn over the flowing content. Set on Feedback's `bottom` layer (layout `rated-3`, synced) and the
   notification limit's `fixed` layer (layout `after-adding`, synced). Not set on join-family's keyboard
   layer (nothing to tap) or the settings hero (must stay under the content).
-- **Messages leave by themselves in live play** (`PlayAutoHide`): after 4 seconds, 6 when the message
-  has a button. A drawn frame keeps the message. Hien asked for the auto-hide and left the time to me.
+- **Messages leave by themselves in live play** (`PlayAutoHide`): after 2 seconds (Hien's choice), 4 when the message
+  has a button. A drawn frame keeps the message. No close icon: Hien asked for one only if the design
+  system has it, and ds-snackbar does not (its options: a lead icon, a text button, six types).
 - `play.log` stays on for every live play.
+
+### Pricing started (2026-12-07)
+
+Page surveyed: 40 frames in 11 groups. The paywall (11 frames) is read and measured; everything
+needed to build it is in `docs/notes/pricing-paywall.md` (frame ids, positions, colours, texts,
+the states). Nothing of Pricing is built yet. To build the paywall, still needed:
+- a `Radio` component (ds-radio M: off and on);
+- Card: `selected`, and per-instance padding, stroke width and a pattern picture under the content
+  (the plan cards; pattern source node 27477:61853, to fetch as a picture), with values from the data;
+- text with a semibold part inside a regular line ("Choose the best plan for {family name}");
+- the check icon (pricing/check-on, pricing/check-off), the nav's trail button "Redeem code",
+  a disabled Primary XL button, dialogs with a serif title.
+Plan: one layout `pricing/paywall@protect-yearly`, the other states by data (plan, period, prices,
+terms, button), dialogs with `adds`, the dock as a Free layer with `over`.
+
+### Paywall built (2026-12-07, not yet compiled when written)
+
+`pricing/paywall`: 9 states on one layout (`protect-yearly`): care-monthly, protect-current-plan,
+account-required, account-required-redeem, server-error, continue-on-android, continue-on-ios,
+purchaser-required. The files are generated; the generator's logic is recorded in
+`docs/notes/pricing-paywall.md` together with the measurements. Not built: the scrolled state
+(27641:94521: the content moved up and a plain top bar), because a screen file cannot say how far
+the flowing content is scrolled.
+
+New for it:
+- `Radio` component (ds-radio M).
+- Card overrides `padding`, `strokeWidth`, `image` (a picture over the fill, stretched to the card);
+  a Card's overrides may be placeholders. `selected` stays unbuilt as a prop: a selected card is data.
+- ButtonDock `surface` (the dock of a whole screen: white, shadow up, room for the home indicator)
+  and `gap`; its slot also takes Stack, RawText and Card.
+- Modal `title` (Type=Dialog with a title and a text, 24 around).
+- RawText: `**...**` is a semibold part with `boldColor`; `weight` may be a placeholder.
+- Stack: `corners` (top / bottom), `radius` and `height` may be placeholders.
+- Icons `pricing/check-on`, `pricing/check-off`; pictures `pricing/plan-pattern-care`,
+  `pricing/plan-pattern-protect` (171 x 112 pt at 3x, transparent, cut from Figma's pattern frames
+  27465:61797 and 27477:61853; Care's offset matches Figma, Protect's is by eye).
+- KinSense text sizes, for the record: body-l 18/26, body-m 16/24, body-s 15/22, caption-l 14/20,
+  caption-s 12/16.
+
+### Paywall compared with Figma (2026-12-07)
+
+First run: build ok, 62 screens, 0 failed. Difference from Figma's pictures (threshold 24): the
+five plain states and account dialogs 3.0 to 4.6%. Remaining differences: the table's header text
+half a point up, "Great for busy families" and "Continue on your Android device" wrap one word
+earlier (iOS avoids a lone last word), the Protect pattern's place.
+Found and fixed after the run (needs a rebuild to confirm): Primary-Alt buttons were drawn green;
+they are now dark (#070806) with light text. The payer notice's sample text was shortened so it
+takes four lines as in Figma.

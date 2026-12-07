@@ -67,6 +67,15 @@
         "wrap": {
           "type": "boolean",
           "default": false
+        },
+        "corners": {
+          "type": "enum",
+          "values": [
+            "all",
+            "top",
+            "bottom"
+          ],
+          "default": "all"
         }
       },
       "children": true,
@@ -121,6 +130,10 @@
         },
         "maxLines": {
           "type": "number"
+        },
+        "boldColor": {
+          "type": "token",
+          "group": "sem"
         }
       },
       "children": false

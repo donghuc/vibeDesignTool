@@ -209,10 +209,11 @@ struct ScreenBody: View {
                     if node.use == "Snackbar" {
                         // Figma: the message's box ends 80 above the bottom of the screen (box 700 to
                         // 772 of 852), the same on all 13 finished frames that have one.
-                        // While a flow is played the message leaves by itself: after 4 seconds, or
-                        // 6 when it has a button to reach.
+                        // While a flow is played the message leaves by itself: after 2 seconds (Hien,
+                        // 2026-12-07), or 4 when it has a button to reach. No close icon: ds-snackbar
+                        // has none (a lead icon and a text button only).
                         let button = context.string(node.props, "button")
-                        PlayAutoHide(key: (context.string(node.props, "text") ?? "") + "|" + (button ?? ""), seconds: button == nil ? 4 : 6) {
+                        PlayAutoHide(key: (context.string(node.props, "text") ?? "") + "|" + (button ?? ""), seconds: button == nil ? 2 : 4) {
                             NodeView(node: node, context: context, frameID: node.id)
                                 .padding(.bottom, 80)
                         }
@@ -451,7 +452,12 @@ struct NodeView: View {
                 image: context.string(node.props, "image")
             )
         case "Spacer":
-            Spacer(minLength: 0)
+            // With "size": a fixed gap of that many points. Without: takes the room that is left.
+            if resolveLength(node.props["size"]) > 0 {
+                Color.clear.frame(width: resolveLength(node.props["size"]), height: resolveLength(node.props["size"]))
+            } else {
+                Spacer(minLength: 0)
+            }
         case "RawText":
             TextPrimitive(node: node, context: context)
         case "Icon":
@@ -539,7 +545,11 @@ struct NodeView: View {
                 nodeOverrides: node.overrides
             )
         case "ButtonDock":
-            DSButtonDock(vertical: context.bool(node.props, "vertical")) {
+            DSButtonDock(
+                vertical: context.bool(node.props, "vertical"),
+                gap: node.props["gap"].map { resolveLength($0) } ?? Spacing.s12,
+                surface: context.bool(node.props, "surface")
+            ) {
                 NodeList(nodes: node.slots["buttons"] ?? [], context: context, path: frameID + "/buttons")
             }
         case "SearchBar":
@@ -562,6 +572,8 @@ struct NodeView: View {
             DSChip(label: context.string(node.props, "label") ?? "")
         case "InputTextarea":
             DSInputTextarea(value: context.string(node.props, "value"), placeholder: context.string(node.props, "placeholder"))
+        case "Radio":
+            DSRadio(selected: context.bool(node.props, "selected"))
         case "Switch":
             DSSwitch(on: context.bool(node.props, "value"), event: node.events["change"])
         case "Scrim":
@@ -571,7 +583,8 @@ struct NodeView: View {
                 type: context.string(node.props, "type") ?? "Dialog",
                 text: context.string(node.props, "text"),
                 scrimEvent: node.events["tapScrim"],
-                buttonsVertical: context.bool(node.props, "buttonsVertical")
+                buttonsVertical: context.bool(node.props, "buttonsVertical"),
+                title: context.string(node.props, "title")
             ) {
                 NodeList(nodes: node.children, context: context, path: frameID)
             } buttons: {
@@ -583,7 +596,8 @@ struct NodeView: View {
             DSCard(
                 style: context.string(node.props, "style") ?? "Shadow",
                 gap: node.props["gap"].map { resolveLength($0) } ?? Spacing.s16,
-                nodeOverrides: node.overrides
+                // An override may be one placeholder naming its value in the data.
+                nodeOverrides: node.overrides.mapValues { context.resolved($0) ?? $0 }
             ) {
                 NodeList(nodes: node.children, context: context, path: frameID)
             }
@@ -709,8 +723,11 @@ struct StackPrimitive: View {
         let horizontal = node.props["axis"]?.stringValue == "horizontal"
         let align = node.props["align"]?.stringValue ?? "start"
         let width = resolveLength(node.props["width"])
-        let height = resolveLength(node.props["height"])
-        let radius = resolveLength(node.props["radius"])
+        // Height and radius may each be one placeholder naming a number in the data.
+        let height = resolveLength(context.resolved(node.props["height"]))
+        let radius = resolveLength(context.resolved(node.props["radius"]))
+        // "corners": "top" or "bottom" rounds only those two corners.
+        let corners = node.props["corners"]?.stringValue ?? "all"
         let stretch = context.bool(node.props, "stretch")
         Group {
             if horizontal && context.bool(node.props, "wrap") {
@@ -735,7 +752,15 @@ struct StackPrimitive: View {
         .padding(.trailing, resolveLength(node.props["paddingTrailing"]))
         .frame(width: width > 0 ? width : nil, height: height > 0 ? height : nil)
         .frame(maxWidth: stretch ? .infinity : nil, alignment: stackAlignment(horizontal: horizontal, align: align))
-        .background(RoundedRectangle(cornerRadius: radius).fill(resolveColor(context.resolved(node.props["background"])) ?? Color.clear))
+        .background(
+            UnevenRoundedRectangle(
+                topLeadingRadius: corners == "bottom" ? 0 : radius,
+                bottomLeadingRadius: corners == "top" ? 0 : radius,
+                bottomTrailingRadius: corners == "top" ? 0 : radius,
+                topTrailingRadius: corners == "bottom" ? 0 : radius
+            )
+            .fill(resolveColor(context.resolved(node.props["background"])) ?? Color.clear)
+        )
     }
 
     /// Where the content sits when the stack is wider than its content.
@@ -756,10 +781,13 @@ struct TextPrimitive: View {
     var body: some View {
         let style = resolveTextStyle(node.props["style"]) ?? TextStyles.bodyM
         let color = resolveColor(context.resolved(node.props["color"])) ?? SemColor.textPrimary
+        // The weight may be one placeholder naming "regular", "medium", "semibold" or "bold" in the data.
+        let weight = resolveWeight(context.resolved(node.props["weight"]))
+        let label = richText(context.string(node.props, "text") ?? "", style: style, boldColor: resolveColor(context.resolved(node.props["boldColor"])))
         if context.bool(node.props, "wrap") {
             let align = node.props["align"]?.stringValue ?? "start"
-            Text(context.string(node.props, "text") ?? "")
-                .tokenParagraph(style, weight: resolveWeight(node.props["weight"]))
+            label
+                .tokenParagraph(style, weight: weight)
                 // "maxLines": the text is cut with an ellipsis after that many lines.
                 .lineLimit(context.number(node.props, "maxLines").map { Int($0) })
                 .truncationMode(.tail)
@@ -767,11 +795,27 @@ struct TextPrimitive: View {
                 .frame(maxWidth: .infinity, alignment: align == "center" ? .center : (align == "end" ? .trailing : .leading))
                 .foregroundStyle(color)
         } else {
-            Text(context.string(node.props, "text") ?? "")
-                .tokenText(style, weight: resolveWeight(node.props["weight"]))
+            label
+                .tokenText(style, weight: weight)
                 .foregroundStyle(color)
         }
     }
+}
+
+/// "**...**" marks a semibold part inside a line (Figma: one text with two styles), in its own
+/// colour when one is given.
+func richText(_ raw: String, style: TokenTextStyle, boldColor: Color?) -> Text {
+    guard raw.contains("**") else { return Text(raw) }
+    var result = Text("")
+    for (index, part) in raw.components(separatedBy: "**").enumerated() {
+        var piece = Text(part)
+        if index % 2 == 1 {
+            piece = piece.font(.custom(style.family, fixedSize: style.size).weight(.semibold))
+            if let boldColor { piece = piece.foregroundColor(boldColor) }
+        }
+        result = result + piece
+    }
+    return result
 }
 
 struct UnknownComponent: View {
