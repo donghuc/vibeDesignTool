@@ -24,6 +24,14 @@
       "permissions": "All set",
       "language": "English",
       "version": "Version 1.0.0 (48)"
+    },
+    "labels": {
+      "account": "Account",
+      "permissions": "Permissions",
+      "language": "Language",
+      "feedback": "Feedback",
+      "about": "About KinSense",
+      "logout": "Log out"
     }
   },
   "body": [
@@ -127,7 +135,7 @@
                 {
                   "id": "row",
                   "use": "ListItem",
-                  "title": "Account",
+                  "title": "{labels.account}",
                   "padding": false,
                   "overrides": {
                     "titleWeight": "semibold",
@@ -176,7 +184,7 @@
                 {
                   "id": "row",
                   "use": "ListItem",
-                  "title": "Permissions",
+                  "title": "{labels.permissions}",
                   "padding": false,
                   "overrides": {
                     "titleWeight": "semibold",
@@ -225,7 +233,7 @@
                 {
                   "id": "row",
                   "use": "ListItem",
-                  "title": "Language",
+                  "title": "{labels.language}",
                   "padding": false,
                   "overrides": {
                     "titleWeight": "semibold",
@@ -274,7 +282,7 @@
                 {
                   "id": "row",
                   "use": "ListItem",
-                  "title": "Feedback",
+                  "title": "{labels.feedback}",
                   "padding": false,
                   "overrides": {
                     "titleWeight": "semibold",
@@ -322,7 +330,7 @@
                 {
                   "id": "row",
                   "use": "ListItem",
-                  "title": "About KinSense",
+                  "title": "{labels.about}",
                   "padding": false,
                   "overrides": {
                     "titleWeight": "semibold",
@@ -371,7 +379,7 @@
                 {
                   "id": "row",
                   "use": "ListItem",
-                  "title": "Log out",
+                  "title": "{labels.logout}",
                   "padding": false,
                   "overrides": {
                     "titleWeight": "semibold",

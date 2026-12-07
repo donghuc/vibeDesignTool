@@ -1201,3 +1201,21 @@ names `sample/profile-hero` follows, in the library and in projects. For the oth
 Run with 165 screens (f9505f4): account 2.1–2.3%, about 1.7%. Fixed after the run, in files only:
 the name row's icon is Figma's person-in-a-square (new `settings/account-user`), and "Delete
 account" is red (#f76046; the Ghost-Critical button draws its label dark, so a content override).
+
+### Settings batch 2: states of the main Settings screen (2026-12-07, not yet drawn when written)
+
+On the `settings/settings@registered` layout (its row titles now come from `labels` in the data):
+`@profile-actions` (24993:80847), `@edit-name-current|empty|edited` (24974:78517, 78826, 79135),
+`@name-updated` (24974:78200 = 25270:157105), `@avatar-updated` (25270:157614, with
+`sample/profile-hero-2`), `@data-replaced` (25270:160920), `@permissions-off` (25270:161494),
+`@spanish` (24936:73286), `@logout-confirm` (25270:162684). Also
+`onboarding/welcome@signed-out-elsewhere` (24777:95431).
+New icons `settings/change-avatar`, `settings/edit-name` (Figma's pencil with a spark, not the
+family one).
+Not built: the scrolled screen (24974:77238, 25270:162366: a collapsed bar with the name; screen
+files have no scroll position), "Account created" 25270:160600 (equals registered), the plain
+Welcome 24777:95009 (equals onboarding/welcome@default).
+Left for batch 2b: the guest states (24993:82208 default, 1033 tall, with the deer picture and the
+"Keep your family data safe" card; 25270:158440 actions; 25270:158982 and 25270:159523 account
+required; 25270:160136 = guest default).
+`player/sheet-test.sh` draws 176 screens (SB1..SB11 after ST5). No Player change.

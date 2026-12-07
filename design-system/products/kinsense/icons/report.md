@@ -1,6 +1,6 @@
 # Icon pack report: design-system/products/kinsense/icons
 
-- Icons built: 56
+- Icons built: 58
 - Files that could not be built: 0
 - Icons needing attention: 0
 
@@ -58,6 +58,8 @@
 | `settings/account-google` | 24 x 24 | 2 | literal x2 |
 | `settings/account-user` | 24 x 24 | 4 | literal x4 |
 | `settings/account` | 24 x 24 | 2 | literal x2 |
+| `settings/change-avatar` | 24 x 24 | 6 | literal x6 |
+| `settings/edit-name` | 24 x 24 | 7 | literal x7 |
 | `settings/feedback` | 24 x 24 | 5 | literal x5 |
 | `settings/language` | 24 x 24 | 5 | literal x5 |
 | `settings/logout` | 24 x 24 | 7 | literal x7 |
