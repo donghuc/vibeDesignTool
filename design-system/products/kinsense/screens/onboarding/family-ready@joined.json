@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "screen": "onboarding/family-ready",
+  "state": "joined",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "25988:82454",
+    "note": "After joining a family. The layout of the two success screens lives here. Built 2026-12-07. Figma shows {familyName}; filled with sample content. The picture comes from Figma with the screen's pale background in it."
+  },
+  "background": {
+    "top": "#f7fee7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.7
+  },
+  "data": {
+    "title": "All set. Welcome to The Samarins",
+    "picture": "illustration/family-joined"
+  },
+  "body": [
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "lead": false
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 0,
+      "stretch": true,
+      "paddingTop": "spacing.20",
+      "paddingLeading": "spacing.20",
+      "paddingTrailing": "spacing.20",
+      "children": [
+        {
+          "id": "title",
+          "use": "Text",
+          "text": "{title}",
+          "style": "typography.heading-l",
+          "weight": "semibold",
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "gap",
+          "use": "Spacer",
+          "size": 120
+        },
+        {
+          "id": "pictureBox",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "stretch": true,
+          "children": [
+            {
+              "id": "picture",
+              "use": "Image",
+              "src": "{picture}",
+              "width": 240,
+              "height": 240
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1017,3 +1017,25 @@ Built, not yet compiled when written (11 states):
 Caregiver onboarding still to build: Join family (8 more states), Create family success, Terms,
 Privacy (2), Language, Welcome, Create or join (2), the two previews, the two animations. Then
 Onboarding Dependant (24), Sign in (35), Reminder (6), Migrate (6).
+
+### Map permissions confirmed; Hien: skip content-heavy screens (2026-12-07)
+
+Run with 109 screens, committed by Hien (b7907fb). Off Figma: notifications 2.7%, location 2.4%,
+motion 2.9%, background location 2.5%, SOS preview 1.2%, notification prompt 7.0%, location
+prompt 5.2% (Figma's preferred action is semibold; ours are all regular; titles wrap one word
+differently).
+Hien: "We can skip contents heavy screen like privacy, terms". So not to build: Terms of Service
+(24099:59162), Privacy policy (24099:59392, 24112:64185), and other screens that are mostly a long
+text.
+
+### Join family states and the two success screens built (2026-12-07, not yet compiled when written)
+
+- `onboarding/join-family`: paste-available, joining-after-paste, code-complete, joining,
+  invalid-code, made from the code-empty file (separate complete files, as the two older states).
+  Figma's "Partial code — keyboard hidden" (24049:82341) in fact shows the keyboard and equals
+  code-partial with three letters; not built as its own state.
+- `onboarding/family-ready@joined` and `@created` (no back button, a centred title, a picture).
+  Pictures `illustration/family-joined`, `illustration/family-created`.
+Left in Caregiver onboarding: Language (24112:65514), Welcome (24303:85606), Create or join
+(26419:105157, 26633:106428), the two previews (26438:175019, 26438:175067), the two animations.
+Terms and Privacy are skipped on Hien's word.

@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "screen": "onboarding/family-ready",
+  "state": "created",
+  "layoutFrom": "joined",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "26396:131918",
+    "note": "After creating a family. The same frame is also in the Onboarding Dependant section (26396:131992)."
+  },
+  "background": {
+    "top": "#f7fee7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.7
+  },
+  "data": {
+    "title": "Roman's family is ready. Welcome to KinSense",
+    "picture": "illustration/family-created"
+  },
+  "body": [
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "lead": false
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 0,
+      "stretch": true,
+      "paddingTop": "spacing.20",
+      "paddingLeading": "spacing.20",
+      "paddingTrailing": "spacing.20",
+      "children": [
+        {
+          "id": "title",
+          "use": "Text",
+          "text": "{title}",
+          "style": "typography.heading-l",
+          "weight": "semibold",
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "gap",
+          "use": "Spacer",
+          "size": 120
+        },
+        {
+          "id": "pictureBox",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "stretch": true,
+          "children": [
+            {
+              "id": "picture",
+              "use": "Image",
+              "src": "{picture}",
+              "width": 240,
+              "height": 240
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
