@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "screen": "onboarding/permission-preview",
+  "state": "location",
+  "layoutFrom": "sos",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "24044:79550",
+    "note": "The background-location map and pin alone."
+  },
+  "data": {
+    "map": "onboarding/map-city-moving",
+    "title": "Stay connected, even when the app is closed",
+    "text": "Let your family know where you are anytime. Tap “Change to Always Allow” next.",
+    "sos": false,
+    "you": true,
+    "youRing": false,
+    "car": false,
+    "skip": true
+  },
+  "body": [
+    {
+      "id": "scene",
+      "use": "Free",
+      "children": [
+        {
+          "id": "map",
+          "use": "Image",
+          "src": "{map}",
+          "width": 393,
+          "height": 852,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "ring1",
+          "use": "Stack",
+          "when": "sos",
+          "x": 20,
+          "y": 166,
+          "width": 352,
+          "height": 352,
+          "radius": 176.0,
+          "background": "#f7604626"
+        },
+        {
+          "id": "ring2",
+          "use": "Stack",
+          "when": "sos",
+          "x": 58,
+          "y": 204,
+          "width": 276,
+          "height": 276,
+          "radius": 138.0,
+          "background": "#f7604626"
+        },
+        {
+          "id": "ring3",
+          "use": "Stack",
+          "when": "sos",
+          "x": 96,
+          "y": 242,
+          "width": 200,
+          "height": 200,
+          "radius": 100.0,
+          "background": "#f7604626"
+        },
+        {
+          "id": "youRing",
+          "use": "Stack",
+          "when": "youRing",
+          "x": 76,
+          "y": 208,
+          "width": 240,
+          "height": 240,
+          "radius": 120.0,
+          "background": "#0708061a"
+        },
+        {
+          "id": "sosBadge",
+          "use": "Stack",
+          "when": "sos",
+          "x": 130,
+          "y": 220,
+          "width": 134,
+          "height": 32,
+          "axis": "horizontal",
+          "align": "center",
+          "gap": "spacing.8",
+          "background": "#ffffffff",
+          "radius": "radius.4",
+          "children": [
+            {
+              "id": "icon",
+              "use": "Icon",
+              "name": "places/notification-on",
+              "size": 20
+            },
+            {
+              "id": "label",
+              "use": "RawText",
+              "text": "Sending SOS",
+              "style": "typography.body-s",
+              "weight": "medium",
+              "color": "sem.text.primary"
+            }
+          ]
+        },
+        {
+          "id": "sisterPin",
+          "use": "Image",
+          "when": "sos",
+          "src": "onboarding/pin-sister",
+          "width": 147,
+          "height": 118,
+          "x": 144,
+          "y": 240
+        },
+        {
+          "id": "youPin",
+          "use": "Image",
+          "when": "you",
+          "src": "onboarding/pin-you",
+          "width": 131.5,
+          "height": 118,
+          "x": 144,
+          "y": 240
+        },
+        {
+          "id": "carBadge",
+          "use": "Stack",
+          "when": "car",
+          "x": 142,
+          "y": 245,
+          "width": 100,
+          "height": 30,
+          "axis": "horizontal",
+          "align": "center",
+          "background": "#ffffffff",
+          "radius": "radius.4",
+          "children": [
+            {
+              "id": "label",
+              "use": "RawText",
+              "text": "In a vehicle",
+              "style": "typography.body-s",
+              "weight": "medium",
+              "color": "sem.text.primary"
+            }
+          ]
+        },
+        {
+          "id": "car",
+          "use": "Image",
+          "when": "car",
+          "src": "onboarding/cybertruck",
+          "width": 84,
+          "height": 84,
+          "x": 150,
+          "y": 269
+        }
+      ]
+    }
+  ]
+}

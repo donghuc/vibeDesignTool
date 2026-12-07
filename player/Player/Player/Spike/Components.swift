@@ -446,7 +446,104 @@ struct DSInputInline: View {
         .overlay(alignment: .bottom) {
             if focus {
                 Rectangle().fill(SemColor.borderBrand).frame(height: 1.5).offset(y: 0.75)
+            } else if let rest = overrides.color("InputInline", "lineColor", node: nodeOverrides) {
+                // The line under a field that is not being typed in, when the screen gives one
+                // (the Set name screens: #070806 at 10%).
+                Rectangle().fill(rest).frame(height: 1).offset(y: 0.5)
             }
+        }
+    }
+}
+
+/// The iOS system alert, as Figma draws it on the permission prompts: a scrim, a 270 pt box
+/// (radius 14, #f2f2f2), a centred title (17 semibold) and message (13), then the actions in
+/// blue (17), side by side or one under another, 44 high with hairlines between. Not a design
+/// system component. Measured on the Onboarding permission prompts, 2026-12-07.
+struct DSSystemAlert: View {
+    let title: String
+    let message: String?
+    let actions: [String]
+    var vertical: Bool = false
+    var events: [String?] = []
+    @Environment(\.playEmit) private var playEmit
+
+    private let line = Color(.sRGB, red: 60 / 255, green: 60 / 255, blue: 67 / 255, opacity: 0.36)
+    private let blue = Color(.sRGB, red: 0, green: 122 / 255, blue: 1, opacity: 1)
+
+    private func action(_ index: Int) -> some View {
+        Text(actions[index])
+            .font(.system(size: 17))
+            .foregroundStyle(blue)
+            .frame(maxWidth: .infinity)
+            .frame(height: 44)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if let playEmit, index < events.count, let event = events[index] { playEmit(event) }
+            }
+    }
+
+    var body: some View {
+        ZStack {
+            DSScrim()
+            VStack(spacing: 0) {
+                VStack(spacing: 2) {
+                    Text(title)
+                        .font(.system(size: 17, weight: .semibold))
+                        .lineSpacing(2)
+                        .multilineTextAlignment(.center)
+                    if let message {
+                        Text(message)
+                            .font(.system(size: 13))
+                            .lineSpacing(2)
+                            .multilineTextAlignment(.center)
+                    }
+                }
+                .foregroundStyle(Color.black)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 16)
+                .padding(.top, 18)
+                .padding(.bottom, 17)
+                Rectangle().fill(line).frame(height: 0.5)
+                if vertical {
+                    ForEach(actions.indices, id: \.self) { index in
+                        if index > 0 { Rectangle().fill(line).frame(height: 0.5) }
+                        action(index)
+                    }
+                } else {
+                    HStack(spacing: 0) {
+                        ForEach(actions.indices, id: \.self) { index in
+                            if index > 0 { Rectangle().fill(line).frame(width: 0.5, height: 44) }
+                            action(index)
+                        }
+                    }
+                }
+            }
+            .frame(width: 270)
+            .background(Color(.sRGB, red: 242 / 255, green: 242 / 255, blue: 242 / 255, opacity: 0.94))
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+        }
+    }
+}
+
+/// ds-modal, Type=Loading: the scrim and a 100 pt box (radius 16) with a ring that is partly
+/// drawn. Measured by eye on Set name / Saving, 2026-12-07; the ring does not turn.
+struct DSLoading: View {
+    var body: some View {
+        ZStack {
+            DSScrim()
+            RoundedRectangle(cornerRadius: Radius.r16)
+                .fill(SemColor.surfaceTertiary)
+                .frame(width: 100, height: 100)
+                .overlay(
+                    ZStack {
+                        Circle().stroke(SemColor.accentBrandSubtlest, lineWidth: 4)
+                        Circle()
+                            .trim(from: 0, to: 0.3)
+                            .stroke(SemColor.accentBrandBase, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                    }
+                    .frame(width: 44, height: 44)
+                )
         }
     }
 }

@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "screen": "onboarding/set-name",
+  "state": "offline",
+  "layoutFrom": "empty",
+  "adds": [
+    "message"
+  ],
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "24053:85556",
+    "note": "Continue tapped without a connection: a message at the bottom."
+  },
+  "background": {
+    "top": "#f7fee7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.7
+  },
+  "data": {
+    "name": "Roman",
+    "focus": false,
+    "keyboard": false,
+    "buttonOpacity": 1
+  },
+  "body": [
+    {
+      "id": "keyboardLayer",
+      "use": "Free",
+      "when": "keyboard",
+      "children": [
+        {
+          "id": "keyboard",
+          "use": "Image",
+          "src": "system/keyboard-alphabetic-light",
+          "width": 393,
+          "height": 291,
+          "x": 0,
+          "y": 561
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "on": {
+        "tapLead": {
+          "emit": "back"
+        }
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.48",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "title",
+          "use": "Text",
+          "text": "Now, let’s get to know you",
+          "style": "typography.heading-l",
+          "weight": "semibold",
+          "align": "center"
+        },
+        {
+          "id": "name",
+          "use": "InputInline",
+          "value": "{name}",
+          "placeholder": "What's your name?",
+          "focus": "{focus}",
+          "overrides": {
+            "lineColor": "#0708061a"
+          }
+        },
+        {
+          "id": "continue",
+          "use": "Button",
+          "type": "Primary",
+          "size": "XL",
+          "label": "Continue",
+          "fullWidth": true,
+          "overrides": {
+            "opacity": "{buttonOpacity}",
+            "radius": "radius.16",
+            "fill": "sem.accent.brand.subtle"
+          },
+          "on": {
+            "tap": {
+              "emit": "continue"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "message",
+      "use": "Snackbar",
+      "text": "No internet connection"
+    }
+  ]
+}

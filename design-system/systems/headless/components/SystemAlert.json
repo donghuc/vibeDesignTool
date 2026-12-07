@@ -1,0 +1,33 @@
+{
+  "name": "SystemAlert",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "note": "Not a design system component: the iOS system alert as Figma draws it on the permission prompts (a loose Alert frame). Kept here so screens can show where the system asks. Fills the screen and brings its own scrim.",
+  "description": "The system's own alert. The prop actions holds the button labels separated by |, side by side, or one under another with vertical set to true. The events tap1, tap2, tap3 belong to the actions in order.",
+  "props": {
+    "title": {
+      "type": "text",
+      "required": true
+    },
+    "message": {
+      "type": "text"
+    },
+    "actions": {
+      "type": "text"
+    },
+    "vertical": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "events": [
+    "tap1",
+    "tap2",
+    "tap3"
+  ]
+}

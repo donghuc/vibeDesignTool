@@ -967,3 +967,53 @@ from the Places states, where that tab is active) and is now white; everything u
 "3 members" title sat 4 high, because Figma gives that title a 36-high box. The rest of the
 difference on Care is the pattern over the sheet, which is not drawn.
 Next page: Onboarding (111 frames).
+
+### Pricing closed; Onboarding surveyed (2026-12-07)
+
+Family map after the fixes: confirmed by a run and committed by Hien (832497d). Onboarding page
+surveyed: 111 frames, see `docs/notes/onboarding-survey.md`. About 54 are named or sit in named
+sections; about 57 are unnamed copies ("Welcome screen", "Map view - caregiver", pulse prototypes).
+Asked Hien which of the unnamed ones count before building.
+
+### Correction to the Onboarding survey (2026-12-07)
+
+The first survey was wrong: no frame is loose. All 111 sit in five sections: Caregiver onboarding
+(40), Onboarding Dependant (24), Sign in (35), Reminder (6), Migrate from KinSense 1.0 (6). The
+script had dropped the top-level section's name. `docs/notes/onboarding-survey.md` is rewritten.
+What remains true: about 60 frames carry a copied layer name ("Welcome screen", "Map view -
+caregiver"), so each must be looked at to know what it shows.
+
+### Onboarding, first batch built (2026-12-07, not yet compiled when written)
+
+Hien: "look at them to determine their state. Build all."
+- `onboarding/set-name`: empty (layout), name-entered, offline (message), server-error (dialog),
+  saving (new Modal type Loading: scrim, a box, a still ring). InputInline override `lineColor`
+  (the line under a field at rest).
+- `onboarding/app-tracking@introduction`; `onboarding/phone-activity@sharing-on` and
+  `@sharing-off` (Figma's "alternate copy"; the Reminder section has the same frame again).
+  Pictures `illustration/app-tracking`, `illustration/phone-activity`.
+Next in Onboarding: the permissions on a map (notifications, location, motion, background
+location) and their system prompts. They need the raw map pictures, pins made separately, and a
+system-alert component; see `docs/notes/onboarding-survey.md`.
+
+### Onboarding: first batch confirmed, map permissions built (2026-12-07)
+
+Run with 98 screens: Set name 1.1 to 1.5% off Figma, app tracking 4.5%, phone activity 3.8%.
+
+Built, not yet compiled when written (11 states):
+- `onboarding/permission`: notifications (layout), location, motion, background-location, each
+  with a `-prompt` state. One Free scene whose parts are chosen by the data (`sos`, `you`,
+  `youRing`, `car`, `skip`): map picture cut to the screen, rings, badges, pin pictures, a white
+  fade picture (`system/fade-white`), title and text at fixed places; Continue in a Free layer
+  with `over`.
+- `onboarding/permission-preview@sos` and `@location`: the map and pin alone.
+- `onboarding/app-tracking@system-prompt`.
+- New `SystemAlert` (the iOS alert as Figma draws it; fills the screen with its own scrim;
+  actions separated by |, events tap1..tap3). The motion prompt frame in Figma only dims the
+  screen, so that state adds a Scrim.
+- Player: a Free node's children now honour `when`.
+- Pictures in `images/onboarding/`: map-world, map-city-location, map-city-moving, pin-sister,
+  pin-you (cut out of Figma's exports; shadows lost), cybertruck.
+Caregiver onboarding still to build: Join family (8 more states), Create family success, Terms,
+Privacy (2), Language, Welcome, Create or join (2), the two previews, the two animations. Then
+Onboarding Dependant (24), Sign in (35), Reminder (6), Migrate (6).

@@ -146,7 +146,7 @@ enum ScreenLayer {
     /// Scrim, Modal, Snackbar and Keyboard: over everything, each filling the whole screen, in file order.
     case overlays
 
-    static let overlayComponents: Set<String> = ["Scrim", "Modal", "Snackbar", "Keyboard", "Overlay"]
+    static let overlayComponents: Set<String> = ["Scrim", "Modal", "Snackbar", "Keyboard", "Overlay", "SystemAlert"]
 
     static func isOver(_ node: ScreenNode) -> Bool {
         if case .bool(true)? = node.props["over"] { return true }
@@ -291,7 +291,7 @@ struct FreePrimitive: View {
             )
             .overlay(alignment: .topLeading) {
                 ZStack(alignment: .topLeading) {
-                    ForEach(node.children.filter { $0.bottom == nil }) { child in
+                    ForEach(node.children.filter { $0.bottom == nil && context.shows($0) }) { child in
                         NodeView(node: child, context: context, frameID: path + "/" + child.id)
                             .fixedSize()
                             .offset(x: child.x ?? 0, y: child.y ?? 0)
@@ -302,7 +302,7 @@ struct FreePrimitive: View {
             // Children placed from the bottom edge ("bottom"): they grow upwards.
             .overlay(alignment: .bottomLeading) {
                 ZStack(alignment: .bottomLeading) {
-                    ForEach(node.children.filter { $0.bottom != nil }) { child in
+                    ForEach(node.children.filter { $0.bottom != nil && context.shows($0) }) { child in
                         NodeView(node: child, context: context, frameID: path + "/" + child.id)
                             .fixedSize()
                             .offset(x: child.x ?? 0, y: -(child.bottom ?? 0))
@@ -582,6 +582,16 @@ struct NodeView: View {
             DSSwitch(on: context.bool(node.props, "value"), event: node.events["change"])
         case "Scrim":
             DSScrim()
+        case "SystemAlert":
+            DSSystemAlert(
+                title: context.string(node.props, "title") ?? "",
+                message: context.string(node.props, "message"),
+                actions: (context.string(node.props, "actions") ?? "").components(separatedBy: "|"),
+                vertical: context.bool(node.props, "vertical"),
+                events: [node.events["tap1"], node.events["tap2"], node.events["tap3"]]
+            )
+        case "Modal" where context.string(node.props, "type") == "Loading":
+            DSLoading()
         case "Modal":
             DSModal(
                 type: context.string(node.props, "type") ?? "Dialog",

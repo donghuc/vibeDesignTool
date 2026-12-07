@@ -120,6 +120,9 @@
     },
     "trailIconSize": {
       "type": "length"
+    },
+    "lineColor": {
+      "type": "token"
     }
   }
 }
