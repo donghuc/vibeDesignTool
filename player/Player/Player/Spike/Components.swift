@@ -799,6 +799,8 @@ struct DSRadio: View {
 /// Measured on the Permissions screen, 2026-12-04. Not built: the other sizes, disabled.
 struct DSSwitch: View {
     let on: Bool
+    /// An instance override: the track's colour when on (Figma: #191a16 on the phone-activity screens).
+    var fillOverride: Color? = nil
     /// What a change emits while a flow is played.
     var event: String? = nil
     /// While a flow is played a tap flips the switch; the screen file is not changed.
@@ -814,7 +816,7 @@ struct DSSwitch: View {
             .shadow(color: SemColor.effectShadow, radius: 1)
             .padding(4)
             .frame(width: 52, height: 32, alignment: on ? .trailing : .leading)
-            .background(Capsule().fill(on ? SemColor.surfaceBrand : Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 0.1)))
+            .background(Capsule().fill(on ? (fillOverride ?? SemColor.surfaceBrand) : Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 0.1)))
             .contentShape(Capsule())
             .onTapGesture {
                 guard let emit else { return }
@@ -872,6 +874,9 @@ struct DSTooltip<Buttons: View>: View {
     let text: String?
     /// "down", "up" or "none".
     var arrow: String = "down"
+    /// Up and down: how far the pointer sits from the middle, to the right when positive.
+    /// Left: how far its middle sits below the box's top edge. Measured on the Migrate tour, 2026-12-07.
+    var arrowOffset: CGFloat = 0
     /// Step dots (ds-indicator, Type=Dot): how many, and which one is current, counted from 1.
     var steps: Int = 0
     var step: Int = 1
@@ -885,6 +890,7 @@ struct DSTooltip<Buttons: View>: View {
                     .frame(width: 20, height: 12.5)
                     .padding(.bottom, -0.5)
                     .padding(.top, 4)
+                    .offset(x: arrowOffset)
             }
             VStack(alignment: .leading, spacing: Spacing.s12) {
                 VStack(alignment: .leading, spacing: Spacing.s4) {
@@ -912,18 +918,28 @@ struct DSTooltip<Buttons: View>: View {
                         Spacer(minLength: Spacing.s12)
                         HStack(spacing: Spacing.s12) { buttons() }
                     }
-                    .frame(minHeight: hasButtons ? 48 : 6)
+                    // The row is as high as its buttons (48 with L, 40 with M); the dots alone are 6.
+                    .frame(minHeight: 6)
                 }
             }
             .padding(Spacing.s16)
             .background(SemColor.surfaceContSecondary)
             .clipShape(RoundedRectangle(cornerRadius: Radius.r12))
             .overlay(RoundedRectangle(cornerRadius: Radius.r12).strokeBorder(SemColor.borderBase, lineWidth: 0.5))
+            .overlay(alignment: .topLeading) {
+                if arrow == "left" {
+                    // The pointer on the box's left edge, its tip 12 outside.
+                    TooltipArrow().rotation(.degrees(90)).fill(SemColor.surfaceContSecondary)
+                        .frame(width: 20, height: 12.5)
+                        .offset(x: -15.75, y: arrowOffset - 6.25)
+                }
+            }
             if arrow == "down" {
                 TooltipArrow().fill(SemColor.surfaceContSecondary)
                     .frame(width: 20, height: 12.5)
                     .padding(.top, -0.5)
                     .padding(.bottom, 4)
+                    .offset(x: arrowOffset)
             }
         }
         .shadow(color: SemColor.effectShadow, radius: 6, x: 0, y: 8)

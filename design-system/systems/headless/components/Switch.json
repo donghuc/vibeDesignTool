@@ -36,5 +36,10 @@
   "children": false,
   "events": [
     "change"
-  ]
+  ],
+  "overridable": {
+    "fill": {
+      "type": "token"
+    }
+  }
 }

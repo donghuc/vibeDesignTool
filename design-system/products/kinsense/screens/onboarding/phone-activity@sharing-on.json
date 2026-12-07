@@ -137,6 +137,9 @@
                 "change": {
                   "emit": "toggleSharing"
                 }
+              },
+              "overrides": {
+                "fill": "#191a16ff"
               }
             }
           ]

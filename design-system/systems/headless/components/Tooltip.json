@@ -22,7 +22,7 @@
       }
     }
   },
-  "description": "A tip that points at something: title, description, step dots and buttons. It has 16 of clear space around it and takes the width it is given; put it in a Stack with a width inside an Overlay, with the arrow's tip touching what it points at. \"steps\" and \"step\" draw the dots (how many, which is current). The buttons in Figma are dark: a Primary L button with overrides fill sem.surface.primary-inv and content sem.text.primary-inv.",
+  "description": "A tip that points at something: title, description, step dots and buttons. It has 16 of clear space around it and takes the width it is given; put it in a Stack with a width inside an Overlay, with the arrow's tip touching what it points at. \"steps\" and \"step\" draw the dots (how many, which is current). The buttons in Figma are dark: a Primary L button with overrides fill sem.surface.primary-inv and content sem.text.primary-inv. \"arrow\": \"left\" puts the pointer on the left edge. \"arrowOffset\" moves the pointer: for up and down, that many points from the middle (to the right when positive); for left, its middle that many points below the box's top edge.",
   "props": {
     "title": {
       "type": "text"
@@ -42,6 +42,7 @@
       "values": [
         "down",
         "up",
+        "left",
         "none"
       ],
       "default": "down"
@@ -50,6 +51,9 @@
       "type": "number"
     },
     "step": {
+      "type": "number"
+    },
+    "arrowOffset": {
       "type": "number"
     }
   },

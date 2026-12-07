@@ -497,6 +497,7 @@ struct NodeView: View {
                 title: context.string(node.props, "title"),
                 text: context.string(node.props, "text"),
                 arrow: context.string(node.props, "arrow") ?? "down",
+                arrowOffset: CGFloat(context.number(node.props, "arrowOffset") ?? 0),
                 steps: { () -> Int in if case .number(let n)? = node.props["steps"] { return Int(n) }; return 0 }(),
                 step: { () -> Int in if case .number(let n)? = node.props["step"] { return Int(n) }; return 1 }(),
                 hasButtons: !(node.slots["buttons"] ?? []).isEmpty
@@ -582,7 +583,7 @@ struct NodeView: View {
         case "Radio":
             DSRadio(selected: context.bool(node.props, "selected"))
         case "Switch":
-            DSSwitch(on: context.bool(node.props, "value"), event: node.events["change"])
+            DSSwitch(on: context.bool(node.props, "value"), fillOverride: resolveColor(context.resolved(node.overrides["fill"])), event: node.events["change"])
         case "Scrim":
             DSScrim()
         case "SystemAlert":

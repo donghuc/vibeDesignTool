@@ -1117,3 +1117,23 @@ map, ring and pin baked in) and `onboarding/reminder-map-moving` (photo pin bake
 Left on the Onboarding page: Migrate from KinSense 1.0 (6): Welcome to KinSense 2.0 (iOS 27799:150106,
 Android 27820:185698) and a four-step tour over the home map (27799:155078, 27827:98650,
 27799:155476, 27799:155277).
+
+### Sign in and Reminder checked; Migrate built (2026-12-07, Player change not yet compiled when written)
+
+Run with 154 screens (41eddbb): sign-in 2.9%, the Apple stand-in dialog 5.2% (title style), email
+2.6–3.0%, email-verify 1.8–2.9%, reminder permissions 2.2–3.0%, phone activity 3.4–3.8%. The older
+permission and phone-activity states draw as before (location 2.4%, sharing-on 3.8%).
+Found there: Figma's switch on the phone-activity screens is dark (#191a16) where the Player's is
+green. Now a Switch override `fill`, set on all phone-activity states.
+Migrate from KinSense 1.0 (6 frames):
+- `onboarding/migrate-welcome@ios|android` (27799:150106, 27820:185698). Picture
+  `illustration/migrate-welcome`. Bullets drawn with heading-s (22/30) where Figma has 20/28.
+- `home/map-view@tour.family|tour.places|tour.switcher|tour.profile` (27799:155078, 27827:98650,
+  27799:155476, 27799:155277): caregiver.default plus a Scrim and an Overlay with the lit button
+  and a Tooltip. Sheet-bound steps sit where this state's buttons are (family 72,444; places
+  16,444), not at Figma's y. Picture `illustration/tour-arrow`. The white glow is not drawn.
+- Player (needs a rebuild): Tooltip `arrow: "left"` and `arrowOffset`; the tooltip's bottom row is
+  as high as its buttons (was at least 48); Switch override `fill`.
+`player/sheet-test.sh` draws 160 screens (MG1..MG6 after SI23).
+With this every frame on the Onboarding page has been looked at. Not built, on purpose: Terms,
+Privacy (Hien), the two onboarding animations, the "Home" placeholders.
