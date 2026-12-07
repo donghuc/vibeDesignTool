@@ -74,6 +74,8 @@ struct ScreenView: View {
         }
         .background(ScreenBackground(spec: file.background).ignoresSafeArea())
         .ignoresSafeArea(edges: .bottom)
+        // "systemBars": "light" — a dark screen asks for the white status bar and home indicator.
+        .preferredColorScheme(file.systemBars == "light" ? .dark : nil)
         .environment(\.iconPack, file.icons)
         .environment(\.productFolder, file.productFolder)
         .environment(\.componentOverrides, ComponentOverrides(productFolder: file.productFolder))
@@ -482,6 +484,7 @@ struct NodeView: View {
                 iconOnly: context.bool(node.props, "iconOnly"),
                 leadIcon: context.string(node.props, "leadIcon"),
                 trailIcon: context.string(node.props, "trailIcon"),
+                iconSizeOverride: node.overrides["iconSize"].map { resolveLength($0) },
                 radiusOverride: node.overrides["radius"].map { resolveLength($0) },
                 fullWidth: context.bool(node.props, "fullWidth"),
                 opacityOverride: { () -> Double? in if case .number(let n)? = context.resolved(node.overrides["opacity"]) { return n }; return nil }(),
@@ -799,7 +802,7 @@ struct TextPrimitive: View {
         let color = resolveColor(context.resolved(node.props["color"])) ?? SemColor.textPrimary
         // The weight may be one placeholder naming "regular", "medium", "semibold" or "bold" in the data.
         let weight = resolveWeight(context.resolved(node.props["weight"]))
-        let label = richText(context.string(node.props, "text") ?? "", style: style, boldColor: resolveColor(context.resolved(node.props["boldColor"])))
+        let label = richText(context.string(node.props, "text") ?? "", style: style, boldColor: resolveColor(context.resolved(node.props["boldColor"])), linkColor: resolveColor(context.resolved(node.props["linkColor"])))
         if context.bool(node.props, "wrap") {
             let align = node.props["align"]?.stringValue ?? "start"
             label
@@ -820,16 +823,29 @@ struct TextPrimitive: View {
 
 /// "**...**" marks a semibold part inside a line (Figma: one text with two styles), in its own
 /// colour when one is given.
-func richText(_ raw: String, style: TokenTextStyle, boldColor: Color?) -> Text {
-    guard raw.contains("**") else { return Text(raw) }
+/// "[[...]]" marks a part in the link colour with the weight unchanged (Figma: the legal line on
+/// the Welcome screen, where the two links are green and regular).
+func richText(_ raw: String, style: TokenTextStyle, boldColor: Color?, linkColor: Color? = nil) -> Text {
+    guard raw.contains("**") || raw.contains("[[") else { return Text(raw) }
     var result = Text("")
     for (index, part) in raw.components(separatedBy: "**").enumerated() {
-        var piece = Text(part)
-        if index % 2 == 1 {
-            piece = piece.font(.custom(style.family, fixedSize: style.size).weight(.semibold))
-            if let boldColor { piece = piece.foregroundColor(boldColor) }
+        var rest = Substring(part)
+        var pieces: [(String, Bool)] = []
+        while let open = rest.range(of: "[["), let close = rest[open.upperBound...].range(of: "]]") {
+            pieces.append((String(rest[..<open.lowerBound]), false))
+            pieces.append((String(rest[open.upperBound..<close.lowerBound]), true))
+            rest = rest[close.upperBound...]
         }
-        result = result + piece
+        pieces.append((String(rest), false))
+        for (text, isLink) in pieces where !text.isEmpty {
+            var piece = Text(text)
+            if index % 2 == 1 {
+                piece = piece.font(.custom(style.family, fixedSize: style.size).weight(.semibold))
+                if let boldColor { piece = piece.foregroundColor(boldColor) }
+            }
+            if isLink, let linkColor { piece = piece.foregroundColor(linkColor) }
+            result = result + piece
+        }
     }
     return result
 }

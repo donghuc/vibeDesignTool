@@ -1039,3 +1039,32 @@ text.
 Left in Caregiver onboarding: Language (24112:65514), Welcome (24303:85606), Create or join
 (26419:105157, 26633:106428), the two previews (26438:175019, 26438:175067), the two animations.
 Terms and Privacy are skipped on Hien's word.
+
+### Join family states checked (2026-12-07)
+
+Run with 116 screens, committed by Hien (102ec41). joining-after-paste 1.0%, family-ready 2.5%.
+invalid-code was 8.0% off: the button sat 28 low (the hint must eat into the gap above the button)
+and the invalid underline was a strong red where Figma's is pale (now `sem.border.critical-alt`).
+Both fixed after the run; the underline change is in the Player and needs a rebuild to confirm.
+
+### Rest of Caregiver onboarding built (2026-12-07, not yet compiled when written)
+
+- `onboarding/family-setup@choose` and `@creating` (26419:105157, 26633:106428): two Shadow cards
+  (radius 16, 1 pt border) with a picture, a text and a Primary L button; creating adds the Loading box.
+  Pictures `illustration/family-setup-create`, `illustration/family-setup-join` (from Figma's SVG).
+- `onboarding/language@english` (24112:65514): the same list as `settings/language`, copied from it.
+- `onboarding/preview@family-location` and `@family-activity` (26438:175019, 26438:175067): the map,
+  pin, activity label and name are one picture each (`onboarding/preview-family-*`, the map export
+  with the pin area pasted in from the frame export, 0.00% off the frame above the fade); title and
+  text live. Figma has a second, 60% fade under the white one; not drawn.
+- `onboarding/welcome@default` (24303:85606): `onboarding/welcome-globe` (background plus the four
+  pins from the frame export), language button in the top bar, two L buttons at y 640, legal line
+  at y 776 with green links.
+- New in the Player (needs a rebuild): top-level `systemBars: "light"` (white status bar and home
+  indicator through the dark colour scheme), `[[...]]` runs with `linkColor` in RawText, Button
+  override `iconSize`.
+- Not built: the two onboarding animations (24076:100736, 24086:18874), which are in-between frames
+  of a motion (pin without its label, car without its badge), not screens.
+- `player/sheet-test.sh` now draws 122 screens (IN1..IN6 after JF7).
+Caregiver onboarding is complete with this, bar Terms and Privacy (skipped on Hien's word) and the
+two animations. Next: Onboarding Dependant (24), Sign in (35), Reminder (6), Migrate (6).

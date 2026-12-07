@@ -92,7 +92,7 @@
         "macos",
         "web"
       ],
-      "description": "Text with a text style token.",
+      "description": "Text with a text style token. \"**...**\" marks a semibold part (in boldColor when given); \"[[...]]\" marks a part in linkColor with the weight unchanged.",
       "props": {
         "text": {
           "type": "text",
@@ -132,6 +132,10 @@
           "type": "number"
         },
         "boldColor": {
+          "type": "token",
+          "group": "sem"
+        },
+        "linkColor": {
           "type": "token",
           "group": "sem"
         }

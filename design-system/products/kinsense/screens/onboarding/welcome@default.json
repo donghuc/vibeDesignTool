@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "screen": "onboarding/welcome",
+  "state": "default",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "24303:85606",
+    "note": "The first screen. Built 2026-12-07. The globe with its pins is one picture cut from Figma's frame. A dark screen: systemBars light gives the white status bar and home indicator. The language button sits in the top bar's trail slot (Figma's bar is 390 wide and 1.5 in from the left, so the button is 1.5 further right here)."
+  },
+  "systemBars": "light",
+  "data": {
+    "language": "English"
+  },
+  "body": [
+    {
+      "id": "scene",
+      "use": "Free",
+      "children": [
+        {
+          "id": "globe",
+          "use": "Image",
+          "src": "onboarding/welcome-globe",
+          "width": 393,
+          "height": 852,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "lead": false,
+      "slots": {
+        "trail": [
+          {
+            "id": "language",
+            "use": "Button",
+            "type": "Outline-Primary",
+            "size": "M",
+            "label": "{language}",
+            "trailIcon": "ic-line-chevron-down",
+            "overrides": {
+              "radius": "radius.16",
+              "content": "#f9faf8ff",
+              "stroke": "#f3f5f0ff",
+              "iconSize": 24
+            },
+            "on": {
+              "tap": {
+                "emit": "language"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "actions",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "buttons",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.16",
+          "width": 353,
+          "x": 20,
+          "y": 640,
+          "children": [
+            {
+              "id": "start",
+              "use": "Button",
+              "type": "Primary",
+              "size": "L",
+              "label": "Get started",
+              "fullWidth": true,
+              "overrides": {
+                "fill": "sem.accent.brand.subtle"
+              },
+              "on": {
+                "tap": {
+                  "emit": "start"
+                }
+              }
+            },
+            {
+              "id": "signIn",
+              "use": "Button",
+              "type": "White-Secondary",
+              "size": "L",
+              "label": "Sign in",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "signIn"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "legalBox",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 353,
+          "x": 20,
+          "y": 776,
+          "children": [
+            {
+              "id": "legal",
+              "use": "RawText",
+              "text": "By continuing, you agree to KinSense's [[Terms of Service]] and [[Privacy Policy]]",
+              "style": "typography.caption-l",
+              "weight": "regular",
+              "color": "#f9faf8ff",
+              "linkColor": "#b4e544ff",
+              "align": "center",
+              "wrap": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -71,6 +71,9 @@ struct DSButton: View {
     let iconOnly: Bool
     let leadIcon: String?
     let trailIcon: String?
+    /// An instance override: the size of the icon beside the label (Figma: 24 on the Welcome
+    /// screen's language button, where the Player's own rule gives 20).
+    var iconSizeOverride: CGFloat? = nil
     /// An instance override from the screen file. The library button is a full pill.
     var radiusOverride: CGFloat? = nil
     /// Fills the width it is given (Figma: the button is set to fill its container).
@@ -94,7 +97,8 @@ struct DSButton: View {
     }
     /// An icon beside a label is 20 at size M and below (Figma: "Show less", 123 wide); alone it is 24.
     /// Alone it is 20 at sizes XS and S (Figma: the 32 chevron button of a place row).
-    private var iconSize: CGFloat { size == "XS" || size == "S" || (!iconOnly && compact) ? 20 : 24 }
+    private var iconSize: CGFloat { iconSizeOverride ?? baseIconSize }
+    private var baseIconSize: CGFloat { size == "XS" || size == "S" || (!iconOnly && compact) ? 20 : 24 }
     private var isWhite: Bool { type.hasPrefix("White") }
     private var isGhost: Bool { type.hasPrefix("Ghost") }
     private var isOutline: Bool { type.hasPrefix("Outline") }
@@ -1035,7 +1039,7 @@ struct DSInputVerify: View {
                             if underline {
                                 // Figma: a 1.5 stroke on the bottom side only, centred on the edge.
                                 Rectangle()
-                                    .fill(invalid ? SemColor.borderCritical : (focused ? SemColor.borderBrand : SemColor.borderBolder))
+                                    .fill(invalid ? SemColor.borderCriticalAlt : (focused ? SemColor.borderBrand : SemColor.borderBolder))
                                     .frame(height: 1.5)
                                     .offset(y: 0.75)
                             }

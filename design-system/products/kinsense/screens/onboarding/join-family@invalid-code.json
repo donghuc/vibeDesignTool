@@ -7,7 +7,7 @@
   "mode": "system",
   "source": {
     "figma": "24099:40666",
-    "note": "The code was refused."
+    "note": "The code was refused. The hint under the code takes room from the gap above the button, as in Figma, so the button stays where it is on the other states."
   },
   "background": {
     "top": "#f7fee7",
@@ -31,7 +31,7 @@
       "id": "content",
       "use": "Stack",
       "axis": "vertical",
-      "gap": "spacing.48",
+      "gap": 0,
       "padding": "spacing.20",
       "stretch": true,
       "children": [
@@ -63,6 +63,11 @@
           ]
         },
         {
+          "id": "gap1",
+          "use": "Spacer",
+          "size": 48
+        },
+        {
           "id": "code",
           "use": "InputVerify",
           "value": "{code}",
@@ -74,6 +79,11 @@
             }
           },
           "hint": "This code is invalid or has expired"
+        },
+        {
+          "id": "gap2",
+          "use": "Spacer",
+          "size": 20
         },
         {
           "id": "continue",

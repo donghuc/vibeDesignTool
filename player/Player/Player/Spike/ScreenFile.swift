@@ -125,6 +125,8 @@ struct ScreenFile {
     let state: String
     let product: String
     let mode: String
+    /// "light" on a dark screen: the status bar and the home indicator are drawn white.
+    let systemBars: String?
     let data: JSONValue
     let body: [ScreenNode]
     /// What sits behind the screen; see ScreenBackground. Nil for the base surface.
@@ -168,6 +170,7 @@ struct ScreenFile {
         state = object["state"]?.stringValue ?? "default"
         product = object["product"]?.stringValue ?? ""
         mode = object["mode"]?.stringValue ?? "system"
+        systemBars = object["systemBars"]?.stringValue
         data = object["data"] ?? .object([:])
         background = object["background"]
         body = (object["body"]?.arrayValue ?? []).enumerated().compactMap { index, node in

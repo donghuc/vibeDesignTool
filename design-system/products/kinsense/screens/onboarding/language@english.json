@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "screen": "onboarding/language",
+  "state": "english",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "24112:65514",
+    "note": "The language list reached from the Welcome screen; the same list as settings/language, built from that file 2026-12-07."
+  },
+  "background": {
+    "top": "#f8fde7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.5
+  },
+  "data": {
+    "title": "Language",
+    "chosen": {
+      "english": true,
+      "spanish": false,
+      "filipino": false,
+      "vietnamese": false
+    }
+  },
+  "body": [
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "on": {
+        "tapLead": {
+          "emit": "back"
+        }
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.24",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "title",
+          "use": "Text",
+          "text": "{title}",
+          "style": "typography.heading-l",
+          "weight": "semibold",
+          "align": "center"
+        },
+        {
+          "id": "english",
+          "use": "ListItem",
+          "type": "Setting: Single-Select",
+          "title": "English",
+          "checked": "{chosen.english}",
+          "divider": true,
+          "on": {
+            "tap": {
+              "emit": "chooseEnglish"
+            }
+          }
+        },
+        {
+          "id": "spanish",
+          "use": "ListItem",
+          "type": "Setting: Single-Select",
+          "title": "Español (Latinoamérica)",
+          "checked": "{chosen.spanish}",
+          "divider": true,
+          "on": {
+            "tap": {
+              "emit": "chooseSpanish"
+            }
+          }
+        },
+        {
+          "id": "filipino",
+          "use": "ListItem",
+          "type": "Setting: Single-Select",
+          "title": "Filipino",
+          "checked": "{chosen.filipino}",
+          "divider": true,
+          "on": {
+            "tap": {
+              "emit": "chooseFilipino"
+            }
+          }
+        },
+        {
+          "id": "vietnamese",
+          "use": "ListItem",
+          "type": "Setting: Single-Select",
+          "title": "Tiếng Việt",
+          "checked": "{chosen.vietnamese}",
+          "divider": false,
+          "on": {
+            "tap": {
+              "emit": "chooseVietnamese"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

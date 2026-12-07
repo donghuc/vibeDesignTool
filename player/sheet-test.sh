@@ -122,6 +122,12 @@ JF4="design-system/products/kinsense/screens/onboarding/join-family@joining.json
 JF5="design-system/products/kinsense/screens/onboarding/join-family@invalid-code.json"
 JF6="design-system/products/kinsense/screens/onboarding/family-ready@joined.json"
 JF7="design-system/products/kinsense/screens/onboarding/family-ready@created.json"
+IN1="design-system/products/kinsense/screens/onboarding/family-setup@choose.json"
+IN2="design-system/products/kinsense/screens/onboarding/family-setup@creating.json"
+IN3="design-system/products/kinsense/screens/onboarding/language@english.json"
+IN4="design-system/products/kinsense/screens/onboarding/preview@family-location.json"
+IN5="design-system/products/kinsense/screens/onboarding/preview@family-activity.json"
+IN6="design-system/products/kinsense/screens/onboarding/welcome@default.json"
 EDIT="design-system/products/kinsense/screens/family/family-details@edit-nickname.json"
 REMOVE="design-system/products/kinsense/screens/family/family-details@remove-member.json"
 UPDATED="design-system/products/kinsense/screens/family/family-details@nickname-updated.json"
@@ -137,11 +143,11 @@ else
 fi
 echo "== validate"
 if command -v node > /dev/null 2>&1; then
-  node tools/vdt/vdt.mjs validate "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" "$AP1" "$AP2" "$AP3" "$AP4" "$CM1" "$CM2" "$CM3" "$CM4" "$NL1" "$NL2" "$ML1" "$ML2" "$PW1" "$PW2" "$PW3" "$PW4" "$PW5" "$PW6" "$PW7" "$PW8" "$PW9" "$PN1" "$PN2" "$PN3" "$PN4" "$PN5" "$PN6" "$FP1" "$FP2" "$FP3" "$FP4" "$FP5" "$FP6" "$FP7" "$FP8" "$FP9" "$FP10" "$SM1" "$SM2" "$SM3" "$SM4" "$SM5" "$SW1" "$SW2" "$SW3" "$SW4" "$MP1" "$MP2" "$MP3" "$OB1" "$OB2" "$OB3" "$OB4" "$OB5" "$OB6" "$OB7" "$OB8" "$PM1" "$PM2" "$PM3" "$PM4" "$PM5" "$PM6" "$PM7" "$PM8" "$PM9" "$PM10" "$PM11" "$JF1" "$JF2" "$JF3" "$JF4" "$JF5" "$JF6" "$JF7" || { echo "FAILED: the screen file does not validate"; exit 1; }
+  node tools/vdt/vdt.mjs validate "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" "$AP1" "$AP2" "$AP3" "$AP4" "$CM1" "$CM2" "$CM3" "$CM4" "$NL1" "$NL2" "$ML1" "$ML2" "$PW1" "$PW2" "$PW3" "$PW4" "$PW5" "$PW6" "$PW7" "$PW8" "$PW9" "$PN1" "$PN2" "$PN3" "$PN4" "$PN5" "$PN6" "$FP1" "$FP2" "$FP3" "$FP4" "$FP5" "$FP6" "$FP7" "$FP8" "$FP9" "$FP10" "$SM1" "$SM2" "$SM3" "$SM4" "$SM5" "$SW1" "$SW2" "$SW3" "$SW4" "$MP1" "$MP2" "$MP3" "$OB1" "$OB2" "$OB3" "$OB4" "$OB5" "$OB6" "$OB7" "$OB8" "$PM1" "$PM2" "$PM3" "$PM4" "$PM5" "$PM6" "$PM7" "$PM8" "$PM9" "$PM10" "$PM11" "$JF1" "$JF2" "$JF3" "$JF4" "$JF5" "$JF6" "$JF7" "$IN1" "$IN2" "$IN3" "$IN4" "$IN5" "$IN6" || { echo "FAILED: the screen file does not validate"; exit 1; }
 else
   echo "node not found; skipping validation"
 fi
 echo "== build"
 bash player/run.sh || exit 1
 echo "== render"
-COUNT=116 bash player/serve-test.sh "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" "$AP1" "$AP2" "$AP3" "$AP4" "$CM1" "$CM2" "$CM3" "$CM4" "$NL1" "$NL2" "$ML1" "$ML2" "$PW1" "$PW2" "$PW3" "$PW4" "$PW5" "$PW6" "$PW7" "$PW8" "$PW9" "$PN1" "$PN2" "$PN3" "$PN4" "$PN5" "$PN6" "$FP1" "$FP2" "$FP3" "$FP4" "$FP5" "$FP6" "$FP7" "$FP8" "$FP9" "$FP10" "$SM1" "$SM2" "$SM3" "$SM4" "$SM5" "$SW1" "$SW2" "$SW3" "$SW4" "$MP1" "$MP2" "$MP3" "$OB1" "$OB2" "$OB3" "$OB4" "$OB5" "$OB6" "$OB7" "$OB8" "$PM1" "$PM2" "$PM3" "$PM4" "$PM5" "$PM6" "$PM7" "$PM8" "$PM9" "$PM10" "$PM11" "$JF1" "$JF2" "$JF3" "$JF4" "$JF5" "$JF6" "$JF7"
+COUNT=122 bash player/serve-test.sh "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" "$AP1" "$AP2" "$AP3" "$AP4" "$CM1" "$CM2" "$CM3" "$CM4" "$NL1" "$NL2" "$ML1" "$ML2" "$PW1" "$PW2" "$PW3" "$PW4" "$PW5" "$PW6" "$PW7" "$PW8" "$PW9" "$PN1" "$PN2" "$PN3" "$PN4" "$PN5" "$PN6" "$FP1" "$FP2" "$FP3" "$FP4" "$FP5" "$FP6" "$FP7" "$FP8" "$FP9" "$FP10" "$SM1" "$SM2" "$SM3" "$SM4" "$SM5" "$SW1" "$SW2" "$SW3" "$SW4" "$MP1" "$MP2" "$MP3" "$OB1" "$OB2" "$OB3" "$OB4" "$OB5" "$OB6" "$OB7" "$OB8" "$PM1" "$PM2" "$PM3" "$PM4" "$PM5" "$PM6" "$PM7" "$PM8" "$PM9" "$PM10" "$PM11" "$JF1" "$JF2" "$JF3" "$JF4" "$JF5" "$JF6" "$JF7" "$IN1" "$IN2" "$IN3" "$IN4" "$IN5" "$IN6"
