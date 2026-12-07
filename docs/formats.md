@@ -167,6 +167,8 @@ Navigation lives here. A screen only emits named events; the flow decides where 
 ### How a flow is played (added 2026-12-04)
 The Player plays a flow itself. A tapped node sends the name under its `on` event (`tap` for most; `tapLead` for the top bar's button; `tapScrim` for a modal or a modal sheet; `change` for a switch). A link `from` the current screen `on` that name leads to its `to`. With no link, the names back, close, cancel and dismiss return to the screen before. A top bar button, or a scrim, that names no event sends "back" or "dismiss".
 
+A link whose `on` is `after:<seconds>` (for example `"on": "after:2"`) leads on by itself once its screen has been shown that long: for a splash, a preview or a success screen that has nothing to tap (added 2026-12-07). The timed screen is replaced, so going back from the next screen does not return to it. One timed link per screen.
+
 ## 5. Icon pack
 
 One `icons.json` per icon source (`systems/headless/icons`, `products/kinsense/icons`). The product file's `icons` list names the sources; later sources win. The Player reads the packs at run time, so a new or corrected icon needs no Player build.

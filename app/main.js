@@ -231,6 +231,12 @@ ipcMain.handle('flow:link', (_event, { from, on, to }) => {
   undoStack.push({ files: [{ file, text: before }] });
   return { ok: true, undoCount: undoStack.length };
 });
+ipcMain.handle('flow:timed', (_event, { from, seconds, to }) => {
+  if (!current) return { ok: false, problem: 'Open a project first.' };
+  const { file, before } = flows.setTimed(current, from, seconds, to);
+  undoStack.push({ files: [{ file, text: before }] });
+  return { ok: true, undoCount: undoStack.length };
+});
 ipcMain.handle('flow:start', (_event, key) => {
   if (!current) return { ok: false, problem: 'Open a project first.' };
   const { file, before } = flows.setStart(current, key);
@@ -370,6 +376,10 @@ ipcMain.handle('export:run', async () => {
     const from = frames.find(f => f.key === link.from);
     const to = frames.find(f => f.key === link.to);
     if (!from || !to) continue;
+    if (flows.isTimed(link)) {
+      linkLines.push(`${pretty(from.screen)} · ${from.state}: after ${flows.secondsOf(link)} s goes to ${pretty(to.screen)} · ${to.state}`);
+      continue;
+    }
     const sender = flows.emitters(from.screenJSON).find(e => e.event === link.on);
     const node = sender ? require('./core/screens').findNode(from.screenJSON, sender.id) : null;
     const what = node ? flows.nodeLabel(from.screenJSON, node) : link.on;

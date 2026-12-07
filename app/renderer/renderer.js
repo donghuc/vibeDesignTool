@@ -41,6 +41,11 @@ function words(name) {
 
 function frameOf(file) { return state.frames.find(f => f.file === file); }
 function frameByKey(key) { return state.frames.find(f => f.key === key); }
+// A screen that goes on by itself: its link whose event is "after:<seconds>".
+function timedFor(frame) {
+  const link = state.flow.links.find(l => l.from === frame.key && String(l.on).startsWith('after:') && frameByKey(l.to));
+  return link ? { to: link.to, seconds: Number(link.on.slice(6)) } : null;
+}
 function linkFor(frame, event) { return state.flow.links.find(l => l.from === frame.key && l.on === event && frameByKey(l.to)); }
 function frameLabel(frame) { return frame.title + ' · ' + frame.state; }
 
@@ -92,6 +97,8 @@ function drawCanvas() {
     } else {
       caption.append(make('span', 'title', frame.title), make('span', 'state', frame.state));
       if (state.flow.start === frame.key) caption.append(make('span', 'badge', 'Start'));
+      const timed = timedFor(frame);
+      if (timed) caption.append(make('span', 'badge', `Goes on after ${timed.seconds} s`));
       if (options.length) {
         const drop = make('button', 'link', 'Discard options');
         drop.addEventListener('click', async event => {
@@ -240,7 +247,11 @@ function drawArrows(k) {
     const from = frameByKey(link.from);
     const to = frameByKey(link.to);
     if (!from || !to || !from.element || !to.element) continue;
-    const source = emitters(from.screen).map(e => ({ ...e, f: from.frames[e.id] })).find(e => e.event === link.on && e.f);
+    // A timed link has no component to start from: its arrow leaves from the top of the screen.
+    const isTimed = String(link.on).startsWith('after:');
+    const source = isTimed
+      ? { f: { x: 0, y: 40, width: POINT_WIDTH, height: 40 } }
+      : emitters(from.screen).map(e => ({ ...e, f: from.frames[e.id] })).find(e => e.event === link.on && e.f);
     if (!source) continue;
     const a = at(from.element.getBoundingClientRect());
     const b = at(to.element.getBoundingClientRect());
@@ -254,6 +265,7 @@ function drawArrows(k) {
     const y2 = b.y + Math.min(POINT_HEIGHT * k - 40, Math.max(40, cy * k));
     const bend = Math.max(40, Math.abs(x2 - x1) / 2) * (right ? 1 : -1);
     const path = document.createElementNS(NS, 'path');
+    if (isTimed) path.setAttribute('class', 'timed');
     path.setAttribute('d', `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`);
     const dot = document.createElementNS(NS, 'circle');
     dot.setAttribute('cx', a.x + cx * k);
@@ -434,6 +446,7 @@ function drawSide() {
     side.append(make('p', 'quiet', frame.variantOf ? frame.note : frame.state));
     if (frame.height > POINT_HEIGHT) side.append(make('p', 'quiet', `${Math.round(frame.height)} pt long; the display shows the first ${POINT_HEIGHT}.`));
     side.append(make('p', 'quiet', 'Your next message is about this screen.'));
+    if (!frame.variantOf) drawTimed(side, frame);
     const remove = make('button', 'ghost danger', frame.variantOf ? 'Remove this option' : 'Remove screen');
     remove.addEventListener('click', () => removeScreen(frame));
     side.append(remove);
@@ -471,6 +484,44 @@ function drawSide() {
   drawLinks(side, frame, node);
   if (state.showDiff) drawDifferences(side, state.selected.id);
   if (state.debug) drawRaw(side, frame, node);
+}
+
+// A screen that goes on by itself after a while (a preview, a loading box, a success screen).
+function drawTimed(side, frame) {
+  const timed = timedFor(frame);
+  const box = make('div', 'fields links');
+  const label = make('label', 'field');
+  label.append(make('span', 'name', 'By itself, go to'));
+  const select = make('select');
+  const none = make('option', '', 'Nowhere (waits for a tap)');
+  none.value = '';
+  select.append(none);
+  for (const other of state.frames) {
+    if (other.file === frame.file || other.variantOf) continue;
+    const option = make('option', '', frameLabel(other));
+    option.value = other.key;
+    select.append(option);
+  }
+  select.value = timed ? timed.to : '';
+  const after = make('label', 'field');
+  after.append(make('span', 'name', 'After (seconds)'));
+  const seconds = make('input');
+  seconds.type = 'number';
+  seconds.min = '0.1';
+  seconds.step = '0.1';
+  seconds.value = timed ? timed.seconds : 2;
+  seconds.disabled = !select.value;
+  const save = async () => {
+    const result = await window.vdt.setTimed({ from: frame.key, seconds: Number(seconds.value) || 2, to: select.value || null });
+    if (result.ok) el('undo').disabled = result.undoCount === 0;
+  };
+  select.addEventListener('change', save);
+  seconds.addEventListener('change', save);
+  seconds.addEventListener('keydown', event => { if (event.key === 'Enter') seconds.blur(); });
+  label.append(select);
+  after.append(seconds);
+  box.append(label, after);
+  side.append(box);
 }
 
 // Where a tap on the selected component leads. Only for components that already send an event.
@@ -1051,6 +1102,7 @@ el('brief').addEventListener('click', event => { if (event.target === el('brief'
 
 // ---------- play: click through the prototype
 
+let playTimer = null;
 function playStart(file) {
   const first = frameOf(file) || frameByKey(state.flow.start) || state.frames[0];
   if (!first) return;
@@ -1067,6 +1119,17 @@ function playGo(file, back) {
 
 function drawPlay(animate) {
   const frame = frameOf(state.play.file);
+  // A screen with a timed link goes on by itself, and is not kept to go back to.
+  clearTimeout(playTimer);
+  const timed = frame && timedFor(frame);
+  if (timed) {
+    const from = state.play.file;
+    playTimer = setTimeout(() => {
+      if (!state.play || state.play.file !== from) return;
+      state.play.file = frameByKey(timed.to).file;
+      drawPlay(true);
+    }, timed.seconds * 1000);
+  }
   const device = el('play-device');
   const k = Math.max(0.3, Math.min(1, (el('play-stage').clientHeight - 48) / POINT_HEIGHT));
   device.style.width = POINT_WIDTH * k + 'px';
@@ -1139,6 +1202,7 @@ function drawPlay(animate) {
 }
 
 function playClose() {
+  clearTimeout(playTimer);
   if (state.play && state.play.live) window.vdt.stopLive();
   state.play = null;
   el('play').hidden = true;

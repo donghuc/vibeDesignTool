@@ -93,6 +93,12 @@ assert.ok(em.some(e => e.id === 'sheet/invite/content/code/field' && e.trigger =
   assert.strictEqual(first.before, null);
   flows.setLink(p, 'a@1', 'go', 'c@1');
   assert.deepStrictEqual(flows.readFlow(p).links, [{ from: 'a@1', on: 'go', to: 'c@1', transition: 'push' }]);
+  flows.setTimed(p, 'a@1', 2.5, 'b@1');
+  flows.setTimed(p, 'a@1', 1, 'c@1');
+  assert.deepStrictEqual(flows.readFlow(p).links.filter(flows.isTimed), [{ from: 'a@1', on: 'after:1', to: 'c@1', transition: 'push' }]);
+  assert.strictEqual(flows.secondsOf(flows.readFlow(p).links.find(flows.isTimed)), 1);
+  flows.setTimed(p, 'a@1', 1, null);
+  assert.deepStrictEqual(flows.readFlow(p).links, [{ from: 'a@1', on: 'go', to: 'c@1', transition: 'push' }]);
   flows.setStart(p, 'a@1');
   assert.strictEqual(flows.readFlow(p).start, 'a@1');
   flows.setLink(p, 'a@1', 'go', null);

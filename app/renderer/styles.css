@@ -122,6 +122,7 @@ td { word-break: break-word; font-family: ui-monospace, "SF Mono", Menlo, monosp
 .arrows { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
 .arrows path { fill: none; stroke: var(--accent); stroke-width: 1.5; }
 .arrows .head, .arrows circle { fill: var(--accent); stroke: none; }
+.arrows path.timed { stroke-dasharray: 5 4; }
 .links { border-top: 1px solid var(--line); padding-top: 14px; }
 .primary { border: 0; border-radius: 8px; padding: 6px 16px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 600; }
 #play { position: fixed; inset: 0; z-index: 10; background: rgba(12, 13, 14, 0.96); display: flex; flex-direction: column; }

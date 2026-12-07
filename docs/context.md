@@ -1137,3 +1137,28 @@ Migrate from KinSense 1.0 (6 frames):
 `player/sheet-test.sh` draws 160 screens (MG1..MG6 after SI23).
 With this every frame on the Onboarding page has been looked at. Not built, on purpose: Terms,
 Privacy (Hien), the two onboarding animations, the "Home" placeholders.
+
+### Migrate checked; timed links; onboarding flow project (2026-12-07, Player change not yet compiled when written)
+
+Run with 160 screens (e2ea09a): migrate-welcome 6.3% / 6.7% (bullets are heading-s, 22/30, where
+Figma has 20/28; content sits a little differently), tour steps 8–25% off Figma's frames as
+expected (sheet 18–30 lower, step 2's sheet not scrolled to Places, iOS wraps the tip texts one
+word earlier); tooltips, pointers (down with offset, up, left) and lit buttons draw as intended.
+The phone-activity switch is dark now (3.5%).
+The app's screen picker folds its groups (click a heading; remembered while the app is open).
+New in the Player: a flow link with `"on": "after:<seconds>"` leads on by itself and replaces the
+timed screen (ServeMode.swift, PlaySession.armTimer). Documented in docs/formats.md section 4.
+New test project outside the repo: `projects/onboarding-flow` (34 screens, 46 links): previews →
+Welcome → name → create or join → permissions → phone activity → app tracking → map, and Sign in
+with email → code → map. The app's flow panel does not show timed links yet (they are kept when
+the app rewrites the flow file).
+
+### Timed links in the app (2026-12-07, not run in the window when written)
+
+- `app/core/flows.js`: `setTimed(project, from, seconds, to)`, `isTimed`, `secondsOf`; tested.
+- Window: with a whole screen selected, the side panel has "By itself, go to" and "After (seconds)".
+  A frame with a timed link carries a badge "Goes on after N s"; its arrow is dashed and leaves
+  from the top of the screen. The in-app click-through play follows timed links too. The export
+  lists them as "after N s goes to …".
+- The 160-screen run that rebuilt the Player with timed links passed (build ok, 10:50 UTC); there
+  was no play log afterwards, so live play of `projects/onboarding-flow` is still unconfirmed.

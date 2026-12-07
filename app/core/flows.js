@@ -37,6 +37,20 @@ function setLink(project, from, on, to) {
   return writeFlow(project, { start: flow.start, links });
 }
 
+/**
+ * A screen that goes on by itself: a link whose event is "after:<seconds>" (docs/formats.md,
+ * section 4). One per screen; `to` null or no seconds removes it. Returns { file, before } for undo.
+ */
+const isTimed = link => typeof link.on === 'string' && link.on.startsWith('after:');
+const secondsOf = link => Number(link.on.slice('after:'.length));
+function setTimed(project, from, seconds, to) {
+  const flow = readFlow(project);
+  const links = flow.links.filter(l => !(l.from === from && isTimed(l)));
+  const s = Number(seconds);
+  if (to && Number.isFinite(s) && s > 0) links.push({ from, on: `after:${s}`, to, transition: 'push' });
+  return writeFlow(project, { start: flow.start, links });
+}
+
 function setStart(project, key) {
   const flow = readFlow(project);
   return writeFlow(project, { start: key, links: flow.links });
@@ -89,4 +103,4 @@ function nodeLabel(screen, node) {
   return text ? fill(text) : (node && node.id) || '';
 }
 
-module.exports = { flowFile, screenKey, readFlow, setLink, setStart, emitters, nodeLabel };
+module.exports = { flowFile, screenKey, readFlow, setLink, setTimed, isTimed, secondsOf, setStart, emitters, nodeLabel };

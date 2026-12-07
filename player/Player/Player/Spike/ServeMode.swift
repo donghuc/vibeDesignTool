@@ -132,6 +132,26 @@ final class PlaySession: ObservableObject {
             }
             if let start, screens[start] != nil { stack = [start] } else if let first { stack = [first] }
         }
+        armTimer()
+    }
+
+    /// A link whose event is "after:<seconds>" leads on by itself once its screen has been shown
+    /// that long (a splash, a success screen). The timed screen is replaced, not kept behind, so
+    /// going back from the next screen does not land on it again.
+    private var timerToken = 0
+    private func armTimer() {
+        timerToken += 1
+        let token = timerToken
+        guard let current = stack.last,
+              let link = links.first(where: { $0.from == current && $0.on.hasPrefix("after:") }),
+              let seconds = Double(link.on.dropFirst("after:".count)),
+              screens[link.to] != nil else { return }
+        let target = link.to
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak self] in
+            guard let self, self.timerToken == token, self.stack.last == current else { return }
+            PlayLog.shared.note("after \(seconds)s on \(current) -> \(target)")
+            self.move(to: target, back: false, replace: true)
+        }
     }
 
     /// A component sent an event. A link from the current screen for that event leads on; an
@@ -150,13 +170,14 @@ final class PlaySession: ObservableObject {
         }
     }
 
-    private func move(to key: String, back: Bool) {
+    private func move(to key: String, back: Bool, replace: Bool = false) {
         guard let current = stack.last else { return }
         fade = screens[key]?.screen == screens[current]?.screen
         forward = !back
         withAnimation(.easeInOut(duration: fade ? 0.25 : 0.28)) {
-            if back { stack.removeLast() } else { stack.append(key) }
+            if back { stack.removeLast() } else if replace { stack[stack.count - 1] = key } else { stack.append(key) }
         }
+        armTimer()
     }
 }
 
