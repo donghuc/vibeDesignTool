@@ -93,7 +93,7 @@
                       {
                         "id": "icon",
                         "use": "Icon",
-                        "name": "settings/account",
+                        "name": "settings/account-user",
                         "size": 24
                       }
                     ]
@@ -199,6 +199,9 @@
                   "type": "Ghost-Critical",
                   "size": "M",
                   "label": "{deleteLabel}",
+                  "overrides": {
+                    "content": "#f76046ff"
+                  },
                   "on": {
                     "tap": {
                       "emit": "deleteAccount"

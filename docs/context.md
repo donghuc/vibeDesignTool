@@ -1184,3 +1184,20 @@ docs/notes/settings-survey.md, with the order to build.
   A way found for small vectors: `exportAsync({format:'SVG_STRING'})` in a read-only use_figma call
   returns the icon in its 24 box, but as text in the tool result, not as a file.
 `player/sheet-test.sh` draws 165 screens (ST1..ST5 after MG6). No Player change.
+
+### Profile photo replaced (2026-12-07)
+
+Hien: "Please replace all screens that has that sleeping person background with some nice photo."
+Figma's Settings frames use photos of sleeping colleagues as the profile picture (the hero on
+Settings / Registered, and a second one on the name- and avatar-updated frames). They are not to be
+used in the tool. `images/sample/profile-hero.jpeg` is now a square cut of the design system's own
+sample portrait (the raw picture behind ds-avatar-image, 960x1280 in Figma); every screen that
+names `sample/profile-hero` follows, in the library and in projects. For the other Figma photo
+(the updated avatar) use another sample picture, never the Figma one. Figma itself is unchanged
+(read-only for us).
+
+### Settings batch 1 checked (2026-12-07)
+
+Run with 165 screens (f9505f4): account 2.1–2.3%, about 1.7%. Fixed after the run, in files only:
+the name row's icon is Figma's person-in-a-square (new `settings/account-user`), and "Delete
+account" is red (#f76046; the Ghost-Critical button draws its label dark, so a content override).
