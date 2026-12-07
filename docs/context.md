@@ -1162,3 +1162,25 @@ the app rewrites the flow file).
   lists them as "after N s goes to …".
 - The 160-screen run that rebuilt the Player with timed links passed (build ok, 10:50 UTC); there
   was no play log afterwards, so live play of `projects/onboarding-flow` is still unconfirmed.
+
+### Onboarding flow played live; Settings page surveyed (2026-12-07)
+
+Play log of `projects/onboarding-flow` (11:02 UTC, after dc22964): timed links fired (previews,
+creating, family-ready), every permission prompt led on, the flow reached the map in 33 s. What
+the screens looked like is not in the log (Welcome's white status bar, typing): not yet confirmed.
+Flow changed after it: set-name@empty and email@empty now go straight on at Continue (they went
+through the "entered" state first, which needed a second tap after typing).
+Next page chosen: Settings (69 frames, about 10 built). Survey with all frame ids in
+docs/notes/settings-survey.md, with the order to build.
+
+### Settings batch 1: Account and About (2026-12-07, not yet drawn when written)
+
+- `settings/account@google|apple|email|guest` (24777:99586, 24777:98994, 24777:98559, 24777:81530):
+  one layout; the sign-in row is chosen by the data (`signIn.social` with a subtitle, `signIn.plain`).
+- `settings/about@default` (24777:101203). The long texts behind it are not built.
+- Six icons in `icons/svg/settings/` (account-google, account-apple, account-email, about-faqs,
+  about-privacy, about-terms). Fetched as SVG assets of the cards; those come cropped to the
+  drawing, so each is wrapped in a 24 box with the offset read from Figma (as settings/account is).
+  A way found for small vectors: `exportAsync({format:'SVG_STRING'})` in a read-only use_figma call
+  returns the icon in its 24 box, but as text in the tool result, not as a file.
+`player/sheet-test.sh` draws 165 screens (ST1..ST5 after MG6). No Player change.

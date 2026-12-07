@@ -1,0 +1,215 @@
+{
+  "schema": 1,
+  "screen": "settings/account",
+  "state": "guest",
+  "layoutFrom": "google",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "24777:81530",
+    "note": "A guest: no sign-in row, and the button deletes the guest account."
+  },
+  "background": {
+    "top": "#f8fde7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.5
+  },
+  "data": {
+    "joined": "Joined as a guest 42 days ago",
+    "name": "Roman Samarin",
+    "signIn": {
+      "icon": "settings/account-email",
+      "title": "",
+      "email": "",
+      "social": false,
+      "plain": false
+    },
+    "families": "2 families • 5 members",
+    "places": "15 places",
+    "deleteLabel": "Delete guest account"
+  },
+  "body": [
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "on": {
+        "tapLead": {
+          "emit": "back"
+        }
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.20",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "title",
+          "use": "Text",
+          "text": "Account",
+          "style": "typography.heading-l",
+          "weight": "semibold",
+          "align": "center"
+        },
+        {
+          "id": "main",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.48",
+          "stretch": true,
+          "children": [
+            {
+              "id": "card",
+              "use": "Card",
+              "style": "Alpha",
+              "gap": "spacing.20",
+              "overrides": {
+                "fill": "sem.surface.base-alt",
+                "stroke": "color.neutral.200",
+                "strokeAlign": "center",
+                "shadow": "center-400",
+                "radius": "radius.16"
+              },
+              "children": [
+                {
+                  "id": "joined",
+                  "use": "RawText",
+                  "text": "{joined}",
+                  "style": "typography.caption-l",
+                  "weight": "regular",
+                  "color": "sem.text.tertiary"
+                },
+                {
+                  "id": "name",
+                  "use": "ListItem",
+                  "title": "{name}",
+                  "padding": false,
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "icon",
+                        "use": "Icon",
+                        "name": "settings/account",
+                        "size": 24
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "social",
+                  "use": "ListItem",
+                  "title": "{signIn.title}",
+                  "padding": false,
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "icon",
+                        "use": "Icon",
+                        "name": "{signIn.icon}",
+                        "size": 24
+                      }
+                    ]
+                  },
+                  "subtitle": "{signIn.email}",
+                  "overrides": {
+                    "subtitleStyle": "typography.caption-l"
+                  },
+                  "when": "signIn.social"
+                },
+                {
+                  "id": "email",
+                  "use": "ListItem",
+                  "title": "{signIn.email}",
+                  "padding": false,
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "icon",
+                        "use": "Icon",
+                        "name": "{signIn.icon}",
+                        "size": 24
+                      }
+                    ]
+                  },
+                  "when": "signIn.plain"
+                },
+                {
+                  "id": "line",
+                  "use": "Stack",
+                  "height": 1,
+                  "stretch": true,
+                  "background": "#0708061a"
+                },
+                {
+                  "id": "have",
+                  "use": "RawText",
+                  "text": "You have",
+                  "style": "typography.caption-l",
+                  "weight": "regular",
+                  "color": "sem.text.tertiary"
+                },
+                {
+                  "id": "families",
+                  "use": "ListItem",
+                  "title": "{families}",
+                  "padding": false,
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "icon",
+                        "use": "Icon",
+                        "name": "icon/24/family",
+                        "size": 24
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "places",
+                  "use": "ListItem",
+                  "title": "{places}",
+                  "padding": false,
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "icon",
+                        "use": "Icon",
+                        "name": "icon/24/saved-place",
+                        "size": 24
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "deleteBox",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "delete",
+                  "use": "Button",
+                  "type": "Ghost-Critical",
+                  "size": "M",
+                  "label": "{deleteLabel}",
+                  "on": {
+                    "tap": {
+                      "emit": "deleteAccount"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
