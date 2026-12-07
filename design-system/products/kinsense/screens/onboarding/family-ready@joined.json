@@ -20,6 +20,21 @@
   },
   "body": [
     {
+      "id": "scene",
+      "use": "Free",
+      "children": [
+        {
+          "id": "picture",
+          "use": "Image",
+          "src": "{picture}",
+          "width": 240,
+          "height": 240,
+          "x": 76.5,
+          "y": 306
+        }
+      ]
+    },
+    {
       "id": "nav",
       "use": "NavTop",
       "lead": false
@@ -42,27 +57,6 @@
           "weight": "semibold",
           "align": "center",
           "wrap": true
-        },
-        {
-          "id": "gap",
-          "use": "Spacer",
-          "size": 120
-        },
-        {
-          "id": "pictureBox",
-          "use": "Stack",
-          "axis": "vertical",
-          "align": "center",
-          "stretch": true,
-          "children": [
-            {
-              "id": "picture",
-              "use": "Image",
-              "src": "{picture}",
-              "width": 240,
-              "height": 240
-            }
-          ]
         }
       ]
     }

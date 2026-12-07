@@ -1068,3 +1068,30 @@ Both fixed after the run; the underline change is in the Player and needs a rebu
 - `player/sheet-test.sh` now draws 122 screens (IN1..IN6 after JF7).
 Caregiver onboarding is complete with this, bar Terms and Privacy (skipped on Hien's word) and the
 two animations. Next: Onboarding Dependant (24), Sign in (35), Reminder (6), Migrate (6).
+
+### Rest of Caregiver onboarding checked (2026-12-07)
+
+Run with 122 screens, committed by Hien (5c6c9d0). invalid-code now 1.9%. family-setup 4.2% / 3.0%,
+language 1.6%, previews 2.8% / 1.6%, welcome 2.0%. After the run, in JSON only (no rebuild): L
+buttons on family-setup and welcome get radius 16 (they drew as pills); the previews get Figma's
+second fade at 60% (`system/fade-white-60`, at y 530 on location and y 455 on activity). Left as is:
+iOS wraps the titles and the first card's text one word earlier than Figma; "Sign in" on Welcome has
+the white button's hairline and shadow, which Figma's instance does not show.
+
+### Onboarding Dependant looked at and built (2026-12-07, not yet drawn when written)
+
+Looked at all 24 frames. 13 are the Caregiver screens again (two previews, location, background
+location, motion, phone activity, notifications, app tracking, in two rows: "1st time user" and
+"Finished onboarding before"); covered by the Caregiver files. New:
+- `onboarding/invite@loading` (24211:74714, skeleton boxes), `@invited` (26633:107419, the layout),
+  `@joining` (26633:107500), `@link-expired` (26633:107674), `@server-error` (26633:107823).
+  Picture `illustration/invite-join`. Links in the text are #91bf35, regular.
+- `onboarding/invite-invalid@default` (26419:105014). Picture `illustration/invite-invalid`.
+- `onboarding/family-ready@welcome` (25988:82534) and `@created-all-set` (26396:131992). The
+  family-ready layout now places the picture at 76.5,306 in a Free layer (Figma keeps it there
+  whatever the title's height) instead of 120 under the title.
+- `onboarding/welcome@globe-only` (24112:66197); the welcome layout shows its bar and buttons only
+  when `actions` is true.
+Not built: 24151:71348, a placeholder that only says "Home".
+`player/sheet-test.sh` draws 131 screens (DP1..DP9 after IN6). No Player change in this batch.
+Next: Sign in (35), Reminder (6), Migrate (6).

@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "screen": "onboarding/welcome",
+  "state": "globe-only",
+  "layoutFrom": "default",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "24112:66197",
+    "note": "The globe before the buttons come in (Onboarding Dependant, and the start of the Welcome motion)."
+  },
+  "systemBars": "light",
+  "data": {
+    "language": "English",
+    "actions": false
+  },
+  "body": [
+    {
+      "id": "scene",
+      "use": "Free",
+      "children": [
+        {
+          "id": "globe",
+          "use": "Image",
+          "src": "onboarding/welcome-globe",
+          "width": 393,
+          "height": 852,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "lead": false,
+      "slots": {
+        "trail": [
+          {
+            "id": "language",
+            "use": "Button",
+            "type": "Outline-Primary",
+            "size": "M",
+            "label": "{language}",
+            "trailIcon": "ic-line-chevron-down",
+            "overrides": {
+              "radius": "radius.16",
+              "content": "#f9faf8ff",
+              "stroke": "#f3f5f0ff",
+              "iconSize": 24
+            },
+            "on": {
+              "tap": {
+                "emit": "language"
+              }
+            }
+          }
+        ]
+      },
+      "when": "actions"
+    },
+    {
+      "id": "actions",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "buttons",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.16",
+          "width": 353,
+          "x": 20,
+          "y": 640,
+          "children": [
+            {
+              "id": "start",
+              "use": "Button",
+              "type": "Primary",
+              "size": "L",
+              "label": "Get started",
+              "fullWidth": true,
+              "overrides": {
+                "fill": "sem.accent.brand.subtle",
+                "radius": "radius.16"
+              },
+              "on": {
+                "tap": {
+                  "emit": "start"
+                }
+              }
+            },
+            {
+              "id": "signIn",
+              "use": "Button",
+              "type": "White-Secondary",
+              "size": "L",
+              "label": "Sign in",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "signIn"
+                }
+              },
+              "overrides": {
+                "radius": "radius.16"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legalBox",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 353,
+          "x": 20,
+          "y": 776,
+          "children": [
+            {
+              "id": "legal",
+              "use": "RawText",
+              "text": "By continuing, you agree to KinSense's [[Terms of Service]] and [[Privacy Policy]]",
+              "style": "typography.caption-l",
+              "weight": "regular",
+              "color": "#f9faf8ff",
+              "linkColor": "#b4e544ff",
+              "align": "center",
+              "wrap": true
+            }
+          ]
+        }
+      ],
+      "when": "actions"
+    }
+  ]
+}

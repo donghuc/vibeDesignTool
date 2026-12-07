@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "screen": "onboarding/invite",
+  "state": "loading",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "24211:74714",
+    "note": "While the invite is being read: grey placeholder blocks (Figma's skeleton components, drawn as plain boxes). A complete file of its own, not the shared layout."
+  },
+  "background": {
+    "top": "#f7fee7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.7
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "scene",
+      "use": "Free",
+      "children": [
+        {
+          "id": "line1",
+          "use": "Stack",
+          "x": 20,
+          "y": 126,
+          "width": 353,
+          "height": 24,
+          "radius": "radius.4",
+          "background": "#191a160a"
+        },
+        {
+          "id": "line2",
+          "use": "Stack",
+          "x": 20,
+          "y": 162,
+          "width": 353,
+          "height": 24,
+          "radius": "radius.4",
+          "background": "#191a160a"
+        },
+        {
+          "id": "thumb",
+          "use": "Stack",
+          "x": 94,
+          "y": 240,
+          "width": 204,
+          "height": 204,
+          "radius": "radius.12",
+          "background": "#191a160a"
+        },
+        {
+          "id": "line3",
+          "use": "Stack",
+          "x": 20,
+          "y": 498,
+          "width": 353,
+          "height": 24,
+          "radius": "radius.4",
+          "background": "#191a160a"
+        },
+        {
+          "id": "line4",
+          "use": "Stack",
+          "x": 20,
+          "y": 534,
+          "width": 353,
+          "height": 24,
+          "radius": "radius.4",
+          "background": "#191a160a"
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "lead": false
+    }
+  ]
+}

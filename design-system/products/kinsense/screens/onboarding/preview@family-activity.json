@@ -13,7 +13,9 @@
   "data": {
     "picture": "onboarding/preview-family-activity",
     "title": "See your family at a glance",
-    "text": "... and what they're up to."
+    "text": "... and what they're up to.",
+    "fadeLow": false,
+    "fadeHigh": true
   },
   "body": [
     {
@@ -28,6 +30,26 @@
           "height": 852,
           "x": 0,
           "y": 0
+        },
+        {
+          "id": "fadeLow",
+          "use": "Image",
+          "when": "fadeLow",
+          "src": "system/fade-white-60",
+          "width": 393,
+          "height": 322,
+          "x": 0,
+          "y": 530
+        },
+        {
+          "id": "fadeHigh",
+          "use": "Image",
+          "when": "fadeHigh",
+          "src": "system/fade-white-60",
+          "width": 393,
+          "height": 397,
+          "x": 0,
+          "y": 455
         },
         {
           "id": "fade",

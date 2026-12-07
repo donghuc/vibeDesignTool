@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "screen": "onboarding/family-ready",
+  "state": "welcome",
+  "layoutFrom": "joined",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "25988:82534",
+    "note": "Onboarding Dependant: after joining through an invite link. Figma shows {familyName}; filled with sample content."
+  },
+  "background": {
+    "top": "#f7fee7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.7
+  },
+  "data": {
+    "title": "Welcome to The Samarins",
+    "picture": "illustration/family-joined"
+  },
+  "body": [
+    {
+      "id": "scene",
+      "use": "Free",
+      "children": [
+        {
+          "id": "picture",
+          "use": "Image",
+          "src": "{picture}",
+          "width": 240,
+          "height": 240,
+          "x": 76.5,
+          "y": 306
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "lead": false
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 0,
+      "stretch": true,
+      "paddingTop": "spacing.20",
+      "paddingLeading": "spacing.20",
+      "paddingTrailing": "spacing.20",
+      "children": [
+        {
+          "id": "title",
+          "use": "Text",
+          "text": "{title}",
+          "style": "typography.heading-l",
+          "weight": "semibold",
+          "align": "center",
+          "wrap": true
+        }
+      ]
+    }
+  ]
+}

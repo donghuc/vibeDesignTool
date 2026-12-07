@@ -11,7 +11,8 @@
   },
   "systemBars": "light",
   "data": {
-    "language": "English"
+    "language": "English",
+    "actions": true
   },
   "body": [
     {
@@ -55,7 +56,8 @@
             }
           }
         ]
-      }
+      },
+      "when": "actions"
     },
     {
       "id": "actions",
@@ -79,7 +81,8 @@
               "label": "Get started",
               "fullWidth": true,
               "overrides": {
-                "fill": "sem.accent.brand.subtle"
+                "fill": "sem.accent.brand.subtle",
+                "radius": "radius.16"
               },
               "on": {
                 "tap": {
@@ -98,6 +101,9 @@
                 "tap": {
                   "emit": "signIn"
                 }
+              },
+              "overrides": {
+                "radius": "radius.16"
               }
             }
           ]
@@ -123,7 +129,8 @@
             }
           ]
         }
-      ]
+      ],
+      "when": "actions"
     }
   ]
 }

@@ -103,7 +103,8 @@
                       "label": "Create a family",
                       "fullWidth": true,
                       "overrides": {
-                        "fill": "sem.accent.brand.subtle"
+                        "fill": "sem.accent.brand.subtle",
+                        "radius": "radius.16"
                       },
                       "on": {
                         "tap": {
@@ -167,7 +168,8 @@
                       "label": "Join a family",
                       "fullWidth": true,
                       "overrides": {
-                        "fill": "sem.accent.brand.subtle"
+                        "fill": "sem.accent.brand.subtle",
+                        "radius": "radius.16"
                       },
                       "on": {
                         "tap": {
