@@ -252,13 +252,16 @@
       "name": "Free",
       "primitive": true,
       "layout": true,
-      "description": "Children placed by x and y, in points from this node's top-left corner; later children are drawn on top. For screens that have no auto layout in Figma. At the top level of a screen it fills the whole screen, starting at the very top, behind everything else.",
+      "description": "Children placed by x and y, in points from this node's top-left corner; later children are drawn on top. For screens that have no auto layout in Figma. At the top level of a screen it fills the whole screen, starting at the very top, behind everything else; with over: true it is drawn over the flowing content instead (for a button docked at the bottom, which must stay in view and take its own taps).",
       "props": {
         "width": {
           "type": "length"
         },
         "height": {
           "type": "length"
+        },
+        "over": {
+          "type": "boolean"
         }
       },
       "children": true

@@ -656,6 +656,11 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Places page: 56 frames, all covered by 51 states (two pairs of frames are identical). Hien said larger batches are fine (2026-12-07): build several groups per test run.
 - Member location was built from the Places page only; the screen's own page (Home) has not been read.
 
+### Places flow project for a live-play test (2026-12-07)
+- `projects/places-flow` (outside the repo): 19 Places states copied from the library with their layout sources, `.vdt/order.json`, and `flows/main.json` with 30 links, start `home/map-view@places.empty`. Every link's event was checked to exist in its source screen.
+- SearchBar emits `submit` from the keyboard's return key in a played flow; the address-search layout sends it as "search" (empty -> results).
+- To be seen in Run live: sheet scrolling under the fixed header; typing in the search bar, the form and the edit-name dialog; taps on rows made with `each`; back/close/cancel defaults; in-place changes between states of one screen.
+
 ### Heading letter spacing (2026-12-02)
 - Rule applied (Hien): the foundation stays as it is; where a product's Figma differs, it is a product override.
 - Traced: letter spacing in the library's heading text styles is a fixed value per style, not bound to a variable. Size, family, weight and line height are bound.
@@ -769,3 +774,44 @@ The only list of open questions and provisional decisions. Pending work is in `t
 | KinSense app 2.0 (Figma) | file `9bZr7WmE3EjEGAye9R6ZdU` |
 | KChat Design System (Figma) | file `x9Nb2RjbO3jFUMHJTCxiVU` |
 | Token repo clone | `DS Token repo/headless` |
+
+## 2026-12-07: first live play of Places flow froze; tracing added
+
+Hien's first live play of `projects/places-flow` froze "after step 4" (back on the map after
+adding a place: scroll the sheet, tap the place's row). Reading the code did not show the cause.
+Nothing was changed in how screens are drawn. Added, to find it:
+
+- `player/out/app-serve/play.log`: written by the Player while a flow is played (`PlayLog` in
+  `ServeMode.swift`). One line per event sent, per screen appearing or going, and a `FROZEN` line
+  when the main thread gives no answer for 2 seconds. Started afresh with every play.
+- `bash player/hang-sample.sh`: run while the Player is frozen; writes `player/out/hang.txt`
+  (what the Player's threads are doing, from macOS `sample`).
+
+Suspects, none confirmed: the touch-scrolled sheet (`DSSheet` in play: ScrollViewReader, a real
+text field for the invite code inside it), the keyboard still up from the add-place form, the
+move from the map to place details.
+
+### Result, same day: not a freeze, dead taps
+
+`play.log` had no FROZEN line and the sample showed the main thread idle. The log stopped after
+"screen appeared: places/place-details": no tap on that screen sent anything. Cause: `ScreenView`
+always drew the scroll view for the flow layer, also when the screen has no flowing content, and
+that empty scroll view lay over the Free layer and took its touches. Fix: the scroll view is drawn
+only when the screen has flow nodes (35 library screens are Free-only, all the map ones).
+
+Still open: screens with both flowing content and a Free layer (Feedback's Send button, the
+notification-limit button, join-family's keyboard layer). There the scroll view is needed and
+still covers the Free layer, so taps on those docked buttons are expected to be dead. The settings
+hero is a Free layer that must stay under the content, so "Free on top" is not a general answer.
+
+### Same day: confirmed, then two more changes for live play
+
+Hien confirmed place details is clickable after the fix. Then:
+
+- **Docked layers take taps.** New `"over": true` on a top-level `Free` node (`ScreenLayer.freeOver`):
+  drawn over the flowing content. Set on Feedback's `bottom` layer (layout `rated-3`, synced) and the
+  notification limit's `fixed` layer (layout `after-adding`, synced). Not set on join-family's keyboard
+  layer (nothing to tap) or the settings hero (must stay under the content).
+- **Messages leave by themselves in live play** (`PlayAutoHide`): after 4 seconds, 6 when the message
+  has a button. A drawn frame keeps the message. Hien asked for the auto-hide and left the time to me.
+- `play.log` stays on for every live play.

@@ -19,7 +19,7 @@
       }
     }
   },
-  "description": "A search field: a search icon, the value (or a placeholder while it is empty) and a line under the whole field. With \"focus\" the line is the active colour, a caret shows, and a value is followed by a clear button.",
+  "description": "A search field: a search icon, the value (or a placeholder while it is empty) and a line under the whole field. With \"focus\" the line is the active colour, a caret shows, and a value is followed by a clear button. In a played flow the keyboard's return key emits \"submit\".",
   "props": {
     "value": {
       "type": "text"
@@ -41,6 +41,7 @@
   },
   "children": false,
   "events": [
-    "tapClear"
+    "tapClear",
+    "submit"
   ]
 }

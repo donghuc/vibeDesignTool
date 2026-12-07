@@ -30,6 +30,7 @@
     {
       "id": "bottom",
       "use": "Free",
+      "over": true,
       "children": [
         {
           "id": "sendBox",

@@ -71,7 +71,12 @@
           "use": "SearchBar",
           "value": "{query}",
           "placeholder": "{placeholder}",
-          "focus": "{focus}"
+          "focus": "{focus}",
+          "on": {
+            "submit": {
+              "emit": "search"
+            }
+          }
         },
         {
           "id": "results",

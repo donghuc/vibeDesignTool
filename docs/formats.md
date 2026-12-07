@@ -142,6 +142,8 @@ A screen file may carry `background` at the top level: `{ "top": "color.brand.50
 ### Layers of a screen (added 2026-12-04)
 Top-level nodes are drawn in layers, back to front: `background`; `Free` nodes; everything else, stacked from the top and scrolling; `Sheet` nodes; then `Scrim`, `Modal`, `Snackbar` and `Keyboard`, in file order, each over the whole screen.
 
+A top-level `Free` node with `"over": true` is drawn over the flowing content instead of behind it (added 2026-12-07). Use it for what is docked on the screen while the content scrolls, such as a button at the bottom: it stays in view and takes its own taps in live play. Without `over`, a `Free` layer under flowing content cannot be tapped, because the scrolling content lies over it.
+
 ## 4. Flow file
 
 ```json

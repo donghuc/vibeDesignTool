@@ -30,6 +30,10 @@ struct ScreenView: View {
         return file.body.first { ScreenLayer.flow.holds($0) }
     }
 
+    private var hasFlow: Bool {
+        file.body.contains { ScreenLayer.flow.holds($0) }
+    }
+
     private var startsWithNavTop: Bool {
         file.body.first { ScreenLayer.flow.holds($0) }?.use == "NavTop"
     }
@@ -41,11 +45,19 @@ struct ScreenView: View {
                 .ignoresSafeArea()
             // A screen that starts with the top bar draws from the very top, as in Figma, where
             // the bar includes the status bar's 40 points. Other screens start below the status bar.
-            ScrollView {
-                ScreenBody(file: file, layer: .flow, hideLeadingNav: pinnedNav != nil)
-                    .offset(y: -scrollY)
+            // Only when the screen has content that flows: an empty scroll view would still lie
+            // over the whole screen and take every touch meant for the layer under it (the
+            // close button, Edit and the switch on place details; found in live play, 2026-12-07).
+            if hasFlow {
+                ScrollView {
+                    ScreenBody(file: file, layer: .flow, hideLeadingNav: pinnedNav != nil)
+                        .offset(y: -scrollY)
+                }
+                .ignoresSafeArea(edges: startsWithNavTop ? .top : [])
             }
-            .ignoresSafeArea(edges: startsWithNavTop ? .top : [])
+            ScreenBody(file: file, layer: .freeOver)
+                .offset(y: -scrollY)
+                .ignoresSafeArea()
             if let nav = pinnedNav {
                 // The bar itself, fixed at the top; its place in the content is kept empty.
                 NodeView(node: nav, context: RenderContext(data: file.data, item: nil), frameID: nav.id)
@@ -77,6 +89,7 @@ struct SnapshotScreen: View {
             ScreenBody(file: file, layer: .free)
             ScreenBody(file: file, layer: .flow)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            ScreenBody(file: file, layer: .freeOver)
             ScreenBody(file: file, layer: .sheets)
             ScreenBody(file: file, layer: .placedSheets)
             ScreenBody(file: file, layer: .overlays)
@@ -121,6 +134,9 @@ struct ScreenBackground: View {
 enum ScreenLayer {
     /// "Free" nodes: fill the whole screen from the very top, behind everything.
     case free
+    /// A Free node with "over": true: drawn over the flowing content instead of behind it, so
+    /// what it holds (a button docked at the bottom) stays in view and takes its own touches.
+    case freeOver
     /// Everything else that is not a sheet: stacked from the top, scrolling.
     case flow
     /// Sheets with no "y": sit at the bottom of the screen.
@@ -132,6 +148,11 @@ enum ScreenLayer {
 
     static let overlayComponents: Set<String> = ["Scrim", "Modal", "Snackbar", "Keyboard", "Overlay"]
 
+    static func isOver(_ node: ScreenNode) -> Bool {
+        if case .bool(true)? = node.props["over"] { return true }
+        return false
+    }
+
     /// A Sheet of type Modal brings its own scrim and belongs with the overlays.
     static func isModalSheet(_ node: ScreenNode) -> Bool {
         node.use == "Sheet" && node.props["type"]?.stringValue == "Modal"
@@ -139,7 +160,8 @@ enum ScreenLayer {
 
     func holds(_ node: ScreenNode) -> Bool {
         switch self {
-        case .free: return node.use == "Free"
+        case .free: return node.use == "Free" && !Self.isOver(node)
+        case .freeOver: return node.use == "Free" && Self.isOver(node)
         case .overlays: return Self.overlayComponents.contains(node.use) || Self.isModalSheet(node)
         case .flow: return node.use != "Free" && node.use != "Sheet" && !Self.overlayComponents.contains(node.use)
         case .sheets: return node.use == "Sheet" && node.y == nil && !Self.isModalSheet(node)
@@ -159,7 +181,7 @@ struct ScreenBody: View {
         // A top-level node with "when" is left out when its value in the data says so.
         let nodes = file.body.filter { layer.holds($0) && context.shows($0) }
         switch layer {
-        case .free:
+        case .free, .freeOver:
             ZStack(alignment: .topLeading) {
                 NodeList(nodes: nodes, context: context, path: "")
             }
@@ -187,10 +209,14 @@ struct ScreenBody: View {
                     if node.use == "Snackbar" {
                         // Figma: the message's box ends 80 above the bottom of the screen (box 700 to
                         // 772 of 852), the same on all 13 finished frames that have one.
-                        NodeView(node: node, context: context, frameID: node.id)
-                            .padding(.bottom, 80)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                        // While a flow is played the message leaves by itself: after 4 seconds, or
+                        // 6 when it has a button to reach.
+                        let button = context.string(node.props, "button")
+                        PlayAutoHide(key: (context.string(node.props, "text") ?? "") + "|" + (button ?? ""), seconds: button == nil ? 4 : 6) {
+                            NodeView(node: node, context: context, frameID: node.id)
+                                .padding(.bottom, 80)
+                        }
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                     } else if node.use == "Keyboard" {
                         NodeView(node: node, context: context, frameID: node.id)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
@@ -214,6 +240,32 @@ struct ScreenBody: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+/// A message that leaves by itself while a flow is played. A drawn frame keeps it. The count
+/// starts again when the key changes: another message on the next state of the same screen.
+struct PlayAutoHide<Content: View>: View {
+    let key: String
+    let seconds: Double
+    @ViewBuilder let content: () -> Content
+    @Environment(\.playEmit) private var playEmit
+    @State private var hidden = false
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            if !hidden {
+                content().transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .task(id: key) {
+            guard playEmit != nil else { return }
+            hidden = false
+            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeIn(duration: 0.25)) { hidden = true }
         }
     }
 }
@@ -495,7 +547,8 @@ struct NodeView: View {
                 value: context.string(node.props, "value") ?? "",
                 placeholder: context.string(node.props, "placeholder"),
                 focus: context.bool(node.props, "focus"),
-                clearEvent: node.events["tapClear"]
+                clearEvent: node.events["tapClear"],
+                submitEvent: node.events["submit"]
             )
         case "Keyboard":
             KeyboardPicture(name: context.string(node.props, "src"), height: resolveLength(node.props["height"]))

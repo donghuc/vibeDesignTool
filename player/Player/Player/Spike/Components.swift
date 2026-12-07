@@ -1218,6 +1218,8 @@ struct DSSearchBar: View {
     let placeholder: String?
     var focus: Bool = false
     var clearEvent: String? = nil
+    /// What the keyboard's return key emits while a flow is played.
+    var submitEvent: String? = nil
     /// While a flow is played the field is real: it can be typed into.
     @Environment(\.playEmit) private var playEmit
     @State private var typed: String? = nil
@@ -1236,6 +1238,8 @@ struct DSSearchBar: View {
                         .tint(SemColor.borderActive)
                         .focused($typing)
                         .foregroundStyle(SemColor.textPrimary)
+                        .submitLabel(.search)
+                        .onSubmit { if let submitEvent, let playEmit { playEmit(submitEvent) } }
                 } else {
                     // Not tokenText: that never shrinks, and a long search text must be cut at the field's edge.
                     Text(value.isEmpty ? (placeholder ?? "") : value)

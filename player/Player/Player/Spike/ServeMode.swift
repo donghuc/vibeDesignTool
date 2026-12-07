@@ -34,6 +34,54 @@ struct ShownScreen {
     var scrollY: CGFloat = 0
 }
 
+/// A trace of a played flow, for finding a fault afterwards: <serve folder>/play.log, started
+/// afresh with every play. One line per event a component sent and per screen that appeared,
+/// with the seconds since the play started. A second thread asks the main thread for an answer
+/// twice a second and notes when none comes for 2 seconds: that is a frozen Player.
+nonisolated final class PlayLog: @unchecked Sendable {
+    static let shared = PlayLog()
+    private let lock = NSLock()
+    private var url: URL?
+    private var started = Date()
+    private var watching = false
+
+    func start(in folder: URL) {
+        lock.lock()
+        let file = folder.appendingPathComponent("play.log")
+        url = file
+        started = Date()
+        try? Data().write(to: file)
+        let startWatch = !watching
+        watching = true
+        lock.unlock()
+        note("play started")
+        guard startWatch else { return }
+        Thread.detachNewThread {
+            while true {
+                let answer = DispatchSemaphore(value: 0)
+                DispatchQueue.main.async { answer.signal() }
+                if answer.wait(timeout: .now() + 2) == .timedOut {
+                    PlayLog.shared.note("FROZEN: the main thread has not answered for 2 seconds")
+                    answer.wait()
+                    PlayLog.shared.note("the main thread answers again")
+                }
+                Thread.sleep(forTimeInterval: 0.5)
+            }
+        }
+    }
+
+    func note(_ text: String) {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let url else { return }
+        let line = String(format: "%8.2f  ", Date().timeIntervalSince(started)) + text + "\n"
+        guard let handle = try? FileHandle(forWritingTo: url) else { return }
+        _ = try? handle.seekToEnd()
+        try? handle.write(contentsOf: Data(line.utf8))
+        try? handle.close()
+    }
+}
+
 /// A flow being played: the project's screens, its links, and the screens gone through so far.
 final class PlaySession: ObservableObject {
     @Published var stack: [String] = []
@@ -92,9 +140,13 @@ final class PlaySession: ObservableObject {
         guard let current = stack.last else { return }
         if let link = links.first(where: { $0.from == current && $0.on == event }), screens[link.to] != nil {
             let back = stack.count >= 2 && stack[stack.count - 2] == link.to
+            PlayLog.shared.note("event \(event) on \(current) -> \(link.to)")
             move(to: link.to, back: back)
         } else if stack.count >= 2, ["back", "close", "cancel", "dismiss"].contains(event) {
+            PlayLog.shared.note("event \(event) on \(current) -> back to \(stack[stack.count - 2])")
             move(to: stack[stack.count - 2], back: true)
+        } else {
+            PlayLog.shared.note("event \(event) on \(current): no link, nothing happens")
         }
     }
 
@@ -120,6 +172,8 @@ struct PlayView: View {
                 // sheet or message arrives over what is already there. A different screen slides in.
                 ScreenView(file: file)
                     .environment(\.playEmit, { event in session.emit(event) })
+                    .onAppear { PlayLog.shared.note("screen appeared: \(file.screen)") }
+                    .onDisappear { PlayLog.shared.note("screen gone: \(file.screen)") }
                     .id(file.screen)
                     .transition(AnyTransition.asymmetric(
                         insertion: .move(edge: session.forward ? .trailing : .leading),
@@ -173,6 +227,7 @@ final class ServeModel: ObservableObject {
                let playPrefix = request.value(at: ["outPrefix"])?.stringValue {
                 var answer: String?
                 if let spec = request.value(at: ["play"])?.objectValue {
+                    PlayLog.shared.start(in: requestURL.deletingLastPathComponent())
                     let session = PlaySession(spec: spec)
                     shown = nil
                     play = session
