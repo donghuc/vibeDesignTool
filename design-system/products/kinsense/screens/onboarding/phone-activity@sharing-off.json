@@ -18,7 +18,9 @@
   "data": {
     "sharing": false,
     "button": "Continue without sharing",
-    "text": "Turn this on so your family can see you’re on your phone, and won’t need to call just to check you’re okay."
+    "text": "Turn this on so your family can see you’re on your phone, and won’t need to call just to check you’re okay.",
+    "back": true,
+    "skip": false
   },
   "body": [
     {
@@ -61,6 +63,24 @@
         "tapLead": {
           "emit": "back"
         }
+      },
+      "lead": "{back}",
+      "slots": {
+        "trail": [
+          {
+            "id": "skip",
+            "use": "Button",
+            "when": "skip",
+            "type": "White-Secondary",
+            "size": "M",
+            "label": "Skip",
+            "on": {
+              "tap": {
+                "emit": "skip"
+              }
+            }
+          }
+        ]
       }
     },
     {

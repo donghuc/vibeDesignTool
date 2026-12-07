@@ -17,7 +17,9 @@
   "data": {
     "sharing": true,
     "button": "Continue",
-    "text": "Your family can see when you’re on your phone, so they won’t need to call just to check in. You can turn this off anytime in Settings."
+    "text": "Your family can see when you’re on your phone, so they won’t need to call just to check in. You can turn this off anytime in Settings.",
+    "back": true,
+    "skip": false
   },
   "body": [
     {
@@ -60,6 +62,24 @@
         "tapLead": {
           "emit": "back"
         }
+      },
+      "lead": "{back}",
+      "slots": {
+        "trail": [
+          {
+            "id": "skip",
+            "use": "Button",
+            "when": "skip",
+            "type": "White-Secondary",
+            "size": "M",
+            "label": "Skip",
+            "on": {
+              "tap": {
+                "emit": "skip"
+              }
+            }
+          }
+        ]
       }
     },
     {

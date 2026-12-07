@@ -137,6 +137,29 @@ DP6="design-system/products/kinsense/screens/onboarding/invite-invalid@default.j
 DP7="design-system/products/kinsense/screens/onboarding/family-ready@welcome.json"
 DP8="design-system/products/kinsense/screens/onboarding/family-ready@created-all-set.json"
 DP9="design-system/products/kinsense/screens/onboarding/welcome@globe-only.json"
+SI1="design-system/products/kinsense/screens/onboarding/sign-in@default.json"
+SI2="design-system/products/kinsense/screens/onboarding/sign-in@apple.json"
+SI3="design-system/products/kinsense/screens/onboarding/sign-in@android.json"
+SI4="design-system/products/kinsense/screens/onboarding/email@empty.json"
+SI5="design-system/products/kinsense/screens/onboarding/email@entered.json"
+SI6="design-system/products/kinsense/screens/onboarding/email@sending.json"
+SI7="design-system/products/kinsense/screens/onboarding/email@link-expired.json"
+SI8="design-system/products/kinsense/screens/onboarding/email@server-error.json"
+SI9="design-system/products/kinsense/screens/onboarding/email@offline.json"
+SI10="design-system/products/kinsense/screens/onboarding/email-verify@empty.json"
+SI11="design-system/products/kinsense/screens/onboarding/email-verify@typing.json"
+SI12="design-system/products/kinsense/screens/onboarding/email-verify@complete.json"
+SI13="design-system/products/kinsense/screens/onboarding/email-verify@verifying.json"
+SI14="design-system/products/kinsense/screens/onboarding/email-verify@too-many-attempts.json"
+SI15="design-system/products/kinsense/screens/onboarding/email-verify@invalid.json"
+SI16="design-system/products/kinsense/screens/onboarding/email-verify@resend-wait.json"
+SI17="design-system/products/kinsense/screens/onboarding/email-verify@resend-ready.json"
+SI18="design-system/products/kinsense/screens/onboarding/permission@reminder-location.json"
+SI19="design-system/products/kinsense/screens/onboarding/permission@reminder-background-location.json"
+SI20="design-system/products/kinsense/screens/onboarding/permission@reminder-motion.json"
+SI21="design-system/products/kinsense/screens/onboarding/permission@reminder-notifications.json"
+SI22="design-system/products/kinsense/screens/onboarding/phone-activity@reminder-on.json"
+SI23="design-system/products/kinsense/screens/onboarding/phone-activity@reminder-off.json"
 EDIT="design-system/products/kinsense/screens/family/family-details@edit-nickname.json"
 REMOVE="design-system/products/kinsense/screens/family/family-details@remove-member.json"
 UPDATED="design-system/products/kinsense/screens/family/family-details@nickname-updated.json"
@@ -152,11 +175,11 @@ else
 fi
 echo "== validate"
 if command -v node > /dev/null 2>&1; then
-  node tools/vdt/vdt.mjs validate "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" "$AP1" "$AP2" "$AP3" "$AP4" "$CM1" "$CM2" "$CM3" "$CM4" "$NL1" "$NL2" "$ML1" "$ML2" "$PW1" "$PW2" "$PW3" "$PW4" "$PW5" "$PW6" "$PW7" "$PW8" "$PW9" "$PN1" "$PN2" "$PN3" "$PN4" "$PN5" "$PN6" "$FP1" "$FP2" "$FP3" "$FP4" "$FP5" "$FP6" "$FP7" "$FP8" "$FP9" "$FP10" "$SM1" "$SM2" "$SM3" "$SM4" "$SM5" "$SW1" "$SW2" "$SW3" "$SW4" "$MP1" "$MP2" "$MP3" "$OB1" "$OB2" "$OB3" "$OB4" "$OB5" "$OB6" "$OB7" "$OB8" "$PM1" "$PM2" "$PM3" "$PM4" "$PM5" "$PM6" "$PM7" "$PM8" "$PM9" "$PM10" "$PM11" "$JF1" "$JF2" "$JF3" "$JF4" "$JF5" "$JF6" "$JF7" "$IN1" "$IN2" "$IN3" "$IN4" "$IN5" "$IN6" "$DP1" "$DP2" "$DP3" "$DP4" "$DP5" "$DP6" "$DP7" "$DP8" "$DP9" || { echo "FAILED: the screen file does not validate"; exit 1; }
+  node tools/vdt/vdt.mjs validate "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" "$AP1" "$AP2" "$AP3" "$AP4" "$CM1" "$CM2" "$CM3" "$CM4" "$NL1" "$NL2" "$ML1" "$ML2" "$PW1" "$PW2" "$PW3" "$PW4" "$PW5" "$PW6" "$PW7" "$PW8" "$PW9" "$PN1" "$PN2" "$PN3" "$PN4" "$PN5" "$PN6" "$FP1" "$FP2" "$FP3" "$FP4" "$FP5" "$FP6" "$FP7" "$FP8" "$FP9" "$FP10" "$SM1" "$SM2" "$SM3" "$SM4" "$SM5" "$SW1" "$SW2" "$SW3" "$SW4" "$MP1" "$MP2" "$MP3" "$OB1" "$OB2" "$OB3" "$OB4" "$OB5" "$OB6" "$OB7" "$OB8" "$PM1" "$PM2" "$PM3" "$PM4" "$PM5" "$PM6" "$PM7" "$PM8" "$PM9" "$PM10" "$PM11" "$JF1" "$JF2" "$JF3" "$JF4" "$JF5" "$JF6" "$JF7" "$IN1" "$IN2" "$IN3" "$IN4" "$IN5" "$IN6" "$DP1" "$DP2" "$DP3" "$DP4" "$DP5" "$DP6" "$DP7" "$DP8" "$DP9" "$SI1" "$SI2" "$SI3" "$SI4" "$SI5" "$SI6" "$SI7" "$SI8" "$SI9" "$SI10" "$SI11" "$SI12" "$SI13" "$SI14" "$SI15" "$SI16" "$SI17" "$SI18" "$SI19" "$SI20" "$SI21" "$SI22" "$SI23" || { echo "FAILED: the screen file does not validate"; exit 1; }
 else
   echo "node not found; skipping validation"
 fi
 echo "== build"
 bash player/run.sh || exit 1
 echo "== render"
-COUNT=131 bash player/serve-test.sh "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" "$AP1" "$AP2" "$AP3" "$AP4" "$CM1" "$CM2" "$CM3" "$CM4" "$NL1" "$NL2" "$ML1" "$ML2" "$PW1" "$PW2" "$PW3" "$PW4" "$PW5" "$PW6" "$PW7" "$PW8" "$PW9" "$PN1" "$PN2" "$PN3" "$PN4" "$PN5" "$PN6" "$FP1" "$FP2" "$FP3" "$FP4" "$FP5" "$FP6" "$FP7" "$FP8" "$FP9" "$FP10" "$SM1" "$SM2" "$SM3" "$SM4" "$SM5" "$SW1" "$SW2" "$SW3" "$SW4" "$MP1" "$MP2" "$MP3" "$OB1" "$OB2" "$OB3" "$OB4" "$OB5" "$OB6" "$OB7" "$OB8" "$PM1" "$PM2" "$PM3" "$PM4" "$PM5" "$PM6" "$PM7" "$PM8" "$PM9" "$PM10" "$PM11" "$JF1" "$JF2" "$JF3" "$JF4" "$JF5" "$JF6" "$JF7" "$IN1" "$IN2" "$IN3" "$IN4" "$IN5" "$IN6" "$DP1" "$DP2" "$DP3" "$DP4" "$DP5" "$DP6" "$DP7" "$DP8" "$DP9"
+COUNT=154 bash player/serve-test.sh "$SCREEN" "$ICONS" "$NAV" "$FAMILY" "$JOIN" "$JOIN2" "$EDIT" "$REMOVE" "$UPDATED" "$SIX" "$OWNER" "$PERMS" "$SETTINGS" "$TIP" "$MENU" "$LANG1" "$LANG2" "$FB0" "$FB3" "$FB5" "$PL3" "$PL2" "$PL0" "$PL1" "$PL4" "$PL5" "$PL6" "$PL7" "$PL8" "$PD1" "$PD2" "$PD3" "$PD4" "$PD5" "$PD6" "$PD7" "$PD8" "$AS1" "$AS2" "$AS3" "$AS4" "$AP1" "$AP2" "$AP3" "$AP4" "$CM1" "$CM2" "$CM3" "$CM4" "$NL1" "$NL2" "$ML1" "$ML2" "$PW1" "$PW2" "$PW3" "$PW4" "$PW5" "$PW6" "$PW7" "$PW8" "$PW9" "$PN1" "$PN2" "$PN3" "$PN4" "$PN5" "$PN6" "$FP1" "$FP2" "$FP3" "$FP4" "$FP5" "$FP6" "$FP7" "$FP8" "$FP9" "$FP10" "$SM1" "$SM2" "$SM3" "$SM4" "$SM5" "$SW1" "$SW2" "$SW3" "$SW4" "$MP1" "$MP2" "$MP3" "$OB1" "$OB2" "$OB3" "$OB4" "$OB5" "$OB6" "$OB7" "$OB8" "$PM1" "$PM2" "$PM3" "$PM4" "$PM5" "$PM6" "$PM7" "$PM8" "$PM9" "$PM10" "$PM11" "$JF1" "$JF2" "$JF3" "$JF4" "$JF5" "$JF6" "$JF7" "$IN1" "$IN2" "$IN3" "$IN4" "$IN5" "$IN6" "$DP1" "$DP2" "$DP3" "$DP4" "$DP5" "$DP6" "$DP7" "$DP8" "$DP9" "$SI1" "$SI2" "$SI3" "$SI4" "$SI5" "$SI6" "$SI7" "$SI8" "$SI9" "$SI10" "$SI11" "$SI12" "$SI13" "$SI14" "$SI15" "$SI16" "$SI17" "$SI18" "$SI19" "$SI20" "$SI21" "$SI22" "$SI23"

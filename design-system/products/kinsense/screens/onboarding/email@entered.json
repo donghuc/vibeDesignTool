@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "screen": "onboarding/email",
+  "state": "entered",
+  "layoutFrom": "empty",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "26755:74339",
+    "note": "An address typed."
+  },
+  "background": {
+    "top": "#f7fee7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.7
+  },
+  "data": {
+    "email": "rom.samarin@gmail.com",
+    "focus": true,
+    "keyboard": true,
+    "buttonOpacity": 1
+  },
+  "body": [
+    {
+      "id": "keyboardLayer",
+      "use": "Free",
+      "when": "keyboard",
+      "children": [
+        {
+          "id": "keyboard",
+          "use": "Image",
+          "src": "system/keyboard-alphabetic-light",
+          "width": 393,
+          "height": 291,
+          "x": 0,
+          "y": 561
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "lead": false
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.48",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "title",
+          "use": "Text",
+          "text": "What's your email address?",
+          "style": "typography.heading-l",
+          "weight": "semibold",
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "email",
+          "use": "InputInline",
+          "value": "{email}",
+          "placeholder": "Enter email",
+          "focus": "{focus}",
+          "clear": "{focus}",
+          "overrides": {
+            "lineColor": "#0708061a"
+          }
+        },
+        {
+          "id": "continue",
+          "use": "Button",
+          "type": "Primary",
+          "size": "XL",
+          "label": "Continue",
+          "fullWidth": true,
+          "overrides": {
+            "radius": "radius.16",
+            "fill": "sem.accent.brand.subtle",
+            "opacity": "{buttonOpacity}"
+          },
+          "on": {
+            "tap": {
+              "emit": "continue"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

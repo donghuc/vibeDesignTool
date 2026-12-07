@@ -1095,3 +1095,25 @@ location, motion, phone activity, notifications, app tracking, in two rows: "1st
 Not built: 24151:71348, a placeholder that only says "Home".
 `player/sheet-test.sh` draws 131 screens (DP1..DP9 after IN6). No Player change in this batch.
 Next: Sign in (35), Reminder (6), Migrate (6).
+
+### Dependant checked; Sign in and Reminder built (2026-12-07, not yet drawn when written)
+
+Run with 131 screens (d5f366a): invite 0.9–3.4%, family-ready 2.5–3.3% (picture now at 76.5,306),
+previews 3.4% / 1.9% with the second fade, welcome 1.8%, globe-only 0.8%.
+Sign in (35 frames looked at): 16 are the Caregiver screens again or a "Home" placeholder
+(24191:73829, 24112:62743); the Welcome frame 24303:85725 is `onboarding/welcome@default`. New:
+- `onboarding/sign-in@default|apple|android` (26417:103141/103283/103441): the create-account layout
+  with another title; the two sheets are Figma's stand-in dialogs.
+- `onboarding/email@empty|entered|sending|link-expired|server-error|offline` (26755:74311…74354).
+- `onboarding/email-verify@empty|typing|complete|verifying|too-many-attempts|invalid|resend-wait|
+  resend-ready` (26755:74362…74442), complete files; resend line at y 336 and button at y 384 in a
+  Free layer. New picture `system/keyboard-numeric-light`.
+Reminder (6 frames): `onboarding/permission@reminder-location|reminder-background-location|
+reminder-motion|reminder-notifications` and `onboarding/phone-activity@reminder-on|reminder-off`.
+The permission and phone-activity layouts now take `back` (the top bar's lead as a placeholder) and
+phone-activity takes `skip`. New pictures `onboarding/reminder-map-location` (another cut of the
+map, ring and pin baked in) and `onboarding/reminder-map-moving` (photo pin baked in).
+`player/sheet-test.sh` draws 154 screens (SI1..SI23 after DP9). No Player change.
+Left on the Onboarding page: Migrate from KinSense 1.0 (6): Welcome to KinSense 2.0 (iOS 27799:150106,
+Android 27820:185698) and a four-step tour over the home map (27799:155078, 27827:98650,
+27799:155476, 27799:155277).

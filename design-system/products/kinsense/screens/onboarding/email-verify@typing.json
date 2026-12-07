@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "screen": "onboarding/email-verify",
+  "state": "typing",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "26755:74372",
+    "note": "Three digits typed."
+  },
+  "background": {
+    "top": "#f7fee7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.7
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "keyboardLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "keyboard",
+          "use": "Image",
+          "src": "system/keyboard-numeric-light",
+          "width": 393,
+          "height": 291,
+          "x": 0,
+          "y": 561
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "on": {
+        "tapLead": {
+          "emit": "back"
+        }
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 0,
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "title",
+          "use": "Text",
+          "text": "Verify your email address",
+          "style": "typography.heading-l",
+          "weight": "semibold",
+          "align": "center"
+        },
+        {
+          "id": "gap0",
+          "use": "Spacer",
+          "size": 16
+        },
+        {
+          "id": "message",
+          "use": "RawText",
+          "text": "Enter the code sent to **rom.samarin@gmail.com**",
+          "style": "typography.body-m",
+          "weight": "regular",
+          "color": "#40423cff",
+          "boldColor": "sem.text.primary",
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "gap1",
+          "use": "Spacer",
+          "size": 48
+        },
+        {
+          "id": "code",
+          "use": "InputVerify",
+          "value": "212",
+          "state": "Typing-Show",
+          "focus": true,
+          "on": {
+            "complete": {
+              "emit": "codeComplete"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "actions",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "buttonBox",
+          "use": "Stack",
+          "width": 353,
+          "x": 20,
+          "y": 384,
+          "children": [
+            {
+              "id": "continue",
+              "use": "Button",
+              "type": "Primary",
+              "size": "XL",
+              "label": "Continue",
+              "fullWidth": true,
+              "overrides": {
+                "radius": "radius.16",
+                "fill": "sem.accent.brand.subtle",
+                "opacity": 0.3
+              },
+              "on": {
+                "tap": {
+                  "emit": "continue"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
