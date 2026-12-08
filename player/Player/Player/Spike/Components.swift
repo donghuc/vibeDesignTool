@@ -1329,36 +1329,6 @@ struct DSSheet<Header: View, Content: View>: View {
                 }
             )
             .clipShape(UnevenRoundedRectangle(topLeadingRadius: radius, topTrailingRadius: radius))
-        } else if playEmit != nil && minHeight > 0 {
-        // While a flow is played, a placed sheet is as tall as the room under its top edge and
-        // what does not fit scrolls by touch (a family with more members than fit, 2026-12-08).
-        // A drawn frame keeps the content as it falls, cut at the bottom of the display.
-        VStack(spacing: 0) {
-            Capsule()
-                .fill(Color.black.opacity(0.1))
-                .frame(width: 52, height: 4)
-                .padding(.vertical, Spacing.s8)
-            ScrollView(.vertical, showsIndicators: false) {
-                VStack(alignment: .leading, spacing: Spacing.s12) {
-                    content()
-                }
-                .padding(.horizontal, Spacing.s16)
-                .padding(.top, Spacing.s20)
-                .padding(.bottom, Spacing.s40)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-        }
-        .frame(height: minHeight, alignment: .top)
-        .background(
-            ZStack {
-                SemColor.surfaceBaseAlt
-                LinearGradient(colors: [gradientTop, gradientTop.opacity(0)], startPoint: .top, endPoint: .bottom)
-            }
-        )
-        .clipShape(UnevenRoundedRectangle(topLeadingRadius: radius, topTrailingRadius: radius))
-        .shadow(color: SemColor.effectShadow, radius: 6, x: 0, y: -8)
-        .shadow(color: SemColor.effectShadow, radius: 1)
         } else {
         VStack(spacing: 0) {
             Capsule()

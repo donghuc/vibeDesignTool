@@ -1407,7 +1407,7 @@ Figma page 25680:123902, one section "Member profile", 11 frames. Two are copies
 - Tool faults found and fixed during the test: switch state in play, modal over a long screen, Stop feedback, chat formatting, one state per option.
 - Flow mode reads badly with several independent chains in one project: everything outside the start's chain lands in "Not reached from the start". Proposed: one lane per chain, and a separate tray for screens in no link.
 - Flow mode layout (2026-12-08): screens joined by links form a chain and each chain is a band of its own, the start's first; lanes for long and backward lines belong to their band. Screens in no link sit in a tray ("In no link"). A band apart from the start's is labelled "Separate flow · n screens · not reached from the start". Only tray nodes are dashed now. `flowGraph` returns `groups` (was `group`) and nodes carry `band` and `linked`.
-- Player (2026-12-08): while a flow is played, a placed sheet with no header (the home map's member sheet) is as tall as the room under its top edge and its content scrolls by touch; before, members that did not fit were cut off and could not be reached. Drawn frames are unchanged. Not simulated: dragging the sheet itself up or down.
+- Player (2026-12-08): scrolling inside the home map's member sheet in live play was tried and taken out again the same day (Hien): it is the wrong model for a bottom sheet. Members that do not fit stay cut off until the behaviour layer is decided (see "Parked: component behaviour layer").
 
 ## Parked: a motion spec layer per product (decided 2026-12-08)
 
