@@ -22,7 +22,7 @@
       "children": "Slot Content"
     }
   },
-  "description": "A dialog in the middle of the screen over a scrim. Top level of a screen only. Dialog-Simple shows \"text\"; Dialog shows its children. Buttons go in the \"buttons\" slot, each with \"fullWidth\": true.",
+  "description": "A dialog in the middle of the screen over a scrim. Top level of a screen only. Dialog-Simple shows \"text\"; Dialog shows its children. Buttons go in the \"buttons\" slot, each with \"fullWidth\": true. In \"text\", a line break starts a new paragraph, \"**...**\" is a semibold part and \"[[...]]\" a link.",
   "props": {
     "type": {
       "type": "enum",

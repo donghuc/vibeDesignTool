@@ -1,0 +1,281 @@
+{
+  "schema": 1,
+  "screen": "settings/delete-account",
+  "state": "confirm",
+  "layoutFrom": "default",
+  "adds": [
+    "confirm"
+  ],
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "25011:84736",
+    "note": "After Delete permanently: the confirmation."
+  },
+  "background": {
+    "top": "#f7fee7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.7
+  },
+  "data": {
+    "privacyOpen": false,
+    "privacyPicked": true
+  },
+  "body": [
+    {
+      "id": "footer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "buttons",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 353,
+          "x": 20,
+          "bottom": 40,
+          "children": [
+            {
+              "id": "delete",
+              "use": "Button",
+              "type": "Ghost-Critical",
+              "size": "L",
+              "label": "Delete permanently",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "delete"
+                }
+              },
+              "overrides": {
+                "content": "#f76046ff"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "on": {
+        "tapLead": {
+          "emit": "back"
+        }
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 0,
+      "stretch": true,
+      "padding": "spacing.20",
+      "children": [
+        {
+          "id": "title",
+          "use": "Text",
+          "text": "Delete account",
+          "style": "typography.heading-l",
+          "weight": "semibold",
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "gap1",
+          "use": "Spacer",
+          "size": 20
+        },
+        {
+          "id": "notes",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.8",
+          "stretch": true,
+          "children": [
+            {
+              "id": "intro",
+              "use": "RawText",
+              "text": "Deleting your account will remove you from all families on KinSense and permanently erase your data. Please note:",
+              "style": "typography.body-m",
+              "weight": "regular",
+              "color": "#40423cff",
+              "linkColor": "#91bf35ff",
+              "wrap": true
+            },
+            {
+              "id": "undone",
+              "use": "RawText",
+              "text": "• This action cannot be undone. You’ll be logged out immediately.",
+              "style": "typography.body-m",
+              "weight": "regular",
+              "color": "#40423cff",
+              "linkColor": "#91bf35ff",
+              "wrap": true
+            },
+            {
+              "id": "subscription",
+              "use": "RawText",
+              "text": "• Your subscription will not be cancelled automatically. Open **[[Subscription Settings]]** and cancel it there.",
+              "style": "typography.body-m",
+              "weight": "regular",
+              "color": "#40423cff",
+              "linkColor": "#91bf35ff",
+              "wrap": true
+            }
+          ]
+        },
+        {
+          "id": "gap2",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "hint",
+          "use": "RawText",
+          "text": "Tell us how we can improve (optional)",
+          "style": "typography.body-m",
+          "weight": "regular",
+          "color": "#73766eff",
+          "wrap": true
+        },
+        {
+          "id": "gap3",
+          "use": "Spacer",
+          "size": 14
+        },
+        {
+          "id": "reasons",
+          "use": "Stack",
+          "axis": "horizontal",
+          "wrap": true,
+          "gap": "spacing.12",
+          "stretch": true,
+          "children": [
+            {
+              "id": "hard",
+              "use": "Chip",
+              "label": "Hard to use",
+              "on": {
+                "tap": {
+                  "emit": "pick-hard"
+                }
+              }
+            },
+            {
+              "id": "privacy",
+              "use": "Chip",
+              "label": "Privacy concerns",
+              "on": {
+                "tap": {
+                  "emit": "pick-privacy"
+                }
+              },
+              "when": "privacyOpen"
+            },
+            {
+              "id": "privacyPicked",
+              "use": "Chip",
+              "label": "Privacy concerns",
+              "on": {
+                "tap": {
+                  "emit": "pick-privacy"
+                }
+              },
+              "state": "Selected",
+              "when": "privacyPicked"
+            },
+            {
+              "id": "expensive",
+              "use": "Chip",
+              "label": "Too expensive",
+              "on": {
+                "tap": {
+                  "emit": "pick-expensive"
+                }
+              }
+            },
+            {
+              "id": "payment",
+              "use": "Chip",
+              "label": "Payment issues",
+              "on": {
+                "tap": {
+                  "emit": "pick-payment"
+                }
+              }
+            },
+            {
+              "id": "notNeeded",
+              "use": "Chip",
+              "label": "No longer needed",
+              "on": {
+                "tap": {
+                  "emit": "pick-not-needed"
+                }
+              }
+            },
+            {
+              "id": "other",
+              "use": "Chip",
+              "label": "Other",
+              "on": {
+                "tap": {
+                  "emit": "pick-other"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "confirm",
+      "use": "Modal",
+      "type": "Dialog-Simple",
+      "text": "Are you sure you want to permanently delete your account?",
+      "on": {
+        "tapScrim": {
+          "emit": "cancel"
+        }
+      },
+      "slots": {
+        "buttons": [
+          {
+            "id": "delete",
+            "use": "Button",
+            "type": "Critical",
+            "size": "L",
+            "label": "Delete",
+            "fullWidth": true,
+            "overrides": {
+              "radius": "radius.16"
+            },
+            "on": {
+              "tap": {
+                "emit": "confirmDelete"
+              }
+            }
+          },
+          {
+            "id": "cancel",
+            "use": "Button",
+            "type": "Secondary",
+            "size": "L",
+            "label": "Cancel",
+            "fullWidth": true,
+            "overrides": {
+              "radius": "radius.16"
+            },
+            "on": {
+              "tap": {
+                "emit": "cancel"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

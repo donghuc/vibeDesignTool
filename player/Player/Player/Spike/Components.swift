@@ -632,10 +632,15 @@ struct DSModal<Content: View, Buttons: View>: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         if let text {
-                            richText(text, style: textStyle, boldColor: SemColor.textPrimary)
-                                .tokenParagraph(textStyle, weight: .regular)
-                                .foregroundStyle(SemColor.textSecondary)
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                            // A line break starts a new paragraph, 8 below the one before. "[[...]]"
+                            // is a link, in the brand green (#91bf35). Measured on the "logged out"
+                            // and "replace all data" dialogs, 2026-12-08.
+                            ForEach(Array(text.components(separatedBy: "\n").enumerated()), id: \.offset) { _, paragraph in
+                                richText(paragraph, style: textStyle, boldColor: SemColor.textPrimary, linkColor: Color(.sRGB, red: 145 / 255, green: 191 / 255, blue: 53 / 255, opacity: 1))
+                                    .tokenParagraph(textStyle, weight: .regular)
+                                    .foregroundStyle(SemColor.textSecondary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
                         }
                     }
                     .padding(.top, Spacing.s24)
@@ -1357,6 +1362,9 @@ struct DSSheet<Header: View, Content: View>: View {
 /// Measured on the Feedback screen, 2026-12-04. Not built: other sizes, states, icons, the pill shape.
 struct DSChip: View {
     let label: String
+    /// State=Selected: a pale green fill (#effbcd) and a green hairline (#b4e544). Measured on
+    /// the Delete account screen, 2026-12-08.
+    var selected: Bool = false
 
     var body: some View {
         Text(label)
@@ -1365,11 +1373,11 @@ struct DSChip: View {
             .lineLimit(1)
             .padding(.horizontal, Spacing.s12)
             .frame(height: 40)
-            .background(SemColor.surfaceBaseAlt)
+            .background(selected ? Color(.sRGB, red: 239 / 255, green: 251 / 255, blue: 205 / 255, opacity: 1) : SemColor.surfaceBaseAlt)
             .clipShape(RoundedRectangle(cornerRadius: Radius.r8))
             .overlay(
                 RoundedRectangle(cornerRadius: Radius.r8)
-                    .stroke(Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 0.3), lineWidth: 0.5)
+                    .stroke(selected ? Color(.sRGB, red: 180 / 255, green: 229 / 255, blue: 68 / 255, opacity: 1) : Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 0.3), lineWidth: 0.5)
             )
     }
 }

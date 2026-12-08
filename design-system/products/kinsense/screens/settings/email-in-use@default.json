@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "screen": "settings/email-in-use",
+  "state": "default",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "24777:85718",
+    "note": "Create account with an email that already has a KinSense profile. Built 2026-12-08."
+  },
+  "background": {
+    "top": "#f7fee7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.7
+  },
+  "data": {
+    "email": "casanova@gmail.com",
+    "name": "Banehallow the Lycanthrope XIII"
+  },
+  "body": [
+    {
+      "id": "actions",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "buttons",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.16",
+          "width": 353,
+          "x": 20,
+          "bottom": 40,
+          "children": [
+            {
+              "id": "replace",
+              "use": "Button",
+              "type": "Primary-Alt",
+              "size": "L",
+              "label": "Replace existing data",
+              "fullWidth": true,
+              "overrides": {
+                "radius": "radius.16",
+                "fill": "#191a16ff",
+                "content": "#f9faf8ff"
+              },
+              "on": {
+                "tap": {
+                  "emit": "replace"
+                }
+              }
+            },
+            {
+              "id": "cancel",
+              "use": "Button",
+              "type": "Secondary",
+              "size": "L",
+              "label": "Cancel",
+              "fullWidth": true,
+              "overrides": {
+                "radius": "radius.16"
+              },
+              "on": {
+                "tap": {
+                  "emit": "cancel"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "lead": false
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 0,
+      "stretch": true,
+      "padding": "spacing.20",
+      "children": [
+        {
+          "id": "title",
+          "use": "Text",
+          "text": "This email is already in use",
+          "style": "typography.heading-l",
+          "weight": "semibold",
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "gap1",
+          "use": "Spacer",
+          "size": 20
+        },
+        {
+          "id": "notes",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.8",
+          "stretch": true,
+          "children": [
+            {
+              "id": "linked",
+              "use": "RawText",
+              "text": "The email **{email}** is already linked to another KinSense profile.",
+              "style": "typography.body-m",
+              "weight": "regular",
+              "color": "#40423cff",
+              "linkColor": "#91bf35ff",
+              "wrap": true
+            },
+            {
+              "id": "replace",
+              "use": "RawText",
+              "text": "If you continue, the current data on this device (**{name}**) will replace the existing data linked to this email. This action cannot be undone.",
+              "style": "typography.body-m",
+              "weight": "regular",
+              "color": "#40423cff",
+              "linkColor": "#91bf35ff",
+              "wrap": true
+            },
+            {
+              "id": "ask",
+              "use": "RawText",
+              "text": "Do you want to continue?",
+              "style": "typography.body-m",
+              "weight": "regular",
+              "color": "#40423cff",
+              "linkColor": "#91bf35ff",
+              "wrap": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

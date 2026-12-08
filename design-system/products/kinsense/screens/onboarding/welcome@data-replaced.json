@@ -1,0 +1,192 @@
+{
+  "schema": 1,
+  "screen": "onboarding/welcome",
+  "state": "data-replaced",
+  "layoutFrom": "default",
+  "adds": [
+    "dialog"
+  ],
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "24897:71093",
+    "note": "Back at Welcome because another device replaced the data linked to the email (Settings page)."
+  },
+  "systemBars": "light",
+  "data": {
+    "language": "English",
+    "actions": true,
+    "email": "casanova@gmail.com"
+  },
+  "body": [
+    {
+      "id": "scene",
+      "use": "Free",
+      "children": [
+        {
+          "id": "globe",
+          "use": "Image",
+          "src": "onboarding/welcome-globe",
+          "width": 393,
+          "height": 852,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "lead": false,
+      "slots": {
+        "trail": [
+          {
+            "id": "language",
+            "use": "Button",
+            "type": "Outline-Primary",
+            "size": "M",
+            "label": "{language}",
+            "trailIcon": "ic-line-chevron-down",
+            "overrides": {
+              "radius": "radius.16",
+              "content": "#f9faf8ff",
+              "stroke": "#f3f5f0ff",
+              "iconSize": 24
+            },
+            "on": {
+              "tap": {
+                "emit": "language"
+              }
+            }
+          }
+        ]
+      },
+      "when": "actions"
+    },
+    {
+      "id": "actions",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "buttons",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.16",
+          "width": 353,
+          "x": 20,
+          "y": 640,
+          "children": [
+            {
+              "id": "start",
+              "use": "Button",
+              "type": "Primary",
+              "size": "L",
+              "label": "Get started",
+              "fullWidth": true,
+              "overrides": {
+                "fill": "sem.accent.brand.subtle",
+                "radius": "radius.16"
+              },
+              "on": {
+                "tap": {
+                  "emit": "start"
+                }
+              }
+            },
+            {
+              "id": "signIn",
+              "use": "Button",
+              "type": "White-Secondary",
+              "size": "L",
+              "label": "Sign in",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "signIn"
+                }
+              },
+              "overrides": {
+                "radius": "radius.16"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legalBox",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 353,
+          "x": 20,
+          "y": 776,
+          "children": [
+            {
+              "id": "legal",
+              "use": "RawText",
+              "text": "By continuing, you agree to KinSense's [[Terms of Service]] and [[Privacy Policy]]",
+              "style": "typography.caption-l",
+              "weight": "regular",
+              "color": "#f9faf8ff",
+              "linkColor": "#b4e544ff",
+              "align": "center",
+              "wrap": true
+            }
+          ]
+        }
+      ],
+      "when": "actions"
+    },
+    {
+      "id": "dialog",
+      "use": "Modal",
+      "type": "Dialog",
+      "title": "You have been logged out",
+      "text": "The data linked to **{email}** has been replaced by another device using the same email address.\nIf you need help, please contact us at **[[support@getkinsense.com]]**.",
+      "buttonsVertical": true,
+      "on": {
+        "tapScrim": {
+          "emit": "dismiss"
+        }
+      },
+      "slots": {
+        "buttons": [
+          {
+            "id": "contact",
+            "use": "Button",
+            "type": "Primary-Alt",
+            "size": "L",
+            "label": "Contact KinSense",
+            "fullWidth": true,
+            "overrides": {
+              "radius": "radius.16",
+              "fill": "#191a16ff",
+              "content": "#f9faf8ff"
+            },
+            "on": {
+              "tap": {
+                "emit": "contact"
+              }
+            }
+          },
+          {
+            "id": "close",
+            "use": "Button",
+            "type": "Secondary",
+            "size": "L",
+            "label": "Close",
+            "fullWidth": true,
+            "overrides": {
+              "radius": "radius.16"
+            },
+            "on": {
+              "tap": {
+                "emit": "dismiss"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

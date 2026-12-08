@@ -1306,3 +1306,9 @@ drag-to-reorder is gone from the window (`moveScreen` stays in core, unused). Co
 - **Read-only**: New frame, Audit and Undo are off in Flow mode; Delete does nothing; Audit turns off on entering. The view redraws when the flow changes while it is open (chat can still change it).
 - Not built, on purpose: editing links in Flow mode, wiring by prompt, pasting Mermaid in, tidying the canvas from this layout.
 - **Flow layout, second pass**: screens in a column are ordered to cross fewer lines (four barycentre passes). A line that would pass behind a node runs in a lane above the nodes; every line going back, or coming from the unreached group, runs in a lane below them; both leave and arrive through the gaps between columns, so no line is hidden behind a node. Pointing at a node fades the lines that are not its own.
+
+### Same day: Settings batch 4 (delete account, create-account errors, logged out)
+
+- New screens: `settings/delete-account@{default,reason-selected,confirm,deleting}`, `settings/email-in-use@{default,replace-confirm}`, `settings/transfer-limit@default`, `onboarding/welcome@data-replaced`. In sheet-test as SD1 to SD8 (194 screens).
+- Not built: "Create an account" in Settings (24777:80832) is the same screen as `onboarding/create-account`; "Welcome, guest account deleted" (24777:85379) is the same as `onboarding/welcome@default`.
+- Player: Chip has State=Selected (pale green fill, green hairline). A titled dialog's text now breaks into paragraphs at a line break (8 apart) and draws `[[...]]` as a green link.

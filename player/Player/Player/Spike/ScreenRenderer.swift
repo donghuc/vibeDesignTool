@@ -577,7 +577,7 @@ struct NodeView: View {
                 height: resolveLength(node.props["height"])
             )
         case "Chip":
-            DSChip(label: context.string(node.props, "label") ?? "")
+            DSChip(label: context.string(node.props, "label") ?? "", selected: context.string(node.props, "state") == "Selected")
         case "InputTextarea":
             DSInputTextarea(value: context.string(node.props, "value"), placeholder: context.string(node.props, "placeholder"))
         case "Radio":
@@ -840,11 +840,13 @@ func richText(_ raw: String, style: TokenTextStyle, boldColor: Color?, linkColor
         pieces.append((String(rest), false))
         for (text, isLink) in pieces where !text.isEmpty {
             var piece = Text(text)
+            // A colour set first is the one that stays, so a link that is also semibold takes
+            // the link colour.
+            if isLink, let linkColor { piece = piece.foregroundColor(linkColor) }
             if index % 2 == 1 {
                 piece = piece.font(.custom(style.family, fixedSize: style.size).weight(.semibold))
-                if let boldColor { piece = piece.foregroundColor(boldColor) }
+                if let boldColor, !(isLink && linkColor != nil) { piece = piece.foregroundColor(boldColor) }
             }
-            if isLink, let linkColor { piece = piece.foregroundColor(linkColor) }
             result = result + piece
         }
     }

@@ -6,7 +6,7 @@
   ],
   "status": "draft",
   "owner": "designops",
-  "note": "Built for Icon Chip=False, Size=M, State=Enabled, Square=True, label only, as measured on the KinSense Feedback screen (2026-12-04). Not built: the other sizes, the pill shape, lead and trail icons, and the Selected, Selected-Strong, Valid, Invalid and Disabled states.",
+  "note": "Built for Icon Chip=False, Size=M, State=Enabled and Selected, Square=True, label only, as measured on the KinSense Feedback screen (2026-12-04). Not built: the other sizes, the pill shape, lead and trail icons, and the Selected-Strong, Valid, Invalid and Disabled states.",
   "figma": {
     "name": "ds-chip",
     "key": "199a25a34a03a0e67c7307f5929c78a51b9ac039",
@@ -25,7 +25,7 @@
       }
     }
   },
-  "description": "A small choice with a label, used in groups (put them in a Stack with \"axis\": \"horizontal\" and \"wrap\": true). Library styling: 40 high, white fill, a hairline border, radius 8, label in caption-l medium.",
+  "description": "A small choice with a label, used in groups (put them in a Stack with \"axis\": \"horizontal\" and \"wrap\": true). Library styling: 40 high, white fill, a hairline border, radius 8, label in caption-l medium. Selected: a pale green fill and a green border.",
   "props": {
     "label": {
       "type": "text",
@@ -45,7 +45,8 @@
     "state": {
       "type": "enum",
       "values": [
-        "Enabled"
+        "Enabled",
+        "Selected"
       ],
       "default": "Enabled"
     }
