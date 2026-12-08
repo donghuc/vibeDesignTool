@@ -1334,3 +1334,14 @@ Today there is no single rule for the system's own screens:
 - The feedback layout (`feedback@rated-3`) now takes the picked topics (`topics`: Enabled or Selected per chip) and the note (`note`) from the data; the five rated states carry both.
 - Not built: the two frames with the keyboard up (25176:97097, 25159:92916). They are scrolled, and the field's focus border and its "0/1000" counter are not in the InputTextarea component yet.
 - With this the Settings page is looked at in full. Left out on purpose: scrolled Settings, the long About texts, "Account created" (same as registered), "Create an account" and "Welcome, guest account deleted" (same as existing screens).
+
+### Same day: Family page, batches 1 to 3 (23 screens)
+
+Survey and frame ids: `docs/notes/family-survey.md`. In sheet-test as FA1 to FA23 (227 screens).
+- **Family details**: `@2-members`, `@3-members`, `@members-collapsed`, `@member-removed` (own layouts, made from the 4- and 6-member ones by a script, `~/scratch/family1.py` in the VM), and on the 6-member layout `@name-updated`, `@member-actions`, `@edit-family-name` (+ `-empty`, `-edited`), `@edit-nickname-empty`, `@edit-nickname-edited`.
+- **Family switcher** without plans: `@default`, `@switching`, `@many-families`, `@actions-menu`, `@content-variations`. Cards are named first to fifth in the data; an avatar entry with no photo and initials like "+2" is the "more" circle.
+- **Create family**: `family/create-family@{name-empty,name-entered,creating,invite-members}` (the first three on the layout of onboarding/set-name).
+- **A fresh family**: `family/family-ready@{left-previous,removed-from-previous}`, with the new picture `illustration/family-new-home`.
+- **Map**: `home/map-view@caregiver.family-created`.
+- New icon `family/remove-member` (pack now 64).
+- Not built here: the four other map states of the page (switched family, family left, removed from family, family joined). They show several members in one card with "Invite members", a map layout that is not in the library yet; it belongs to the Home page and they will be built with it. The scrolled copies and the join-family and notification-permission copies are left out.

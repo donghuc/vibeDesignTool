@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "screen": "family/family-ready",
+  "state": "removed-from-previous",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "26549:106204",
+    "note": "After being removed from the last family: a new, empty one."
+  },
+  "background": {
+    "top": "#f7fee7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.7
+  },
+  "data": {
+    "title": "Your family is ready",
+    "picture": "illustration/family-new-home"
+  },
+  "body": [
+    {
+      "id": "bottom",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "continueBox",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 353,
+          "x": 20,
+          "y": 756,
+          "children": [
+            {
+              "id": "continue",
+              "use": "Button",
+              "type": "Primary",
+              "size": "XL",
+              "label": "Continue",
+              "fullWidth": true,
+              "overrides": {
+                "radius": "radius.16",
+                "fill": "sem.accent.brand.subtle"
+              },
+              "on": {
+                "tap": {
+                  "emit": "continue"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scene",
+      "use": "Free",
+      "children": [
+        {
+          "id": "picture",
+          "use": "Image",
+          "src": "{picture}",
+          "width": 240,
+          "height": 240,
+          "x": 76.5,
+          "y": 306
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "lead": false
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 0,
+      "stretch": true,
+      "paddingTop": "spacing.20",
+      "paddingLeading": "spacing.20",
+      "paddingTrailing": "spacing.20",
+      "children": [
+        {
+          "id": "title",
+          "use": "Text",
+          "text": "{title}",
+          "style": "typography.heading-l",
+          "weight": "semibold",
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "gap",
+          "use": "Spacer",
+          "size": 20
+        },
+        {
+          "id": "lines",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.8",
+          "stretch": true,
+          "children": [
+            {
+              "id": "why",
+              "use": "RawText",
+              "text": "You’re no longer in your previous family.",
+              "style": "typography.body-m",
+              "weight": "regular",
+              "color": "#73766eff",
+              "align": "center",
+              "wrap": true
+            },
+            {
+              "id": "next",
+              "use": "RawText",
+              "text": "This one is ready for you—invite people or join another family.",
+              "style": "typography.body-m",
+              "weight": "regular",
+              "color": "#73766eff",
+              "align": "center",
+              "wrap": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

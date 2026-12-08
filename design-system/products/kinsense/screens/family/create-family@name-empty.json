@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "screen": "family/create-family",
+  "state": "name-empty",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "25917:117694",
+    "note": "Create a family from the switcher: name it. The layout of three states lives here; it is the layout of onboarding/set-name. Built 2026-12-08."
+  },
+  "background": {
+    "top": "#f7fee7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.7
+  },
+  "data": {
+    "name": "",
+    "focus": true,
+    "keyboard": true,
+    "buttonOpacity": 0.3
+  },
+  "body": [
+    {
+      "id": "keyboardLayer",
+      "use": "Free",
+      "when": "keyboard",
+      "children": [
+        {
+          "id": "keyboard",
+          "use": "Image",
+          "src": "system/keyboard-alphabetic-light",
+          "width": 393,
+          "height": 291,
+          "x": 0,
+          "y": 561
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "on": {
+        "tapLead": {
+          "emit": "back"
+        }
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.48",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "title",
+          "use": "Text",
+          "text": "Name your family",
+          "style": "typography.heading-l",
+          "weight": "semibold",
+          "align": "center"
+        },
+        {
+          "id": "name",
+          "use": "InputInline",
+          "value": "{name}",
+          "placeholder": "e.g. Smith family",
+          "focus": "{focus}",
+          "overrides": {
+            "lineColor": "#0708061a"
+          }
+        },
+        {
+          "id": "continue",
+          "use": "Button",
+          "type": "Primary",
+          "size": "XL",
+          "label": "Continue",
+          "fullWidth": true,
+          "overrides": {
+            "opacity": "{buttonOpacity}",
+            "radius": "radius.16",
+            "fill": "sem.accent.brand.subtle"
+          },
+          "on": {
+            "tap": {
+              "emit": "continue"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

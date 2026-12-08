@@ -1,0 +1,181 @@
+{
+  "schema": 1,
+  "screen": "family/create-family",
+  "state": "invite-members",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "25917:117731",
+    "note": "The family exists: its code to share. Own layout."
+  },
+  "background": {
+    "top": "#f7fee7",
+    "bottom": "sem.surface.base-alt",
+    "end": 0.7
+  },
+  "data": {
+    "family": "The Hemingways",
+    "code": "L H T 1 2 8"
+  },
+  "body": [
+    {
+      "id": "bottom",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "continueBox",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 353,
+          "x": 20,
+          "y": 756,
+          "children": [
+            {
+              "id": "continue",
+              "use": "Button",
+              "type": "Primary",
+              "size": "XL",
+              "label": "Continue",
+              "fullWidth": true,
+              "overrides": {
+                "radius": "radius.16",
+                "fill": "sem.accent.brand.subtle"
+              },
+              "on": {
+                "tap": {
+                  "emit": "continue"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "lead": false
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 0,
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "title",
+          "use": "Text",
+          "text": "Invite people to {family}",
+          "style": "typography.heading-l",
+          "weight": "semibold",
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "gap1",
+          "use": "Spacer",
+          "size": 20
+        },
+        {
+          "id": "noteBox",
+          "use": "Stack",
+          "axis": "vertical",
+          "paddingLeading": 12,
+          "paddingTrailing": 12,
+          "stretch": true,
+          "children": [
+            {
+              "id": "note",
+              "use": "RawText",
+              "text": "Share this code so others can join your family. This code is valid for 24 hours.",
+              "style": "typography.body-m",
+              "weight": "regular",
+              "color": "#40423cff",
+              "align": "center",
+              "wrap": true
+            }
+          ]
+        },
+        {
+          "id": "gap2",
+          "use": "Spacer",
+          "size": 20
+        },
+        {
+          "id": "codeRow",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "stretch": true,
+          "children": [
+            {
+              "id": "codeBox",
+              "use": "Stack",
+              "axis": "vertical",
+              "width": 176,
+              "children": [
+                {
+                  "id": "field",
+                  "use": "InputInline",
+                  "size": "L",
+                  "value": "{code}",
+                  "trailIcon": "ic-line-copy",
+                  "on": {
+                    "tapTrail": {
+                      "emit": "copyCode"
+                    }
+                  },
+                  "overrides": {
+                    "valueStyle": "typography.subheading-m",
+                    "valueWeight": "bold",
+                    "valueColor": "color.brand.950",
+                    "underlineColor": "color.brand.400",
+                    "paddingHorizontal": "spacing.16"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gap3",
+          "use": "Spacer",
+          "size": 26
+        },
+        {
+          "id": "shareRow",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "stretch": true,
+          "children": [
+            {
+              "id": "share",
+              "use": "Button",
+              "type": "Secondary",
+              "size": "L",
+              "label": "Share code",
+              "overrides": {
+                "radius": "radius.16"
+              },
+              "on": {
+                "tap": {
+                  "emit": "shareCode"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "message",
+      "use": "Snackbar",
+      "text": "Family created"
+    }
+  ]
+}
