@@ -1463,10 +1463,61 @@ function userBubble(entry) {
   return mine;
 }
 
+// The agent's answer, laid out for reading: paragraphs, lists, bold, and a table as one block
+// per row (the chat is too narrow for columns). Built from text nodes only, never as HTML.
+function inlineText(target, text) {
+  for (const part of String(text).split(/(\*\*[^*]+\*\*|`[^`]+`)/)) {
+    if (!part) continue;
+    if (/^\*\*[^*]+\*\*$/.test(part)) target.append(make('strong', '', part.slice(2, -2)));
+    else if (/^`[^`]+`$/.test(part)) target.append(make('code', '', part.slice(1, -1)));
+    else target.append(document.createTextNode(part));
+  }
+  return target;
+}
+function richText(text) {
+  const box = make('div', 'rich');
+  const lines = String(text).split('\n');
+  let list = null;
+  let para = null;
+  const cellsOf = line => line.trim().replace(/^\||\|$/g, '').split('|').map(cell => cell.trim());
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) { list = null; para = null; continue; }
+    if (/^\|.*\|$/.test(line)) {
+      list = null; para = null;
+      if (/^\|[\s:|-]+\|$/.test(line)) continue;                       // the line under the header
+      if (lines[i + 1] && /^\|[\s:|-]+\|$/.test(lines[i + 1].trim())) continue; // the header itself
+      const cells = cellsOf(line).filter(Boolean);
+      const row = make('div', 'rich-row');
+      const short = cells.length > 1 && cells[0].length <= 3;          // a number or a letter in front
+      if (short) row.append(make('span', 'rich-key', cells[0]));
+      const rest = make('div', 'rich-cells');
+      (short ? cells.slice(1) : cells).forEach((cell, index) => rest.append(inlineText(make('div', index ? 'rich-sub' : 'rich-main'), cell)));
+      row.append(rest);
+      box.append(row);
+      continue;
+    }
+    const heading = line.match(/^#{1,4}\s+(.*)$/);
+    if (heading) { list = null; para = null; box.append(inlineText(make('div', 'rich-head'), heading[1])); continue; }
+    const item = line.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/);
+    if (item) {
+      const ordered = /^\d/.test(line);
+      if (!list || list.tagName !== (ordered ? 'OL' : 'UL')) { list = make(ordered ? 'ol' : 'ul', 'rich-list'); box.append(list); }
+      list.append(inlineText(make('li'), item[1]));
+      para = null;
+      continue;
+    }
+    list = null;
+    if (para) { para.append(document.createTextNode(' ')); inlineText(para, line); }
+    else { para = inlineText(make('p'), line); box.append(para); }
+  }
+  return box;
+}
+
 // `live` is true for the answer that has just arrived: only that one can be undone from the chat.
 function agentBubble(entry, reply, live) {
   reply.replaceChildren();
-  if (entry.text) reply.append(make('span', '', entry.text));
+  if (entry.text) reply.append(richText(entry.text));
   if (entry.problem) reply.append(make('span', 'problem', entry.problem));
   // Blocked attempts are noise for a designer when the turn still succeeded; they are in the turn log.
   if (entry.denied && (state.debug || entry.problem)) reply.append(make('span', 'quiet', `${entry.denied} blocked ${entry.denied === 1 ? 'attempt' : 'attempts'} (see the turn log).`));

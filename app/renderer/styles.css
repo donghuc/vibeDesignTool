@@ -368,3 +368,15 @@ body.flow-mode #new-frame, body.flow-mode #toggle-diff, body.flow-mode #undo { o
 .flow-lines.pointing .flow-line.hot { opacity: 1; }
 .flow-line:hover path:not(.hit):not(.head) { stroke-width: 3; }
 .flow-line { transition: opacity 0.12s; }
+
+/* The agent's answer: paragraphs, lists and table rows (see richText). */
+.rich { display: flex; flex-direction: column; gap: 8px; line-height: 1.45; }
+.rich p { margin: 0; }
+.rich strong { font-weight: 600; color: var(--text, inherit); }
+.rich code { padding: 0 4px; border-radius: 4px; background: #2a2c31; font-size: 12px; }
+.rich-head { font-weight: 600; }
+.rich-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.rich-row { display: flex; gap: 8px; padding: 8px 10px; border-radius: 8px; background: #1f2126; }
+.rich-key { flex: none; min-width: 16px; color: var(--quiet); font-weight: 600; }
+.rich-cells { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rich-sub { color: var(--soft); font-size: 12px; }
