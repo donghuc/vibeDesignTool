@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "screen": "settings/avatar-crop",
+  "state": "default",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "24751:182827",
+    "note": "Change avatar: place the photo in the square. A dark screen. The photo is the sample portrait, made taller with a blurred copy of its own edges (Figma's photo is not used). The square cannot be moved yet. Built 2026-12-08."
+  },
+  "systemBars": "light",
+  "background": {
+    "top": "#191a16",
+    "bottom": "#191a16",
+    "end": 1
+  },
+  "data": {
+    "photo": "sample/avatar-crop"
+  },
+  "body": [
+    {
+      "id": "preview",
+      "use": "Free",
+      "children": [
+        {
+          "id": "photo",
+          "use": "Image",
+          "src": "{photo}",
+          "width": 393,
+          "height": 560,
+          "x": 0,
+          "y": 153
+        },
+        {
+          "id": "dimTop",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 393,
+          "height": 142,
+          "x": 0,
+          "y": 94,
+          "background": "#07080680",
+          "children": []
+        },
+        {
+          "id": "dimBottom",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 393,
+          "height": 142,
+          "x": 0,
+          "y": 630,
+          "background": "#07080680",
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "use": "NavTop",
+      "lead": false
+    },
+    {
+      "id": "bar",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "back",
+          "use": "Button",
+          "type": "Ghost-Secondary",
+          "size": "M",
+          "iconOnly": true,
+          "leadIcon": "ic-line-chevron-left",
+          "overrides": {
+            "content": "#f9faf8ff"
+          },
+          "x": 12,
+          "y": 44,
+          "on": {
+            "tap": {
+              "emit": "back"
+            }
+          }
+        },
+        {
+          "id": "titleBox",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 316,
+          "x": 56,
+          "y": 51,
+          "children": [
+            {
+              "id": "title",
+              "use": "RawText",
+              "text": "Change avatar",
+              "style": "typography.body-l",
+              "weight": "semibold",
+              "color": "#f9faf8ff",
+              "wrap": true
+            }
+          ]
+        },
+        {
+          "id": "buttons",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 353,
+          "x": 20,
+          "bottom": 20,
+          "children": [
+            {
+              "id": "done",
+              "use": "Button",
+              "type": "Primary",
+              "size": "L",
+              "label": "Done",
+              "fullWidth": true,
+              "overrides": {
+                "radius": "radius.16",
+                "fill": "sem.accent.brand.subtle"
+              },
+              "on": {
+                "tap": {
+                  "emit": "done"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

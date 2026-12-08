@@ -1312,3 +1312,25 @@ drag-to-reorder is gone from the window (`moveScreen` stays in core, unused). Co
 - New screens: `settings/delete-account@{default,reason-selected,confirm,deleting}`, `settings/email-in-use@{default,replace-confirm}`, `settings/transfer-limit@default`, `onboarding/welcome@data-replaced`. In sheet-test as SD1 to SD8 (194 screens).
 - Not built: "Create an account" in Settings (24777:80832) is the same screen as `onboarding/create-account`; "Welcome, guest account deleted" (24777:85379) is the same as `onboarding/welcome@default`.
 - Player: Chip has State=Selected (pale green fill, green hairline). A titled dialog's text now breaks into paragraphs at a line break (8 apart) and draws `[[...]]` as a green link.
+
+### Same day: Settings batch 5 (change avatar)
+
+- New screens: `settings/settings@{photo-permission,photo-access-denied}`, `settings/photo-picker@{default,access-notice}`, `settings/avatar-crop@default`. In sheet-test as SE1 to SE5 (199 screens).
+- The photo picker is the system's own screen and a screenshot in Figma too, so it is a picture here (`images/system/photo-picker-ios`): Figma's export with its photos of people replaced by the laptop photo already in it and the status bar painted out, plus two places to tap (close, first photo).
+- The crop screen's photo is `images/sample/avatar-crop`: the sample portrait made taller with a blurred copy of its own edges. Figma's photo (a sleeping colleague) is not used. The crop square does not move yet.
+- Project `change-avatar-flow` (outside git): Settings, profile actions, the photo alert, the picker, crop, avatar updated, with the two side branches (access denied, picker notice). Made to look at how the system's own screens are handled.
+
+### Parked: native OS screens (noted 2026-12-08, to come back to)
+
+Today there is no single rule for the system's own screens:
+- The permission alerts are **built**: the `SystemAlert` component draws a look-alike of the iOS alert in code (title, message, up to three actions, each tappable). The canvas sees it as one component, so arrows from its different actions all start at the same dot.
+- The photo picker is **an image**: Figma's screenshot shown full-screen (`images/system/photo-picker-ios`) with two unseen places to tap. Nothing else responds and it does not scroll. The keyboards are images too.
+- To decide later: one rule for native UI (always built, always an image, or built only when simple); how a designer can tell a system screen from a product screen on the canvas; whether designers may edit them; per-action arrows for the alert; Android versions.
+- Related canvas artefact: on a screen taller than the display, a scrim only covers the first display height, so the part below the fold is not dimmed on the canvas.
+
+### Same day: Settings batch 6 (feedback leftovers); Settings page done
+
+- New: `settings/feedback@{filled,sending,rate-limited}`, `settings/settings@feedback-sent`, `home/map-view@caregiver.feedback-sent`. In sheet-test as SF1 to SF5 (204 screens).
+- The feedback layout (`feedback@rated-3`) now takes the picked topics (`topics`: Enabled or Selected per chip) and the note (`note`) from the data; the five rated states carry both.
+- Not built: the two frames with the keyboard up (25176:97097, 25159:92916). They are scrolled, and the field's focus border and its "0/1000" counter are not in the InputTextarea component yet.
+- With this the Settings page is looked at in full. Left out on purpose: scrolled Settings, the long About texts, "Account created" (same as registered), "Create an account" and "Welcome, guest account deleted" (same as existing screens).

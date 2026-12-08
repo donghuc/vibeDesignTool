@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "screen": "settings/photo-picker",
+  "state": "default",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "24639:113889",
+    "note": "Change avatar: the system's photo picker. A picture, because it is the system's own screen; Figma's is a screenshot too. Its photos of people are replaced by the photo of a laptop that is already in it, and its status bar is painted out (the Player draws one). Built 2026-12-08."
+  },
+  "systemBars": "light",
+  "data": {},
+  "body": [
+    {
+      "id": "picture",
+      "use": "Free",
+      "children": [
+        {
+          "id": "picker",
+          "use": "Image",
+          "src": "system/photo-picker-ios",
+          "width": 393,
+          "height": 852,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "taps",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "close",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 44,
+          "height": 44,
+          "x": 16,
+          "y": 84,
+          "on": {
+            "tap": {
+              "emit": "close"
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "photo",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 131,
+          "height": 130,
+          "x": 0,
+          "y": 268,
+          "on": {
+            "tap": {
+              "emit": "pickPhoto"
+            }
+          },
+          "children": []
+        }
+      ]
+    }
+  ]
+}

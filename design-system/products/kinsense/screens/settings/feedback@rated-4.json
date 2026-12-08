@@ -24,7 +24,17 @@
       "on",
       "on",
       "off"
-    ]
+    ],
+    "topics": [
+      "Enabled",
+      "Enabled",
+      "Enabled",
+      "Enabled",
+      "Enabled",
+      "Enabled",
+      "Enabled"
+    ],
+    "note": ""
   },
   "body": [
     {
@@ -271,7 +281,8 @@
                     "tap": {
                       "emit": "topic1"
                     }
-                  }
+                  },
+                  "state": "{topics.0}"
                 },
                 {
                   "id": "topic2",
@@ -281,7 +292,8 @@
                     "tap": {
                       "emit": "topic2"
                     }
-                  }
+                  },
+                  "state": "{topics.1}"
                 },
                 {
                   "id": "topic3",
@@ -291,7 +303,8 @@
                     "tap": {
                       "emit": "topic3"
                     }
-                  }
+                  },
+                  "state": "{topics.2}"
                 },
                 {
                   "id": "topic4",
@@ -301,7 +314,8 @@
                     "tap": {
                       "emit": "topic4"
                     }
-                  }
+                  },
+                  "state": "{topics.3}"
                 },
                 {
                   "id": "topic5",
@@ -311,7 +325,8 @@
                     "tap": {
                       "emit": "topic5"
                     }
-                  }
+                  },
+                  "state": "{topics.4}"
                 },
                 {
                   "id": "topic6",
@@ -321,7 +336,8 @@
                     "tap": {
                       "emit": "topic6"
                     }
-                  }
+                  },
+                  "state": "{topics.5}"
                 },
                 {
                   "id": "topic7",
@@ -331,7 +347,8 @@
                     "tap": {
                       "emit": "topic7"
                     }
-                  }
+                  },
+                  "state": "{topics.6}"
                 }
               ]
             },
@@ -343,7 +360,8 @@
                 "tap": {
                   "emit": "write"
                 }
-              }
+              },
+              "value": "{note}"
             }
           ]
         }

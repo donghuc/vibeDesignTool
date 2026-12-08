@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "screen": "settings/photo-picker",
+  "state": "access-notice",
+  "layoutFrom": "default",
+  "adds": [
+    "dialog"
+  ],
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "24777:101552",
+    "note": "The picker when the app may not read the photo that was picked."
+  },
+  "systemBars": "light",
+  "data": {},
+  "body": [
+    {
+      "id": "picture",
+      "use": "Free",
+      "children": [
+        {
+          "id": "picker",
+          "use": "Image",
+          "src": "system/photo-picker-ios",
+          "width": 393,
+          "height": 852,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "taps",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "close",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 44,
+          "height": 44,
+          "x": 16,
+          "y": 84,
+          "on": {
+            "tap": {
+              "emit": "close"
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "photo",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 131,
+          "height": 130,
+          "x": 0,
+          "y": 268,
+          "on": {
+            "tap": {
+              "emit": "pickPhoto"
+            }
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "dialog",
+      "use": "Modal",
+      "type": "Dialog-Simple",
+      "text": "To change your avatar, please allow photo access in Settings.",
+      "on": {
+        "tapScrim": {
+          "emit": "dismiss"
+        }
+      },
+      "slots": {
+        "buttons": [
+          {
+            "id": "ok",
+            "use": "Button",
+            "type": "Primary-Alt",
+            "size": "L",
+            "label": "I understand",
+            "fullWidth": true,
+            "overrides": {
+              "radius": "radius.16"
+            },
+            "on": {
+              "tap": {
+                "emit": "dismiss"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
