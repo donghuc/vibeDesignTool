@@ -45,6 +45,25 @@ function contentBottom(screenFile, frames) {
   return bottom;
 }
 
+/**
+ * A screen with something modal over it (a dialog, a modal sheet, a scrim, a keyboard) does not
+ * scroll, and what lies over it belongs to the display, not to the content. Such a screen is
+ * one picture of one display: cut into pictures further down, the sheet lost its lower edge
+ * and the rows behind it showed through undimmed (found 2026-12-08, a picker over a long profile).
+ */
+function holdsStill(screenFile) {
+  let screen;
+  try { screen = JSON.parse(fs.readFileSync(screenFile, 'utf8')); } catch { return false; }
+  const shows = node => {
+    if (typeof node.when !== 'string') return true;
+    let value = screen.data;
+    for (const key of node.when.split('.')) value = value == null ? undefined : value[key];
+    return Array.isArray(value) ? value.length > 0 : !!value;
+  };
+  return (screen.body || []).some(node => node && shows(node)
+    && (['Modal', 'Scrim', 'Keyboard', 'SystemAlert'].includes(node.use) || (node.use === 'Sheet' && node.type === 'Modal')));
+}
+
 class PlayerClient {
   constructor(repoDir) {
     this.repoDir = repoDir;
@@ -127,7 +146,7 @@ class PlayerClient {
 
     // A screen longer than the display: more pictures further down, shown one under the other.
     // Each slice says which rows of its picture show which rows of the content, in points.
-    const height = Math.min(MAX_HEIGHT, Math.max(SCREEN_HEIGHT, Math.ceil(contentBottom(screenFile, frames))));
+    const height = holdsStill(screenFile) ? SCREEN_HEIGHT : Math.min(MAX_HEIGHT, Math.max(SCREEN_HEIGHT, Math.ceil(contentBottom(screenFile, frames))));
     const slices = [{ image: first.image, from: 0, to: Math.min(height, height > SCREEN_HEIGHT ? FIRST_ROWS : SCREEN_HEIGHT), srcY: 0 }];
     let covered = slices[0].to;
     for (let n = 1; covered < height; n++) {
@@ -223,4 +242,4 @@ class PlayerClient {
   }
 }
 
-module.exports = { PlayerClient };
+module.exports = { holdsStill, PlayerClient };

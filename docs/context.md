@@ -1395,3 +1395,6 @@ Figma page 25680:123902, one section "Member profile", 11 frames. Two are copies
 - Pulled screens the agent did not edit are not sent back to it for the "look at the result" pass. The chat marks them "Pulled".
 - An empty project can now be talked to, so "pull the onboarding flow" works as a first message.
 - Tested with plain node (limit, skip, order, placement, record, the list command). Not yet run through a real agent turn in the app; Codex still untested.
+
+- Player fix (2026-12-08, found in the Pause location sharing test): `DSSwitch` kept its own tap flip when a flow moved to a state with another `value`, so a paused state (value false) showed the switch on. The flip is now dropped whenever the state's value changes. Still open: a flip survives when the flow moves between states with the same value (for example back from a sheet).
+- App fixes (2026-12-08, same test): a screen with something modal over it (Modal, modal Sheet, Scrim, Keyboard, SystemAlert) is now drawn as one display, not as a long page in several pictures (`holdsStill` in `app/core/player.js`); before, a sheet over a long profile lost its lower 52 points and the rows behind it showed through undimmed, on the canvas and in the flow player. The Stop button now says "Stopping…" at once.

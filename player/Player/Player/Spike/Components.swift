@@ -828,6 +828,9 @@ struct DSSwitch: View {
                 withAnimation(.easeOut(duration: 0.15)) { flipped.toggle() }
                 if let event { emit(event) }
             }
+            // The next state of a flow says where the switch stands; a flip made by the tap that
+            // led there must not be counted on top of it (it showed "on" for a state that is off).
+            .onChange(of: self.on) { flipped = false }
     }
 }
 

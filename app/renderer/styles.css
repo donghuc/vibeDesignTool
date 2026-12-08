@@ -380,3 +380,5 @@ body.flow-mode #new-frame, body.flow-mode #toggle-diff, body.flow-mode #undo { o
 .rich-key { flex: none; min-width: 16px; color: var(--quiet); font-weight: 600; }
 .rich-cells { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .rich-sub { color: var(--soft); font-size: 12px; }
+
+#stop:disabled { opacity: 0.6; cursor: default; }

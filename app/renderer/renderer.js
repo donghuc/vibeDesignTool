@@ -1437,6 +1437,9 @@ async function send() {
   showActivity('Thinking…');
   el('send').hidden = true;
   el('stop').hidden = false;
+  el('stop').disabled = false;
+  el('stop').lastChild.textContent = 'Stop';
+  state.stopping = false;
   document.body.classList.add('agent-busy');
 
   const result = await window.vdt.sendToAgent({ text, file: frame ? frame.file : null, selection, agentName: el('agent').value, references, at: state.mode === 'flow' ? null : freeSpot() });
@@ -1550,7 +1553,7 @@ const ACTIVITY_WORDS = {
   'Working…': ['Working on it…', 'Moving layers around…'],
 };
 function showActivity(kind) {
-  if (!state.activity || state.activityKind === kind) return;
+  if (!state.activity || state.activityKind === kind || state.stopping) return;
   state.activityKind = kind;
   const words = ACTIVITY_WORDS[kind];
   state.activity.textContent = words ? words[Math.floor(Math.random() * words.length)] : kind;
@@ -1564,7 +1567,15 @@ function sizePrompt() {
 }
 el('prompt').addEventListener('input', sizePrompt);
 el('send').addEventListener('click', send);
-el('stop').addEventListener('click', () => window.vdt.stopAgent());
+// Stopping takes a moment (the agent ends its step cleanly): say so at once.
+el('stop').addEventListener('click', () => {
+  if (el('stop').disabled) return;
+  el('stop').disabled = true;
+  el('stop').lastChild.textContent = 'Stopping…';
+  if (state.activity) { state.activityKind = 'stopping'; state.activity.textContent = 'Stopping…'; }
+  state.stopping = true;
+  window.vdt.stopAgent();
+});
 el('prompt').addEventListener('keydown', event => {
   if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); }
 });
