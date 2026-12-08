@@ -156,8 +156,12 @@ assert.strictEqual(projects.readProject(made.dir).pulled.length, 2);
   const at = Object.fromEntries(graph.nodes.map(n => [n.key, n]));
   assert.ok(at.a.x < at.b.x && at.b.x < at.c.x);
   assert.strictEqual(at.a.start, true);
+  // d leads into the start's chain, so it sits in that band; e is in no link and goes to the tray.
   assert.deepStrictEqual(graph.nodes.filter(n => !n.reached).map(n => n.key), ['d', 'e']);
-  assert.strictEqual(graph.group.count, 2);
+  assert.strictEqual(at.d.band, 0);
+  assert.strictEqual(at.d.linked, true);
+  assert.strictEqual(at.e.linked, false);
+  assert.deepStrictEqual(graph.groups.map(g => [g.kind, g.count]), [['tray', 1]]);
   assert.strictEqual(graph.lines.length, 4);
   assert.strictEqual(graph.lines.find(l => l.from === 'a' && l.to === 'b').links.length, 2);
   assert.strictEqual(graph.lines.find(l => l.from === 'b').timed, true);
@@ -165,10 +169,18 @@ assert.strictEqual(projects.readProject(made.dir).pulled.length, 2);
   assert.strictEqual(graph.lines.find(l => l.from === 'c').way, 'bottom');
   assert.strictEqual(graph.lines.find(l => l.from === 'd').way, 'loop'); // same column: round the side, in the gap
   assert.strictEqual(graph.lines.find(l => l.from === 'a' && l.to === 'b').way, 'curve');
-  assert.ok(at.d.y > at.a.y + 56);
+  assert.ok(at.d.y > at.a.y && at.e.y > at.d.y + 56);
+  // Chains that share no link are bands of their own, one under the other, each read left to right.
+  const two = flowGraph({ start: 'a', links: [{ from: 'a', on: 't', to: 'b' }, { from: 'c', on: 't', to: 'd' }, { from: 'd', on: 't', to: 'e' }] }, ['a', 'b', 'c', 'd', 'e', 'f'].map(s));
+  const on = Object.fromEntries(two.nodes.map(n => [n.key, n]));
+  assert.deepStrictEqual(two.groups.map(g => [g.kind, g.count]), [['chain', 3], ['tray', 1]]);
+  assert.ok(on.c.y > on.a.y + 56 && on.c.y === on.d.y && on.d.y === on.e.y);
+  assert.ok(on.c.x === 0 && on.c.x < on.d.x && on.d.x < on.e.x);
+  assert.ok(two.lines.every(l => l.way === 'curve'));
+  assert.ok(on.f.y > on.e.y + 56 && two.height >= on.f.y + 56);
   const text = flowMermaid(graph);
   assert.ok(text.startsWith('flowchart LR\n'));
-  assert.ok(text.includes('n1(["Area / a · default"])') && text.includes('n2 -.-> n3') && text.includes('n1 --> n2'));
+  assert.ok(text.includes('n1(["Area / a · default"])') && text.includes('n3 -.-> n4') && text.includes('n1 --> n3'));
   assert.strictEqual(text.split('-->').length - 1, 3);
   assert.deepStrictEqual(flowGraph(flow, ['a', 'b', 'c', 'd', 'e'].map(s)), graph);
 }

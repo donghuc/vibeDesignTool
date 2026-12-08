@@ -1046,14 +1046,17 @@ function drawFlow() {
     svg.append(g);
   }
   inner.append(svg);
-  if (graph.group) {
-    const label = make('div', 'flow-group', `Not reached from the start · ${graph.group.count}`);
-    label.style.left = graph.group.x + 'px';
-    label.style.top = graph.group.y + 'px';
+  for (const group of graph.groups) {
+    const text = group.kind === 'tray'
+      ? `In no link · ${group.count}`
+      : `Separate flow · ${group.count} ${group.count === 1 ? 'screen' : 'screens'} · not reached from the start`;
+    const label = make('div', 'flow-group', text);
+    label.style.left = group.x + 'px';
+    label.style.top = group.y + 'px';
     inner.append(label);
   }
   for (const node of graph.nodes) {
-    const item = make('button', 'flow-node' + (node.key === pickedKey ? ' picked' : '') + (node.reached ? '' : ' unreached'));
+    const item = make('button', 'flow-node' + (node.key === pickedKey ? ' picked' : '') + (node.linked ? '' : ' unreached'));
     item.style.left = node.x + 'px';
     item.style.top = node.y + 'px';
     item.title = node.title + ' · ' + node.state;
