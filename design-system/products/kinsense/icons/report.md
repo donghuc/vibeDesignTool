@@ -1,8 +1,15 @@
 # Icon pack report: design-system/products/kinsense/icons
 
-- Icons built: 64
+- Icons built: 69
 - Files that could not be built: 0
-- Icons needing attention: 0
+- Icons needing attention: 2
+
+## Needs attention
+
+| Icon | Note |
+|---|---|
+| `map/cycling` | has a clip path that is not the icon's own box; the clip is ignored |
+| `map/running` | has a clip path that is not the icon's own box; the clip is ignored |
 
 ## Icons
 
@@ -30,10 +37,15 @@
 | `icon/24/profile` | 24 x 24 | 4 | token x4 |
 | `icon/24/recenter` | 24 x 24 | 6 | token x6 |
 | `icon/24/saved-place` | 24 x 24 | 6 | token x6 |
+| `map/car` | 24 x 24 | 9 | literal x9 |
+| `map/cycling` | 32 x 32 | 14 | literal x14 |
 | `map/phone-scroll-01` | 32 x 32 | 9 | literal x9 |
 | `map/pin-56` | 56 x 66 | 1 | literal x1 |
+| `map/running` | 32 x 32 | 9 | literal x9 |
+| `map/walking` | 32 x 32 | 5 | literal x5 |
 | `member/battery-low` | 16 x 16 | 4 | literal x4 |
 | `member/safe` | 20 x 20 | 4 | literal x4 |
+| `member/see-preview` | 20 x 20 | 4 | literal x4 |
 | `permission/family-location-off` | 24 x 24 | 6 | literal x6 |
 | `permission/family-location-on` | 24 x 24 | 6 | literal x6 |
 | `permission/live-location-off` | 24 x 24 | 7 | literal x7 |

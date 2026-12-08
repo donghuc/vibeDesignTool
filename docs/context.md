@@ -1352,3 +1352,15 @@ Survey: `docs/notes/home-survey.md`. In sheet-test as HM1 to HM11 (238 screens).
 - The family-map layout was already in the library as `home/map-view@plan.free` (built from the Pricing page): members from the data in one card, Invite members, Places. It now also holds a **reminder card** (`reminder`: show, title, text, action) and an **offline banner** (`offline`), both off unless the data turns them on. The three plan states carry the new data, switched off.
 - On it: `@family.reminder-{notifications,activity,location,live-location,phone-activity}`, `@family.offline`, `@family.phone-activity-enabled`, and the four states left from the Family page: `@family.switched`, `@family.left`, `@family.removed`, `@family.joined`.
 - Not built: "names loading" (25243:109371): its grey bars in place of the status need a skeleton element the library does not have.
+
+### Same day: Home page, batches 4 and 5 (6 screens); what is left of the page
+
+In sheet-test as HN1 to HN6 (244 screens).
+- **Activity demos**: `home/map-view@activity.{phone,cycling,walking,running,vehicle}`. Layout in `@activity.phone`: the caregiver map layer with this page's map picture (`images/sample/map-river`), the sheet of plan.free at y 390. The first pin's status comes from the data (`pin.status`); in a vehicle the pin has no picture and a chip with the speed stands beside it (`speed`). New icons `map/cycling`, `map/walking`, `map/running` (32, with their box, like `map/phone-scroll-01`) and `map/car`.
+- **Code copied**: `home/map-view@caregiver.code-copied`, with the "See how your family will appear here" prompt (new icon `member/see-preview`).
+- Not built, with the reason:
+  - Preview (3 frames): the caregiver map again, older copy; the pin pictures they vary are covered by the activity demos.
+  - Tip tour (3 frames): each needs a scrim with a cut-out round one element of a scrolled sheet; to do as its own piece of work.
+  - Zoomed-out map (24664:120625): needs a grouped pin ("+2") and a "No location" pin, which the MapPin component does not draw.
+  - Scrolled sheet (24718:156126), names loading (needs a skeleton), the system share sheet (a screenshot; see the note on native screens).
+- Lesson: `download_assets` with format svg exports a node **with what lies behind it** (a grey box, the section's background shape, the badge's box). Such files drew a huge dark shape over the map. Strip everything that is not the icon before adding the file (done for `map/car`, `cycling`, `walking`, `running`); `exportAsync({format:'SVG_STRING'})` gives the clean icon.
