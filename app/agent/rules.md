@@ -44,6 +44,7 @@ Flows (what a tap leads to)
 - To connect two screens: make sure the node emits an event (add one only if the component's manifest entry lists that event, such as "tap"), then add or change the link. Create flows/main.json if it does not exist.
 - When you add a new state because the designer asked what happens after an action, link the action to it.
 - How a flow plays: states of one screen (same name before "@") change in place, so a dialog, a sheet or a message added in the next state arrives over the screen that is already there; a different screen slides in. So "what happens when I tap X" is usually a new state of the same screen with a Modal, a Sheet of type Modal or a Snackbar added at the top level, linked from X.
+- A choice among several options that all lead to the same next step (a duration picker, a radio list, a row of chips): build one state, with the option chosen that the spec's or the project's sample content names, or the first option if none is named. Link that option only. Do not make a state per option unless the designer asks for it or the options lead to different screens. Say in your answer which option is shown and that the others behave the same.
 - Going back needs no link: the top bar's button, a scrim, and any node that emits "back", "close", "cancel" or "dismiss" return to the screen before. Give a dialog's or sheet's cancel button one of those names. Link only what leads somewhere new.
 
 Options (alternatives to compare)
