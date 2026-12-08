@@ -1231,3 +1231,38 @@ files named), shown pass only, into `player/out/serve-quick/`, and rebuilds the 
 Swift file is newer than `player/out/built.stamp` (touched by both scripts after a build).
 `serve-test.sh` takes `SERVE_NAME` and `PASSES`. Rule: quick-test for a batch of new screens;
 sheet-test before committing a Player change or a change to a shared layout.
+
+### Settings batch 2b: guest states (2026-12-07, not yet drawn when written)
+
+`settings/settings@guest` (24993:82208 = 25270:160136), `@guest-profile-actions` (25270:158440),
+`@guest-avatar-account-required` (25270:158982), `@guest-name-account-required` (25270:159523).
+The shared layout gained a promo card shown when `guest` and hides Log out unless `registered`;
+all eleven older states were rewritten with the new body and the two flags. Pictures
+`illustration/account-promo`, `sample/guest-avatar` (Figma's 240 px drawing of a deer).
+`player/sheet-test.sh` lists 180 screens (SG1..SG4). No Player change; quick-test.sh draws the 15
+changed files.
+
+### Settings batch 3: Permissions list (2026-12-07, not yet drawn when written)
+
+`settings/permissions@live-location-off` is now the layout of all permission states, with its
+cards drawn from `items` in the data (icon, badge colour, switch, title, text). New states:
+`@all-off` (24562:92494, four cards), `@all-on` (24625:100048), `@live-location-enabled`
+(24777:90577), `@turn-off-confirm` (25011:85471), `@phone-activity-turn-off-confirm` (25011:85997),
+`@phone-activity-disabled` (25011:86522). Figma shows the last four scrolled; built from the top.
+In 25011:85471 and 25011:85997 the Family location card carries the live-location text (a slip
+in Figma); the all-on texts are used.
+New icons in `icons/svg/permission/`: notifications-off, family-location-off, movement-off,
+phone-activity-off, live-location-on.
+`player/sheet-test.sh` lists 186 screens (PL_A1..PL_A6 after SG4). No Player change.
+
+### Quick test first run; guest and permissions checked; avatar fade corrected (2026-12-08)
+
+quick-test.sh found no files at first (its git pathspec with a wildcard matched nothing); fixed to
+list changes under design-system/products and filter on /screens/. Second run: 22 screens in 19 s,
+no build.
+Permissions: all-off 4.2%, all-on 3.6%, live-location-off 3.7% (the lead text wraps one word
+earlier on iOS); the four states Figma shows scrolled cannot be compared by number.
+Guest Settings was 31.8% off: the hero's dark fade was too strong. Read the real fill from Figma
+on two ds-avatar-image instances: #070806 at 0 / 0.02 / 0.25 / 0.80 at 0 / 32.7% / 67.8% / 100%.
+DSAvatarImage now uses these stops (it had 15% -> 0.9, measured off a photo on 2026-12-04). This
+is a Player change: every Settings state with the hero gets lighter at the top.

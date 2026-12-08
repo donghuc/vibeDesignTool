@@ -827,7 +827,7 @@ struct DSSwitch: View {
 }
 
 /// ds-avatar-image, Image=Custom: a picture filling its box with a dark fade over it, clear at
-/// 15% from the top to #070806 at 90% at the bottom, so text over the lower part stays readable.
+/// the top to #070806 at 80% at the bottom, so text over the lower part stays readable.
 /// Measured on Settings / Registered / Default, 2026-12-04. The other Image variants are not built.
 struct DSAvatarImage: View {
     let image: String?
@@ -851,9 +851,14 @@ struct DSAvatarImage: View {
             SemColor.surfaceTertiary
             #endif
             LinearGradient(
+                // The component's own fill in Figma, read 2026-12-08 from two instances (guest and
+                // registered Settings): #070806 at 0 / 0.02 / 0.25 / 0.80 at 0 / 32.7% / 67.8% / 100%.
+                // Before that it was measured off one photo as 15% -> 0.9, which drew too dark.
                 stops: [
-                    .init(color: Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 0), location: 0.15),
-                    .init(color: Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 0.9), location: 1)
+                    .init(color: Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 0), location: 0),
+                    .init(color: Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 0.02), location: 0.327),
+                    .init(color: Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 0.25), location: 0.678),
+                    .init(color: Color(.sRGB, red: 7 / 255, green: 8 / 255, blue: 6 / 255, opacity: 0.8), location: 1)
                 ],
                 startPoint: .top,
                 endPoint: .bottom

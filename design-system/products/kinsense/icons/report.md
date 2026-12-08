@@ -1,6 +1,6 @@
 # Icon pack report: design-system/products/kinsense/icons
 
-- Icons built: 58
+- Icons built: 63
 - Files that could not be built: 0
 - Icons needing attention: 0
 
@@ -33,10 +33,15 @@
 | `map/pin-56` | 56 x 66 | 1 | literal x1 |
 | `member/battery-low` | 16 x 16 | 4 | literal x4 |
 | `member/safe` | 20 x 20 | 4 | literal x4 |
+| `permission/family-location-off` | 24 x 24 | 6 | literal x6 |
 | `permission/family-location-on` | 24 x 24 | 6 | literal x6 |
 | `permission/live-location-off` | 24 x 24 | 7 | literal x7 |
+| `permission/live-location-on` | 24 x 24 | 7 | literal x7 |
+| `permission/movement-off` | 24 x 24 | 5 | literal x5 |
 | `permission/movement-on` | 24 x 24 | 5 | literal x5 |
+| `permission/notifications-off` | 24 x 24 | 6 | literal x6 |
 | `permission/notifications-on` | 24 x 24 | 6 | literal x6 |
+| `permission/phone-activity-off` | 24 x 24 | 5 | literal x5 |
 | `permission/phone-activity-on` | 24 x 24 | 5 | literal x5 |
 | `places/change-address` | 24 x 24 | 5 | literal x5 |
 | `places/home` | 24 x 24 | 4 | literal x4 |

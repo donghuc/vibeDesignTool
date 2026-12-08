@@ -7,14 +7,52 @@
   "mode": "system",
   "source": {
     "figma": "24777:90161",
-    "note": "Permissions with five switches, the first one off. Built 2026-12-04. Figma's frame is 1122 high (it scrolls); the fade is set to end where it ends there. The cards are Style=Alpha restyled by hand on every instance to white with a stroke and a shadow."
+    "note": "Permissions with five switches, the first one off. Built 2026-12-04. Figma's frame is 1122 high (it scrolls); the fade is set to end where it ends there. The cards are Style=Alpha restyled by hand on every instance to white with a stroke and a shadow. Since 2026-12-07 the layout of all permission states: the cards are drawn from `items` in the data."
   },
   "background": {
     "top": "color.brand.50",
     "bottom": "sem.surface.base-alt",
     "end": 0.66
   },
-  "data": {},
+  "data": {
+    "items": [
+      {
+        "icon": "permission/live-location-off",
+        "badge": "#f9faf8ff",
+        "on": false,
+        "title": "Live location is off",
+        "text": "Your family can’t follow your journey in real time."
+      },
+      {
+        "icon": "permission/notifications-on",
+        "badge": "#f8fde7ff",
+        "on": true,
+        "title": "Never miss an update",
+        "text": "Get notified when your family needs you."
+      },
+      {
+        "icon": "permission/family-location-on",
+        "badge": "#f8fde7ff",
+        "on": true,
+        "title": "Family location",
+        "text": "Let your family know where you are."
+      },
+      {
+        "icon": "permission/movement-on",
+        "badge": "#f8fde7ff",
+        "on": true,
+        "title": "Movement activities",
+        "text": "Detect walks, runs, and drives more accurately."
+      },
+      {
+        "icon": "permission/phone-activity-on",
+        "badge": "#f8fde7ff",
+        "on": true,
+        "title": "Phone activity",
+        "text": "Your family can see when you’re on your phone, so they know you’re up and about."
+      }
+    ]
+  },
   "body": [
     {
       "id": "nav",
@@ -71,8 +109,9 @@
           "stretch": true,
           "children": [
             {
-              "id": "liveLocation",
+              "id": "permission",
               "use": "Card",
+              "each": "items",
               "style": "Alpha",
               "gap": "spacing.12",
               "overrides": {
@@ -98,12 +137,12 @@
                       "width": 48,
                       "height": 48,
                       "radius": 24,
-                      "background": "sem.surface.base",
+                      "background": "{item.badge}",
                       "children": [
                         {
                           "id": "icon",
                           "use": "Icon",
-                          "name": "permission/live-location-off",
+                          "name": "{item.icon}",
                           "size": 24
                         }
                       ]
@@ -115,10 +154,10 @@
                     {
                       "id": "switch",
                       "use": "Switch",
-                      "value": false,
+                      "value": "{item.on}",
                       "on": {
                         "change": {
-                          "emit": "toggle-liveLocation"
+                          "emit": "toggle"
                         }
                       }
                     }
@@ -127,284 +166,8 @@
                 {
                   "id": "text",
                   "use": "ListItem",
-                  "title": "Live location is off",
-                  "subtitle": "Your family can’t follow your journey in real time.",
-                  "padding": false,
-                  "overrides": {
-                    "subtitleStyle": "typography.body-m",
-                    "subtitleColor": "sem.text.secondary",
-                    "titleStyle": "typography.body-l",
-                    "titleWeight": "semibold"
-                  }
-                }
-              ]
-            },
-            {
-              "id": "notifications",
-              "use": "Card",
-              "style": "Alpha",
-              "gap": "spacing.12",
-              "overrides": {
-                "fill": "sem.surface.base-alt",
-                "stroke": "color.neutral.200",
-                "strokeAlign": "center",
-                "shadow": "center-400",
-                "radius": "radius.16"
-              },
-              "children": [
-                {
-                  "id": "top",
-                  "use": "Stack",
-                  "axis": "horizontal",
-                  "align": "center",
-                  "stretch": true,
-                  "children": [
-                    {
-                      "id": "badge",
-                      "use": "Stack",
-                      "axis": "vertical",
-                      "align": "center",
-                      "width": 48,
-                      "height": 48,
-                      "radius": 24,
-                      "background": "#f8fde7",
-                      "children": [
-                        {
-                          "id": "icon",
-                          "use": "Icon",
-                          "name": "permission/notifications-on",
-                          "size": 24
-                        }
-                      ]
-                    },
-                    {
-                      "id": "gap",
-                      "use": "Spacer"
-                    },
-                    {
-                      "id": "switch",
-                      "use": "Switch",
-                      "value": true,
-                      "on": {
-                        "change": {
-                          "emit": "toggle-notifications"
-                        }
-                      }
-                    }
-                  ]
-                },
-                {
-                  "id": "text",
-                  "use": "ListItem",
-                  "title": "Never miss an update",
-                  "subtitle": "Get notified when your family needs you.",
-                  "padding": false,
-                  "overrides": {
-                    "subtitleStyle": "typography.body-m",
-                    "subtitleColor": "sem.text.secondary",
-                    "titleStyle": "typography.body-l",
-                    "titleWeight": "semibold"
-                  }
-                }
-              ]
-            },
-            {
-              "id": "familyLocation",
-              "use": "Card",
-              "style": "Alpha",
-              "gap": "spacing.12",
-              "overrides": {
-                "fill": "sem.surface.base-alt",
-                "stroke": "color.neutral.200",
-                "strokeAlign": "center",
-                "shadow": "center-400",
-                "radius": "radius.16"
-              },
-              "children": [
-                {
-                  "id": "top",
-                  "use": "Stack",
-                  "axis": "horizontal",
-                  "align": "center",
-                  "stretch": true,
-                  "children": [
-                    {
-                      "id": "badge",
-                      "use": "Stack",
-                      "axis": "vertical",
-                      "align": "center",
-                      "width": 48,
-                      "height": 48,
-                      "radius": 24,
-                      "background": "#f8fde7",
-                      "children": [
-                        {
-                          "id": "icon",
-                          "use": "Icon",
-                          "name": "permission/family-location-on",
-                          "size": 24
-                        }
-                      ]
-                    },
-                    {
-                      "id": "gap",
-                      "use": "Spacer"
-                    },
-                    {
-                      "id": "switch",
-                      "use": "Switch",
-                      "value": true,
-                      "on": {
-                        "change": {
-                          "emit": "toggle-familyLocation"
-                        }
-                      }
-                    }
-                  ]
-                },
-                {
-                  "id": "text",
-                  "use": "ListItem",
-                  "title": "Family location",
-                  "subtitle": "Let your family know where you are.",
-                  "padding": false,
-                  "overrides": {
-                    "subtitleStyle": "typography.body-m",
-                    "subtitleColor": "sem.text.secondary",
-                    "titleStyle": "typography.body-l",
-                    "titleWeight": "semibold"
-                  }
-                }
-              ]
-            },
-            {
-              "id": "movement",
-              "use": "Card",
-              "style": "Alpha",
-              "gap": "spacing.12",
-              "overrides": {
-                "fill": "sem.surface.base-alt",
-                "stroke": "color.neutral.200",
-                "strokeAlign": "center",
-                "shadow": "center-400",
-                "radius": "radius.16"
-              },
-              "children": [
-                {
-                  "id": "top",
-                  "use": "Stack",
-                  "axis": "horizontal",
-                  "align": "center",
-                  "stretch": true,
-                  "children": [
-                    {
-                      "id": "badge",
-                      "use": "Stack",
-                      "axis": "vertical",
-                      "align": "center",
-                      "width": 48,
-                      "height": 48,
-                      "radius": 24,
-                      "background": "#f8fde7",
-                      "children": [
-                        {
-                          "id": "icon",
-                          "use": "Icon",
-                          "name": "permission/movement-on",
-                          "size": 24
-                        }
-                      ]
-                    },
-                    {
-                      "id": "gap",
-                      "use": "Spacer"
-                    },
-                    {
-                      "id": "switch",
-                      "use": "Switch",
-                      "value": true,
-                      "on": {
-                        "change": {
-                          "emit": "toggle-movement"
-                        }
-                      }
-                    }
-                  ]
-                },
-                {
-                  "id": "text",
-                  "use": "ListItem",
-                  "title": "Movement activities",
-                  "subtitle": "Detect walks, runs, and drives more accurately.",
-                  "padding": false,
-                  "overrides": {
-                    "subtitleStyle": "typography.body-m",
-                    "subtitleColor": "sem.text.secondary",
-                    "titleStyle": "typography.body-l",
-                    "titleWeight": "semibold"
-                  }
-                }
-              ]
-            },
-            {
-              "id": "phoneActivity",
-              "use": "Card",
-              "style": "Alpha",
-              "gap": "spacing.12",
-              "overrides": {
-                "fill": "sem.surface.base-alt",
-                "stroke": "color.neutral.200",
-                "strokeAlign": "center",
-                "shadow": "center-400",
-                "radius": "radius.16"
-              },
-              "children": [
-                {
-                  "id": "top",
-                  "use": "Stack",
-                  "axis": "horizontal",
-                  "align": "center",
-                  "stretch": true,
-                  "children": [
-                    {
-                      "id": "badge",
-                      "use": "Stack",
-                      "axis": "vertical",
-                      "align": "center",
-                      "width": 48,
-                      "height": 48,
-                      "radius": 24,
-                      "background": "#f8fde7",
-                      "children": [
-                        {
-                          "id": "icon",
-                          "use": "Icon",
-                          "name": "permission/phone-activity-on",
-                          "size": 24
-                        }
-                      ]
-                    },
-                    {
-                      "id": "gap",
-                      "use": "Spacer"
-                    },
-                    {
-                      "id": "switch",
-                      "use": "Switch",
-                      "value": true,
-                      "on": {
-                        "change": {
-                          "emit": "toggle-phoneActivity"
-                        }
-                      }
-                    }
-                  ]
-                },
-                {
-                  "id": "text",
-                  "use": "ListItem",
-                  "title": "Phone activity",
-                  "subtitle": "Your family can see when you’re on your phone, so they know you’re up and about.",
+                  "title": "{item.title}",
+                  "subtitle": "{item.text}",
                   "padding": false,
                   "overrides": {
                     "subtitleStyle": "typography.body-m",

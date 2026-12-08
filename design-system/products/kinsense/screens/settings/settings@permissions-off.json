@@ -33,7 +33,9 @@
       "feedback": "Feedback",
       "about": "About KinSense",
       "logout": "Log out"
-    }
+    },
+    "guest": false,
+    "registered": true
   },
   "body": [
     {
@@ -115,6 +117,63 @@
           "radius": "radius.16",
           "stretch": true,
           "children": [
+            {
+              "id": "promo",
+              "use": "Card",
+              "when": "guest",
+              "style": "Shadow",
+              "gap": "spacing.12",
+              "overrides": {
+                "radius": "radius.16",
+                "stroke": "#0708061a",
+                "strokeWidth": 1
+              },
+              "children": [
+                {
+                  "id": "top",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "gap": "spacing.8",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "picture",
+                      "use": "Image",
+                      "src": "illustration/account-promo",
+                      "width": 96,
+                      "height": 96
+                    },
+                    {
+                      "id": "text",
+                      "use": "RawText",
+                      "text": "Keep your family data safe with an account.",
+                      "style": "typography.body-l",
+                      "weight": "regular",
+                      "color": "#40423cff",
+                      "wrap": true
+                    }
+                  ]
+                },
+                {
+                  "id": "create",
+                  "use": "Button",
+                  "type": "Primary",
+                  "size": "L",
+                  "label": "Create account",
+                  "fullWidth": true,
+                  "overrides": {
+                    "radius": "radius.16",
+                    "fill": "sem.accent.brand.subtle"
+                  },
+                  "on": {
+                    "tap": {
+                      "emit": "createAccount"
+                    }
+                  }
+                }
+              ]
+            },
             {
               "id": "account",
               "use": "Card",
@@ -397,7 +456,8 @@
                     ]
                   }
                 }
-              ]
+              ],
+              "when": "registered"
             },
             {
               "id": "versionBox",

@@ -17,7 +17,7 @@ FILES=("$@")
 if [ ${#FILES[@]} -eq 0 ]; then
   while IFS= read -r LINE; do
     [ -n "$LINE" ] && [ -f "$LINE" ] && FILES+=("$LINE")
-  done < <( { git diff --name-only HEAD -- 'design-system/products/*/screens'; git ls-files --others --exclude-standard -- 'design-system/products/*/screens'; } | grep '\.json$' | sort -u )
+  done < <( { git diff --name-only HEAD -- design-system/products; git ls-files --others --exclude-standard -- design-system/products; } | grep '/screens/.*\.json$' | sort -u )
 fi
 if [ ${#FILES[@]} -eq 0 ]; then
   echo "No screen file changed since the last commit. Name the files to draw, or run player/sheet-test.sh."
