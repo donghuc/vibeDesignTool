@@ -1364,3 +1364,10 @@ In sheet-test as HN1 to HN6 (244 screens).
   - Zoomed-out map (24664:120625): needs a grouped pin ("+2") and a "No location" pin, which the MapPin component does not draw.
   - Scrolled sheet (24718:156126), names loading (needs a skeleton), the system share sheet (a screenshot; see the note on native screens).
 - Lesson: `download_assets` with format svg exports a node **with what lies behind it** (a grey box, the section's background shape, the badge's box). Such files drew a huge dark shape over the map. Strip everything that is not the icon before adding the file (done for `map/car`, `cycling`, `walking`, `running`); `exportAsync({format:'SVG_STRING'})` gives the clean icon.
+
+### Same day: Profile page (7 screens); all Figma pages looked at
+
+Figma page 25680:123902, one section "Member profile", 11 frames. Two are copies of screens already built (the map with the notifications reminder, family details collapsed), one equals `member-location@add-place-prompt`, one differs from at-work only by a picture on the pin.
+- The member-location layout (`home/member-location@add-place-prompt`, from the Places page) now also holds, all off by default: a Low badge (`member.low`), a "No location" label on the pin at two places (`pin.lastSeen`, `pin.off`; `pin.here` is the plain pin), the blurred map with "Location unavailable" (`unavailable`, picture `sample/map-unavailable`), a button under the text (`action`), and switches for the weather chip (`weather.show`), the layers button (`layers`) and the place picture (`place.show`).
+- New states: `@at-work`, `@at-home-low-battery`, `@at-school-low-battery`, `@no-location-last-seen`, `@location-unavailable`, `@own-location-off`, `@own-location-off-unavailable`. In sheet-test as PF1 to PF7 (251 screens). New picture `sample/place-school`.
+- With this every page of the KinSense file has been surveyed and built as far as today's components go. What is left is listed per page above (tip tour, grouped pin, skeleton, keyboard-up feedback, scrolled views, long texts, native screens).

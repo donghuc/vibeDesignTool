@@ -13,7 +13,8 @@
     "map": "sample/map-places",
     "weather": {
       "icon": "weather/clear-night",
-      "label": "Clear sky"
+      "label": "Clear sky",
+      "show": true
     },
     "member": {
       "name": "Mommy ❤️",
@@ -21,17 +22,31 @@
       "photo": "sample/member-mommy",
       "status": "Near 669 Las Vegas Blvd",
       "statusColor": "sem.text.secondary",
-      "badge": ""
+      "badge": "",
+      "low": false
     },
     "place": {
-      "picture": "sample/place-new"
+      "picture": "sample/place-new",
+      "show": true
     },
     "prompt": "Add this place to know when family comes and goes",
     "lift": 0,
     "cardPad": {
       "top": 16,
       "bottom": 16
-    }
+    },
+    "unavailable": false,
+    "layers": true,
+    "pin": {
+      "here": true,
+      "lastSeen": false,
+      "off": false
+    },
+    "action": {
+      "show": false,
+      "label": ""
+    },
+    "note": ""
   },
   "body": [
     {
@@ -46,6 +61,37 @@
           "src": "{map}",
           "width": 1025,
           "height": 865
+        },
+        {
+          "id": "unavailable",
+          "use": "Image",
+          "when": "unavailable",
+          "src": "sample/map-unavailable",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        },
+        {
+          "id": "unavailableTitle",
+          "use": "Stack",
+          "when": "unavailable",
+          "axis": "vertical",
+          "x": 90,
+          "y": 220,
+          "width": 212,
+          "children": [
+            {
+              "id": "text",
+              "use": "RawText",
+              "text": "Location unavailable",
+              "style": "typography.heading-s",
+              "weight": "semibold",
+              "color": "#ffffffff",
+              "align": "center",
+              "wrap": true
+            }
+          ]
         },
         {
           "id": "weather",
@@ -81,7 +127,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "when": "weather.show"
         },
         {
           "id": "pin",
@@ -89,7 +136,74 @@
           "x": 169,
           "y": 309,
           "initials": "{member.initials}",
-          "image": "{member.photo}"
+          "image": "{member.photo}",
+          "when": "pin.here"
+        },
+        {
+          "id": "noLocationLastSeen",
+          "use": "Stack",
+          "when": "pin.lastSeen",
+          "axis": "horizontal",
+          "align": "center",
+          "x": 212,
+          "y": 226,
+          "height": 28,
+          "paddingLeading": 18,
+          "paddingTrailing": 8,
+          "background": "sem.surface.base-alt",
+          "radius": "radius.8",
+          "children": [
+            {
+              "id": "label",
+              "use": "RawText",
+              "text": "No location",
+              "style": "typography.caption-l",
+              "weight": "semibold",
+              "color": "sem.text.primary"
+            }
+          ]
+        },
+        {
+          "id": "pinLastSeen",
+          "use": "MapPin",
+          "x": 168,
+          "y": 226,
+          "initials": "{member.initials}",
+          "image": "{member.photo}",
+          "when": "pin.lastSeen"
+        },
+        {
+          "id": "noLocationOff",
+          "use": "Stack",
+          "when": "pin.off",
+          "axis": "horizontal",
+          "align": "center",
+          "x": 212,
+          "y": 187,
+          "height": 28,
+          "paddingLeading": 18,
+          "paddingTrailing": 8,
+          "background": "sem.surface.base-alt",
+          "radius": "radius.8",
+          "children": [
+            {
+              "id": "label",
+              "use": "RawText",
+              "text": "No location",
+              "style": "typography.caption-l",
+              "weight": "semibold",
+              "color": "sem.text.primary"
+            }
+          ]
+        },
+        {
+          "id": "pinOff",
+          "use": "MapPin",
+          "x": 168,
+          "y": 187,
+          "initials": "{member.initials}",
+          "image": "{member.photo}",
+          "when": "pin.off"
         },
         {
           "id": "previous",
@@ -156,7 +270,8 @@
                     "tap": {
                       "emit": "mapLayers"
                     }
-                  }
+                  },
+                  "when": "layers"
                 }
               ]
             },
@@ -196,30 +311,67 @@
                           "use": "Spacer"
                         },
                         {
-                          "id": "badge",
+                          "id": "badges",
                           "use": "Stack",
                           "axis": "horizontal",
-                          "gap": "spacing.4",
+                          "gap": "spacing.8",
                           "align": "center",
-                          "height": 28,
-                          "paddingLeading": "spacing.8",
-                          "paddingTrailing": "spacing.8",
-                          "radius": 6,
-                          "background": "sem.accent.brand.subtle",
-                          "when": "member.badge",
                           "children": [
                             {
-                              "id": "icon",
-                              "use": "Icon",
-                              "name": "member/safe",
-                              "size": 20
+                              "id": "low",
+                              "use": "Stack",
+                              "axis": "horizontal",
+                              "gap": "spacing.4",
+                              "align": "center",
+                              "height": 28,
+                              "paddingLeading": "spacing.8",
+                              "paddingTrailing": "spacing.8",
+                              "radius": 6,
+                              "background": "#fcd69eff",
+                              "when": "member.low",
+                              "children": [
+                                {
+                                  "id": "icon",
+                                  "use": "Icon",
+                                  "name": "member/battery-low",
+                                  "size": 20
+                                },
+                                {
+                                  "id": "label",
+                                  "use": "RawText",
+                                  "text": "Low",
+                                  "style": "typography.caption-l",
+                                  "weight": "semibold"
+                                }
+                              ]
                             },
                             {
-                              "id": "label",
-                              "use": "RawText",
-                              "text": "{member.badge}",
-                              "style": "typography.caption-l",
-                              "weight": "semibold"
+                              "id": "badge",
+                              "use": "Stack",
+                              "axis": "horizontal",
+                              "gap": "spacing.4",
+                              "align": "center",
+                              "height": 28,
+                              "paddingLeading": "spacing.8",
+                              "paddingTrailing": "spacing.8",
+                              "radius": 6,
+                              "background": "sem.accent.brand.subtle",
+                              "when": "member.badge",
+                              "children": [
+                                {
+                                  "id": "icon",
+                                  "use": "Icon",
+                                  "name": "member/safe",
+                                  "size": 20
+                                },
+                                {
+                                  "id": "label",
+                                  "use": "RawText",
+                                  "text": "{member.badge}",
+                                  "style": "typography.caption-l",
+                                  "weight": "semibold"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -245,7 +397,8 @@
                               "use": "Text",
                               "text": "{member.name}",
                               "style": "typography.heading-m",
-                              "weight": "semibold"
+                              "weight": "semibold",
+                              "wrap": true
                             },
                             {
                               "id": "status",
@@ -254,7 +407,8 @@
                               "style": "typography.body-m",
                               "weight": "regular",
                               "color": "{member.statusColor}",
-                              "wrap": true
+                              "wrap": true,
+                              "when": "member.status"
                             }
                           ]
                         },
@@ -263,9 +417,38 @@
                           "use": "Image",
                           "src": "{place.picture}",
                           "width": 64,
-                          "height": 64
+                          "height": 64,
+                          "when": "place.show"
                         }
                       ]
+                    },
+                    {
+                      "id": "note",
+                      "use": "RawText",
+                      "when": "note",
+                      "text": "{note}",
+                      "style": "typography.body-m",
+                      "weight": "regular",
+                      "color": "sem.text.secondary",
+                      "wrap": true
+                    },
+                    {
+                      "id": "action",
+                      "use": "Button",
+                      "when": "action.show",
+                      "type": "Primary",
+                      "size": "L",
+                      "label": "{action.label}",
+                      "fullWidth": true,
+                      "overrides": {
+                        "radius": "radius.16",
+                        "fill": "sem.accent.brand.subtle"
+                      },
+                      "on": {
+                        "tap": {
+                          "emit": "action"
+                        }
+                      }
                     },
                     {
                       "id": "line",

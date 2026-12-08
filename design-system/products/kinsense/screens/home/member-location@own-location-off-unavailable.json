@@ -1,0 +1,506 @@
+{
+  "schema": 1,
+  "screen": "home/member-location",
+  "state": "own-location-off-unavailable",
+  "layoutFrom": "add-place-prompt",
+  "product": "kinsense",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "25793:156136",
+    "note": "The same on the blurred map."
+  },
+  "data": {
+    "map": "sample/map-places",
+    "weather": {
+      "icon": "weather/clear-night",
+      "label": "Clear sky",
+      "show": false
+    },
+    "member": {
+      "name": "Gentleman duck",
+      "initials": "N",
+      "photo": "sample/animal-5",
+      "status": "",
+      "statusColor": "sem.text.secondary",
+      "badge": "Safe",
+      "low": false
+    },
+    "place": {
+      "picture": "sample/place-office",
+      "show": false
+    },
+    "prompt": "",
+    "lift": 6,
+    "cardPad": {
+      "top": 24,
+      "bottom": 4
+    },
+    "unavailable": true,
+    "layers": false,
+    "pin": {
+      "here": false,
+      "lastSeen": false,
+      "off": false
+    },
+    "action": {
+      "show": true,
+      "label": "Enable location"
+    },
+    "note": "Your location is off. Your family won’t know if you’re okay right now. Turn it on to keep them reassured."
+  },
+  "body": [
+    {
+      "id": "map",
+      "use": "Free",
+      "children": [
+        {
+          "id": "image",
+          "use": "Image",
+          "x": -490,
+          "y": -13,
+          "src": "{map}",
+          "width": 1025,
+          "height": 865
+        },
+        {
+          "id": "unavailable",
+          "use": "Image",
+          "when": "unavailable",
+          "src": "sample/map-unavailable",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        },
+        {
+          "id": "unavailableTitle",
+          "use": "Stack",
+          "when": "unavailable",
+          "axis": "vertical",
+          "x": 90,
+          "y": 220,
+          "width": 212,
+          "children": [
+            {
+              "id": "text",
+              "use": "RawText",
+              "text": "Location unavailable",
+              "style": "typography.heading-s",
+              "weight": "semibold",
+              "color": "#ffffffff",
+              "align": "center",
+              "wrap": true
+            }
+          ]
+        },
+        {
+          "id": "weather",
+          "use": "Stack",
+          "x": 128,
+          "y": 40,
+          "axis": "horizontal",
+          "align": "center",
+          "height": 56,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "background": "sem.surface.base-alt",
+          "radius": 28,
+          "children": [
+            {
+              "id": "icon",
+              "use": "Icon",
+              "name": "{weather.icon}",
+              "size": 24
+            },
+            {
+              "id": "labelBox",
+              "use": "Stack",
+              "paddingLeading": "spacing.8",
+              "paddingTrailing": "spacing.8",
+              "children": [
+                {
+                  "id": "label",
+                  "use": "RawText",
+                  "text": "{weather.label}",
+                  "style": "typography.action.l",
+                  "weight": "semibold"
+                }
+              ]
+            }
+          ],
+          "when": "weather.show"
+        },
+        {
+          "id": "pin",
+          "use": "MapPin",
+          "x": 169,
+          "y": 309,
+          "initials": "{member.initials}",
+          "image": "{member.photo}",
+          "when": "pin.here"
+        },
+        {
+          "id": "noLocationLastSeen",
+          "use": "Stack",
+          "when": "pin.lastSeen",
+          "axis": "horizontal",
+          "align": "center",
+          "x": 212,
+          "y": 226,
+          "height": 28,
+          "paddingLeading": 18,
+          "paddingTrailing": 8,
+          "background": "sem.surface.base-alt",
+          "radius": "radius.8",
+          "children": [
+            {
+              "id": "label",
+              "use": "RawText",
+              "text": "No location",
+              "style": "typography.caption-l",
+              "weight": "semibold",
+              "color": "sem.text.primary"
+            }
+          ]
+        },
+        {
+          "id": "pinLastSeen",
+          "use": "MapPin",
+          "x": 168,
+          "y": 226,
+          "initials": "{member.initials}",
+          "image": "{member.photo}",
+          "when": "pin.lastSeen"
+        },
+        {
+          "id": "noLocationOff",
+          "use": "Stack",
+          "when": "pin.off",
+          "axis": "horizontal",
+          "align": "center",
+          "x": 212,
+          "y": 187,
+          "height": 28,
+          "paddingLeading": 18,
+          "paddingTrailing": 8,
+          "background": "sem.surface.base-alt",
+          "radius": "radius.8",
+          "children": [
+            {
+              "id": "label",
+              "use": "RawText",
+              "text": "No location",
+              "style": "typography.caption-l",
+              "weight": "semibold",
+              "color": "sem.text.primary"
+            }
+          ]
+        },
+        {
+          "id": "pinOff",
+          "use": "MapPin",
+          "x": 168,
+          "y": 187,
+          "initials": "{member.initials}",
+          "image": "{member.photo}",
+          "when": "pin.off"
+        },
+        {
+          "id": "previous",
+          "use": "Stack",
+          "x": -341,
+          "y": 622,
+          "width": 353,
+          "height": 208,
+          "radius": "radius.12",
+          "background": "sem.surface.base-alt"
+        },
+        {
+          "id": "next",
+          "use": "Stack",
+          "x": 381,
+          "y": 622,
+          "width": 353,
+          "height": 208,
+          "radius": "radius.12",
+          "background": "sem.surface.base-alt"
+        },
+        {
+          "id": "panel",
+          "use": "Stack",
+          "x": 20,
+          "bottom": 32,
+          "width": 353,
+          "axis": "vertical",
+          "gap": "spacing.8",
+          "paddingBottom": "{lift}",
+          "children": [
+            {
+              "id": "buttons",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "close",
+                  "use": "Button",
+                  "type": "White-Secondary",
+                  "size": "L",
+                  "iconOnly": true,
+                  "leadIcon": "ic-line-x-mark",
+                  "on": {
+                    "tap": {
+                      "emit": "close"
+                    }
+                  }
+                },
+                {
+                  "id": "gap",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "layers",
+                  "use": "Button",
+                  "type": "White-Secondary",
+                  "size": "L",
+                  "iconOnly": true,
+                  "leadIcon": "places/map-layers",
+                  "on": {
+                    "tap": {
+                      "emit": "mapLayers"
+                    }
+                  },
+                  "when": "layers"
+                }
+              ]
+            },
+            {
+              "id": "card",
+              "use": "Card",
+              "style": "Shadow",
+              "overrides": {
+                "stroke": "sem.border.base"
+              },
+              "children": [
+                {
+                  "id": "inner",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": "spacing.20",
+                  "stretch": true,
+                  "paddingTop": "{cardPad.top}",
+                  "paddingBottom": "{cardPad.bottom}",
+                  "children": [
+                    {
+                      "id": "top",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "align": "center",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "avatar",
+                          "use": "Avatar",
+                          "size": "64",
+                          "initials": "{member.initials}",
+                          "image": "{member.photo}"
+                        },
+                        {
+                          "id": "gap",
+                          "use": "Spacer"
+                        },
+                        {
+                          "id": "badges",
+                          "use": "Stack",
+                          "axis": "horizontal",
+                          "gap": "spacing.8",
+                          "align": "center",
+                          "children": [
+                            {
+                              "id": "low",
+                              "use": "Stack",
+                              "axis": "horizontal",
+                              "gap": "spacing.4",
+                              "align": "center",
+                              "height": 28,
+                              "paddingLeading": "spacing.8",
+                              "paddingTrailing": "spacing.8",
+                              "radius": 6,
+                              "background": "#fcd69eff",
+                              "when": "member.low",
+                              "children": [
+                                {
+                                  "id": "icon",
+                                  "use": "Icon",
+                                  "name": "member/battery-low",
+                                  "size": 20
+                                },
+                                {
+                                  "id": "label",
+                                  "use": "RawText",
+                                  "text": "Low",
+                                  "style": "typography.caption-l",
+                                  "weight": "semibold"
+                                }
+                              ]
+                            },
+                            {
+                              "id": "badge",
+                              "use": "Stack",
+                              "axis": "horizontal",
+                              "gap": "spacing.4",
+                              "align": "center",
+                              "height": 28,
+                              "paddingLeading": "spacing.8",
+                              "paddingTrailing": "spacing.8",
+                              "radius": 6,
+                              "background": "sem.accent.brand.subtle",
+                              "when": "member.badge",
+                              "children": [
+                                {
+                                  "id": "icon",
+                                  "use": "Icon",
+                                  "name": "member/safe",
+                                  "size": 20
+                                },
+                                {
+                                  "id": "label",
+                                  "use": "RawText",
+                                  "text": "{member.badge}",
+                                  "style": "typography.caption-l",
+                                  "weight": "semibold"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "who",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "gap": "spacing.8",
+                      "align": "start",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "texts",
+                          "use": "Stack",
+                          "axis": "vertical",
+                          "gap": "spacing.4",
+                          "stretch": true,
+                          "children": [
+                            {
+                              "id": "name",
+                              "use": "Text",
+                              "text": "{member.name}",
+                              "style": "typography.heading-m",
+                              "weight": "semibold",
+                              "wrap": true
+                            },
+                            {
+                              "id": "status",
+                              "use": "RawText",
+                              "text": "{member.status}",
+                              "style": "typography.body-m",
+                              "weight": "regular",
+                              "color": "{member.statusColor}",
+                              "wrap": true,
+                              "when": "member.status"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "place",
+                          "use": "Image",
+                          "src": "{place.picture}",
+                          "width": 64,
+                          "height": 64,
+                          "when": "place.show"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "note",
+                      "use": "RawText",
+                      "when": "note",
+                      "text": "{note}",
+                      "style": "typography.body-m",
+                      "weight": "regular",
+                      "color": "sem.text.secondary",
+                      "wrap": true
+                    },
+                    {
+                      "id": "action",
+                      "use": "Button",
+                      "when": "action.show",
+                      "type": "Primary",
+                      "size": "L",
+                      "label": "{action.label}",
+                      "fullWidth": true,
+                      "overrides": {
+                        "radius": "radius.16",
+                        "fill": "sem.accent.brand.subtle"
+                      },
+                      "on": {
+                        "tap": {
+                          "emit": "action"
+                        }
+                      }
+                    },
+                    {
+                      "id": "line",
+                      "use": "Stack",
+                      "stretch": true,
+                      "height": 0.5,
+                      "background": "#0708061a",
+                      "when": "prompt"
+                    },
+                    {
+                      "id": "prompt",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "gap": "spacing.16",
+                      "align": "center",
+                      "stretch": true,
+                      "when": "prompt",
+                      "children": [
+                        {
+                          "id": "text",
+                          "use": "RawText",
+                          "text": "{prompt}",
+                          "style": "typography.body-m",
+                          "weight": "regular",
+                          "color": "sem.text.secondary",
+                          "wrap": true
+                        },
+                        {
+                          "id": "add",
+                          "use": "Button",
+                          "type": "Outline-Secondary",
+                          "size": "M",
+                          "label": "Add",
+                          "overrides": {
+                            "radius": "radius.16"
+                          },
+                          "on": {
+                            "tap": {
+                              "emit": "addPlace"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
