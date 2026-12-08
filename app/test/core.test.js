@@ -64,7 +64,7 @@ assert.strictEqual(editTarget(copy, 'sheet/nope', 'label').kind, 'none');
 const agent = require('../core/agent-claude');
 const args = agent.buildArgs({ prompt: 'hi', rules: 'R', repoDir: '/r', cwd: '/p/x', resume: 'abc' });
 assert.deepStrictEqual(args.slice(0, 2), ['-p', 'hi']);
-assert.strictEqual(args[args.indexOf('--allowedTools') + 1], 'Read,Edit(//p/x/screens/**),Edit(//p/x/flows/**),Bash(node /r/tools/vdt/vdt.mjs validate *),mcp__claude_ai_Figma__get_*,mcp__claude_ai_Figma__create_session,mcp__figma__get_*,mcp__figma__create_session,mcp__Figma__get_*,mcp__Figma__create_session,mcp__mobbin__*,mcp__Mobbin__*');
+assert.strictEqual(args[args.indexOf('--allowedTools') + 1], 'Read,Edit(//p/x/screens/**),Edit(//p/x/flows/**),Bash(node /r/tools/vdt/vdt.mjs validate *),Bash(node /r/app/agent/library.js list /p/x *),Bash(node /r/app/agent/library.js list /p/x),Bash(node /r/app/agent/library.js pull /p/x *),mcp__claude_ai_Figma__get_*,mcp__claude_ai_Figma__create_session,mcp__figma__get_*,mcp__figma__create_session,mcp__Figma__get_*,mcp__Figma__create_session,mcp__mobbin__*,mcp__Mobbin__*');
 assert.strictEqual(args[args.indexOf('--add-dir') + 1], '/r');
 assert.strictEqual(args[args.indexOf('--permission-mode') + 1], 'dontAsk');
 assert.deepStrictEqual(args.slice(-2), ['--resume', 'abc']);
@@ -209,5 +209,58 @@ validate(repo, screenFile).then(result => {
   assert.strictEqual(result.ran, true);
   assert.strictEqual(result.errors, 0);
   assert.ok(result.warnings > 0);
-  console.log(`ok: hit test, node lookup, components, edits, agent command and stream, projects, flows, ${screens.length} screens listed, validator ran (${result.warnings} warnings)`);
+  // Pulling library screens during an agent turn: the limit, skipping, order, placement, the record.
+{
+  const pull = require('../core/pull');
+  const { execFileSync } = require('node:child_process');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vdt-pull-'));
+  const p = projects.createProject(root, 'Pull test', 'kinsense');
+  const lib = path.join(repo, 'design-system/products/kinsense/screens');
+  assert.throws(() => pull.pullMany(p, lib, ['onboarding/welcome@default']), /waiting for an answer/);
+  const onboarding = pull.findInLibrary(lib, ['onboarding']);
+  assert.ok(onboarding.length > pull.LIMIT);
+  assert.ok(pull.findInLibrary(lib, ['welcome', 'default']).some(s => s.name === 'onboarding/welcome@default'));
+  const before = fs.readFileSync(path.join(p.dir, 'project.json'), 'utf8');
+
+  pull.startTurn(p, { x: 1000, y: 200 });
+  // A state named before the state its layout comes from: the layout's state is pulled first.
+  const follower = onboarding.find(s => s.layoutFrom);
+  const owner = `${follower.name.split('@')[0]}@${follower.layoutFrom}`;
+  const first = pull.pullMany(p, lib, [follower.name, owner, 'nothing/here@x']);
+  assert.deepStrictEqual(first.pulled, [owner, follower.name]);
+  assert.deepStrictEqual(first.unknown, ['nothing/here@x']);
+  assert.strictEqual(JSON.parse(fs.readFileSync(path.join(p.dir, 'screens', follower.name + '.json'), 'utf8')).layoutFrom, follower.layoutFrom);
+  const places = projects.placeScreens(p);
+  assert.deepStrictEqual(places[path.join(p.dir, 'screens', owner + '.json')], { x: 1000, y: 200 });
+  assert.deepStrictEqual(places[path.join(p.dir, 'screens', follower.name + '.json')], { x: 1000 + projects.SLOT, y: 200 });
+  // Already there: skipped. More than the turn has left: refused, and named.
+  const rest = onboarding.map(s => s.name);
+  const second = pull.pullMany(p, lib, rest);
+  assert.strictEqual(second.pulled.length, pull.LIMIT - 2);
+  assert.strictEqual(second.left, 0);
+  assert.ok(second.skipped.includes(owner) && second.skipped.includes(follower.name));
+  assert.strictEqual(second.overLimit.length, rest.length - pull.LIMIT);
+  assert.strictEqual(pull.pullMany(p, lib, ['pricing/paywall@default', ...second.overLimit.slice(0, 1)]).pulled.length, 0);
+  assert.strictEqual(projects.listProjectScreens(p).length, pull.LIMIT);
+  // The command the agent runs says the same.
+  const said = execFileSync('node', [path.join(repo, 'app/agent/library.js'), 'list', p.dir, 'welcome'], { encoding: 'utf8' });
+  assert.ok(/library screens? matching "welcome"/.test(said));
+  // The record: what project.json was, plus one entry per pulled screen that is still there.
+  fs.rmSync(path.join(p.dir, 'screens', follower.name + '.json'));
+  const pulled = pull.endTurn(p);
+  assert.strictEqual(pulled.length, pull.LIMIT);
+  const record = JSON.parse(pull.projectRecord(p, before, pulled));
+  assert.strictEqual(record.pulled.length, pull.LIMIT - 1);
+  assert.ok(record.pulled.every(entry => entry.by === 'agent'));
+  assert.strictEqual(pull.projectRecord(p, before, []), before);
+  assert.throws(() => pull.pullMany(p, lib, ['onboarding/welcome@default']), /waiting for an answer/);
+  // A new turn starts from zero; --copy brings a second copy as a numbered state.
+  pull.startTurn(p, null);
+  const copy = pull.pullMany(p, lib, [owner], { copy: true });
+  assert.deepStrictEqual(copy.pulled, [owner]);
+  assert.strictEqual(projects.listProjectScreens(p).length, pull.LIMIT);
+  pull.endTurn(p);
+}
+
+console.log(`ok: hit test, node lookup, components, edits, agent command and stream, projects, flows, ${screens.length} screens listed, validator ran (${result.warnings} warnings)`);
 });

@@ -35,6 +35,10 @@ function buildArgs({ prompt, rules, repoDir, cwd, resume, servers }) {
     `Edit(/${cwd}/screens/**)`,
     `Edit(/${cwd}/flows/**)`,
     `Bash(node ${repoDir}/tools/vdt/vdt.mjs validate *)`,
+    // Listing the library and pulling screens from it; the script itself keeps to the project and to the limit per turn.
+    `Bash(node ${repoDir}/app/agent/library.js list ${cwd} *)`,
+    `Bash(node ${repoDir}/app/agent/library.js list ${cwd})`,
+    `Bash(node ${repoDir}/app/agent/library.js pull ${cwd} *)`,
     ...referenceRules(servers),
   ].join(',');
   const args = ['-p', prompt, '--output-format', 'stream-json', '--verbose',
@@ -96,6 +100,7 @@ function readLine(line) {
 function activity(tool, input) {
   if (tool === 'Read' || tool === 'Grep' || tool === 'Glob') return 'Reading…';
   if (tool === 'Edit' || tool === 'Write' || tool === 'MultiEdit') return 'Editing the screen…';
+  if (tool === 'Bash' && /library\.js/.test(String(input.command || ''))) return / pull /.test(input.command) ? 'Pulling screens from the library…' : 'Looking through the library…';
   if (tool === 'Bash') return /vdt\.mjs/.test(String(input.command || '')) ? 'Checking the result…' : 'Working…';
   return 'Working…';
 }

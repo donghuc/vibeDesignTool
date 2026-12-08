@@ -16,6 +16,7 @@ const projects = require('./core/projects');
 const flows = require('./core/flows');
 const agent = require('./core/agent-claude');
 const codex = require('./core/agent-codex');
+const pull = require('./core/pull');
 
 const repoDir = path.resolve(__dirname, '..');
 const designSystemDir = path.join(repoDir, 'design-system');
@@ -565,7 +566,7 @@ function turnLog() {
 // One agent turn. The agent is started in the project folder and may only edit its screen
 // files. What it changed is worked out by comparing the files before and after, and becomes
 // one undo step.
-ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName, references }) => {
+ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName, references, at }) => {
   if (agentBusy) return { ok: false, problem: 'The agent is still working on the previous message.' };
   if (!current) return { ok: false, problem: 'Open a project first.' };
   const project = current;
@@ -579,7 +580,15 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName, 
   const projectFile = path.join(project.dir, 'project.json');
   const projectText = fs.readFileSync(projectFile, 'utf8');
   const rules = fs.readFileSync(path.join(__dirname, 'agent', 'rules.md'), 'utf8')
-    .replace(/\{\{repo\}\}/g, repoDir).replace(/\{\{product\}\}/g, project.product) + contextFor(project);
+    .replace(/\{\{repo\}\}/g, repoDir).replace(/\{\{product\}\}/g, project.product).replace(/\{\{project\}\}/g, project.dir) + contextFor(project);
+  // The agent may pull library screens during this turn (app/agent/library.js): at most
+  // pull.LIMIT, placed where the designer is looking. Positions are part of the undo step.
+  const positionsPath = path.join(project.dir, '.vdt', 'positions.json');
+  const positionsBefore = fs.existsSync(positionsPath) ? fs.readFileSync(positionsPath, 'utf8') : null;
+  pull.startTurn(project, at);
+  const pulledNow = () => { const turn = readJSON(pull.turnFile(project), null); return turn && Array.isArray(turn.pulled) ? turn.pulled : []; };
+  // A pulled screen the agent has not touched since is a finished library screen: nothing to look at again.
+  const untouchedPull = f => pulledNow().some(p => path.join(project.dir, 'screens', p.to) === f && p.hash === pull.hashOf(fs.readFileSync(f, 'utf8')));
 
   const agentKey = useCodex ? 'codex' : 'claude';
   const note = libraryNote(project, agentKey, !!sessions.get(sessionKey));
@@ -669,7 +678,7 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName, 
   // to it once, to fix what is visibly wrong. If that pass breaks a file, its edits are dropped.
   if (outcome.ok && changedFiles().length) {
     const drawn = [];
-    for (const f of changedFiles().slice(0, 4)) {
+    for (const f of changedFiles().filter(f => !untouchedPull(f)).slice(0, 4)) {
       const rendered = await renderFile(f, 'agent turn');
       if (!rendered || !rendered.ok || !rendered.image) continue;
       // A screen longer than the display comes as several pictures, each taken further down.
@@ -706,13 +715,16 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName, 
     }
   }
   // The project's own record is the app's to write, whatever the agent's sandbox allows.
-  if (fs.readFileSync(projectFile, 'utf8') !== projectText) fs.writeFileSync(projectFile, projectText);
+  // It is what it was before the turn, plus a record for each library screen pulled in it.
+  const pulled = pull.endTurn(project);
+  const projectNow = pull.projectRecord(project, projectText, pulled);
+  if (fs.readFileSync(projectFile, 'utf8') !== projectNow) fs.writeFileSync(projectFile, projectNow);
 
   const changed = [];
   const undo = [];
   for (const s of projects.listProjectScreens(project)) {
     const now = fs.readFileSync(s.file, 'utf8');
-    if (!before.has(s.file)) { changed.push({ file: s.file, screen: s.screen, state: s.state, isNew: true, option: s.variantOf ? (s.note || 'no note') : null }); undo.push({ file: s.file, text: null }); }
+    if (!before.has(s.file)) { changed.push({ file: s.file, screen: s.screen, state: s.state, isNew: true, pulled: pulled.some(p => path.join(project.dir, 'screens', p.to) === s.file), option: s.variantOf ? (s.note || 'no note') : null }); undo.push({ file: s.file, text: null }); }
     else if (before.get(s.file) !== now) { changed.push({ file: s.file, screen: s.screen, state: s.state, isNew: false }); undo.push({ file: s.file, text: before.get(s.file) }); }
   }
   const flowNow = fs.existsSync(flowPath) ? fs.readFileSync(flowPath, 'utf8') : null;
@@ -720,6 +732,10 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName, 
     changed.push({ file: flowPath, screen: 'Flow', state: 'links', isNew: flowBefore === null });
     undo.push({ file: flowPath, text: flowBefore });
   }
+  if (projectNow !== projectText) undo.push({ file: projectFile, text: projectText });
+  // Pulled screens were given a place; undo puts the places back too.
+  const positionsNow = fs.existsSync(positionsPath) ? fs.readFileSync(positionsPath, 'utf8') : null;
+  if (pulled.length && positionsNow !== positionsBefore) undo.push({ file: positionsPath, text: positionsBefore });
   if (undo.length && current === project) undoStack.push({ files: undo });
   return { ok: outcome.ok, text: outcome.text, problem: outcome.problem, denied: outcome.denied, changed, undoCount: undoStack.length };
 });

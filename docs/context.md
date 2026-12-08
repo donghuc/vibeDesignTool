@@ -1383,3 +1383,15 @@ Figma page 25680:123902, one section "Member profile", 11 frames. Two are copies
 ## 2026-12-08: decision for "Agent can pull library screens" (not built yet)
 
 - Rule 7: at most 10 screens per turn. 10 or fewer matches: pull without asking. More: the agent names the count, proposes the first 10 in flow order and says what is left; "next" pulls the following 10. The limit is enforced in the app's pull command, not only in the agent's instructions. A layout owner counts toward the 10 and is pulled first. One turn is one undo.
+
+
+## 2026-12-08: the agent can pull library screens
+
+- How: the agent is a separate program, so it runs `app/agent/library.js` (`list <project> [words]`, `pull <project> [--copy] <area/screen@state>...`), which uses `app/core/pull.js`. Claude gets allow rules for exactly those two commands on its own project folder.
+- Limit: 10 screens per message, enforced by the command. The app opens a turn (`.vdt/pull-turn.json`) before the agent starts and closes it after; outside a turn the command refuses. More than 10 matches: the rules tell the agent to propose the first 10 and wait.
+- A screen the project already has is skipped unless `--copy`. A state is pulled after the state its layout comes from when both are named, so they stay linked; a state pulled alone stands on its own, as with the picker.
+- Placement: a row starting where the designer is looking (the window sends the spot with the message), past screens in the way. In Flow mode, at the right end.
+- Undo: one step for the whole message: pulled files, `project.json` and the positions. `project.json` after a turn is what it was before plus one record per pulled screen still there (`by: "agent"`), for Claude and Codex alike.
+- Pulled screens the agent did not edit are not sent back to it for the "look at the result" pass. The chat marks them "Pulled".
+- An empty project can now be talked to, so "pull the onboarding flow" works as a first message.
+- Tested with plain node (limit, skip, order, placement, record, the list command). Not yet run through a real agent turn in the app; Codex still untested.

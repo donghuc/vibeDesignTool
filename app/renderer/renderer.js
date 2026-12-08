@@ -1411,10 +1411,11 @@ async function send() {
   const text = el('prompt').value.trim();
   if (!text || state.busy) return;
   const frame = (state.selected && frameOf(state.selected.file)) || frameOf(state.focusFile) || state.frames[0];
-  if (!frame) return;
-  const node = state.selected && state.selected.id ? findNode(frame.screen, state.selected.id) : null;
+  // An empty project can still be talked to: the agent can pull screens from the library.
+  if (!frame && !state.project) return;
+  const node = frame && state.selected && state.selected.id ? findNode(frame.screen, state.selected.id) : null;
   const selection = node ? { id: state.selected.id, use: node.use, hint: selectionHint(frame, node) } : null;
-  const wholeScreen = state.selected && !state.selected.id && frameOf(state.selected.file) === frame;
+  const wholeScreen = frame && state.selected && !state.selected.id && frameOf(state.selected.file) === frame;
 
   const references = [...state.refs, ...linksIn(text)];
   const mineEntry = { role: 'user', text, chip: selection ? words(node.use) + ' · ' + selection.hint : (wholeScreen ? 'Screen · ' + frameLabel(frame) : null), refs: state.refs.map(ref => ref.name) };
@@ -1438,7 +1439,8 @@ async function send() {
   el('stop').hidden = false;
   document.body.classList.add('agent-busy');
 
-  const result = await window.vdt.sendToAgent({ text, file: frame.file, selection, agentName: el('agent').value, references });
+  const result = await window.vdt.sendToAgent({ text, file: frame ? frame.file : null, selection, agentName: el('agent').value, references, at: state.mode === 'flow' ? null : freeSpot() });
+  if (!state.frames.length) state.homed = false; // screens pulled into an empty project: bring them into view
 
   state.busy = false;
   state.activity = null;
@@ -1471,7 +1473,7 @@ function agentBubble(entry, reply, live) {
   for (const change of entry.changed || []) {
     const row = make('div', 'change');
     row.append(make('span', 'grow', change.option ? 'Option: ' + change.option : change.screen.split('/').map(words).join(' / ') + ' · ' + change.state));
-    row.append(make('span', change.isNew ? 'badge new' : 'badge', change.isNew ? 'New' : 'Changed'));
+    row.append(make('span', change.isNew ? 'badge new' : 'badge', change.pulled ? 'Pulled' : change.isNew ? 'New' : 'Changed'));
     reply.append(row);
   }
   if (live && (entry.changed || []).length) {
