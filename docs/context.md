@@ -1371,3 +1371,15 @@ Figma page 25680:123902, one section "Member profile", 11 frames. Two are copies
 - The member-location layout (`home/member-location@add-place-prompt`, from the Places page) now also holds, all off by default: a Low badge (`member.low`), a "No location" label on the pin at two places (`pin.lastSeen`, `pin.off`; `pin.here` is the plain pin), the blurred map with "Location unavailable" (`unavailable`, picture `sample/map-unavailable`), a button under the text (`action`), and switches for the weather chip (`weather.show`), the layers button (`layers`) and the place picture (`place.show`).
 - New states: `@at-work`, `@at-home-low-battery`, `@at-school-low-battery`, `@no-location-last-seen`, `@location-unavailable`, `@own-location-off`, `@own-location-off-unavailable`. In sheet-test as PF1 to PF7 (251 screens). New picture `sample/place-school`.
 - With this every page of the KinSense file has been surveyed and built as far as today's components go. What is left is listed per page above (tip tour, grouped pin, skeleton, keyboard-up feedback, scrolled views, long texts, native screens).
+
+
+## 2026-12-08: KinSense design system drift report
+
+- Report (a Claude doc): https://claude.ai/artifact/BSWVdqkjLRo6BRmNqaJ3ji. Script kept at `tools/drift/aggregate.py` (reads the validator output for every KinSense screen file plus the screen files; paths at the top point at a scratch folder and need adjusting before a re-run).
+- Headline: 234 of 521 distinct component instances are restyled by hand (45%); Button 130 of 154, Card 43 of 47, ListItem 26 of 41 make up 199 of them. All 24 Headless components are in use, one local component (MapPin). Typography has no drift. 187 typed colours, 27 values, 87% equal a token colour; #F7FEE7 (22 uses) is the one real off-palette colour. 69 product icons against 10 Headless icons used.
+- Figma scan (read-only, 362 phone frames on seven pages): 3,029 placed instances, 2,875 from the library, 154 a local check icon on Pricing; 395 of 440 cards have a hand-set stroke.
+- Proposed order of fixes: button radius and Primary green in the brand variables (P-15, P-11), a KinSense card style (P-13, P-16), a member-row ListItem variant, bind typed colours, brand.50 for the fade (P-12), register product icons (L-3).
+
+## 2026-12-08: decision for "Agent can pull library screens" (not built yet)
+
+- Rule 7: at most 10 screens per turn. 10 or fewer matches: pull without asking. More: the agent names the count, proposes the first 10 in flow order and says what is left; "next" pulls the following 10. The limit is enforced in the app's pull command, not only in the agent's instructions. A layout owner counts toward the 10 and is pulled first. One turn is one undo.
