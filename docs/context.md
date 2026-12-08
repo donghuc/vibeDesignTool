@@ -1407,3 +1407,12 @@ Figma page 25680:123902, one section "Member profile", 11 frames. Two are copies
 - Tool faults found and fixed during the test: switch state in play, modal over a long screen, Stop feedback, chat formatting, one state per option.
 - Flow mode reads badly with several independent chains in one project: everything outside the start's chain lands in "Not reached from the start". Proposed: one lane per chain, and a separate tray for screens in no link.
 - Flow mode layout (2026-12-08): screens joined by links form a chain and each chain is a band of its own, the start's first; lanes for long and backward lines belong to their band. Screens in no link sit in a tray ("In no link"). A band apart from the start's is labelled "Separate flow · n screens · not reached from the start". Only tray nodes are dashed now. `flowGraph` returns `groups` (was `group`) and nodes carry `band` and `linked`.
+- Player (2026-12-08): while a flow is played, a placed sheet with no header (the home map's member sheet) is as tall as the room under its top edge and its content scrolls by touch; before, members that did not fit were cut off and could not be reached. Drawn frames are unchanged. Not simulated: dragging the sheet itself up or down.
+
+## Parked: a motion spec layer per product (decided 2026-12-08)
+
+- Decision (Hien): the product needs a motion spec layer. Not built yet.
+- Today: live play on the simulator moves with fixed values written into the Player (screen slide 0.28 s, state change 0.25 s, modal sheet spring about 0.38 s, dialog 0.2 s, switch 0.15 s, snackbar leaves after 2 s or 4 s). They were chosen to look right, not taken from a spec. A link's "transition" field is written ("push") but the Player ignores it. The app's own Play window shows pictures only.
+- Not possible today: choosing a transition per link, tuning duration or easing without Player code, micro-animations inside components (pressed states, loading, skeleton), slow motion.
+- Proposed order when picked up: (1) the Player honours a link's transition (push, fade, sheet, none) with an optional duration; (2) motion tokens per product, named values the Player reads, in the same stack as the other tokens (design system first, product overrides after); (3) slow motion in live play; (4) component micro-animations, one at a time, only where Figma or a spec defines them.
+- Open: whether KinSense or Headless has motion values anywhere (Figma prototypes, a document). The layer should take its values from there.
