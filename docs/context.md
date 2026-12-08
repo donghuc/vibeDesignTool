@@ -1416,3 +1416,11 @@ Figma page 25680:123902, one section "Member profile", 11 frames. Two are copies
 - Not possible today: choosing a transition per link, tuning duration or easing without Player code, micro-animations inside components (pressed states, loading, skeleton), slow motion.
 - Proposed order when picked up: (1) the Player honours a link's transition (push, fade, sheet, none) with an optional duration; (2) motion tokens per product, named values the Player reads, in the same stack as the other tokens (design system first, product overrides after); (3) slow motion in live play; (4) component micro-animations, one at a time, only where Figma or a spec defines them.
 - Open: whether KinSense or Headless has motion values anywhere (Figma prototypes, a document). The layer should take its values from there.
+
+## Parked: component behaviour layer (raised 2026-12-08, Hien will come back to it)
+
+- Problem (Hien): live play scrolls inside the home sheet, which is not how a real bottom sheet behaves. Without standard behaviours the live run is "another static prototype with some nice SwiftUI effect".
+- Proposal, not decided: behaviour lives in the component, built once into the Player (a Sheet has resting positions, follows the finger, snaps, scrolls its content only when fully up); a screen file only sets parameters (which positions, where it starts); flow links stay for what leads somewhere new. Values come from the platform standard by default and from a product interaction spec for anything custom; same layer as the motion spec above.
+- Evidence in the library: Figma shows the home sheet at two positions (top edge 404 and 106); they are built as separate static states today.
+- If picked up: (1) rebuild Sheet with resting positions, on the home map, replacing the scroll-inside-a-fixed-sheet stopgap of 2026-12-08; (2) a behaviour audit of all 25 components; (3) the rule written into the docs and the agent's instructions.
+- Limit to state plainly: this gives real behaviour under the finger, not app logic or real data.
