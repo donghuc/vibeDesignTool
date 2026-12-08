@@ -1345,3 +1345,10 @@ Survey and frame ids: `docs/notes/family-survey.md`. In sheet-test as FA1 to FA2
 - **Map**: `home/map-view@caregiver.family-created`.
 - New icon `family/remove-member` (pack now 64).
 - Not built here: the four other map states of the page (switched family, family left, removed from family, family joined). They show several members in one card with "Invite members", a map layout that is not in the library yet; it belongs to the Home page and they will be built with it. The scrolled copies and the join-family and notification-permission copies are left out.
+
+### Same day: Home page, batches 1 to 3 (11 screens)
+
+Survey: `docs/notes/home-survey.md`. In sheet-test as HM1 to HM11 (238 screens).
+- The family-map layout was already in the library as `home/map-view@plan.free` (built from the Pricing page): members from the data in one card, Invite members, Places. It now also holds a **reminder card** (`reminder`: show, title, text, action) and an **offline banner** (`offline`), both off unless the data turns them on. The three plan states carry the new data, switched off.
+- On it: `@family.reminder-{notifications,activity,location,live-location,phone-activity}`, `@family.offline`, `@family.phone-activity-enabled`, and the four states left from the Family page: `@family.switched`, `@family.left`, `@family.removed`, `@family.joined`.
+- Not built: "names loading" (25243:109371): its grey bars in place of the status need a skeleton element the library does not have.
