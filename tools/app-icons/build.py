@@ -5,7 +5,7 @@ import re, os, json
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 A = R + '/app'
 # ---- icons
-names = ['plus','git-diff','note','play','rotate-left','share','minus','maximize','panel-left-close','panel-left-open','x-mark','trash','stop','chevron-left','refresh','dots-horizontal','edit','bug','download','arrow-left','eye']
+names = ['plus','git-diff','note','play','rotate-left','share','minus','maximize','panel-left-close','panel-left-open','x-mark','trash','stop','chevron-left','refresh','dots-horizontal','edit','bug','download','arrow-left','eye','frame','workflow']
 icons = {}
 for n in names:
     s = open(f'{R}/design-system/systems/headless/icons/svg/ic-line-{n}.svg').read()

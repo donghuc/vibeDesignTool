@@ -24,6 +24,9 @@ const state = {
   busy: false,
   refs: [],              // pictures attached to the message being written: { kind: 'image', path, name }
   zoom: 'fit',
+  mode: 'canvas',        // 'canvas', or 'flow': the whole flow as small nodes, read-only
+  flowZoom: 'fit',
+  flowLine: null,        // the line picked in Flow mode
   showDiff: false,
   debug: false,
 };
@@ -278,7 +281,7 @@ function drawCanvas() {
     figure.append(device);
     stage.append(figure);
   }
-  el('empty').hidden = !(state.project && !state.frames.length);
+  el('empty').hidden = !(state.project && !state.frames.length) || state.mode === 'flow';
   // Room to scroll on the far right and below, as on the left and above.
   const sizer = make('div', 'sizer');
   const bottom = Math.max(POINT_HEIGHT, ...state.frames.map(f => places.get(f).y - minY + (f.height || POINT_HEIGHT)));
@@ -290,8 +293,10 @@ function drawCanvas() {
     stage.scrollLeft = scroll.left + (before.x - minX) * k;
     stage.scrollTop = scroll.top + (before.y - minY) * k;
   }
-  el('count').textContent = state.frames.length + (state.frames.length === 1 ? ' frame' : ' frames');
-  el('zoom').textContent = Math.round(k * 100) + '%';
+  if (state.mode === 'canvas') {
+    el('count').textContent = state.frames.length + (state.frames.length === 1 ? ' frame' : ' frames');
+    el('zoom').textContent = Math.round(k * 100) + '%';
+  }
   drawArrows(k);
 }
 
@@ -463,7 +468,7 @@ function freeSpot() {
 // ---------- the library picker: a window over the canvas, with a search box
 
 function openPicker() {
-  if (!state.project) return;
+  if (!state.project || state.mode === 'flow') return;
   el('picker').hidden = false;
   el('picker-title').textContent = words(state.project.product) + ' library';
   el('picker-search').value = '';
@@ -562,8 +567,9 @@ function selectionHint(frame, node) {
 function select(selection) {
   if (group.size) { group.clear(); el('status').textContent = ''; }
   state.selected = selection;
+  state.flowLine = null;
   if (selection) state.focusFile = selection.file;
-  drawCanvas();
+  if (state.mode === 'flow') drawFlow(); else drawCanvas();
   drawChip();
   drawSide();
 }
@@ -600,6 +606,7 @@ function sourceLine(entry) {
 
 function drawSide() {
   const side = el('side');
+  if (state.mode === 'flow') { drawFlowSide(); return; }
   fillSide();
   const chosen = state.selected && frameOf(state.selected.file);
   side.hidden = !(chosen || state.showDiff);
@@ -971,10 +978,256 @@ el('project-delete').addEventListener('click', async () => {
 });
 el('toggle-debug').addEventListener('click', closeMenus);
 
+// ---------- Flow mode: the whole flow at a glance, read-only
+
+const FLOW_ROOM = 400; // empty room, in pixels, on every side of the flow
+let flowDrawn = null;  // the graph last drawn
+function plainScreens() { return state.frames.filter(f => !f.variantOf).map(f => ({ key: f.key, title: f.title, state: f.state })); }
+function flowScale(graph) {
+  if (state.flowZoom !== 'fit') return state.flowZoom;
+  const box = el('flow');
+  const k = Math.min(1, (box.clientWidth - 96) / Math.max(1, graph.width), (box.clientHeight - 176) / Math.max(1, graph.height));
+  return Math.max(0.75, k); // smaller than this the names cannot be read; the rest is reached by panning
+}
+function drawFlow() {
+  const box = el('flow');
+  const graph = flowGraph(state.flow, plainScreens());
+  flowDrawn = graph;
+  const k = flowScale(graph);
+  const scroll = { left: box.scrollLeft, top: box.scrollTop };
+  const NS = 'http://www.w3.org/2000/svg';
+  const size = make('div', 'flow-size');
+  size.style.width = FLOW_ROOM * 2 + graph.width * k + 'px';
+  size.style.height = FLOW_ROOM * 2 + graph.height * k + 'px';
+  const inner = make('div', 'flow-inner');
+  inner.style.left = FLOW_ROOM + 'px';
+  inner.style.top = FLOW_ROOM + 'px';
+  inner.style.width = graph.width + 'px';
+  inner.style.height = graph.height + 'px';
+  inner.style.transform = `scale(${k})`;
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'arrows flow-lines');
+  svg.setAttribute('width', graph.width);
+  svg.setAttribute('height', graph.height);
+  const picked = state.selected && frameOf(state.selected.file);
+  const pickedKey = picked ? (picked.variantOf || picked.key) : null;
+  for (const line of graph.lines) {
+    const lit = line.id === state.flowLine || (pickedKey && (line.from === pickedKey || line.to === pickedKey));
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'flow-line' + (lit ? ' lit' : '') + (pickedKey || state.flowLine ? ' among' : ''));
+    const hit = document.createElementNS(NS, 'path'); // a wide, unseen path: the line is thin to click
+    hit.setAttribute('d', line.path);
+    hit.setAttribute('class', 'hit');
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', line.path);
+    if (line.timed) path.setAttribute('class', 'timed');
+    const head = document.createElementNS(NS, 'path');
+    const { x, y, head: way } = line.end;
+    head.setAttribute('d', way === 'right' ? `M ${x + 5} ${y} l -9 -5 l 0 10 z` : `M ${x - 5} ${y} l 9 -5 l 0 10 z`);
+    g.dataset.from = line.from;
+    g.dataset.to = line.to;
+    head.setAttribute('class', 'head');
+    g.append(hit, path, head);
+    if (line.links.length > 1) {
+      const dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('cx', line.mid.x); dot.setAttribute('cy', line.mid.y); dot.setAttribute('r', 9);
+      dot.setAttribute('class', 'count');
+      const text = document.createElementNS(NS, 'text');
+      text.setAttribute('x', line.mid.x); text.setAttribute('y', line.mid.y + 3.5);
+      text.textContent = line.links.length;
+      g.append(dot, text);
+    }
+    g.addEventListener('click', event => {
+      event.stopPropagation();
+      state.selected = null;
+      state.flowLine = line.id;
+      drawFlow(); drawChip(); drawSide();
+    });
+    svg.append(g);
+  }
+  inner.append(svg);
+  if (graph.group) {
+    const label = make('div', 'flow-group', `Not reached from the start · ${graph.group.count}`);
+    label.style.left = graph.group.x + 'px';
+    label.style.top = graph.group.y + 'px';
+    inner.append(label);
+  }
+  for (const node of graph.nodes) {
+    const item = make('button', 'flow-node' + (node.key === pickedKey ? ' picked' : '') + (node.reached ? '' : ' unreached'));
+    item.style.left = node.x + 'px';
+    item.style.top = node.y + 'px';
+    item.title = node.title + ' · ' + node.state;
+    const name = make('span', 'title', node.title.split(' / ').slice(1).join(' / ') || node.title);
+    const second = make('span', 'state', node.state);
+    if (node.start) second.prepend(make('span', 'badge', 'Start'));
+    item.append(name, second);
+    const frame = frameByKey(node.key);
+    item.addEventListener('click', event => { event.stopPropagation(); if (flowPan.moved) return; select(node.key === pickedKey ? null : { file: frame.file, id: null }); });
+    item.addEventListener('dblclick', event => { event.stopPropagation(); openInCanvas(frame); });
+    // Pointing at a node brings out its own lines and lets the others fade.
+    item.addEventListener('mouseenter', () => {
+      svg.classList.add('pointing');
+      for (const g of svg.querySelectorAll('.flow-line')) g.classList.toggle('hot', g.dataset.from === node.key || g.dataset.to === node.key);
+    });
+    item.addEventListener('mouseleave', () => svg.classList.remove('pointing'));
+    inner.append(item);
+  }
+  if (!graph.nodes.length) inner.append(make('p', 'quiet flow-empty', 'No screens yet. Add one in Canvas mode.'));
+  size.append(inner);
+  box.replaceChildren(size);
+  box.scrollLeft = scroll.left;
+  box.scrollTop = scroll.top;
+  const links = graph.lines.reduce((sum, line) => sum + line.links.length, 0);
+  el('count').textContent = `${graph.nodes.length} ${graph.nodes.length === 1 ? 'screen' : 'screens'} · ${links} ${links === 1 ? 'connection' : 'connections'}`;
+  el('zoom').textContent = Math.round(k * 100) + '%';
+}
+// Fit: the whole flow in the middle when it fits; otherwise the start screen at the left.
+function flowHome() {
+  const box = el('flow'), graph = flowDrawn;
+  if (!graph) return;
+  const k = flowScale(graph);
+  const w = graph.width * k, h = graph.height * k;
+  box.scrollLeft = w <= box.clientWidth - 96 ? FLOW_ROOM - (box.clientWidth - w) / 2 : FLOW_ROOM - 48;
+  box.scrollTop = h <= box.clientHeight - 176 ? FLOW_ROOM - (box.clientHeight - 80 - h) / 2 : FLOW_ROOM - 48;
+}
+function flowZoomTo(scale, px, py) {
+  const box = el('flow');
+  if (!flowDrawn) return;
+  const before = flowScale(flowDrawn);
+  const next = Math.max(0.25, Math.min(2, scale));
+  if (Math.abs(next - before) < 0.001) return;
+  if (px === undefined) { px = box.clientWidth / 2; py = box.clientHeight / 2; }
+  const x = (box.scrollLeft + px - FLOW_ROOM) / before, y = (box.scrollTop + py - FLOW_ROOM) / before;
+  state.flowZoom = next;
+  drawFlow();
+  box.scrollLeft = x * next + FLOW_ROOM - px;
+  box.scrollTop = y * next + FLOW_ROOM - py;
+}
+function flowStep(direction) {
+  if (!flowDrawn) return;
+  const now = flowScale(flowDrawn);
+  const options = direction > 0 ? ZOOMS.filter(z => z > now + 0.001) : ZOOMS.filter(z => z < now - 0.001).reverse();
+  if (options.length) flowZoomTo(options[0]);
+}
+let flowPinch = null;
+el('flow').addEventListener('wheel', event => {
+  if (!(event.ctrlKey || event.metaKey)) return;
+  event.preventDefault();
+  const rect = el('flow').getBoundingClientRect();
+  const first = !flowPinch;
+  flowPinch = { delta: (flowPinch ? flowPinch.delta : 0) + event.deltaY, x: event.clientX - rect.left, y: event.clientY - rect.top };
+  if (first) requestAnimationFrame(() => {
+    const now = flowPinch;
+    flowPinch = null;
+    if (flowDrawn) flowZoomTo(flowScale(flowDrawn) * Math.exp(-now.delta * 0.01), now.x, now.y);
+  });
+}, { passive: false });
+// Moving around: drag the empty part, or hold Space and drag anywhere.
+const flowPan = { from: null, moved: false };
+el('flow').addEventListener('mousedown', event => {
+  const onEmpty = !event.target.closest('.flow-node, .flow-line');
+  if (!(pan.space || event.button === 1 || (event.button === 0 && onEmpty))) return;
+  event.preventDefault();
+  flowPan.from = { x: event.clientX, y: event.clientY, left: el('flow').scrollLeft, top: el('flow').scrollTop };
+  flowPan.moved = false;
+  el('flow').classList.add('panning');
+});
+window.addEventListener('mousemove', event => {
+  if (!flowPan.from) return;
+  const dx = event.clientX - flowPan.from.x, dy = event.clientY - flowPan.from.y;
+  if (Math.abs(dx) + Math.abs(dy) > 3) flowPan.moved = true;
+  el('flow').scrollLeft = flowPan.from.left - dx;
+  el('flow').scrollTop = flowPan.from.top - dy;
+});
+window.addEventListener('mouseup', () => {
+  if (!flowPan.from) return;
+  flowPan.from = null;
+  el('flow').classList.remove('panning');
+  setTimeout(() => { flowPan.moved = false; }, 0);
+});
+el('flow').addEventListener('click', () => { if (!flowPan.moved && (state.selected || state.flowLine)) select(null); });
+
+// The panel in Flow mode: the links of the line that was clicked. Read-only.
+function drawFlowSide() {
+  const side = el('side');
+  side.replaceChildren();
+  const line = flowDrawn && flowDrawn.lines.find(l => l.id === state.flowLine);
+  side.hidden = !line;
+  if (!line) return;
+  const from = frameByKey(line.from), to = frameByKey(line.to);
+  const close = iconButton('x-mark', 'Close');
+  close.id = 'side-close';
+  close.addEventListener('click', () => select(null));
+  const head = make('div', 'head');
+  head.append(make('h2', '', line.links.length === 1 ? 'Connection' : `${line.links.length} connections`),
+    make('span', 'quiet', `${frameLabel(from)} → ${frameLabel(to)}`));
+  side.append(close, head);
+  const list = make('div', 'flow-links');
+  for (const link of line.links) {
+    const row = make('div', 'flow-link');
+    if (String(link.on).startsWith('after:')) {
+      row.append(make('span', 'what', `Goes on after ${Number(link.on.slice(6))} s`), make('span', 'where', 'By itself'));
+    } else {
+      // The component that sends it, when the screen has been drawn; the trigger's name otherwise.
+      const sender = from.screen ? emitters(from.screen).find(e => e.event === link.on) : null;
+      const node = sender && findNode(from.screen, sender.id);
+      row.append(make('span', 'what', node ? `${words(node.use)} · ${selectionHint(from, node)}` : words(String(link.on))), make('span', 'where', 'Tap'));
+    }
+    list.append(row);
+  }
+  side.append(list);
+}
+
+function setMode(mode, quiet) {
+  if (state.mode === mode) return;
+  state.mode = mode;
+  document.body.classList.toggle('flow-mode', mode === 'flow');
+  el('mode-canvas').setAttribute('aria-pressed', String(mode === 'canvas'));
+  el('mode-flow').setAttribute('aria-pressed', String(mode === 'flow'));
+  el('flow').hidden = mode !== 'flow';
+  state.flowLine = null;
+  if (mode === 'flow') {
+    // Audit and the group are Canvas things; a picked component or option becomes its screen.
+    state.showDiff = false;
+    el('toggle-diff').setAttribute('aria-pressed', 'false');
+    group.clear();
+    const picked = state.selected && frameOf(state.selected.file);
+    const screen = picked && (picked.variantOf ? frameByKey(picked.variantOf) : picked);
+    state.selected = screen ? { file: screen.file, id: null } : null;
+    state.flowZoom = 'fit';
+    drawFlow();
+    flowHome();
+    const node = el('flow').querySelector('.flow-node.picked');
+    if (node) node.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  if (quiet) return;
+  drawCanvas(); // the canvas underneath kept its zoom and place; this only brings the selection up to date
+  drawChip();
+  drawSide();
+}
+// From a node to its frame: Canvas mode, the frame selected and in the middle.
+function openInCanvas(frame) {
+  if (!frame) return;
+  setMode('canvas');
+  select({ file: frame.file, id: null });
+  panTo(frame);
+}
+el('mode-canvas').addEventListener('click', () => setMode('canvas'));
+el('mode-flow').addEventListener('click', () => { if (state.project) setMode('flow'); });
+
+el('export-mermaid').addEventListener('click', async () => {
+  closeMenus();
+  const graph = flowGraph(state.flow, plainScreens());
+  await window.vdt.copyText(flowMermaid(graph));
+  el('status').textContent = 'Flow copied as Mermaid text.';
+  el('status').className = '';
+});
+
 // ---------- wiring
 
 function toggle(button, key) {
   button.addEventListener('click', () => {
+    if (key === 'showDiff' && state.mode === 'flow') return;
     state[key] = !state[key];
     button.setAttribute('aria-pressed', String(state[key]));
     drawCanvas();
@@ -984,14 +1237,18 @@ function toggle(button, key) {
 toggle(el('toggle-diff'), 'showDiff');
 toggle(el('toggle-debug'), 'debug');
 
-el('zoom-fit').addEventListener('click', () => { state.zoom = 'fit'; drawCanvas(); homeView(); });
+el('zoom-fit').addEventListener('click', () => {
+  if (state.mode === 'flow') { state.flowZoom = 'fit'; drawFlow(); flowHome(); return; }
+  state.zoom = 'fit'; drawCanvas(); homeView();
+});
 function step(direction) {
+  if (state.mode === 'flow') { flowStep(direction); return; }
   const now = scaleNow();
   const options = direction > 0 ? ZOOMS.filter(z => z > now + 0.001) : ZOOMS.filter(z => z < now - 0.001).reverse();
   if (options.length) { state.zoom = options[0]; drawCanvas(); }
 }
 el('zoom-in').addEventListener('click', () => step(1));
-el('zoom').addEventListener('click', () => zoomTo(1));
+el('zoom').addEventListener('click', () => { if (state.mode === 'flow') flowZoomTo(1); else zoomTo(1); });
 el('zoom-out').addEventListener('click', () => step(-1));
 
 // The canvas has empty room on every side of the frames, so they can be dragged to the middle
@@ -1026,6 +1283,12 @@ function zoomTo(scale, px, py) {
 // Cmd/Ctrl + and - step through the zoom levels, 0 fits, 1 is 100%.
 window.vdt.onCanvasZoom(action => {
   if (state.play) return;
+  if (state.mode === 'flow') {
+    if (action === 'fit') { state.flowZoom = 'fit'; drawFlow(); flowHome(); }
+    else if (action === 'actual') flowZoomTo(1);
+    else flowStep(action === 'in' ? 1 : -1);
+    return;
+  }
   if (action === 'fit') { state.zoom = 'fit'; drawCanvas(); homeView(); }
   else if (action === 'actual') zoomTo(1);
   else {
@@ -1084,7 +1347,7 @@ window.addEventListener('mouseup', () => {
 el('stage').addEventListener('click', event => {
   if (pan.moved || pan.space) { event.stopPropagation(); event.preventDefault(); pan.moved = false; }
 }, true);
-window.addEventListener('resize', () => { if (state.zoom === 'fit') drawCanvas(); });
+window.addEventListener('resize', () => { if (state.zoom === 'fit') drawCanvas(); if (state.mode === 'flow' && state.flowZoom === 'fit') { drawFlow(); flowHome(); } });
 
 el('chip-clear').addEventListener('click', () => select(null));
 // A click on the empty canvas clears the selection. Not with Shift or Cmd held: that is someone
@@ -1092,6 +1355,7 @@ el('chip-clear').addEventListener('click', () => select(null));
 el('stage').addEventListener('click', event => { if (event.target === el('stage') && !event.shiftKey && !event.metaKey) select(null); });
 
 async function undo() {
+  if (state.mode === 'flow') return; // it would undo things Flow mode does not show
   const result = await window.vdt.undo();
   el('undo').disabled = result.undoCount === 0;
 }
@@ -1258,11 +1522,12 @@ el('undo').addEventListener('click', undo);
 window.addEventListener('keydown', event => {
   const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement && document.activeElement.tagName);
   if ((event.metaKey || event.ctrlKey) && event.key === 'z' && !typing) { event.preventDefault(); undo(); }
-  if ((event.key === 'Delete' || event.key === 'Backspace') && !typing && !state.play && state.selected && !state.selected.id) {
+  if ((event.key === 'Delete' || event.key === 'Backspace') && !typing && !state.play && state.mode === 'canvas' && state.selected && !state.selected.id) {
     const frame = frameOf(state.selected.file);
     if (frame) { event.preventDefault(); removeScreen(frame); }
   }
   if (event.key === 'Escape' && closeMenus()) return;
+  if (event.key === 'Enter' && !typing && !state.play && state.mode === 'flow' && state.selected && el('picker').hidden && el('brief').hidden) { openInCanvas(frameOf(state.selected.file)); return; }
   if (event.key === 'Escape' && !el('picker').hidden) { closePicker(); return; }
   if (event.key === 'Escape') { if (!el('brief').hidden) closeBrief(); else if (state.play) playClose(); else select(null); }
   if (state.play && event.key === 'ArrowLeft' && state.play.history.length) playGo(state.play.history.pop(), true);
@@ -1305,7 +1570,7 @@ async function load() {
   state.library = data.library;
   state.flow = data.flow || { start: null, links: [] };
   state.positions = data.positions || {};
-  if (switched) { state.corner = null; group.clear(); }
+  if (switched) { state.corner = null; group.clear(); if (state.mode === 'flow') setMode('canvas', true); }
   const old = new Map(switched ? [] : state.frames.map(f => [f.file, f]));
   // Frames already on the canvas keep their picture until the new render arrives.
   for (const s of data.screens) {
@@ -1361,10 +1626,11 @@ async function load() {
   el('product').textContent = data.project ? data.project.productName : '';
   el('undo').disabled = !data.undoCount;
   el('prompt').disabled = !data.project;
-  for (const id of ['project-menu-open', 'export', 'new-frame', 'toggle-diff', 'brief-open', 'play-open']) el(id).disabled = !data.project;
+  for (const id of ['project-menu-open', 'export', 'new-frame', 'toggle-diff', 'brief-open', 'play-open', 'mode-canvas', 'mode-flow']) el(id).disabled = !data.project;
   if (!data.project) showNewForm(true);
   drawCanvas();
   if (switched || !state.homed) { homeView(); state.homed = true; }
+  if (state.mode === 'flow') drawFlow(); // the flow may have changed while it is being looked at
   drawChip();
   drawSide();
 }

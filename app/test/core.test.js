@@ -145,6 +145,34 @@ assert.strictEqual(projects.listProjectScreens(made).length, 2);
 }
 assert.strictEqual(projects.readProject(made.dir).pulled.length, 2);
 {
+  // Flow mode: columns from the start, one line per pair, the unreached in their own group.
+  const { flowGraph, flowMermaid } = require('../renderer/flowmap');
+  const s = k => ({ key: k, title: 'Area / ' + k, state: 'default' });
+  const flow = { start: 'a', links: [
+    { from: 'a', on: 'continue', to: 'b' }, { from: 'a', on: 'skip', to: 'b' }, { from: 'b', on: 'after:2', to: 'c' },
+    { from: 'c', on: 'back', to: 'a' }, { from: 'd', on: 'tap', to: 'a' }, { from: 'a', on: 'gone', to: 'zzz' },
+  ] };
+  const graph = flowGraph(flow, ['a', 'b', 'c', 'd', 'e'].map(s));
+  const at = Object.fromEntries(graph.nodes.map(n => [n.key, n]));
+  assert.ok(at.a.x < at.b.x && at.b.x < at.c.x);
+  assert.strictEqual(at.a.start, true);
+  assert.deepStrictEqual(graph.nodes.filter(n => !n.reached).map(n => n.key), ['d', 'e']);
+  assert.strictEqual(graph.group.count, 2);
+  assert.strictEqual(graph.lines.length, 4);
+  assert.strictEqual(graph.lines.find(l => l.from === 'a' && l.to === 'b').links.length, 2);
+  assert.strictEqual(graph.lines.find(l => l.from === 'b').timed, true);
+  // The line back runs in a lane under the nodes.
+  assert.strictEqual(graph.lines.find(l => l.from === 'c').way, 'bottom');
+  assert.strictEqual(graph.lines.find(l => l.from === 'd').way, 'loop'); // same column: round the side, in the gap
+  assert.strictEqual(graph.lines.find(l => l.from === 'a' && l.to === 'b').way, 'curve');
+  assert.ok(at.d.y > at.a.y + 56);
+  const text = flowMermaid(graph);
+  assert.ok(text.startsWith('flowchart LR\n'));
+  assert.ok(text.includes('n1(["Area / a · default"])') && text.includes('n2 -.-> n3') && text.includes('n1 --> n2'));
+  assert.strictEqual(text.split('-->').length - 1, 3);
+  assert.deepStrictEqual(flowGraph(flow, ['a', 'b', 'c', 'd', 'e'].map(s)), graph);
+}
+{
   // Renaming changes the name shown, not the folder.
   const renamed = projects.renameProject(made, '  A new name ');
   assert.strictEqual(renamed.name, 'A new name');

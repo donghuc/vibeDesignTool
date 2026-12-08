@@ -36,6 +36,7 @@
       <button id="export" class="ghost" data-icon="share" aria-haspopup="menu">Export</button>
       <div id="export-menu" class="menu floating right" role="menu" hidden>
         <button id="export-handoff" role="menuitem" data-icon="download"><span class="two"><span>Hand-off pack</span><small>Every screen as a picture, and a PDF sheet</small></span></button>
+        <button id="export-mermaid" role="menuitem" data-icon="workflow"><span class="two"><span>Flow as Mermaid</span><small>Copies the flow as Mermaid text</small></span></button>
       </div>
     </div>
   </header>
@@ -65,10 +66,14 @@
 
     <main id="canvas" aria-label="Canvas">
       <div id="stage"></div>
+      <div id="flow" hidden></div>
       <div id="empty" hidden><button id="first-screen" class="primary" data-icon="plus">Add your first screen</button></div>
       <aside id="side" class="floating" aria-label="Selection" hidden></aside>
       <div id="note"><span id="count"></span><span id="status"></span></div>
       <div id="toolbar" class="floating" role="toolbar" aria-label="Canvas tools">
+        <button id="mode-canvas" class="tool" data-icon="frame" data-tip="Canvas" aria-label="Canvas" aria-pressed="true"></button>
+        <button id="mode-flow" class="tool" data-icon="workflow" data-tip="Flow" aria-label="Flow" aria-pressed="false"></button>
+        <span class="sep"></span>
         <button id="new-frame" class="tool" data-icon="plus" data-tip="New frame" aria-label="New frame"></button>
         <button id="toggle-diff" class="tool" data-icon="git-diff" data-tip="Audit: differences from Figma and the library" aria-label="Audit" aria-pressed="false"></button>
         <button id="brief-open" class="tool" data-icon="note" data-tip="Brief" aria-label="Brief"></button>
@@ -126,6 +131,7 @@
 
   <script src="icons.js"></script>
   <script src="hit.js"></script>
+  <script src="flowmap.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>

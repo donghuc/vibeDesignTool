@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('vdt', {
   removeScreen: file => ipcRenderer.invoke('screen:remove', file),
   pickReferences: () => ipcRenderer.invoke('reference:pick'),
   pasteReference: picture => ipcRenderer.invoke('reference:paste', picture),
+  copyText: text => ipcRenderer.invoke('clipboard:write', text),
   exportProject: () => ipcRenderer.invoke('export:run'),
   getChat: () => ipcRenderer.invoke('chat:get'),
   appendChat: entry => ipcRenderer.invoke('chat:append', entry),

@@ -336,3 +336,35 @@ body.chat-closed.agent-busy #chat-toggle::before { content: ""; position: absolu
 .marquee { position: absolute; border: 1px solid var(--accent); background: rgba(76, 157, 255, 0.1); pointer-events: none; z-index: 4; }
 #note { align-items: center; padding: 3px 8px; margin: -3px -8px; border-radius: 6px; background: rgba(18, 19, 21, 0.85); }
 #note #count { white-space: nowrap; }
+
+/* Flow mode: the whole flow as small nodes, over the canvas (which keeps its zoom and place
+   underneath). Same line style as the canvas connectors, no new colours. */
+#flow { position: absolute; inset: 0; overflow: auto; z-index: 4; background-color: var(--canvas); background-image: radial-gradient(#26282c 1px, transparent 1px); background-size: 20px 20px; cursor: grab; }
+#flow.panning, #flow.panning * { cursor: grabbing !important; user-select: none; }
+.flow-size { position: relative; }
+.flow-inner { position: absolute; transform-origin: 0 0; }
+.flow-lines { pointer-events: auto; }
+.flow-line { cursor: pointer; }
+.flow-line .hit { stroke: transparent; stroke-width: 12; }
+.flow-line.among { opacity: 0.3; }
+.flow-line.lit { opacity: 1; }
+.flow-line.lit path:not(.hit):not(.head) { stroke-width: 3; }
+.flow-line .count { fill: var(--panel); stroke: var(--accent); stroke-width: 1.5; }
+.flow-line text { fill: var(--text); font-size: 10px; font-weight: 600; text-anchor: middle; }
+.flow-node { position: absolute; width: 200px; height: 56px; padding: 0 12px; display: flex; flex-direction: column; justify-content: center; gap: 2px; text-align: left; background: var(--panel); border: 1px solid var(--line2); border-radius: 10px; cursor: pointer; }
+.flow-node:hover { border-color: var(--quiet); }
+.flow-node.picked { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.flow-node.unreached { border-style: dashed; }
+.flow-node .title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flow-node .state { display: flex; align-items: center; gap: 6px; color: var(--quiet); font-size: 12px; overflow: hidden; white-space: nowrap; }
+.flow-node .badge { flex: none; }
+.flow-group { position: absolute; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--quiet); white-space: nowrap; }
+.flow-empty { position: absolute; left: 0; top: 0; white-space: nowrap; }
+.flow-links { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.flow-link { display: flex; flex-direction: column; gap: 2px; border-left: 2px solid var(--accent); padding-left: 10px; }
+.flow-link .where { color: var(--quiet); font-size: 12px; }
+body.flow-mode #new-frame, body.flow-mode #toggle-diff, body.flow-mode #undo { opacity: 0.4; pointer-events: none; }
+.flow-lines.pointing .flow-line { opacity: 0.25; }
+.flow-lines.pointing .flow-line.hot { opacity: 1; }
+.flow-line:hover path:not(.hit):not(.head) { stroke-width: 3; }
+.flow-line { transition: opacity 0.12s; }

@@ -3,7 +3,7 @@
 // canvas shows the project's screen files as frames, rendered by the Player. Frames are
 // rendered again whenever a file changes, whoever changed it.
 
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, clipboard } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { PlayerClient } = require('./core/player');
@@ -168,6 +168,8 @@ ipcMain.handle('project:create', (_event, { name, product }) => {
 });
 
 // Copies a screen from the product's library into the project. The library is never edited.
+ipcMain.handle('clipboard:write', (_event, text) => { clipboard.writeText(String(text)); return { ok: true }; });
+
 ipcMain.handle('project:rename', (_event, name) => {
   if (!current) return { ok: false, problem: 'Open a project first.' };
   try {
