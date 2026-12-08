@@ -8,19 +8,36 @@
 </head>
 <body>
   <header id="top">
+    <button id="chat-toggle" class="iconbtn" data-icon="panel-left-close" data-tip="Hide chat" aria-label="Hide chat"></button>
     <span id="product" class="pill"></span>
     <select id="project-select" aria-label="Project"></select>
+    <div class="menu-wrap">
+      <button id="project-menu-open" class="iconbtn" data-icon="dots-horizontal" data-tip="Project options" aria-label="Project options" aria-haspopup="menu"></button>
+      <div id="project-menu" class="menu floating" role="menu" hidden>
+        <button id="project-rename" role="menuitem" data-icon="edit">Rename</button>
+        <button id="toggle-debug" role="menuitem" data-icon="bug" aria-pressed="false">Debug view</button>
+        <hr>
+        <button id="project-delete" class="danger" role="menuitem" data-icon="trash">Delete project…</button>
+      </div>
+    </div>
     <form id="new-form" hidden>
       <input id="new-name" placeholder="Project name" aria-label="Project name">
       <select id="new-product" aria-label="Product"></select>
       <button class="ghost" type="submit">Create</button>
       <button class="link" type="button" id="new-cancel">Cancel</button>
     </form>
+    <form id="rename-form" hidden>
+      <input id="rename-name" placeholder="Project name" aria-label="New project name">
+      <button class="ghost" type="submit">Rename</button>
+      <button class="link" type="button" id="rename-cancel">Cancel</button>
+    </form>
     <span class="grow"></span>
-    <button id="brief-open" class="ghost">Brief</button>
-    <button id="undo" class="ghost" disabled>Undo</button>
-    <button id="export" class="ghost">Hand off</button>
-    <button id="play-open" class="primary">Play</button>
+    <div class="menu-wrap">
+      <button id="export" class="ghost" data-icon="share" aria-haspopup="menu">Export</button>
+      <div id="export-menu" class="menu floating right" role="menu" hidden>
+        <button id="export-handoff" role="menuitem" data-icon="download"><span class="two"><span>Hand-off pack</span><small>Every screen as a picture, and a PDF sheet</small></span></button>
+      </div>
+    </div>
   </header>
 
   <div id="work">
@@ -40,7 +57,7 @@
           </select>
 
           <span class="grow"></span>
-          <button id="stop" class="chipbtn" hidden>Stop</button>
+          <button id="stop" class="chipbtn" data-icon="stop" hidden>Stop</button>
           <button id="send" aria-label="Send">↑</button>
         </div>
       </div>
@@ -48,26 +65,31 @@
 
     <main id="canvas" aria-label="Canvas">
       <div id="stage"></div>
-      <footer id="bar">
-        <span id="count"></span>
-        <button id="zoom-out" class="link" aria-label="Zoom out">−</button>
-        <span id="zoom"></span>
-        <button id="zoom-in" class="link" aria-label="Zoom in">+</button>
-        <button id="zoom-fit" class="link">Fit</button>
-        <span id="status"></span>
-        <span class="grow"></span>
-        <button id="toggle-diff" class="link" aria-pressed="false">Show differences from Figma and the library</button>
-        <button id="toggle-debug" class="link" aria-pressed="false">Debug view</button>
-      </footer>
+      <div id="empty" hidden><button id="first-screen" class="primary" data-icon="plus">Add your first screen</button></div>
+      <aside id="side" class="floating" aria-label="Selection" hidden></aside>
+      <div id="note"><span id="count"></span><span id="status"></span></div>
+      <div id="toolbar" class="floating" role="toolbar" aria-label="Canvas tools">
+        <button id="new-frame" class="tool" data-icon="plus" data-tip="New frame" aria-label="New frame"></button>
+        <button id="toggle-diff" class="tool" data-icon="git-diff" data-tip="Audit: differences from Figma and the library" aria-label="Audit" aria-pressed="false"></button>
+        <button id="brief-open" class="tool" data-icon="note" data-tip="Brief" aria-label="Brief"></button>
+        <button id="play-open" class="tool accent" data-icon="play" data-tip="Play" aria-label="Play"></button>
+        <span class="sep"></span>
+        <button id="undo" class="tool" data-icon="rotate-left" data-tip="Undo" aria-label="Undo" disabled></button>
+      </div>
+      <div id="zoomer" class="floating" role="group" aria-label="Zoom">
+        <button id="zoom-out" class="tool small" data-icon="minus" data-tip="Zoom out" aria-label="Zoom out"></button>
+        <button id="zoom" class="tool small text" data-tip="Zoom to 100%" aria-label="Zoom to 100%"></button>
+        <button id="zoom-in" class="tool small" data-icon="plus" data-tip="Zoom in" aria-label="Zoom in"></button>
+        <span class="sep"></span>
+        <button id="zoom-fit" class="tool small" data-icon="maximize" data-tip="Fit" aria-label="Fit"></button>
+      </div>
     </main>
-
-    <aside id="side" aria-label="Selection"></aside>
   </div>
 
   <div id="brief" hidden>
     <div id="brief-panel">
       <div class="row"><h2>Project brief</h2><span class="grow"></span><button id="brief-close" class="ghost">Done</button></div>
-      <p class="quiet">What this exploration is about: the problem, who it is for, what to try or avoid. The agent reads it with every message.</p>
+      <p class="quiet">What this exploration is about. The agent reads it with every message.</p>
       <textarea id="brief-text" rows="8" placeholder="For example: We are exploring how a new user invites their first family member. Keep it calm and short; no pressure to invite."></textarea>
       <details id="brief-product">
         <summary></summary>
@@ -91,17 +113,18 @@
 
   <div id="play" hidden>
     <div id="play-bar">
-      <button id="play-back" class="ghost">Back</button>
-      <button id="play-restart" class="ghost">Restart</button>
+      <button id="play-back" class="ghost" data-icon="chevron-left">Back</button>
+      <button id="play-restart" class="ghost" data-icon="refresh">Restart</button>
       <span id="play-title"></span>
       <span class="grow"></span>
       <span id="play-note" class="quiet"></span>
       <button id="play-live" class="primary" title="Real scrolling and controls, on the simulated iPhone">Run live</button>
-      <button id="play-close" class="ghost">Close</button>
+      <button id="play-close" class="ghost" data-icon="x-mark">Close</button>
     </div>
     <div id="play-stage"><div id="play-device"></div></div>
   </div>
 
+  <script src="icons.js"></script>
   <script src="hit.js"></script>
   <script src="renderer.js"></script>
 </body>

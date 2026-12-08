@@ -46,6 +46,17 @@ function createProject(root, name, product) {
   return readProject(dir);
 }
 
+/** Gives a project a new name. The folder keeps its name, so nothing that points at it breaks. */
+function renameProject(project, name) {
+  const clean = String(name || '').trim();
+  if (!clean) throw new Error('Give the project a name.');
+  const file = path.join(project.dir, 'project.json');
+  const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  data.name = clean;
+  fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+  return readProject(project.dir);
+}
+
 /** Screen files of a project: [{ product, screen, state, mode, file }], sorted. */
 function listProjectScreens(project) {
   const root = path.join(project.dir, 'screens');
@@ -126,6 +137,64 @@ function moveScreen(project, file, targetFile, after) {
   return true;
 }
 
+// Free placement: where each screen sits on the canvas, in canvas points (a screen is 393 wide),
+// kept in .vdt/positions.json by the screen's file name under screens/. Options have no
+// position of their own: they are drawn under the screen they belong to and move with it.
+const SLOT = 453; // a screen's width plus the room between two screens in a row
+const positionsFile = project => path.join(project.dir, '.vdt', 'positions.json');
+function readPositions(project) {
+  try {
+    const data = JSON.parse(fs.readFileSync(positionsFile(project), 'utf8'));
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+  } catch { return {}; }
+}
+/**
+ * The position of every plain screen, by absolute file path. A project that has none yet gets
+ * its screens in one row in canvas order, as before free placement. A screen that is new goes
+ * to the right end of the row of the screen before it in the order.
+ */
+function placeScreens(project) {
+  const root = path.join(project.dir, 'screens');
+  const plain = listProjectScreens(project).filter(s => !s.variantOf);
+  const names = plain.map(s => path.relative(root, s.file));
+  const stored = readPositions(project);
+  const next = {};
+  for (const name of names) {
+    const p = stored[name];
+    if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) next[name] = { x: p.x, y: p.y };
+  }
+  const none = Object.keys(next).length === 0;
+  names.forEach((name, index) => {
+    if (next[name]) return;
+    if (none) { next[name] = { x: index * SLOT, y: 0 }; return; }
+    const before = names.slice(0, index).reverse().find(other => next[other]);
+    const y = before ? next[before].y : 0;
+    const row = Object.values(next).filter(p => Math.abs(p.y - y) < 900);
+    next[name] = { x: row.length ? Math.max(...row.map(p => p.x)) + SLOT : 0, y };
+  });
+  if (JSON.stringify(next) !== JSON.stringify(stored)) {
+    try {
+      fs.mkdirSync(path.dirname(positionsFile(project)), { recursive: true });
+      fs.writeFileSync(positionsFile(project), JSON.stringify(next, null, 2) + '\n');
+    } catch { /* the positions are then simply not remembered */ }
+  }
+  const out = {};
+  plain.forEach((s, index) => { out[s.file] = next[names[index]]; });
+  return out;
+}
+/** Moves one screen to a place on the canvas. Returns { file, before } for undo. */
+function setPosition(project, file, x, y) {
+  placeScreens(project); // every screen has a position before one is changed
+  const name = path.relative(path.join(project.dir, 'screens'), file);
+  const target = positionsFile(project);
+  const before = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : null;
+  const all = readPositions(project);
+  all[name] = { x: Math.round(Number(x)), y: Math.round(Number(y)) };
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, JSON.stringify(all, null, 2) + '\n');
+  return { file: target, before };
+}
+
 // Options: alternatives for one screen, each its own file with "variantOf": "<screen>@<state>"
 // (the screen it is an alternative to) and a one-line "note" on what is different.
 
@@ -198,4 +267,4 @@ function pullScreen(project, libraryRoot, libraryFile) {
   return target;
 }
 
-module.exports = { projectsDir, slugify, listProjects, createProject, listProjectScreens, moveScreen, pullScreen, readProject, keepOption, discardOptions };
+module.exports = { projectsDir, slugify, listProjects, createProject, renameProject, listProjectScreens, moveScreen, placeScreens, setPosition, SLOT, pullScreen, readProject, keepOption, discardOptions };

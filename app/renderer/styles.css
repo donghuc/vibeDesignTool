@@ -123,6 +123,7 @@ td { word-break: break-word; font-family: ui-monospace, "SF Mono", Menlo, monosp
 .arrows path { fill: none; stroke: var(--accent); stroke-width: 1.5; }
 .arrows .head, .arrows circle { fill: var(--accent); stroke: none; }
 .arrows path.timed { stroke-dasharray: 5 4; }
+
 .links { border-top: 1px solid var(--line); padding-top: 14px; }
 .primary { border: 0; border-radius: 8px; padding: 6px 16px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 600; }
 #play { position: fixed; inset: 0; z-index: 10; background: rgba(12, 13, 14, 0.96); display: flex; flex-direction: column; }
@@ -248,3 +249,90 @@ td { word-break: break-word; font-family: ui-monospace, "SF Mono", Menlo, monosp
   100% { border-radius: 2px; transform: rotate(360deg) scale(1); background: #c6eb6e; }
 }
 @media (prefers-reduced-motion: reduce) { .morph { animation: none; border-radius: 50%; } }
+
+/* Free placement: frames sit at their own place on the stage instead of in one row.
+   Kept last in this file: it has to win over the older rules for the row (margins, padding). */
+#stage { display: block; padding: 0; }
+#stage::before, #stage::after { display: none; }
+#stage > .frame { position: absolute; margin: 0; }
+#stage > .sizer { position: absolute; width: 1px; height: 1px; pointer-events: none; }
+.frame figcaption { cursor: grab; user-select: none; }
+.frame.moving { z-index: 3; }
+.frame.moving figcaption { cursor: grabbing; }
+.frame.moving .device { box-shadow: 0 0 0 1px var(--accent), 0 18px 44px rgba(0, 0, 0, 0.6); }
+.arrows path { stroke-width: 2; }
+
+/* The app's interface, second pass: floating toolbar, zoom buttons and selection panel over the
+   canvas, icons, menus. Kept last so it wins over the older rules above. */
+[hidden] { display: none !important; }
+.icon { flex: none; display: block; }
+button[data-icon] { display: inline-flex; align-items: center; gap: 6px; }
+.floating { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+#canvas { position: relative; }
+#bar { display: none; }
+
+.iconbtn { width: 28px; height: 28px; padding: 0; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: var(--soft); position: relative; }
+.iconbtn:hover { background: rgba(255, 255, 255, 0.07); color: var(--text); }
+
+/* Tooltips: the name of an icon-only button, shown at once on hover. */
+[data-tip] { position: relative; }
+[data-tip]:hover::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); padding: 4px 8px; border-radius: 6px; background: #000; color: var(--text); font-size: 11px; font-weight: 500; white-space: nowrap; pointer-events: none; z-index: 30; }
+#top [data-tip]:hover::after { bottom: auto; top: calc(100% + 8px); left: 0; transform: none; }
+#zoomer [data-tip]:hover::after { left: auto; right: 0; transform: none; }
+
+#toolbar { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 6px; z-index: 6; }
+#zoomer { position: absolute; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 2px; padding: 4px; z-index: 6; }
+.tool { width: 36px; height: 36px; padding: 0; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: var(--soft); }
+.tool:hover:not(:disabled) { background: rgba(255, 255, 255, 0.07); color: var(--text); }
+.tool[aria-pressed="true"] { background: var(--chip); color: var(--chip-text); }
+.tool.accent { background: var(--accent); color: var(--on-accent); }
+.tool.accent:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); filter: brightness(1.1); }
+.tool.small { width: 28px; height: 28px; border-radius: 6px; }
+.tool.text { width: auto; min-width: 48px; padding: 0 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.sep { width: 1px; height: 20px; margin: 0 4px; background: var(--line2); }
+#zoomer .sep { height: 16px; margin: 0 2px; }
+
+#note { position: absolute; left: 16px; bottom: 20px; max-width: 32%; display: flex; gap: 12px; color: var(--quiet); font-size: 12px; font-variant-numeric: tabular-nums; pointer-events: none; z-index: 5; }
+#note #status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+#side { position: absolute; top: 12px; right: 12px; width: 300px; max-height: calc(100% - 96px); border-left: 1px solid var(--line); z-index: 7; }
+#side-close { position: absolute; top: 10px; right: 10px; }
+#side .head { padding-right: 32px; }
+
+#empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 4; }
+#empty button { pointer-events: auto; padding: 10px 18px; font-size: 13px; }
+
+/* Menus under a button in the top bar. */
+.menu-wrap { position: relative; display: flex; }
+.menu { position: absolute; top: calc(100% + 8px); left: 0; min-width: 200px; padding: 6px; display: flex; flex-direction: column; gap: 2px; z-index: 40; }
+.menu.right { left: auto; right: 0; min-width: 260px; }
+.menu button { gap: 10px; padding: 7px 10px; border: 0; border-radius: 8px; background: transparent; text-align: left; font-size: 13px; color: var(--text); }
+.menu button:hover { background: rgba(255, 255, 255, 0.07); }
+.menu button[aria-pressed="true"] { color: var(--chip-text); }
+.menu button.danger { color: var(--bad); }
+.menu hr { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--line); }
+.menu .two { display: flex; flex-direction: column; }
+.menu small { color: var(--quiet); font-size: 11px; }
+#rename-form { display: flex; align-items: center; gap: 8px; }
+#rename-form input { background: var(--bg); border: 1px solid var(--line2); border-radius: 8px; padding: 5px 10px; outline: 0; user-select: text; }
+
+/* The chat can be folded away. A dot on its button says the agent is still working. */
+body.chat-closed #chat { display: none; }
+body.chat-closed.agent-busy #chat-toggle::before { content: ""; position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 999px; background: #c6eb6e; }
+
+/* Audit: a line per screen in the list, and the way back from one difference to the list. */
+.difference-screen { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; }
+.difference-screen:first-of-type { margin-top: 0; }
+.difference-screen .title { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.difference-screen .count { color: var(--quiet); font-size: 12px; font-variant-numeric: tabular-nums; }
+.difference:hover { background: rgba(255, 255, 255, 0.05); }
+.side-nav { display: flex; align-items: center; gap: 4px; padding-right: 32px; margin: -4px 0 -6px; }
+.side-nav .link { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; color: var(--soft); }
+.side-nav .link:hover { color: var(--text); }
+
+/* A group of screens picked to move together. */
+.frame.grouped figcaption .title { color: var(--accent); }
+.frame.grouped .device { box-shadow: 0 0 0 2px var(--accent); }
+.marquee { position: absolute; border: 1px solid var(--accent); background: rgba(76, 157, 255, 0.1); pointer-events: none; z-index: 4; }
+#note { align-items: center; padding: 3px 8px; margin: -3px -8px; border-radius: 6px; background: rgba(18, 19, 21, 0.85); }
+#note #count { white-space: nowrap; }

@@ -1266,3 +1266,33 @@ Guest Settings was 31.8% off: the hero's dark fade was too strong. Read the real
 on two ds-avatar-image instances: #070806 at 0 / 0.02 / 0.25 / 0.80 at 0 / 32.7% / 67.8% / 100%.
 DSAvatarImage now uses these stops (it had 15% -> 0.9, measured off a photo on 2026-12-04). This
 is a Player change: every Settings state with the hero gets lighter at the top.
+
+### Free placement of frames and stronger connectors (2026-12-08, not run in the window when written)
+
+Hien reviewed a connector brief with me, then narrowed it: keep the current connection rules, add
+free placement and connector redraw, make the line a little stronger. Decisions in
+docs/notes/free-placement.md (options stay attached; existing projects keep their row; tidying
+later; no resize, no alignment tools).
+Built: `app/core/projects.js` `placeScreens`, `setPosition` (tested); IPC `screen:place`; the
+window places frames absolutely from `.vdt/positions.json`, drags a screen by its name with its
+options, redraws arrows during the drag, keeps the view still when the top-left corner of the
+frames changes; undo covers a move (the undo handler now sends `canvas:changed`). The old
+drag-to-reorder is gone from the window (`moveScreen` stays in core, unused). Connector stroke 2
+(it was 1.5, not 1.0 as Hien assumed).
+
+## 2026-12-08: the app's interface, second pass
+
+- **Nothing sits on the canvas but frames.** The "add a screen" slot is gone. New frame is in the toolbar; the screen picked lands in the middle of what the window shows (moved right while another screen is in the way). An empty project shows one centred "Add your first screen" button.
+- **Toolbar**: floats at the bottom centre of the canvas, icons only with a tooltip on hover: New frame, Audit (the old "Show differences from Figma and the library"; lit while on), Brief, Play | Undo.
+- **Selection panel** floats over the canvas, top right, and is only there while something is selected or Audit is on. Close button, or Escape.
+- **Chat** folds away with the button at the left of the top bar; remembered between runs (localStorage `vdt.chat`). A green dot on the button while the agent works and the chat is folded.
+- **Zoom** is a group of buttons at the bottom right (− 84% + | Fit); the percentage goes to 100%. Frame count and status are a quiet line at the bottom left.
+- **Top bar**: Export (was "Hand off") opens a menu of what can be exported; one entry now, the hand-off pack. The "…" menu next to the project list has Rename (the name only; the folder keeps its name), Debug view, and Delete project (asks first, then moves the folder to the macOS Trash).
+- **Icons**: the Headless line set, copied into `app/renderer/icons.js` by `python3 tools/app-icons/build.py` (add a name to its list to add an icon). 20 px in the toolbar, 16 px elsewhere, in the text colour. One floating look (`.floating`): panel colour, hairline border, 12 px radius, soft shadow.
+- New IPC: `project:rename`, `project:delete`; `library:pull` takes a position. The new CSS is the last block in `styles.css` and has to stay last.
+
+### Same day: audit panel, canvas speed, moving several screens
+
+- **Audit list** is grouped by screen, each with a count and a button that pans to its frame. A difference opened from the list has "All differences" (back) and the same pan button above it.
+- **Speed**: a frame's picture elements are kept between redraws (`pictureOf`) instead of being made again on every selection, zoom step and finished render; renders arriving together and pinch steps are drawn once per display frame (`drawSoon`).
+- **Group move**: Shift-click or Cmd-click screen names, or Shift-drag a box on the empty canvas, then drag one of them by its name. Saved through `screen:place-many` as one Undo step. Options still follow their screen. A plain click or Escape drops the group. The group only moves; Delete and chat still act on one screen.

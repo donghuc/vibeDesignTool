@@ -133,7 +133,24 @@ const again = projects.pullScreen(made, libraryRoot, screenFile);
 assert.strictEqual(path.basename(again), 'map-view@caregiver.default-2.json');
 assert.strictEqual(JSON.parse(fs.readFileSync(again, 'utf8')).state, 'caregiver.default-2');
 assert.strictEqual(projects.listProjectScreens(made).length, 2);
+{
+  // Free placement: a row at first, then a moved screen stays where it was put.
+  const placed = projects.placeScreens(made);
+  assert.deepStrictEqual(Object.values(placed), [{ x: 0, y: 0 }, { x: projects.SLOT, y: 0 }]);
+  const other = placed[pulled];
+  const step = projects.setPosition(made, again, 120.4, 900);
+  assert.ok(step.before.includes('"x": 453'));
+  assert.deepStrictEqual(projects.placeScreens(made)[again], { x: 120, y: 900 });
+  assert.deepStrictEqual(projects.placeScreens(made)[pulled], other);
+}
 assert.strictEqual(projects.readProject(made.dir).pulled.length, 2);
+{
+  // Renaming changes the name shown, not the folder.
+  const renamed = projects.renameProject(made, '  A new name ');
+  assert.strictEqual(renamed.name, 'A new name');
+  assert.strictEqual(renamed.slug, made.slug);
+  assert.throws(() => projects.renameProject(made, ' '));
+}
 assert.throws(() => projects.pullScreen(made, libraryRoot, path.join(repo, 'README.md')));
 {
   // Two options for the pulled screen; keeping the second makes it the original and removes both.

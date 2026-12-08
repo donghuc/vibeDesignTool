@@ -145,6 +145,7 @@ ipcMain.handle('canvas:load', () => {
     components: { [current.product]: loadComponents(designSystemDir, current.product) },
     library: library(current.product).map(s => ({ file: s.file, screen: s.screen, state: s.state })),
     flow: flows.readFlow(current),
+    positions: projects.placeScreens(current),
     undoCount: undoStack.length,
   };
 });
@@ -167,12 +168,55 @@ ipcMain.handle('project:create', (_event, { name, product }) => {
 });
 
 // Copies a screen from the product's library into the project. The library is never edited.
-ipcMain.handle('library:pull', (_event, file) => {
+ipcMain.handle('project:rename', (_event, name) => {
+  if (!current) return { ok: false, problem: 'Open a project first.' };
+  try {
+    current = Object.assign(current, { name: projects.renameProject(current, name).name });
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, problem: error.message };
+  }
+});
+
+// Deleting a project asks first, then moves its folder to the Trash, where it can be put back.
+ipcMain.handle('project:delete', async () => {
+  if (!current) return { ok: false, problem: 'Open a project first.' };
+  const project = current;
+  const answer = await dialog.showMessageBox(win, {
+    type: 'warning',
+    buttons: ['Move to Trash', 'Cancel'],
+    defaultId: 1,
+    cancelId: 1,
+    message: `Delete "${project.name}"?`,
+    detail: 'The project folder, with its screens, flow and chat, moves to the Trash. You can put it back from there.',
+  });
+  if (answer.response !== 0) return { ok: false, cancelled: true };
+  try {
+    if (projectWatcher) { projectWatcher.close(); projectWatcher = null; }
+    await shell.trashItem(project.dir);
+    for (const key of [...sessions.keys()]) if (key.startsWith(project.slug + ':')) sessions.delete(key);
+    undoStack.length = 0;
+    current = null;
+    try { fs.rmSync(path.join(projectsRoot, '.last'), { force: true }); } catch { /* the next project opened writes it again */ }
+    return { ok: true, name: project.name };
+  } catch (error) {
+    openProject(project);
+    return { ok: false, problem: 'Could not move the project to the Trash: ' + error.message };
+  }
+});
+
+ipcMain.handle('library:pull', (_event, file, at) => {
   if (!current) return { ok: false, problem: 'Open a project first.' };
   if (!library(current.product).some(s => s.file === file)) return { ok: false, problem: 'That screen is not in the library.' };
   try {
     const target = projects.pullScreen(current, libraryRoot(current.product), file);
-    undoStack.push({ files: [{ file: target, text: null }] });
+    const files = [{ file: target, text: null }];
+    // The window says where the new frame goes: the middle of what it shows.
+    if (at && Number.isFinite(at.x) && Number.isFinite(at.y)) {
+      const placed = projects.setPosition(current, target, at.x, at.y);
+      if (placed.before !== null) files.push({ file: placed.file, text: placed.before });
+    }
+    undoStack.push({ files });
     return { ok: true, undoCount: undoStack.length };
   } catch (error) {
     return { ok: false, problem: error.message };
@@ -210,6 +254,35 @@ ipcMain.handle('play:live', async (_event, start) => {
 ipcMain.handle('play:live:stop', async () => {
   await player.stopPlay().catch(() => {});
   return { ok: true };
+});
+
+// Free placement: a screen dragged to a new place on the canvas.
+ipcMain.handle('screen:place', (_event, { file, x, y }) => {
+  if (!current) return { ok: false, problem: 'Open a project first.' };
+  try {
+    const { file: target, before } = projects.setPosition(current, file, x, y);
+    undoStack.push({ files: [{ file: target, text: before }] });
+    return { ok: true, undoCount: undoStack.length };
+  } catch (error) {
+    return { ok: false, problem: error.message };
+  }
+});
+
+// Several screens moved together: one step for Undo.
+ipcMain.handle('screen:place-many', (_event, places) => {
+  if (!current) return { ok: false, problem: 'Open a project first.' };
+  if (!Array.isArray(places) || !places.length) return { ok: false, problem: 'Nothing to move.' };
+  try {
+    let first = null;
+    for (const { file, x, y } of places) {
+      const step = projects.setPosition(current, file, x, y);
+      if (!first) first = step;
+    }
+    undoStack.push({ files: [{ file: first.file, text: first.before }] });
+    return { ok: true, undoCount: undoStack.length };
+  } catch (error) {
+    return { ok: false, problem: error.message };
+  }
 });
 
 // Puts a screen just before or after another on the canvas.
@@ -283,6 +356,8 @@ ipcMain.handle('edit:undo', () => {
     if (text === null) fs.rmSync(file, { force: true }); // a file that step created
     else fs.writeFileSync(file, text);
   }
+  // A step that only moved a screen changes no watched file, so the window is told here.
+  send('canvas:changed');
   return { ok: true, undoCount: undoStack.length };
 });
 
