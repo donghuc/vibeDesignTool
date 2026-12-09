@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "screen": "chat/topics",
+  "state": "default",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "16665:117894",
+    "note": "Chat Action page, Group Chat / 1.1.1 Topic (2026-12-09): the topic list of SGS Lunch: two threads, a tennis game and a pickleball tournament. Sample pictures."
+  },
+  "background": {
+    "top": "sem.surface.primary"
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "topic",
+          "title": "SGS Lunch",
+          "subtitle": "6",
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            },
+            "tapTrail": {
+              "emit": "search"
+            }
+          }
+        },
+        {
+          "id": "body",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 12,
+          "paddingTop": 12,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "filters",
+              "use": "Stack",
+              "axis": "horizontal",
+              "gap": 12,
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "me",
+                  "use": "Tag",
+                  "label": "Me",
+                  "outlined": true
+                },
+                {
+                  "id": "div",
+                  "use": "Shape",
+                  "fill": "sem.border.base",
+                  "width": 16,
+                  "height": 1
+                },
+                {
+                  "id": "tags",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "id": "threads",
+                      "use": "Tag",
+                      "label": "Thread (4)",
+                      "outlined": true
+                    },
+                    {
+                      "id": "gatherings",
+                      "use": "Tag",
+                      "label": "Gathering (2)",
+                      "outlined": true
+                    }
+                  ]
+                },
+                {
+                  "id": "f-rest",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "sort",
+                  "use": "Tag",
+                  "label": "",
+                  "icon": "ic-line-arrows-up-down",
+                  "outlined": true,
+                  "on": {
+                    "tap": {
+                      "emit": "sort"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "list",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 8,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "t1",
+                  "use": "ThreadItem",
+                  "title": "**Henry:** I'll bring the equipment, everyone!",
+                  "preview": "**Samatha Fox:** Can I arrive late?",
+                  "image": "sample/john",
+                  "replies": "4 replies",
+                  "time": "2 hours ago",
+                  "on": {
+                    "tap": {
+                      "emit": "openThread"
+                    }
+                  }
+                },
+                {
+                  "id": "t2",
+                  "use": "ThreadItem",
+                  "title": "**Henry:** I'll bring the equipment, everyone!",
+                  "preview": "**Samatha Fox:** Can I arrive late?",
+                  "image": "sample/john",
+                  "replies": "4 replies",
+                  "time": "2 hours ago",
+                  "on": {
+                    "tap": {
+                      "emit": "openThread"
+                    }
+                  }
+                },
+                {
+                  "id": "game",
+                  "use": "GatheringPost",
+                  "type": "game",
+                  "sport": "Tennis",
+                  "level": "All levels",
+                  "spots": "4/4",
+                  "title": "This afternoon's tennis match is open for anyone who wants to join!",
+                  "date": "24/9, 06:00",
+                  "format": "Americano",
+                  "place": "Nguyen Du Stadium, Sai Gon Ward",
+                  "replies": "4 replies",
+                  "time": "2 hours ago",
+                  "image": "sample/john"
+                },
+                {
+                  "id": "tournament",
+                  "use": "GatheringPost",
+                  "type": "tournament",
+                  "tournament": "Padel Tournament",
+                  "image": "sample/friends-2",
+                  "title": "Friendly Pickleball tournament at Celadon court. Everyone, please register quickly!",
+                  "date": "24/9, 06:00",
+                  "format": "Americano",
+                  "place": "Nguyen Du Stadium, Sai Gon Ward",
+                  "replies": "4 replies",
+                  "time": "2 hours ago"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

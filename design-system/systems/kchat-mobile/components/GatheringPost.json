@@ -1,0 +1,70 @@
+{
+  "name": "GatheringPost",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "card-gathering (In? message)",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "A gathering shared in a chat, full width. game: a white card with the sport and level, a 4/4 spots badge, the title, date, format and place, replies and the organiser's picture. tournament: a dark blue card with the tournament's picture and name, the title, date, format, place and replies in white.",
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "game",
+        "tournament"
+      ],
+      "default": "game"
+    },
+    "title": {
+      "type": "text",
+      "required": true
+    },
+    "date": {
+      "type": "text",
+      "required": true
+    },
+    "place": {
+      "type": "text",
+      "required": true
+    },
+    "sport": {
+      "type": "text"
+    },
+    "sportIcon": {
+      "type": "icon",
+      "default": "ic-line-tennis-ball"
+    },
+    "level": {
+      "type": "text"
+    },
+    "format": {
+      "type": "text"
+    },
+    "replies": {
+      "type": "text"
+    },
+    "time": {
+      "type": "text"
+    },
+    "spots": {
+      "type": "text"
+    },
+    "image": {
+      "type": "image",
+      "description": "game: the organiser; tournament: the tournament's picture."
+    },
+    "tournament": {
+      "type": "text"
+    }
+  },
+  "children": false,
+  "events": [
+    "tap"
+  ]
+}

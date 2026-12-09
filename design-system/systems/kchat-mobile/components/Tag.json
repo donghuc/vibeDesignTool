@@ -22,11 +22,20 @@
   "props": {
     "label": {
       "type": "text",
-      "required": true
+      "required": false
     },
     "selected": {
       "type": "boolean",
       "default": false
+    },
+    "outlined": {
+      "type": "boolean",
+      "default": false,
+      "description": "A white tag with a thin edge (Topic filters)."
+    },
+    "icon": {
+      "type": "icon",
+      "description": "With no label: a 32 square icon tag (e.g. sort)."
     }
   },
   "children": false,

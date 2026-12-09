@@ -1,0 +1,38 @@
+{
+  "name": "ThreadItem",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "thread-genai-inside",
+    "library": "KChat Core - Mobile C (local component)",
+    "props": {}
+  },
+  "description": "A thread in a chat's Topic list: the starter's picture and the thread (\"**Henry:** I'll bring the equipment\"), the latest reply (\"**Samatha Fox:** Can I arrive late?\"), and \"4 replies · 2 hours ago\". Full width, white; stack them 8 apart.",
+  "props": {
+    "title": {
+      "type": "text",
+      "required": true,
+      "description": "**Author:** text"
+    },
+    "preview": {
+      "type": "text"
+    },
+    "image": {
+      "type": "image"
+    },
+    "replies": {
+      "type": "text"
+    },
+    "time": {
+      "type": "text"
+    }
+  },
+  "children": false,
+  "events": [
+    "tap"
+  ]
+}

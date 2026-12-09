@@ -16,7 +16,7 @@ enum KChatMobile {
         "ChatMessage", "Reaction", "Timestamp", "SystemMessage", "ChatBar",
         "NotificationCard", "SubNotification", "TabBar", "Tag", "ProfileAction", "Input", "ButtonCall",
         "ChatAvatars", "CardFeed", "CardGathering", "InputVerification",
-        "InputPin", "PinPad", "EmptyState", "EmojiBar", "ContextMenu", "MenuItem", "Modal",
+        "InputPin", "PinPad", "EmptyState", "EmojiBar", "ContextMenu", "MenuItem", "Modal", "ThreadItem", "GatheringPost",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -283,7 +283,32 @@ struct KChatMobileNode: View {
         case "ProfileAction":
             KCProfileAction(icon: context.string(node.props, "icon") ?? "ic-line-call", label: context.string(node.props, "label") ?? "")
         case "Tag":
-            KCTag(label: context.string(node.props, "label") ?? "", selected: context.bool(node.props, "selected"))
+            KCTag(label: context.string(node.props, "label") ?? "", selected: context.bool(node.props, "selected"),
+                  outlined: context.bool(node.props, "outlined"), icon: context.string(node.props, "icon"))
+        case "ThreadItem":
+            KCThreadItem(
+                title: context.string(node.props, "title") ?? "",
+                preview: context.string(node.props, "preview"),
+                image: context.string(node.props, "image"),
+                replies: context.string(node.props, "replies"),
+                time: context.string(node.props, "time")
+            )
+        case "GatheringPost":
+            KCGatheringPost(
+                type: context.string(node.props, "type") ?? "game",
+                sport: context.string(node.props, "sport"),
+                sportIcon: context.string(node.props, "sportIcon") ?? "ic-line-tennis-ball",
+                level: context.string(node.props, "level"),
+                title: context.string(node.props, "title") ?? "",
+                date: context.string(node.props, "date") ?? "",
+                format: context.string(node.props, "format"),
+                place: context.string(node.props, "place") ?? "",
+                replies: context.string(node.props, "replies"),
+                time: context.string(node.props, "time"),
+                spots: context.string(node.props, "spots"),
+                image: context.string(node.props, "image"),
+                tournament: context.string(node.props, "tournament")
+            )
         case "Timestamp":
             KCTimestamp(text: context.string(node.props, "text") ?? "")
         case "SystemMessage":
@@ -335,6 +360,7 @@ struct KCTopNav: View {
         case "default": backBar
         case "group": groupBar
         case "call": callBar
+        case "topic": topicBar
         default: chatsTab
         }
     }
@@ -413,6 +439,46 @@ struct KCTopNav: View {
             .frame(width: 44, height: 44)
             .background(Circle().fill(KChatMobile.color("comp.nav.fill-ist")))
             .overlay(Circle().strokeBorder(Color.white.opacity(edge ? 0.15 : 0), lineWidth: 0.5))
+    }
+
+    /// Type Thread List (Topic, 16665:117894): 56 high, 8 at the sides; the back button, the chat's
+    /// name in body-l semibold, a 16 divider (sem.border.bolder), a 20 chat-bubble icon, "Topic" in
+    /// body-m semibold and the count in caption-m semibold on a 24 grey tile (radius 8); a search
+    /// button on the right. title: the chat; subtitle: the count.
+    private var topicBar: some View {
+        HStack(spacing: 8) {
+            IconView(name: "ic-line-arrow-left", size: 20)
+                .foregroundStyle(KChatMobile.color("sem.icon.primary"))
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(KChatMobile.color("comp.nav.fill")))
+                .kcSoftShadow(6, 2)
+                .modifier(TapEmit(event: leadEvent))
+            HStack(spacing: 0) {
+                KCLine(text: title, style: TextStyles.bodyL, weight: .semibold, color: "sem.text.primary")
+                Rectangle().fill(KChatMobile.color("sem.border.bolder")).frame(width: 1, height: 16).padding(.horizontal, 8)
+                HStack(spacing: 4) {
+                    IconView(name: "ic-solid-chat-bubble-alt2", size: 20).foregroundStyle(KChatMobile.color("sem.icon.primary"))
+                    KCLine(text: "Topic", style: TextStyles.bodyM, weight: .semibold, color: "sem.text.primary")
+                    if let subtitle, !subtitle.isEmpty {
+                        Text(subtitle)
+                            .font(.token(TextStyles.captionM.family, size: TextStyles.captionM.size).weight(.semibold))
+                            .foregroundStyle(KChatMobile.color("sem.text.primary"))
+                            .frame(minWidth: 24, minHeight: 24)
+                            .background(RoundedRectangle(cornerRadius: 8).fill(KChatMobile.color("sem.surface.secondary")))
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+            IconView(name: rightIcon ?? "ic-line-search", size: 24)
+                .foregroundStyle(KChatMobile.color("sem.icon.primary"))
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(KChatMobile.color("comp.nav.fill")))
+                .modifier(TapEmit(event: trailEvent))
+        }
+        .padding(.horizontal, 8)
+        .frame(height: 56)
+        .frame(maxWidth: .infinity)
+        .background(KChatMobile.color("sem.surface.primary"))
     }
 
     private var backBar: some View {
@@ -785,7 +851,7 @@ private struct KCCountBadge: View {
 /// semibold. Icon only: a square of the height with a 20 icon (24 for L). Types: Primary (brand
 /// fill, white text), Secondary (dark fill, light text), Gray (white with a soft shadow, dark
 /// text), White (white with a soft shadow, for icons), Ghost (no fill), Critical (pale red fill,
-/// red text) and Link (text only, primary; red with intent Critical). Not built: XS, XL, Outline,
+/// red text) and Link (text only: brand and underlined, primary when disabled; red with intent Critical). Not built: XS, XL, Outline,
 /// Success, Secondary-Alt, the brand-gradient Primary of the sign-up screens.
 struct KCButton: View {
     let type: String
@@ -813,8 +879,9 @@ struct KCButton: View {
         case "Secondary": return "sem.text.primary-inv"
         case "Critical": return "sem.text.critical"
         case "Secondary-Alt": return "sem.text.brand"
-        // Link Default is primary text (OTP Verification 52004:80401: "Request a new code in").
-        case "Link": return intent == "Critical" ? "sem.text.critical" : "sem.text.primary"
+        // Link: brand and underlined (Event Detail 15755:121410: "Add to calendar"); disabled it
+        // is primary at 30% (OTP Verification 52004:80401: "Request a new code in").
+        case "Link": return intent == "Critical" ? "sem.text.critical" : (disabled ? "sem.text.primary" : "sem.text.brand")
         default: return intent == "Critical" ? "sem.text.critical" : "sem.text.primary"
         }
     }
@@ -827,6 +894,7 @@ struct KCButton: View {
             }
             if !iconOnly, let label, !label.isEmpty {
                 Text(label)
+                    .underline(type == "Link" && !disabled)
                     .font(.token(style.family, size: style.size).weight(.semibold))
                     .foregroundStyle(color)
                     .lineLimit(1)
@@ -1815,14 +1883,31 @@ struct KCTabBar: View {
 struct KCTag: View {
     let label: String
     let selected: Bool
+    /// outlined (type stroke as on the Topic list, 16665:117894): white, a 1 sem.border.base edge,
+    /// radius 14, the label in caption-m medium primary. With an icon and no label: a 32 square
+    /// with a 16 icon (sort).
+    var outlined: Bool = false
+    var icon: String? = nil
     var body: some View {
-        KCLine(text: label, style: TextStyles.captionM, weight: selected ? .semibold : .medium, color: selected ? "sem.text.brand" : "sem.text.tertiary")
-            .padding(.horizontal, 12)
-            .frame(height: 32)
-            .background {
-                if selected { Capsule().fill(KChatMobile.color("sem.surface.primary")).kcSoftShadow(6, 2) }
+        Group {
+            if let icon, !icon.isEmpty, label.isEmpty {
+                IconView(name: icon, size: 16).foregroundStyle(KChatMobile.color("sem.icon.primary")).frame(width: 32, height: 32)
+            } else {
+                KCLine(text: label, style: TextStyles.captionM, weight: selected ? .semibold : .medium,
+                       color: selected ? "sem.text.brand" : (outlined ? "sem.text.primary" : "sem.text.tertiary"))
+                    .padding(.horizontal, 12)
+                    .frame(height: 32)
             }
-            .fixedSize()
+        }
+        .background {
+            if outlined {
+                RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color("sem.surface.primary"))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(KChatMobile.color("sem.border.base"), lineWidth: 1))
+            } else if selected {
+                Capsule().fill(KChatMobile.color("sem.surface.primary")).kcSoftShadow(6, 2)
+            }
+        }
+        .fixedSize()
     }
 }
 
@@ -2330,5 +2415,162 @@ struct KCModal: View {
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color("sem.surface.primary")))
         }
         .frame(width: KChatMobile.screenWidth, height: 852)
+    }
+}
+
+/// The "4 replies · 2 hours ago" line of threads and gathering posts: a 16 chat bubble and the
+/// count in caption-m medium, a 4 dot at 75%, the time in caption-m regular at 70%.
+private struct KCReplyMeta: View {
+    let replies: String?
+    let time: String?
+    var color: String = "sem.text.secondary"
+    var body: some View {
+        HStack(spacing: 8) {
+            if let replies, !replies.isEmpty {
+                HStack(spacing: 4) {
+                    IconView(name: "ic-solid-chat-bubble", size: 16).foregroundStyle(KChatMobile.color(color))
+                    KCLine(text: replies, style: TextStyles.captionM, weight: .medium, color: color)
+                }
+            }
+            if let time, !time.isEmpty {
+                Circle().fill(KChatMobile.color(color)).frame(width: 4, height: 4).opacity(0.75)
+                KCLine(text: time, style: TextStyles.captionM, weight: .regular, color: color).opacity(0.7)
+            }
+        }
+        .frame(height: 28)
+    }
+}
+
+/// thread-genai-inside, Type full (a local component of the screens file), a thread on the Topic
+/// list: white, 12 inside (8 on the right and bottom), a 24 picture and the thread in body-m (the
+/// **author:** semibold) on one line; the latest reply in caption-m tertiary (**name:** semibold);
+/// then the reply meta.
+struct KCThreadItem: View {
+    let title: String
+    let preview: String?
+    let image: String?
+    let replies: String?
+    let time: String?
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                KCPicture(name: image).frame(width: 24, height: 24).clipShape(Circle())
+                kcRich(title, style: TextStyles.bodyM, color: "sem.text.primary", strongColor: "sem.text.primary")
+                    .lineLimit(1)
+            }
+            .frame(height: 24)
+            if let preview, !preview.isEmpty {
+                kcRich(preview, style: TextStyles.captionM, color: "sem.text.tertiary", strongColor: "sem.text.tertiary")
+                    .lineLimit(1)
+                    .frame(height: 20)
+            }
+            KCReplyMeta(replies: replies, time: time)
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, 8)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(KChatMobile.color("sem.surface.primary"))
+    }
+}
+
+/// card-gathering shared in a chat (In? message): full width, radius 12. game: white with shadows
+/// (24 at 8%, a hairline at 7%), 12 and 16 inside; the sport icon and name, a dot and the level
+/// (crown) in caption-m secondary, a "4/4" badge on the right; the title in body-m semibold on one
+/// line; the date, a dot and the format, then the place (12 icons) in caption-m secondary; the reply
+/// meta and the organiser's 32 picture. tournament: a dark blue gradient (#25415c to #2f5c94,
+/// literal in Figma), white text, the tournament's 20 picture and name on top, metas at 70%.
+/// Figma binds the game card to the older token names (text/heading, text/body).
+struct KCGatheringPost: View {
+    let type: String
+    let sport: String?
+    let sportIcon: String
+    let level: String?
+    let title: String
+    let date: String
+    let format: String?
+    let place: String
+    let replies: String?
+    let time: String?
+    let spots: String?
+    let image: String?
+    let tournament: String?
+
+    private var dark: Bool { type == "tournament" }
+    private var meta: String { dark ? "sem.text.primary-ist" : "sem.text.secondary" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: dark ? 8 : 4) {
+            if dark {
+                HStack(spacing: 6) {
+                    KCPicture(name: image).frame(width: 20, height: 20).clipShape(RoundedRectangle(cornerRadius: 4))
+                    KCLine(text: tournament ?? "", style: TextStyles.captionM, weight: .medium, color: "sem.text.primary-ist")
+                }
+            } else {
+                HStack(spacing: 6) {
+                    HStack(spacing: 4) {
+                        IconView(name: sportIcon, size: 16).foregroundStyle(KChatMobile.color(meta))
+                        KCLine(text: sport ?? "", style: TextStyles.captionM, weight: .regular, color: meta)
+                    }
+                    if let level, !level.isEmpty {
+                        Circle().fill(KChatMobile.color(meta)).frame(width: 3, height: 3)
+                        HStack(spacing: 4) {
+                            IconView(name: "ic-line-crown", size: 12).foregroundStyle(KChatMobile.color(meta))
+                            KCLine(text: level, style: TextStyles.captionM, weight: .regular, color: meta)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    if let spots, !spots.isEmpty {
+                        KCLine(text: spots, style: TextStyles.captionM, weight: .medium, color: "sem.text.primary")
+                            .padding(.horizontal, 6)
+                            .frame(height: 24)
+                            .background(Capsule().fill(KChatMobile.color("sem.surface.secondary")))
+                    }
+                }
+                .frame(height: 24)
+            }
+            KCLine(text: title, style: TextStyles.bodyM, weight: .semibold, color: dark ? "sem.text.primary-ist" : "sem.text.primary")
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    HStack(spacing: 4) {
+                        IconView(name: "ic-line-calendar-01", size: 12).foregroundStyle(KChatMobile.color(meta))
+                        KCLine(text: date, style: TextStyles.captionM, weight: .regular, color: meta)
+                    }
+                    if let format, !format.isEmpty {
+                        Circle().fill(KChatMobile.color(meta)).frame(width: 3, height: 3)
+                        KCLine(text: format, style: TextStyles.captionM, weight: .regular, color: meta)
+                    }
+                }
+                HStack(spacing: 4) {
+                    IconView(name: "ic-line-location", size: 12).foregroundStyle(KChatMobile.color(meta))
+                    KCLine(text: place, style: TextStyles.captionM, weight: .regular, color: meta)
+                }
+            }
+            .padding(.top, 4)
+            .opacity(dark ? 0.7 : 1)
+            HStack {
+                KCReplyMeta(replies: replies, time: time, color: meta).opacity(dark ? 0.7 : 1)
+                Spacer(minLength: 0)
+                if !dark, let image, !image.isEmpty {
+                    KCPicture(name: image).frame(width: 32, height: 32).clipShape(Circle())
+                }
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 12)
+        .padding(.bottom, dark ? 16 : 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            if dark {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(LinearGradient(colors: [Color(red: 37.0 / 255, green: 65.0 / 255, blue: 92.0 / 255), Color(red: 47.0 / 255, green: 92.0 / 255, blue: 148.0 / 255)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            } else {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(KChatMobile.color("sem.surface.primary"))
+                    .shadow(color: Color.black.opacity(0.08), radius: 12)
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.black.opacity(0.07), lineWidth: 1))
+            }
+        }
     }
 }
