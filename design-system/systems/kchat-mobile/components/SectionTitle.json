@@ -19,13 +19,14 @@
       }
     }
   },
-  "description": "A heading over a group of rows: default (body-s semibold) or sub (a small grey caption with an optional chevron). 30 high, full width.",
+  "description": "A heading over a group of rows: default (body-s semibold) or sub (a small grey caption with an optional chevron). 30 high, full width. alphabet (section-title-alphabet): the letter over an A-Z list, caption-m semibold tertiary, 18 high; give it 16 at the sides.",
   "props": {
     "type": {
       "type": "enum",
       "values": [
         "default",
-        "sub"
+        "sub",
+        "alphabet"
       ],
       "default": "default"
     },

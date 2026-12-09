@@ -1,0 +1,423 @@
+{
+  "schema": 1,
+  "screen": "community/invite-people",
+  "state": "seven-chosen",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "13022:82924",
+    "note": "Invite page, Community/1.1 Community Profile: Invite people (7/100), 2026-12-09. Pale ticks are people already in the community (checkbox disabled). The strip of chosen people scrolls sideways. Figma's title says 7 chosen; the strip shows 6 and the visible rows 3. Sample pictures for the people."
+  },
+  "background": {
+    "top": "sem.surface.primary"
+  },
+  "data": {
+    "title": "Invite people (7/100)"
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "paddingBottom": 96,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "default",
+          "title": "{title}",
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            }
+          }
+        },
+        {
+          "id": "s0",
+          "use": "Spacer",
+          "size": 6
+        },
+        {
+          "id": "search-box",
+          "use": "Stack",
+          "axis": "vertical",
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "search",
+              "use": "Input",
+              "type": "search",
+              "placeholder": "Search",
+              "on": {
+                "tap": {
+                  "emit": "search"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "chosen-wrap",
+          "use": "Stack",
+          "axis": "vertical",
+          "paddingTop": 24,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "paddingBottom": 16,
+          "stretch": true,
+          "children": [
+            {
+              "id": "chosen",
+              "use": "Stack",
+              "axis": "horizontal",
+              "scroll": true,
+              "gap": 16,
+              "padding": "spacing.12",
+              "paddingLeading": "spacing.4",
+              "paddingTrailing": "spacing.4",
+              "background": "sem.surface.primary",
+              "radius": "radius.24",
+              "shadow": "raised",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "c1",
+                  "use": "ListUser",
+                  "type": "selection",
+                  "direction": "vertical",
+                  "name": "Alice",
+                  "image": "sample/sonya",
+                  "on": {
+                    "remove": {
+                      "emit": "remove"
+                    }
+                  }
+                },
+                {
+                  "id": "c2",
+                  "use": "ListUser",
+                  "type": "selection",
+                  "direction": "vertical",
+                  "name": "Aaron",
+                  "image": "sample/adam",
+                  "on": {
+                    "remove": {
+                      "emit": "remove"
+                    }
+                  }
+                },
+                {
+                  "id": "c3",
+                  "use": "ListUser",
+                  "type": "selection",
+                  "direction": "vertical",
+                  "name": "Ava",
+                  "image": "sample/kira",
+                  "on": {
+                    "remove": {
+                      "emit": "remove"
+                    }
+                  }
+                },
+                {
+                  "id": "c4",
+                  "use": "ListUser",
+                  "type": "selection",
+                  "direction": "vertical",
+                  "name": "Brianna",
+                  "image": "sample/helen-smith",
+                  "on": {
+                    "remove": {
+                      "emit": "remove"
+                    }
+                  }
+                },
+                {
+                  "id": "c5",
+                  "use": "ListUser",
+                  "type": "selection",
+                  "direction": "vertical",
+                  "name": "Bryan",
+                  "image": "sample/cristian",
+                  "on": {
+                    "remove": {
+                      "emit": "remove"
+                    }
+                  }
+                },
+                {
+                  "id": "c6",
+                  "use": "ListUser",
+                  "type": "selection",
+                  "direction": "vertical",
+                  "name": "Briea",
+                  "image": "sample/helen-john",
+                  "on": {
+                    "remove": {
+                      "emit": "remove"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "groups",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 16,
+          "stretch": true,
+          "children": [
+            {
+              "id": "a",
+              "use": "Stack",
+              "axis": "vertical",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "a-title",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "paddingLeading": "spacing.16",
+                  "paddingTrailing": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "a-letter",
+                      "use": "SectionTitle",
+                      "type": "alphabet",
+                      "text": "A"
+                    }
+                  ]
+                },
+                {
+                  "id": "a-rows",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "paddingLeading": "spacing.16",
+                  "paddingTrailing": "spacing.16",
+                  "stretch": true,
+                  "background": "sem.surface.primary",
+                  "children": [
+                    {
+                      "id": "alice",
+                      "use": "ListUser",
+                      "type": "selection",
+                      "name": "Alice Johnson",
+                      "handle": "@alice.johnson",
+                      "image": "sample/sonya",
+                      "checked": true,
+                      "disabled": true
+                    },
+                    {
+                      "id": "aaron",
+                      "use": "ListUser",
+                      "type": "selection",
+                      "name": "Aaron Smith",
+                      "handle": "@aaron.smith",
+                      "image": "sample/adam",
+                      "checked": true,
+                      "on": {
+                        "toggle": {
+                          "emit": "toggle"
+                        }
+                      }
+                    },
+                    {
+                      "id": "ava",
+                      "use": "ListUser",
+                      "type": "selection",
+                      "name": "Ava White",
+                      "handle": "@ava.white",
+                      "image": "sample/kira",
+                      "checked": true,
+                      "disabled": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "use": "Stack",
+              "axis": "vertical",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "b-title",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "paddingLeading": "spacing.16",
+                  "paddingTrailing": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "b-letter",
+                      "use": "SectionTitle",
+                      "type": "alphabet",
+                      "text": "B"
+                    }
+                  ]
+                },
+                {
+                  "id": "b-rows",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "paddingLeading": "spacing.16",
+                  "paddingTrailing": "spacing.16",
+                  "stretch": true,
+                  "background": "sem.surface.primary",
+                  "children": [
+                    {
+                      "id": "bob",
+                      "use": "ListUser",
+                      "type": "selection",
+                      "name": "Bob Jenkins",
+                      "handle": "@bob.jenkins",
+                      "image": "sample/cristian",
+                      "checked": true,
+                      "disabled": true
+                    },
+                    {
+                      "id": "brianna",
+                      "use": "ListUser",
+                      "type": "selection",
+                      "name": "Brianna Taylor",
+                      "handle": "@brianna.taylor",
+                      "image": "sample/helen-smith",
+                      "checked": true,
+                      "on": {
+                        "toggle": {
+                          "emit": "toggle"
+                        }
+                      }
+                    },
+                    {
+                      "id": "bradley",
+                      "use": "ListUser",
+                      "type": "selection",
+                      "name": "Bradley Smith",
+                      "handle": "@bradley.smith",
+                      "image": "sample/john",
+                      "checked": true,
+                      "on": {
+                        "toggle": {
+                          "emit": "toggle"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "c",
+              "use": "Stack",
+              "axis": "vertical",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "c-title",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "paddingLeading": "spacing.16",
+                  "paddingTrailing": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "c-letter",
+                      "use": "SectionTitle",
+                      "type": "alphabet",
+                      "text": "C"
+                    }
+                  ]
+                },
+                {
+                  "id": "c-rows",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "paddingLeading": "spacing.16",
+                  "paddingTrailing": "spacing.16",
+                  "stretch": true,
+                  "background": "sem.surface.primary",
+                  "children": [
+                    {
+                      "id": "catherine",
+                      "use": "ListUser",
+                      "type": "selection",
+                      "name": "Catherine Lee",
+                      "handle": "@catherine.lee",
+                      "image": "sample/helen-john",
+                      "checked": false,
+                      "on": {
+                        "toggle": {
+                          "emit": "toggle"
+                        }
+                      }
+                    },
+                    {
+                      "id": "carlos",
+                      "use": "ListUser",
+                      "type": "selection",
+                      "name": "Carlos Gomez",
+                      "handle": "@carlos.gomez",
+                      "image": "sample/tan-1",
+                      "checked": false,
+                      "on": {
+                        "toggle": {
+                          "emit": "toggle"
+                        }
+                      }
+                    },
+                    {
+                      "id": "clara",
+                      "use": "ListUser",
+                      "type": "selection",
+                      "name": "Clara Bennett",
+                      "handle": "@clara.bennett",
+                      "image": "sample/tan-2",
+                      "checked": false,
+                      "on": {
+                        "toggle": {
+                          "emit": "toggle"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fab",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "add",
+          "use": "Button",
+          "type": "Primary",
+          "size": "L",
+          "icon": "ic-line-users-plus",
+          "label": "Add",
+          "floating": true,
+          "x": 276,
+          "bottom": 39,
+          "on": {
+            "tap": {
+              "emit": "add"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

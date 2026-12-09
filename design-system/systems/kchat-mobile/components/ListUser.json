@@ -16,7 +16,7 @@
       }
     }
   },
-  "description": "A person in a list: avatar, name and handle, with a trailing part by type: default (an optional label such as Admin), selection (a round checkbox), action (a more button) or 2-actions (an accept button and a close button). Horizontal, medium only.",
+  "description": "A person in a list: avatar, name and handle, with a trailing part by type: default (an optional label such as Admin), selection (a round checkbox), action (a more button) or 2-actions (an accept button and a close button). Horizontal medium, and vertical small (selection) for a strip of chosen people.",
   "props": {
     "type": {
       "type": "enum",
@@ -58,6 +58,20 @@
     "actionLabel": {
       "type": "text",
       "default": "Accept"
+    },
+    "direction": {
+      "type": "enum",
+      "values": [
+        "horizontal",
+        "vertical"
+      ],
+      "default": "horizontal",
+      "description": "vertical: the small picture-over-name item of a strip of chosen people (with a remove badge for selection)."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Selection: the checkbox at 30%, not tappable (e.g. already a member)."
     }
   },
   "children": false,
@@ -66,6 +80,7 @@
     "toggle",
     "more",
     "accept",
-    "dismiss"
+    "dismiss",
+    "remove"
   ]
 }

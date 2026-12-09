@@ -81,6 +81,17 @@
           "type": "boolean",
           "default": false,
           "description": "Cut the children to the rounded shape (Figma: clip content)."
+        },
+        "scroll": {
+          "type": "boolean",
+          "default": false,
+          "description": "A horizontal stack that scrolls sideways when its children run past its width (the side padding scrolls with them)."
+        },
+        "shadow": {
+          "type": "enum",
+          "values": ["none", "soft", "raised"],
+          "default": "none",
+          "description": "Two soft shadows behind the background: soft (6 and 2) or raised (16 and 8), black at 5%."
         }
       },
       "children": true,

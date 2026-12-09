@@ -14,7 +14,7 @@ enum KChatMobile {
         "ListChat", "TopNav", "BottomNavigation", "Button", "ListUser",
         "CustomNavigation", "ItemList", "Field", "SectionTitle", "Toggle",
         "ChatMessage", "Reaction", "Timestamp", "SystemMessage", "ChatBar",
-        "NotificationCard", "SubNotification", "TabBar", "Tag", "ProfileAction",
+        "NotificationCard", "SubNotification", "TabBar", "Tag", "ProfileAction", "Input",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -86,7 +86,8 @@ struct KChatMobileNode: View {
                 icon: context.string(node.props, "icon"),
                 iconOnly: context.bool(node.props, "iconOnly"),
                 fullWidth: context.bool(node.props, "fullWidth"),
-                disabled: context.bool(node.props, "disabled")
+                disabled: context.bool(node.props, "disabled"),
+                floating: context.bool(node.props, "floating")
             )
         case "ListUser":
             KCListUser(
@@ -98,6 +99,8 @@ struct KChatMobileNode: View {
                 checked: context.bool(node.props, "checked"),
                 badge: context.string(node.props, "badge"),
                 actionLabel: context.string(node.props, "actionLabel") ?? "Accept",
+                direction: context.string(node.props, "direction") ?? "horizontal",
+                disabled: context.bool(node.props, "disabled"),
                 events: node.events
             )
         case "TopNav":
@@ -211,6 +214,8 @@ struct KChatMobileNode: View {
                 badge2: context.string(node.props, "badge2"),
                 events: node.events
             )
+        case "Input":
+            KCSearchInput(placeholder: context.string(node.props, "placeholder") ?? "Search", value: context.string(node.props, "value"))
         case "ProfileAction":
             KCProfileAction(icon: context.string(node.props, "icon") ?? "ic-line-call", label: context.string(node.props, "label") ?? "")
         case "Tag":
@@ -319,6 +324,11 @@ struct KCTopNav: View {
                 .background(Circle().fill(KChatMobile.color("comp.nav.fill")))
                 .kcSoftShadow(6, 2)
                 .modifier(TapEmit(event: leadEvent))
+            // Invite people (13022:82924): the title beside the button, 20 semibold in Figma
+            // (no text style); body-l semibold here.
+            if !title.isEmpty {
+                KCLine(text: title, style: TextStyles.bodyL, weight: .semibold, color: "sem.text.primary")
+            }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 16)
@@ -648,6 +658,8 @@ struct KCButton: View {
     let iconOnly: Bool
     let fullWidth: Bool
     let disabled: Bool
+    /// A button over the content (Invite's Add): two shadows, 12 blur 8 down and 2, black at 5%.
+    var floating: Bool = false
 
     private var height: CGFloat { size == "L" ? 48 : size == "S" ? 32 : 40 }
     private var side: CGFloat { size == "S" ? 12 : 16 }
@@ -683,6 +695,8 @@ struct KCButton: View {
         // A button keeps its label whole: in a row it takes its own width, never less.
         .fixedSize(horizontal: !fullWidth, vertical: false)
         .background(background)
+        .shadow(color: Color.black.opacity(floating ? 0.05 : 0), radius: 6, x: 0, y: 8)
+        .shadow(color: Color.black.opacity(floating ? 0.05 : 0), radius: 1)
         .opacity(disabled ? 0.4 : 1)
     }
 
@@ -743,9 +757,39 @@ struct KCListUser: View {
     let checked: Bool
     let badge: String?
     let actionLabel: String
+    var direction: String = "horizontal"
+    var disabled: Bool = false
     let events: [String: String]
 
     var body: some View {
+        if direction == "vertical" { vertical } else { horizontal }
+    }
+
+    /// Direction vertical, Size small (the strip of chosen people on Invite, 13022:82924): a 48
+    /// picture over the name in caption-s medium, 8 apart. Selection: a remove badge on the
+    /// picture's top-right (status-badge x: a 14 dark circle with a white edge and a 12 cross).
+    private var vertical: some View {
+        VStack(spacing: 8) {
+            KCPicture(name: image).frame(width: 48, height: 48).clipShape(Circle())
+                .overlay(alignment: .topTrailing) {
+                    if type == "selection" {
+                        IconView(name: "ic-line-x-mark", size: 12)
+                            .foregroundStyle(KChatMobile.color("sem.icon.primary-ist"))
+                            .frame(width: 14, height: 14)
+                            .background(Circle().fill(KChatMobile.color("sem.surface.primary-inv")))
+                            .overlay(Circle().strokeBorder(KChatMobile.color("sem.border.outer-base-alt"), lineWidth: 1))
+                            .frame(width: 18, height: 18)
+                            .offset(x: 2, y: -2)
+                            .modifier(TapEmit(event: events["remove"]))
+                    }
+                }
+            KCLine(text: name, style: TextStyles.captionS, weight: .medium, color: "sem.text.primary")
+                .fixedSize()
+        }
+        .frame(minWidth: 48)
+    }
+
+    private var horizontal: some View {
         let small = type == "2-actions"
         HStack(spacing: 12) {
             KCRing { KCPicture(name: image).frame(width: small ? 40 : 48, height: small ? 40 : 48).clipShape(Circle()) }
@@ -776,7 +820,7 @@ struct KCListUser: View {
     @ViewBuilder private var trailing: some View {
         switch type {
         case "selection":
-            KCCheckbox(checked: checked).modifier(TapEmit(event: events["toggle"]))
+            KCCheckbox(checked: checked).opacity(disabled ? 0.3 : 1).modifier(TapEmit(event: disabled ? nil : events["toggle"]))
         case "action":
             KCIconTag(icon: "ic-line-dots-horizontal", box: 24).modifier(TapEmit(event: events["more"]))
         case "2-actions":
@@ -1018,7 +1062,9 @@ struct KCSectionTitle: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            if type == "sub" {
+            if type == "alphabet" {
+                KCLine(text: text, style: TextStyles.captionM, weight: .semibold, color: "sem.text.tertiary")
+            } else if type == "sub" {
                 KCLine(text: text, style: TextStyles.captionM, weight: .semibold, color: "sem.text.secondary").opacity(0.6)
                 if arrow {
                     IconView(name: "ic-line-chevron-down", size: 20).foregroundStyle(KChatMobile.color("sem.icon.tertiary"))
@@ -1028,8 +1074,8 @@ struct KCSectionTitle: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(2)
-        .frame(height: 30)
+        .padding(type == "alphabet" ? 0 : 2)
+        .frame(height: type == "alphabet" ? 18 : 30)
         .frame(maxWidth: .infinity)
     }
 }
@@ -1621,5 +1667,29 @@ struct KCProfileAction: View {
         .padding(.horizontal, 12)
         .frame(maxWidth: .infinity)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color("sem.surface.primary")).kcSoftShadow(6, 2))
+    }
+}
+
+/// input, Type search, State default (Mobile Library). Measured on Invite people
+/// (13022:82924), 2026-12-09: 40 high, fully round, sem.surface.alpha-bold (black at 5%), 12 at
+/// the sides; a 20 search icon in brand, 8 to the placeholder in body-s regular secondary at 50%
+/// (the typed value in primary). Other input types are not built.
+struct KCSearchInput: View {
+    let placeholder: String
+    let value: String?
+    var body: some View {
+        HStack(spacing: 8) {
+            IconView(name: "ic-line-search", size: 20).foregroundStyle(KChatMobile.color("sem.icon.brand"))
+            if let value, !value.isEmpty {
+                KCLine(text: value, style: TextStyles.bodyS, weight: .regular, color: "sem.text.primary")
+            } else {
+                KCLine(text: placeholder, style: TextStyles.bodyS, weight: .regular, color: "sem.text.secondary").opacity(0.5)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 40)
+        .frame(maxWidth: .infinity)
+        .background(Capsule().fill(KChatMobile.color("sem.surface.alpha-bold")))
     }
 }

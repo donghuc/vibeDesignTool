@@ -1496,3 +1496,11 @@ Figma page 25680:123902, one section "Member profile", 11 frames. Two are copies
 - Guessed: the red count in the tab bar (drawn as the critical count badge), the header's fade (sem.surface.base to white; Figma: a gradient bound to sem/surface/base with a background blur).
 - First look at the Notification page (2026-12-09): fixed the filter pills (centred; a horizontal Stack centres its content, so the row ends with a Spacer), the title row (4 too low), and message lines (20 high as in Figma). Still different: the Thread type icon is the Headless ic-solid-chat-bubble (round); Figma's KChat icon is squarer.
 - 2026-12-09: KChat Mobile `ProfileAction` (profile-action, with its soft shadows); chat info's four tiles now use it.
+
+## 2026-12-09: KChat Invite people
+
+- Built from Invite page frame 13022:82924 (Invite people 7/100): `ListUser` gained `direction: vertical` (the picture-over-name item of the chosen strip, with a remove badge) and `disabled` (a pale tick: already a member); `Input` (type search); `SectionTitle` type `alphabet`; `TopNav` default takes an optional title; `Button` gained `floating` (shadows for the Add button over the list). New icon `ic-line-users-plus` (a stroke icon, exported from the screens file).
+- Foundation `Stack`: `scroll` (a horizontal row that scrolls sideways; its side padding scrolls with it) and `shadow` (soft 6/2 or raised 16/8, black at 5%). Shared Player code: checked with the smoke test.
+- Proof screen: `products/kchat/screens/community/invite-people@seven-chosen.json`.
+- Figma inconsistency for the KChat designers: the title says 7 chosen, the strip shows 6 and three ticked rows are visible; a sibling frame says 0/100 with ticked rows. Titles again 20 semibold with no text style.
+- The Notification and ProfileAction changes of the previous commit were not drawn yet (the last quick test ran the older file list); they are in this smoke run.

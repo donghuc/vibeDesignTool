@@ -1,0 +1,39 @@
+{
+  "name": "Input",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "input",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "type": {
+        "property": "Type"
+      }
+    }
+  },
+  "description": "A round grey search field with a brand search icon and a placeholder (or the typed value). Type search only. Full width; give it 16 at the sides.",
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "search"
+      ],
+      "default": "search"
+    },
+    "placeholder": {
+      "type": "text",
+      "default": "Search"
+    },
+    "value": {
+      "type": "text"
+    }
+  },
+  "children": false,
+  "events": [
+    "tap"
+  ]
+}

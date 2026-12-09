@@ -773,10 +773,22 @@ struct StackPrimitive: View {
         // "corners": "top" or "bottom" rounds only those two corners.
         let corners = node.props["corners"]?.stringValue ?? "all"
         let stretch = context.bool(node.props, "stretch")
+        let scrolls = horizontal && context.bool(node.props, "scroll")
+        let shadow = node.props["shadow"]?.stringValue ?? "none"
         Group {
             if horizontal && context.bool(node.props, "wrap") {
                 FlowLayout(spacing: gap) {
                     NodeList(nodes: node.children, context: context, path: path)
+                }
+            } else if horizontal && scrolls {
+                // "scroll": true, a row that scrolls sideways (Figma: content running past the
+                // frame's edge, such as the strip of chosen people). Its side padding scrolls with it.
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: align == "start" ? .top : (align == "end" ? .bottom : .center), spacing: gap) {
+                        NodeList(nodes: node.children, context: context, path: path)
+                    }
+                    .padding(.leading, padding + resolveLength(node.props["paddingLeading"]))
+                    .padding(.trailing, padding + resolveLength(node.props["paddingTrailing"]))
                 }
             } else if horizontal {
                 HStack(alignment: align == "start" ? .top : (align == "end" ? .bottom : .center), spacing: gap) {
@@ -788,12 +800,13 @@ struct StackPrimitive: View {
                 }
             }
         }
-        .padding(padding)
+        .padding(.vertical, padding)
+        .padding(.horizontal, scrolls ? 0 : padding)
         // A padding may be one placeholder naming a number in the data ("{pad.top}").
         .padding(.top, resolveLength(context.resolved(node.props["paddingTop"])))
         .padding(.bottom, resolveLength(context.resolved(node.props["paddingBottom"])))
-        .padding(.leading, resolveLength(node.props["paddingLeading"]))
-        .padding(.trailing, resolveLength(node.props["paddingTrailing"]))
+        .padding(.leading, scrolls ? 0 : resolveLength(node.props["paddingLeading"]))
+        .padding(.trailing, scrolls ? 0 : resolveLength(node.props["paddingTrailing"]))
         .frame(width: width > 0 ? width : nil, height: height > 0 ? height : nil)
         .frame(maxWidth: stretch ? .infinity : nil, alignment: stackAlignment(horizontal: horizontal, align: align))
         .background(
@@ -804,6 +817,10 @@ struct StackPrimitive: View {
                 topTrailingRadius: corners == "bottom" ? 0 : radius
             )
             .fill(resolveColor(context.resolved(node.props["background"])) ?? Color.clear)
+            // "shadow": two soft black shadows at 5%, as KChat's cards and pills: "soft" 6 and 2,
+            // "raised" 16 and 8 (Figma drop shadows, no offset).
+            .shadow(color: Color.black.opacity(shadow == "none" ? 0 : 0.05), radius: shadow == "raised" ? 8 : 3)
+            .shadow(color: Color.black.opacity(shadow == "none" ? 0 : 0.05), radius: shadow == "raised" ? 4 : 1)
         )
         // "clip": true cuts the children to the rounded shape (Figma: clip content), so white
         // rows in a rounded group keep the group's corners.

@@ -78,6 +78,11 @@
     "disabled": {
       "type": "boolean",
       "default": false
+    },
+    "floating": {
+      "type": "boolean",
+      "default": false,
+      "description": "A button floating over the content (e.g. Add at the bottom right): soft shadows."
     }
   },
   "children": false,
