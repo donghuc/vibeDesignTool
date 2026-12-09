@@ -1126,11 +1126,11 @@ struct KCChatMessage: View {
             }
         }
         .padding(2)
-        .frame(maxWidth: 276, alignment: .leading)
-        .fixedSize(horizontal: true, vertical: false)
-        .frame(maxWidth: 276, alignment: sent ? .trailing : .leading)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color(sent ? "comp.chat.bubble-sent" : "comp.chat.bubble-received")))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(KChatMobile.color(sent ? "comp.chat.bubble-sent-border" : "sem.border.base"), lineWidth: 0.75))
+        // At most 276 wide, otherwise as wide as the text: the text wraps at 276 and the
+        // bubble keeps the height of the wrapped text.
+        .modifier(KCMaxWidth(width: 276))
     }
 
     private var messageText: some View {
@@ -1147,9 +1147,13 @@ struct KCChatMessage: View {
         if reactions.isEmpty {
             line = line + Text("  ").font(font) + Text(time + (sent ? "\u{2003}\u{2002}" : "")).font(small).foregroundColor(.clear)
         }
+        // Each line is the style's line height (24 for body-m): the spacing goes between lines,
+        // half of it above the first and below the last.
+        let gap = (style.lineHeight ?? style.size * 1.5) - style.size * 1.2
         return line
             .font(font)
-            .lineSpacing((style.lineHeight ?? style.size * 1.5) - style.size * 1.2)
+            .lineSpacing(gap)
+            .padding(.vertical, gap / 2)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -1303,5 +1307,30 @@ struct KCChatBar: View {
             .frame(width: 40, height: 40)
             .background(Circle().fill(KChatMobile.color("comp.nav.fill")).kcSoftShadow(6, 2))
             .modifier(TapEmit(event: event))
+    }
+}
+
+/// Offers its content at most this width and takes the size the content asks for, so a bubble
+/// hugs short text and wraps long text (a frame with a maximum width would always fill it).
+private struct KCMaxWidth: ViewModifier {
+    let width: CGFloat
+    func body(content: Content) -> some View {
+        KCMaxWidthLayout(width: width) { content }
+    }
+}
+
+private struct KCMaxWidthLayout: Layout {
+    let width: CGFloat
+
+    private func offer(_ proposal: ProposedViewSize) -> ProposedViewSize {
+        ProposedViewSize(width: min(proposal.width ?? width, width), height: nil)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        subviews.first?.sizeThatFits(offer(proposal)) ?? .zero
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: offer(proposal))
     }
 }
