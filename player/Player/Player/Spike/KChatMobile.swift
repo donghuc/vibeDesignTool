@@ -2540,7 +2540,9 @@ struct KCModal: View {
             .frame(width: 345)
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color("sem.surface.primary")))
         }
-        .frame(width: KChatMobile.screenWidth, height: 852)
+        // Fills whatever the overlay layer offers: a fixed 852 made the screen taller than the
+        // space under the status bar and pushed the page behind it (Invites, 2026-12-09).
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -2827,6 +2829,8 @@ struct KCSheet: View {
                     .fill(LinearGradient(colors: [KChatMobile.color("sem.surface.base"), KChatMobile.color("sem.surface.primary")], startPoint: .top, endPoint: .bottom))
             )
         }
-        .frame(width: KChatMobile.screenWidth, height: 852)
+        // Fills whatever the overlay layer offers: a fixed 852 made the screen taller than the
+        // space under the status bar and pushed the page behind it (Invites, 2026-12-09).
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
