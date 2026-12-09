@@ -1,0 +1,41 @@
+{
+  "name": "CardGathering",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "card-gathering",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "A compact gathering card, 220 x 88 (Type game, Compact): a date tile (day on a dark band over the date), the title (two lines) and the place; trophy: a small trophy badge in the corner. Put several in a horizontal Stack with scroll, 8 apart.",
+  "props": {
+    "day": {
+      "type": "text",
+      "required": true
+    },
+    "date": {
+      "type": "text",
+      "required": true
+    },
+    "title": {
+      "type": "text",
+      "required": true
+    },
+    "place": {
+      "type": "text",
+      "required": true
+    },
+    "trophy": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "events": [
+    "tap"
+  ]
+}

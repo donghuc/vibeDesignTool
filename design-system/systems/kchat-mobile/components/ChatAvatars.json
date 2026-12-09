@@ -1,0 +1,51 @@
+{
+  "name": "ChatAvatars",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "chat-avatars",
+    "library": "[KChat] Design System",
+    "props": {
+      "type": {
+        "property": "Type"
+      },
+      "unread": {
+        "property": "Unread?"
+      }
+    }
+  },
+  "description": "One item of the community switcher at the top of the Communities tab, 48: icon (a white circle with an icon, a red dot when unread: the user's chats), image (a community's picture in a rounded square; active: a dark bar under it), action (a white circle with the brand add-chat icon). Put them in a horizontal Stack, 12 apart, with a thin vertical line after the first.",
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "icon",
+        "image",
+        "action"
+      ],
+      "default": "icon"
+    },
+    "icon": {
+      "type": "icon"
+    },
+    "image": {
+      "type": "image"
+    },
+    "unread": {
+      "type": "boolean",
+      "default": false
+    },
+    "active": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "events": [
+    "tap"
+  ]
+}

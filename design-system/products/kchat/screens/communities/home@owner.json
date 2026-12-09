@@ -1,0 +1,458 @@
+{
+  "schema": 1,
+  "screen": "communities/home",
+  "state": "owner",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "29276:297551",
+    "note": "Home - Core page, Home / 1.1 Community (Owner): the Communities tab with Weekend Padel open, 2026-12-09. The bottom bar shows Activities active in Figma (as on the Chats home); the screen follows Figma. The title Weekend Padel is 17 semibold (no text style; body-l 18 used). Sample pictures for the community, the post and the people; the announcement tile is drawn in brand (Figma: a picture)."
+  },
+  "background": {
+    "top": "sem.surface.base",
+    "bottom": "sem.surface.base",
+    "end": 1
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "paddingBottom": 96,
+      "children": [
+        {
+          "id": "nav",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": 6,
+          "align": "center",
+          "height": 56,
+          "paddingLeading": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "nav-icon",
+              "use": "Icon",
+              "name": "ic-solid-user-group-alt",
+              "size": 16,
+              "color": "sem.icon.primary"
+            },
+            {
+              "id": "nav-title",
+              "use": "RawText",
+              "text": "Community",
+              "style": "typography.body-l",
+              "weight": "semibold",
+              "color": "sem.text.primary"
+            },
+            {
+              "id": "nav-rest",
+              "use": "Spacer"
+            }
+          ]
+        },
+        {
+          "id": "rail",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": 12,
+          "align": "center",
+          "paddingLeading": "spacing.16",
+          "paddingBottom": 16,
+          "stretch": true,
+          "children": [
+            {
+              "id": "my-chats",
+              "use": "ChatAvatars",
+              "type": "icon",
+              "unread": true,
+              "on": {
+                "tap": {
+                  "emit": "openChats"
+                }
+              }
+            },
+            {
+              "id": "rail-line",
+              "use": "Shape",
+              "fill": "sem.border.bold",
+              "width": 1,
+              "height": 24
+            },
+            {
+              "id": "padel",
+              "use": "ChatAvatars",
+              "type": "image",
+              "image": "sample/friends-2",
+              "active": true
+            },
+            {
+              "id": "new",
+              "use": "ChatAvatars",
+              "type": "action",
+              "on": {
+                "tap": {
+                  "emit": "newCommunity"
+                }
+              }
+            },
+            {
+              "id": "rail-rest",
+              "use": "Spacer"
+            }
+          ]
+        },
+        {
+          "id": "sheet",
+          "use": "Stack",
+          "axis": "vertical",
+          "stretch": true,
+          "background": "sem.surface.primary",
+          "radius": "radius.24",
+          "corners": "top",
+          "shadow": "raised",
+          "children": [
+            {
+              "id": "heading",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "start",
+              "paddingTop": 16,
+              "paddingBottom": 16,
+              "paddingLeading": "spacing.16",
+              "paddingTrailing": "spacing.8",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "heading-text",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "id": "title-row",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "align": "center",
+                      "children": [
+                        {
+                          "id": "title",
+                          "use": "RawText",
+                          "text": "Weekend Padel",
+                          "style": "typography.body-l",
+                          "weight": "semibold",
+                          "color": "sem.text.primary"
+                        },
+                        {
+                          "id": "title-chev",
+                          "use": "Icon",
+                          "name": "ic-line-chevron-right",
+                          "size": 20,
+                          "color": "sem.icon.tertiary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "meta",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "gap": 8,
+                      "align": "center",
+                      "children": [
+                        {
+                          "id": "sport",
+                          "use": "Stack",
+                          "axis": "horizontal",
+                          "gap": 4,
+                          "align": "center",
+                          "children": [
+                            {
+                              "id": "sport-icon",
+                              "use": "Icon",
+                              "name": "ic-line-sport-padel",
+                              "size": 24,
+                              "color": "sem.icon.primary"
+                            },
+                            {
+                              "id": "sport-name",
+                              "use": "RawText",
+                              "text": "Padel",
+                              "style": "typography.caption-m",
+                              "color": "sem.text.secondary"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "dot",
+                          "use": "Shape",
+                          "kind": "ellipse",
+                          "fill": "sem.icon.secondary",
+                          "width": 3,
+                          "height": 3
+                        },
+                        {
+                          "id": "members",
+                          "use": "RawText",
+                          "text": "9.124 members",
+                          "style": "typography.caption-m",
+                          "color": "sem.text.secondary"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "heading-gap",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "link-box",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "width": 40,
+                  "height": 40,
+                  "paddingTop": 10,
+                  "children": [
+                    {
+                      "id": "link",
+                      "use": "Icon",
+                      "name": "ic-line-link-03",
+                      "size": 20,
+                      "color": "sem.icon.secondary"
+                    }
+                  ],
+                  "on": {
+                    "tap": {
+                      "emit": "shareLink"
+                    }
+                  }
+                },
+                {
+                  "id": "search-box",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "width": 40,
+                  "height": 40,
+                  "paddingTop": 10,
+                  "children": [
+                    {
+                      "id": "search",
+                      "use": "Icon",
+                      "name": "ic-line-search",
+                      "size": 20,
+                      "color": "sem.icon.secondary"
+                    }
+                  ],
+                  "on": {
+                    "tap": {
+                      "emit": "search"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "chips",
+              "use": "Stack",
+              "axis": "horizontal",
+              "gap": 8,
+              "paddingLeading": "spacing.16",
+              "paddingTrailing": "spacing.16",
+              "paddingBottom": 16,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "find",
+                  "use": "Button",
+                  "type": "Gray",
+                  "size": "S",
+                  "icon": "ic-solid-highlight",
+                  "iconColor": "sem.icon.brand",
+                  "label": "Find players & coaches",
+                  "on": {
+                    "tap": {
+                      "emit": "findPlayers"
+                    }
+                  }
+                },
+                {
+                  "id": "create",
+                  "use": "Button",
+                  "type": "Gray",
+                  "size": "S",
+                  "icon": "ic-solid-calendar-01",
+                  "iconColor": "sem.icon.critical",
+                  "label": "Create gathering",
+                  "on": {
+                    "tap": {
+                      "emit": "createGathering"
+                    }
+                  }
+                },
+                {
+                  "id": "chips-rest",
+                  "use": "Spacer"
+                }
+              ]
+            },
+            {
+              "id": "feed",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 6,
+              "paddingLeading": "spacing.16",
+              "paddingTrailing": "spacing.16",
+              "paddingBottom": 16,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "feed-title",
+                  "use": "SectionTitle",
+                  "type": "header",
+                  "text": "Social feed",
+                  "arrow": true,
+                  "on": {
+                    "tap": {
+                      "emit": "openFeed"
+                    }
+                  }
+                },
+                {
+                  "id": "post",
+                  "use": "CardFeed",
+                  "author": "Liliane Lee",
+                  "time": "now",
+                  "text": "Excited to participate in the Padel gathering with the ladies!",
+                  "avatar": "sample/sonya",
+                  "image": "sample/friends-3",
+                  "stacked": true
+                }
+              ]
+            },
+            {
+              "id": "schedule",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 6,
+              "paddingBottom": 16,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "schedule-title-box",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "paddingLeading": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "schedule-title",
+                      "use": "SectionTitle",
+                      "type": "header",
+                      "text": "Regular schedule",
+                      "arrow": true
+                    }
+                  ]
+                },
+                {
+                  "id": "cards",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "scroll": true,
+                  "gap": 8,
+                  "paddingLeading": "spacing.16",
+                  "paddingTrailing": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "g1",
+                      "use": "CardGathering",
+                      "day": "Mon",
+                      "date": "22",
+                      "title": "Racket Meetup - Level Up Your Game",
+                      "place": "Saigon Ward",
+                      "trophy": true
+                    },
+                    {
+                      "id": "g2",
+                      "use": "CardGathering",
+                      "day": "Tue",
+                      "date": "23",
+                      "title": "Racket Meetup - Level Up Your Game",
+                      "place": "Saigon Ward"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "chats",
+              "use": "Stack",
+              "axis": "vertical",
+              "paddingLeading": "spacing.16",
+              "paddingTrailing": "spacing.16",
+              "paddingBottom": 16,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "announce",
+                  "use": "ListChat",
+                  "type": "announcement",
+                  "unread": true,
+                  "name": "Announcement",
+                  "time": "3h",
+                  "message": "Welcome to the community group",
+                  "count": "5",
+                  "on": {
+                    "tap": {
+                      "emit": "openAnnouncement"
+                    }
+                  }
+                },
+                {
+                  "id": "joined",
+                  "use": "SectionTitle",
+                  "type": "sub",
+                  "centered": true,
+                  "text": "Joined groups (1)"
+                },
+                {
+                  "id": "general",
+                  "use": "ListChat",
+                  "type": "general",
+                  "name": "General Discussion",
+                  "time": "02:20 PM",
+                  "message": "Alex: Hello everyone.",
+                  "on": {
+                    "tap": {
+                      "emit": "openGroup"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bar",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "tabsbar",
+          "use": "BottomNavigation",
+          "active": "activities",
+          "image": "sample/me",
+          "youDot": true,
+          "x": 0,
+          "bottom": 0
+        }
+      ]
+    }
+  ]
+}

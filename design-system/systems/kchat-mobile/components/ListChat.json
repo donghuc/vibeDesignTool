@@ -31,14 +31,16 @@
       }
     }
   },
-  "description": "A conversation in the chat list: avatar, name, time, last message and an unread count. Built: Type single, group and community, read and unread (88% of the rows on the finished pages). Not built: the other 10 types, calls, the pressed background, the action button, the divider line.",
+  "description": "A conversation in the chat list: avatar, name, time, last message and an unread count. Built: Type single, group and community, read and unread (88% of the rows on the finished pages). Not built: the other 10 types, calls, the pressed background, the action button, the divider line. announcement and general: a community's own chats (Community home), with a brand tile and role badge; 68 and 76 high, 12 at the sides.",
   "props": {
     "type": {
       "type": "enum",
       "values": [
         "single",
         "group",
-        "community"
+        "community",
+        "announcement",
+        "general"
       ],
       "default": "single"
     },

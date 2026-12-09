@@ -7,7 +7,7 @@
   "mode": "system",
   "source": {
     "figma": "52097:102226",
-    "note": "Notification page, Notification (Activity tab, All), 2026-12-09. Notification Card, Sub Notification Card and Tab bar are local components of the screens file. The page title is 20 semibold with no text style (body-l 18 used). Sample pictures for the people."
+    "note": "Notification page, Notification (Activity tab, All), 2026-12-09. Notification Card, Sub Notification Card and Tab bar are local components of the screens file. Sample pictures for the people."
   },
   "background": {
     "top": "sem.surface.base",
@@ -36,7 +36,7 @@
               "id": "title",
               "use": "RawText",
               "text": "Notification",
-              "style": "typography.body-l",
+              "style": "typography.subheading-m",
               "weight": "semibold",
               "color": "sem.text.primary"
             },

@@ -7,7 +7,7 @@
   "mode": "system",
   "source": {
     "figma": "42467:455674",
-    "note": "Home / 1.1 Message (With Chats), the chat info of a one-to-one chat (2026-12-09). Off-system in Figma: the name is 20 semibold (no text style; body-l 18 used), the page fade #c6b8fd to white has no token, the media photos are football pictures (sample photos used)."
+    "note": "Home / 1.1 Message (With Chats), the chat info of a one-to-one chat (2026-12-09). Off-system in Figma: the page fade #c6b8fd to white has no token, the media photos are football pictures (sample photos used)."
   },
   "background": {
     "top": "#c6b8fd",
@@ -65,7 +65,7 @@
                   "id": "name",
                   "use": "RawText",
                   "text": "{name}",
-                  "style": "typography.body-l",
+                  "style": "typography.subheading-m",
                   "weight": "semibold",
                   "color": "sem.text.primary",
                   "align": "center"

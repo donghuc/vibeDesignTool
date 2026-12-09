@@ -1,0 +1,43 @@
+{
+  "name": "CardFeed",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "card-feed",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "A social feed post in a white bordered card: the author's picture, name and time, two lines of text, and a picture on the right. stacked: another card peeks out under it (more posts).",
+  "props": {
+    "author": {
+      "type": "text",
+      "required": true
+    },
+    "time": {
+      "type": "text",
+      "required": true
+    },
+    "text": {
+      "type": "text",
+      "required": true
+    },
+    "avatar": {
+      "type": "image"
+    },
+    "image": {
+      "type": "image"
+    },
+    "stacked": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "events": [
+    "tap"
+  ]
+}

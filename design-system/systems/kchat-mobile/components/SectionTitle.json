@@ -19,14 +19,15 @@
       }
     }
   },
-  "description": "A heading over a group of rows: default (body-s semibold) or sub (a small grey caption with an optional chevron). 30 high, full width. alphabet (section-title-alphabet): the letter over an A-Z list, caption-m semibold tertiary, 18 high; give it 16 at the sides.",
+  "description": "A heading over a group of rows: default (body-s semibold) or sub (a small grey caption with an optional chevron). 30 high, full width. alphabet (section-title-alphabet): the letter over an A-Z list, caption-m semibold tertiary, 18 high; give it 16 at the sides. header (list/header): a section heading in body-s semibold with an optional chevron (arrow).",
   "props": {
     "type": {
       "type": "enum",
       "values": [
         "default",
         "sub",
-        "alphabet"
+        "alphabet",
+        "header"
       ],
       "default": "default"
     },
@@ -38,6 +39,11 @@
       "type": "boolean",
       "default": false,
       "description": "A chevron after the text (type sub)."
+    },
+    "centered": {
+      "type": "boolean",
+      "default": false,
+      "description": "Centre the title (e.g. Joined groups (1))."
     }
   },
   "children": false,

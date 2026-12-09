@@ -15,6 +15,7 @@ enum KChatMobile {
         "CustomNavigation", "ItemList", "Field", "SectionTitle", "Toggle",
         "ChatMessage", "Reaction", "Timestamp", "SystemMessage", "ChatBar",
         "NotificationCard", "SubNotification", "TabBar", "Tag", "ProfileAction", "Input", "ButtonCall",
+        "ChatAvatars", "CardFeed", "CardGathering",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -87,7 +88,8 @@ struct KChatMobileNode: View {
                 iconOnly: context.bool(node.props, "iconOnly"),
                 fullWidth: context.bool(node.props, "fullWidth"),
                 disabled: context.bool(node.props, "disabled"),
-                floating: context.bool(node.props, "floating")
+                floating: context.bool(node.props, "floating"),
+                iconColor: context.string(node.props, "iconColor")
             )
         case "ListUser":
             KCListUser(
@@ -155,7 +157,8 @@ struct KChatMobileNode: View {
             KCSectionTitle(
                 type: context.string(node.props, "type") ?? "default",
                 text: context.string(node.props, "text") ?? "",
-                arrow: context.bool(node.props, "arrow")
+                arrow: context.bool(node.props, "arrow"),
+                centered: context.bool(node.props, "centered")
             )
         case "ChatMessage":
             KCChatMessage(
@@ -218,6 +221,31 @@ struct KChatMobileNode: View {
             KCSearchInput(placeholder: context.string(node.props, "placeholder") ?? "Search", value: context.string(node.props, "value"))
         case "ButtonCall":
             KCButtonCall(type: context.string(node.props, "type") ?? "call", label: context.string(node.props, "label"), active: context.bool(node.props, "active"))
+        case "ChatAvatars":
+            KCChatAvatars(
+                type: context.string(node.props, "type") ?? "icon",
+                icon: context.string(node.props, "icon"),
+                image: context.string(node.props, "image"),
+                unread: context.bool(node.props, "unread"),
+                active: context.bool(node.props, "active")
+            )
+        case "CardFeed":
+            KCCardFeed(
+                author: context.string(node.props, "author") ?? "",
+                time: context.string(node.props, "time") ?? "",
+                text: context.string(node.props, "text") ?? "",
+                avatar: context.string(node.props, "avatar"),
+                image: context.string(node.props, "image"),
+                stacked: context.bool(node.props, "stacked")
+            )
+        case "CardGathering":
+            KCCardGathering(
+                day: context.string(node.props, "day") ?? "",
+                date: context.string(node.props, "date") ?? "",
+                title: context.string(node.props, "title") ?? "",
+                place: context.string(node.props, "place") ?? "",
+                trophy: context.bool(node.props, "trophy")
+            )
         case "ProfileAction":
             KCProfileAction(icon: context.string(node.props, "icon") ?? "ic-line-call", label: context.string(node.props, "label") ?? "")
         case "Tag":
@@ -360,10 +388,10 @@ struct KCTopNav: View {
                 .background(Circle().fill(KChatMobile.color("comp.nav.fill")))
                 .kcSoftShadow(6, 2)
                 .modifier(TapEmit(event: leadEvent))
-            // Invite people (13022:82924): the title beside the button, 20 semibold in Figma
-            // (no text style); body-l semibold here.
+            // Invite people (13022:82924): the title beside the button in subheading-m semibold (20).
+
             if !title.isEmpty {
-                KCLine(text: title, style: TextStyles.bodyL, weight: .semibold, color: "sem.text.primary")
+                KCLine(text: title, style: TextStyles.subheadingM, weight: .semibold, color: "sem.text.primary")
             }
             Spacer(minLength: 0)
         }
@@ -535,6 +563,7 @@ struct KCListChat: View {
     let images: [String?]
 
     var body: some View {
+        let community = type == "announcement" || type == "general"
         HStack(alignment: .center, spacing: type == "community" ? 8 : 12) {
             avatar.frame(width: 52, height: 52)
             VStack(alignment: .leading, spacing: 2) {
@@ -546,7 +575,8 @@ struct KCListChat: View {
                         if pinned { icon("ic-solid-pin", color: "sem.icon.secondary").opacity(0.3) }
                         if muted { icon("ic-solid-volume-slash-alt", color: "sem.icon.secondary").opacity(0.3) }
                         KCLine(text: time, style: TextStyles.captionS, weight: unread ? .medium : .regular,
-                               color: unread ? "sem.text.primary" : "sem.text.tertiary")
+                               color: unread || community ? "sem.text.primary" : "sem.text.tertiary")
+                            .opacity(community && !unread ? 0.6 : 1)
                             .fixedSize()
                     }
                 }
@@ -555,7 +585,11 @@ struct KCListChat: View {
                     HStack(spacing: 4) {
                         // Figma: the tertiary icon colour at 70% opacity, set on the instance.
                         if let messageIcon, !messageIcon.isEmpty { icon(messageIcon, color: "sem.icon.tertiary").opacity(0.7) }
-                        KCLine(text: (sender ?? "") + message, style: TextStyles.bodyS, weight: unread ? .medium : .regular, color: "sem.text.secondary")
+                        // Community rows (announcement, general): primary when unread, secondary
+                        // otherwise, both at 80%.
+                        KCLine(text: (sender ?? "") + message, style: TextStyles.bodyS, weight: unread ? .medium : .regular,
+                               color: community && unread ? "sem.text.primary" : "sem.text.secondary")
+                            .opacity(community ? 0.8 : 1)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     if let count, !count.isEmpty { KCCountBadge(text: count) }
@@ -563,7 +597,8 @@ struct KCListChat: View {
                 .frame(height: 20)
             }
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, type == "announcement" ? 8 : 12)
+        .padding(.horizontal, community ? 12 : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
     }
@@ -575,6 +610,12 @@ struct KCListChat: View {
     @ViewBuilder private var avatar: some View {
         switch type {
         case "community": KCCommunityAvatar(image: images[0])
+        case "announcement":
+            // A 48 brand square (radius 12) with the white megaphone; a 20 brand badge with the
+            // same icon on its bottom-right (white 1.5 edge).
+            KCRoleAvatar(icon: "ic-solid-announcement-02", square: true)
+        case "general":
+            KCRoleAvatar(icon: "ic-solid-user-group-alt", square: false)
         case "group": KCRing { KCGroupAvatar(images: images) }
         default: KCRing { KCPicture(name: images[0]).frame(width: 48, height: 48).clipShape(Circle()) }
         }
@@ -696,6 +737,8 @@ struct KCButton: View {
     let disabled: Bool
     /// A button over the content (Invite's Add): two shadows, 12 blur 8 down and 2, black at 5%.
     var floating: Bool = false
+    /// The icon's own colour (Community home: a brand sparkle and a red calendar on Gray S).
+    var iconColor: String? = nil
 
     private var height: CGFloat { size == "L" ? 48 : size == "S" ? 32 : 40 }
     private var side: CGFloat { size == "S" ? 12 : 16 }
@@ -716,7 +759,7 @@ struct KCButton: View {
         let color = KChatMobile.color(contentColor)
         HStack(spacing: size == "S" ? 4 : 8) {
             if let icon, !icon.isEmpty {
-                IconView(name: icon, size: iconSize).foregroundStyle(color)
+                IconView(name: icon, size: iconSize).foregroundStyle(iconColor.map { KChatMobile.color($0) } ?? color)
             }
             if !iconOnly, let label, !label.isEmpty {
                 Text(label)
@@ -741,6 +784,9 @@ struct KCButton: View {
         case "Primary": Capsule().fill(KChatMobile.color("comp.button.primary.fill"))
         case "Secondary": Capsule().fill(KChatMobile.color("sem.surface.primary-inv"))
         case "Critical": Capsule().fill(KChatMobile.color("comp.button.secondary-critical.fill"))
+        // Gray S on the Community home (29276:297551) is the secondary grey with no shadow;
+        // Gray M and L on the Invite page are white with soft shadows.
+        case "Gray" where size == "S": Capsule().fill(KChatMobile.color("sem.surface.secondary"))
         case "Gray": Capsule().fill(KChatMobile.color("sem.surface.base-alt")).kcSoftShadow(6, 2)
         case "White": Capsule().fill(KChatMobile.color("comp.button.white.fill")).kcSoftShadow(6, 2)
         default: Color.clear
@@ -1095,10 +1141,19 @@ struct KCSectionTitle: View {
     let type: String
     let text: String
     let arrow: Bool
+    var centered: Bool = false
 
     var body: some View {
         HStack(spacing: 4) {
-            if type == "alphabet" {
+            if centered { Spacer(minLength: 0) }
+            if type == "header" {
+                // list/header (Community home): body-s semibold primary and a 20 chevron-right
+                // in tertiary at 50%.
+                KCLine(text: text, style: TextStyles.bodyS, weight: .semibold, color: "sem.text.primary")
+                if arrow {
+                    IconView(name: "ic-line-chevron-right", size: 20).foregroundStyle(KChatMobile.color("sem.icon.tertiary")).opacity(0.5)
+                }
+            } else if type == "alphabet" {
                 KCLine(text: text, style: TextStyles.captionM, weight: .semibold, color: "sem.text.tertiary")
             } else if type == "sub" {
                 KCLine(text: text, style: TextStyles.captionM, weight: .semibold, color: "sem.text.secondary").opacity(0.6)
@@ -1763,5 +1818,191 @@ struct KCButtonCall: View {
             }
         }
         .frame(width: label == nil ? 56 : 81)
+    }
+}
+
+/// The avatar of a community's own chats (list-chat group-community-announcement and -general,
+/// Community home 29276:297551): a 48 brand tile (a square with radius 12 for announcements, a
+/// circle for groups; Figma: a brand picture and the brand-600 gradient) with a white 24 icon, and
+/// a 20 brand badge with a white 1.5 edge and the 14 icon on the bottom-right.
+private struct KCRoleAvatar: View {
+    let icon: String
+    let square: Bool
+    var body: some View {
+        let fill = LinearGradient(colors: [KChatMobile.color("color.brand.600"), KChatMobile.color("sem.surface.brand")], startPoint: .top, endPoint: .bottom)
+        ZStack(alignment: .bottomTrailing) {
+            Group {
+                if square { RoundedRectangle(cornerRadius: 12, style: .continuous).fill(fill) }
+                else { Circle().fill(fill) }
+            }
+            .frame(width: 48, height: 48)
+            .overlay(IconView(name: icon, size: 24).foregroundStyle(KChatMobile.color("sem.icon.primary-ist")))
+            .frame(width: 52, height: 52)
+            IconView(name: icon, size: 14)
+                .foregroundStyle(KChatMobile.color("sem.icon.primary-ist"))
+                .frame(width: 20, height: 20)
+                .background(Circle().fill(KChatMobile.color("sem.surface.brand")))
+                .overlay(Circle().strokeBorder(KChatMobile.color("sem.border.outer-base-alt"), lineWidth: 1.5))
+                .offset(x: 2, y: 2)
+        }
+    }
+}
+
+/// chat-avatars (older "[KChat] Design System" library), the community switcher of the
+/// Communities tab. icon: a 48 white circle with a 24 icon in primary and, when unread, a 14 red
+/// dot with a white 2 edge on the top-right. image: the community's picture, 48 with radius 14 and
+/// a 1.75 border (sem.border.base), soft shadows; active: a 32 x 4 dark bar under it. action: a
+/// white circle with the brand chat-bubble-add.
+struct KCChatAvatars: View {
+    let type: String
+    let icon: String?
+    let image: String?
+    let unread: Bool
+    let active: Bool
+
+    var body: some View {
+        switch type {
+        case "image":
+            KCPicture(name: image)
+                .frame(width: 48, height: 48)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(KChatMobile.color("sem.border.base"), lineWidth: 1.75))
+                .kcSoftShadow(6, 2)
+                .overlay(alignment: .bottom) {
+                    if active {
+                        UnevenRoundedRectangle(topLeadingRadius: 4, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 4)
+                            .fill(KChatMobile.color("sem.surface.primary-inv"))
+                            .frame(width: 32, height: 4)
+                            .offset(y: 15)
+                    }
+                }
+        case "action":
+            IconView(name: icon ?? "ic-solid-2t-chat-bubble-add", size: 24)
+                .foregroundStyle(KChatMobile.color("sem.icon.brand"))
+                .frame(width: 48, height: 48)
+                .background(Circle().fill(KChatMobile.color("sem.surface.primary")).kcSoftShadow(6, 2))
+        default:
+            IconView(name: icon ?? "ic-solid-chat-bubble", size: 24)
+                .foregroundStyle(KChatMobile.color("sem.icon.primary"))
+                .frame(width: 48, height: 48)
+                .background(Circle().fill(KChatMobile.color("sem.surface.primary")).kcSoftShadow(6, 2))
+                .overlay(alignment: .topTrailing) {
+                    if unread {
+                        Circle().fill(KChatMobile.color("sem.surface.critical-alt"))
+                            .overlay(Circle().strokeBorder(KChatMobile.color("sem.border.outer-base-alt"), lineWidth: 2))
+                            .frame(width: 14, height: 14)
+                            .offset(x: 0, y: -2)
+                    }
+                }
+        }
+    }
+}
+
+/// card-feed (Mobile Library), the Social feed card of the Community home: white, radius 12, a
+/// 1 sem.border.base edge, 12 inside, 16 between the text and a 64 picture (radius 8). The head:
+/// a 24 picture, the author in caption-m semibold and the time in caption-m regular secondary at
+/// 75%, 8 apart; under it (6) the post in caption-m regular primary, two lines. stacked: a second
+/// card peeks out under it (a 329 x 78 sem.surface.secondary card, radius 14, 16 lower).
+struct KCCardFeed: View {
+    let author: String
+    let time: String
+    let text: String
+    let avatar: String?
+    let image: String?
+    let stacked: Bool
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 16) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 8) {
+                    KCPicture(name: avatar).frame(width: 24, height: 24).clipShape(Circle())
+                    HStack(spacing: 4) {
+                        KCLine(text: author, style: TextStyles.captionM, weight: .semibold, color: "sem.text.primary")
+                        KCLine(text: time, style: TextStyles.captionM, weight: .regular, color: "sem.text.secondary").opacity(0.75)
+                    }
+                }
+                Text(text)
+                    .font(.token(TextStyles.captionM.family, size: TextStyles.captionM.size))
+                    .foregroundStyle(KChatMobile.color("sem.text.primary"))
+                    .lineLimit(2)
+                    .lineSpacing((TextStyles.captionM.lineHeight ?? 18) - TextStyles.captionM.size * 1.2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let image, !image.isEmpty {
+                KCPicture(name: image).frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            }
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(KChatMobile.color("sem.surface.primary")))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(KChatMobile.color("sem.border.base"), lineWidth: 1))
+        .background(alignment: .bottom) {
+            if stacked {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(KChatMobile.color("sem.surface.secondary"))
+                    .padding(.horizontal, 16)
+                    .offset(y: 5)
+            }
+        }
+    }
+}
+
+/// card-gathering, Type game, Compact (Mobile Library), the Regular schedule card: 220 x 88,
+/// white, radius 12, a hairline (black at 7%); 12 inside and between. A 48 x 64 date tile (radius
+/// 8, sem.surface.secondary-alt, clipped): the day in caption-m regular on a 24 dark band
+/// (sem.surface.primary-inv, text primary-inv) over the date in 20 medium (subheading-m). The
+/// title in caption-m semibold, two lines; 4 under it a 12 location icon and the place in
+/// caption-m regular secondary. trophy: a 24 grey corner badge (radius 12 top-left) with a trophy.
+struct KCCardGathering: View {
+    let day: String
+    let date: String
+    let title: String
+    let place: String
+    let trophy: Bool
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(spacing: 2) {
+                Text(day)
+                    .font(.token(TextStyles.captionM.family, size: TextStyles.captionM.size))
+                    .foregroundStyle(KChatMobile.color("sem.text.primary-inv"))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 24)
+                    .background(KChatMobile.color("sem.surface.primary-inv"))
+                Text(date)
+                    .font(.token(TextStyles.subheadingM.family, size: TextStyles.subheadingM.size).weight(.medium))
+                    .foregroundStyle(KChatMobile.color("sem.text.primary"))
+                    .frame(height: 28)
+                Spacer(minLength: 0)
+            }
+            .frame(width: 48, height: 64)
+            .background(KChatMobile.color("sem.surface.secondary-alt"))
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(KChatMobile.color("sem.border.base"), lineWidth: 0.5))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.token(TextStyles.captionM.family, size: TextStyles.captionM.size).weight(.semibold))
+                    .foregroundStyle(KChatMobile.color("sem.text.primary"))
+                    .lineLimit(2)
+                    .lineSpacing((TextStyles.captionM.lineHeight ?? 18) - TextStyles.captionM.size * 1.2)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 4) {
+                    IconView(name: "ic-line-location", size: 12).foregroundStyle(KChatMobile.color("sem.icon.secondary"))
+                    KCLine(text: place, style: TextStyles.captionM, weight: .regular, color: "sem.text.secondary")
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(12)
+        .frame(width: 220, height: 88, alignment: .topLeading)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(KChatMobile.color("sem.surface.primary")))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.black.opacity(0.07), lineWidth: 1))
+        .overlay(alignment: .bottomTrailing) {
+            if trophy {
+                IconView(name: "icc-trophy", size: 12)
+                    .frame(width: 24, height: 24)
+                    .background(UnevenRoundedRectangle(topLeadingRadius: 12, bottomLeadingRadius: 0, bottomTrailingRadius: 12, topTrailingRadius: 0).fill(KChatMobile.color("sem.surface.secondary")))
+            }
+        }
     }
 }

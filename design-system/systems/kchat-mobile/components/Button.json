@@ -83,6 +83,10 @@
       "type": "boolean",
       "default": false,
       "description": "A button floating over the content (e.g. Add at the bottom right): soft shadows."
+    },
+    "iconColor": {
+      "type": "token",
+      "description": "The icon's own colour (e.g. sem.icon.brand), instead of the label colour."
     }
   },
   "children": false,
