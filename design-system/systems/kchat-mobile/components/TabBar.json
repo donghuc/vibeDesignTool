@@ -1,0 +1,41 @@
+{
+  "name": "TabBar",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "Tab bar",
+    "library": "KChat Core - Mobile C (local component)",
+    "props": {}
+  },
+  "description": "Two segments in a pale pill (Notification header: Activity and Invites); the selected one is white. An optional red count on the second.",
+  "props": {
+    "tab1": {
+      "type": "text",
+      "required": true
+    },
+    "tab2": {
+      "type": "text",
+      "required": true
+    },
+    "selected": {
+      "type": "enum",
+      "values": [
+        "1",
+        "2"
+      ],
+      "default": "1"
+    },
+    "badge2": {
+      "type": "text"
+    }
+  },
+  "children": false,
+  "events": [
+    "select1",
+    "select2"
+  ]
+}

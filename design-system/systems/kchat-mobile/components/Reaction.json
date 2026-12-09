@@ -27,6 +27,11 @@
     "mine": {
       "type": "boolean",
       "default": false
+    },
+    "onCard": {
+      "type": "boolean",
+      "default": false,
+      "description": "The grey bordered style used on notification cards."
     }
   },
   "children": false,

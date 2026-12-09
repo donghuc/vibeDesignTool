@@ -1,0 +1,36 @@
+{
+  "name": "Tag",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "tag",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "label": {
+        "property": "Text"
+      },
+      "selected": {
+        "property": "Selected?"
+      }
+    }
+  },
+  "description": "A filter pill (Size sm, stroke): selected is white with a soft shadow and brand text, the others plain grey text. Put several in a horizontal Stack, 8 apart.",
+  "props": {
+    "label": {
+      "type": "text",
+      "required": true
+    },
+    "selected": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "events": [
+    "tap"
+  ]
+}

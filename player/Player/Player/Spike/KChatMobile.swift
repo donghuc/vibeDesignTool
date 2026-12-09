@@ -14,6 +14,7 @@ enum KChatMobile {
         "ListChat", "TopNav", "BottomNavigation", "Button", "ListUser",
         "CustomNavigation", "ItemList", "Field", "SectionTitle", "Toggle",
         "ChatMessage", "Reaction", "Timestamp", "SystemMessage", "ChatBar",
+        "NotificationCard", "SubNotification", "TabBar", "Tag",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -175,8 +176,43 @@ struct KChatMobileNode: View {
             KCReaction(
                 emoji: context.string(node.props, "emoji") ?? "",
                 count: context.string(node.props, "count") ?? "",
-                mine: context.bool(node.props, "mine")
+                mine: context.bool(node.props, "mine"),
+                onCard: context.bool(node.props, "onCard")
             )
+        case "NotificationCard":
+            KCNotificationCard(
+                type: context.string(node.props, "type") ?? "thread",
+                image: context.string(node.props, "image"),
+                label: context.string(node.props, "label"),
+                place: context.string(node.props, "place") ?? "",
+                time: context.string(node.props, "time") ?? "",
+                title: context.string(node.props, "title") ?? "",
+                message: context.string(node.props, "message"),
+                count: context.string(node.props, "count"),
+                unread: context.bool(node.props, "unread"),
+                seeAll: context.string(node.props, "seeAll"),
+                mentions: node.slots["mentions"] ?? [],
+                reactions: node.slots["reactions"] ?? [],
+                context: context,
+                path: node.id,
+                events: node.events
+            )
+        case "SubNotification":
+            KCSubNotification(
+                sender: context.string(node.props, "sender") ?? "",
+                time: context.string(node.props, "time") ?? "",
+                message: context.string(node.props, "message") ?? "",
+                unread: context.bool(node.props, "unread")
+            )
+        case "TabBar":
+            KCTabBar(
+                tabs: [context.string(node.props, "tab1") ?? "", context.string(node.props, "tab2") ?? ""],
+                selected: Int(context.string(node.props, "selected") ?? "1") ?? 1,
+                badge2: context.string(node.props, "badge2"),
+                events: node.events
+            )
+        case "Tag":
+            KCTag(label: context.string(node.props, "label") ?? "", selected: context.bool(node.props, "selected"))
         case "Timestamp":
             KCTimestamp(text: context.string(node.props, "text") ?? "")
         case "SystemMessage":
@@ -1201,10 +1237,14 @@ struct KCChatMessage: View {
 /// caption-s medium, 4 apart. Default: sem.surface.alpha-bold fill, primary count. Active (the
 /// user's own reaction): no fill, a 1.5 sem.accent.brand.subtle border, the count in
 /// comp.chat.bubble-sent-content. The emoji is drawn by the system font, not Figma's pictures.
+///
+/// onCard (ds-d-chat-bubble reaction-button-s, Type Received, on a notification card): the
+/// sem.surface.secondary-d fill with a 1.5 sem.border.base border.
 struct KCReaction: View {
     let emoji: String
     let count: String
     let mine: Bool
+    var onCard: Bool = false
     var body: some View {
         HStack(spacing: 4) {
             Text(emoji).font(.system(size: 14)).frame(width: 16, height: 16)
@@ -1217,6 +1257,9 @@ struct KCReaction: View {
         .background {
             if mine {
                 Capsule().strokeBorder(KChatMobile.color("sem.accent.brand.subtle"), lineWidth: 1.5)
+            } else if onCard {
+                Capsule().fill(KChatMobile.color("sem.surface.secondary-d"))
+                    .overlay(Capsule().strokeBorder(KChatMobile.color("sem.border.base"), lineWidth: 1.5))
             } else {
                 Capsule().fill(KChatMobile.color("sem.surface.alpha-bold"))
             }
@@ -1332,5 +1375,229 @@ private struct KCMaxWidthLayout: Layout {
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         subviews.first?.place(at: bounds.origin, proposal: offer(proposal))
+    }
+}
+
+/// Text with **strong** parts (Figma: "@Username" in semibold primary inside secondary text).
+private func kcRich(_ text: String, style: TokenTextStyle, color: String, strongColor: String) -> Text {
+    var attributed = (try? AttributedString(markdown: text)) ?? AttributedString(text)
+    attributed.font = .token(style.family, size: style.size)
+    attributed.foregroundColor = KChatMobile.color(color)
+    for run in attributed.runs where run.inlinePresentationIntent?.contains(.stronglyEmphasized) == true {
+        attributed[run.range].font = Font.token(style.family, size: style.size).weight(.semibold)
+        attributed[run.range].foregroundColor = KChatMobile.color(strongColor)
+    }
+    return Text(attributed)
+}
+
+/// Notification Card (a local component of the KChat Core Mobile file, Notification page).
+/// Measured on 52097:102226, 2026-12-09. 374 wide, radius 8, 4 above and below; unread cards
+/// are sem.surface.active. A 48 picture, 8 in and 12 from the details. First line (16): the
+/// type icon (14: a blue chat bubble for Thread, a green @ for Mention, an amber thumb for
+/// Reaction), the type in caption-s regular secondary, a 2 dot, the place in caption-s semibold
+/// secondary, and the time in 11 regular secondary at 60% on the right. Then the title in body-s
+/// medium primary with an optional dark count badge (16), and the message in caption-l regular
+/// secondary, two lines at most, **mentions** in semibold primary. Grouped (Grouped Mentions):
+/// no message; under it the mentions slot (SubNotification) beside a 2 brand line, and "See all".
+/// Reaction: the reactions slot (Reaction, onCard) under the message.
+struct KCNotificationCard: View {
+    let type: String
+    let image: String?
+    let label: String?
+    let place: String
+    let time: String
+    let title: String
+    let message: String?
+    let count: String?
+    let unread: Bool
+    let seeAll: String?
+    let mentions: [ScreenNode]
+    let reactions: [ScreenNode]
+    let context: RenderContext
+    let path: String
+    let events: [String: String]
+
+    private var grouped: Bool { type == "grouped" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 12) {
+                KCAvatarImage(name: image, size: 48)
+                VStack(alignment: .leading, spacing: grouped ? 4 : 2) {
+                    infoLine
+                    HStack(spacing: 4) {
+                        KCLine(text: title, style: TextStyles.bodyS, weight: .medium, color: "sem.text.primary")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        if let count, !count.isEmpty {
+                            Text(count)
+                                .font(.token(TextStyles.hintL.family, size: TextStyles.hintL.size).weight(.semibold))
+                                .foregroundStyle(KChatMobile.color("sem.text.primary-inv"))
+                                .padding(.horizontal, 4)
+                                .frame(minWidth: 16, minHeight: 16)
+                                .background(Capsule().fill(KChatMobile.color("sem.surface.primary-inv")))
+                        }
+                    }
+                    if !grouped, let message, !message.isEmpty {
+                        kcRich(message, style: TextStyles.captionL, color: "sem.text.secondary", strongColor: "sem.text.primary")
+                            .lineLimit(2)
+                            .lineSpacing((TextStyles.captionL.lineHeight ?? 20) - TextStyles.captionL.size * 1.2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if !reactions.isEmpty {
+                        KCFlow(across: 2, down: 4) {
+                            NodeList(nodes: reactions, context: context, path: path + "/reactions")
+                        }
+                        .padding(.top, 4)
+                    }
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.top, 8)
+            if grouped && !mentions.isEmpty {
+                HStack(alignment: .top, spacing: 0) {
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(KChatMobile.color("sem.surface.brand"))
+                        .frame(width: 2)
+                        .frame(width: 32)
+                    VStack(alignment: .leading, spacing: 4) {
+                        NodeList(nodes: mentions, context: context, path: path + "/mentions")
+                        if let seeAll, !seeAll.isEmpty {
+                            KCLine(text: seeAll, style: TextStyles.captionS, weight: .semibold, color: "sem.text.primary")
+                                .padding(.horizontal, 8)
+                                .padding(.top, 4)
+                                .modifier(TapEmit(event: events["seeAll"]))
+                        }
+                    }
+                }
+                .padding(.leading, 16)
+            }
+        }
+        .padding(.top, 4)
+        .padding(.bottom, grouped ? 6 : 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 8).fill(unread && !grouped ? KChatMobile.color("sem.surface.active") : Color.clear))
+        .contentShape(Rectangle())
+    }
+
+    private var infoLine: some View {
+        HStack(spacing: 4) {
+            typeIcon.frame(width: 14, height: 14)
+            KCLine(text: label ?? defaultLabel, style: TextStyles.captionS, weight: .regular, color: "sem.text.secondary")
+                .fixedSize()
+            Circle().fill(KChatMobile.color("sem.icon.tertiary")).frame(width: 2, height: 2)
+            KCLine(text: place, style: TextStyles.captionS, weight: .semibold, color: "sem.text.secondary")
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(time)
+                .font(.token(TextStyles.hintL.family, size: TextStyles.hintL.size))
+                .foregroundStyle(KChatMobile.color("sem.text.secondary"))
+                .opacity(0.6)
+                .fixedSize()
+        }
+        .frame(height: 16)
+    }
+
+    private var defaultLabel: String {
+        switch type {
+        case "mention": return "Mention"
+        case "grouped": return "Mentions"
+        case "reaction": return "Reaction"
+        default: return "Thread"
+        }
+    }
+
+    @ViewBuilder private var typeIcon: some View {
+        switch type {
+        case "mention", "grouped":
+            IconView(name: "ic-line-at", size: 10)
+                .foregroundStyle(KChatMobile.color("sem.icon.primary-ist"))
+                .frame(width: 14, height: 14)
+                .background(Circle().fill(KChatMobile.color("sem.surface.success-alt")))
+        case "reaction":
+            IconView(name: "ic-solid-hand-thumb-up", size: 14).foregroundStyle(KChatMobile.color("sem.icon.warning"))
+        default:
+            IconView(name: "ic-solid-chat-bubble", size: 16).foregroundStyle(KChatMobile.color("sem.icon.info"))
+        }
+    }
+}
+
+/// Sub Notification Card (Group Mention-m, local): one mention inside a grouped card. 4 above
+/// and below, 8 at the sides, radius 8, sem.surface.active when unread. The sender in caption-m
+/// semibold primary and the time (11, secondary at 60%) on an 18 line; under it the message in
+/// caption-l regular secondary, two lines at most, **mentions** in semibold primary.
+struct KCSubNotification: View {
+    let sender: String
+    let time: String
+    let message: String
+    let unread: Bool
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 16) {
+                KCLine(text: sender, style: TextStyles.captionM, weight: .semibold, color: "sem.text.primary")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(time)
+                    .font(.token(TextStyles.hintL.family, size: TextStyles.hintL.size))
+                    .foregroundStyle(KChatMobile.color("sem.text.secondary"))
+                    .opacity(0.6)
+                    .fixedSize()
+            }
+            .frame(height: 18)
+            kcRich(message, style: TextStyles.captionL, color: "sem.text.secondary", strongColor: "sem.text.primary")
+                .lineLimit(2)
+                .lineSpacing((TextStyles.captionL.lineHeight ?? 20) - TextStyles.captionL.size * 1.2)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 4)
+        .padding(.horizontal, 8)
+        .background(RoundedRectangle(cornerRadius: 8).fill(unread ? KChatMobile.color("sem.surface.active") : Color.clear))
+    }
+}
+
+/// Tab bar (Notification header): a sem.surface.active pill, 4 inside, soft shadows, with two
+/// 90 x 30 tabs; the selected one is a white pill with soft shadows. Labels in caption-s medium:
+/// selected comp.chat.bubble-sent-content, the other secondary. An optional red count after the
+/// second label. Events select1 and select2.
+struct KCTabBar: View {
+    let tabs: [String]
+    let selected: Int
+    let badge2: String?
+    let events: [String: String]
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(tabs.enumerated()), id: \.offset) { index, label in
+                let on = index + 1 == selected
+                HStack(spacing: 4) {
+                    KCLine(text: label, style: TextStyles.captionS, weight: .medium, color: on ? "comp.chat.bubble-sent-content" : "sem.text.secondary")
+                    if index == 1, let badge2, !badge2.isEmpty {
+                        KCCountBadge(text: badge2, fill: "sem.surface.critical-alt", textColor: "sem.text.primary-ist")
+                    }
+                }
+                .frame(width: 90, height: 30)
+                .background {
+                    if on { Capsule().fill(KChatMobile.color("sem.surface.primary")).kcSoftShadow(6, 2) }
+                }
+                .modifier(TapEmit(event: events["select\(index + 1)"]))
+            }
+        }
+        .padding(4)
+        .background(Capsule().fill(KChatMobile.color("sem.surface.active")).kcSoftShadow(6, 2))
+        .fixedSize()
+    }
+}
+
+/// tag, Size sm, type stroke (Mobile Library), as the filter row of the Notification page: 32
+/// high, fully round, 12 at the sides. Selected: white with soft shadows, the label in 13
+/// semibold brand. Not selected: no fill, 13 medium tertiary.
+struct KCTag: View {
+    let label: String
+    let selected: Bool
+    var body: some View {
+        KCLine(text: label, style: TextStyles.captionM, weight: selected ? .semibold : .medium, color: selected ? "sem.text.brand" : "sem.text.tertiary")
+            .padding(.horizontal, 12)
+            .frame(height: 32)
+            .background {
+                if selected { Capsule().fill(KChatMobile.color("sem.surface.primary")).kcSoftShadow(6, 2) }
+            }
+            .fixedSize()
     }
 }

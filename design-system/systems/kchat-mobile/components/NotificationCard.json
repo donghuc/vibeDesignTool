@@ -1,0 +1,83 @@
+{
+  "name": "NotificationCard",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "Notification Card",
+    "library": "KChat Core - Mobile C (local component)",
+    "props": {
+      "type": {
+        "property": "Type"
+      }
+    }
+  },
+  "description": "One activity on the Notification page: the sender's picture; the type (Thread, Mention, Reaction, or several mentions) with its icon, the place (group or community) and the time; the title (who) with an optional count; the message (two lines, **@mentions** bold). grouped: the mentions are listed under it (mentions slot) with a See all link. reaction: the reactions follow the message (reactions slot, Reaction with onCard). Unread cards are tinted. Full width inside 10 side margins.",
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "thread",
+        "mention",
+        "grouped",
+        "reaction"
+      ],
+      "default": "thread"
+    },
+    "title": {
+      "type": "text",
+      "required": true
+    },
+    "place": {
+      "type": "text",
+      "required": true
+    },
+    "time": {
+      "type": "text",
+      "required": true
+    },
+    "image": {
+      "type": "image"
+    },
+    "label": {
+      "type": "text",
+      "description": "The type's text when not the default (e.g. \"6 Mentions\")."
+    },
+    "message": {
+      "type": "text",
+      "description": "Two lines at most; **text** is bold."
+    },
+    "count": {
+      "type": "text",
+      "description": "Unread count badge after the title."
+    },
+    "unread": {
+      "type": "boolean",
+      "default": false
+    },
+    "seeAll": {
+      "type": "text",
+      "description": "The link under the mentions (grouped), e.g. \"See all\"."
+    }
+  },
+  "children": false,
+  "slots": {
+    "mentions": {
+      "accepts": [
+        "SubNotification"
+      ]
+    },
+    "reactions": {
+      "accepts": [
+        "Reaction"
+      ]
+    }
+  },
+  "events": [
+    "tap",
+    "seeAll"
+  ]
+}

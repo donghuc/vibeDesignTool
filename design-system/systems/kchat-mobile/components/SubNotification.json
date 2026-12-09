@@ -1,0 +1,37 @@
+{
+  "name": "SubNotification",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "Sub Notification Card",
+    "library": "KChat Core - Mobile C (local component)",
+    "props": {}
+  },
+  "description": "One mention inside a grouped NotificationCard: sender, time and message (two lines, **@mentions** bold). Tinted when unread.",
+  "props": {
+    "sender": {
+      "type": "text",
+      "required": true
+    },
+    "time": {
+      "type": "text",
+      "required": true
+    },
+    "message": {
+      "type": "text",
+      "required": true
+    },
+    "unread": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "events": [
+    "tap"
+  ]
+}

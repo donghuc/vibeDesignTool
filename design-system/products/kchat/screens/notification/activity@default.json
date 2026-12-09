@@ -1,0 +1,272 @@
+{
+  "schema": 1,
+  "screen": "notification/activity",
+  "state": "default",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "52097:102226",
+    "note": "Notification page, Notification (Activity tab, All), 2026-12-09. Notification Card, Sub Notification Card and Tab bar are local components of the screens file. The page title is 20 semibold with no text style (body-l 18 used). Sample pictures for the people."
+  },
+  "background": {
+    "top": "sem.surface.base",
+    "bottom": "sem.surface.primary",
+    "end": 0.17
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "paddingBottom": 96,
+      "children": [
+        {
+          "id": "nav",
+          "use": "Stack",
+          "axis": "horizontal",
+          "align": "center",
+          "height": 48,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "title",
+              "use": "RawText",
+              "text": "Notification",
+              "style": "typography.body-l",
+              "weight": "semibold",
+              "color": "sem.text.primary"
+            },
+            {
+              "id": "gap",
+              "use": "Spacer"
+            },
+            {
+              "id": "tabs",
+              "use": "TabBar",
+              "tab1": "Activity",
+              "tab2": "Invites",
+              "selected": "1",
+              "badge2": "2",
+              "on": {
+                "select2": {
+                  "emit": "openInvites"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "filters",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": 8,
+          "paddingTop": 2,
+          "paddingBottom": 2,
+          "paddingLeading": "spacing.20",
+          "stretch": true,
+          "children": [
+            {
+              "id": "all",
+              "use": "Tag",
+              "label": "All",
+              "selected": true
+            },
+            {
+              "id": "thread",
+              "use": "Tag",
+              "label": "Thread",
+              "on": {
+                "tap": {
+                  "emit": "filterThread"
+                }
+              }
+            },
+            {
+              "id": "mention",
+              "use": "Tag",
+              "label": "Mention",
+              "on": {
+                "tap": {
+                  "emit": "filterMention"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "today-row",
+          "use": "Stack",
+          "axis": "vertical",
+          "paddingTop": 8,
+          "paddingLeading": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "today",
+              "use": "RawText",
+              "text": "Today",
+              "style": "typography.caption-l",
+              "weight": "semibold",
+              "color": "sem.text.primary"
+            }
+          ]
+        },
+        {
+          "id": "cards",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 4,
+          "paddingTop": 8,
+          "paddingLeading": 10,
+          "paddingTrailing": 10,
+          "stretch": true,
+          "children": [
+            {
+              "id": "n1",
+              "use": "NotificationCard",
+              "type": "thread",
+              "unread": true,
+              "image": "sample/adam",
+              "place": "Design Service",
+              "time": "25m",
+              "title": "Gerald Smith and Lily Allen",
+              "count": "5",
+              "message": "I'll update the screens.",
+              "on": {
+                "tap": {
+                  "emit": "openThread"
+                }
+              }
+            },
+            {
+              "id": "n2",
+              "use": "NotificationCard",
+              "type": "thread",
+              "unread": true,
+              "image": "sample/john",
+              "place": "All Team",
+              "time": "25m",
+              "title": "John Ackles +3 others",
+              "count": "5",
+              "message": "Everyone can compare the options before making a final decision.",
+              "on": {
+                "tap": {
+                  "emit": "openThread"
+                }
+              }
+            },
+            {
+              "id": "n3",
+              "use": "NotificationCard",
+              "type": "mention",
+              "unread": true,
+              "image": "sample/sonya",
+              "place": "Design Service",
+              "time": "25m",
+              "title": "Lily Allen",
+              "message": "**@Username** Looks great overall! Just a few small adjustments needed before we move forward.",
+              "on": {
+                "tap": {
+                  "emit": "openMention"
+                }
+              }
+            },
+            {
+              "id": "n4",
+              "use": "NotificationCard",
+              "type": "grouped",
+              "label": "6 Mentions",
+              "image": "sample/john",
+              "place": "Design Service",
+              "time": "25m",
+              "title": "User name",
+              "count": "3",
+              "seeAll": "See all",
+              "slots": {
+                "mentions": [
+                  {
+                    "id": "m1",
+                    "use": "SubNotification",
+                    "sender": "Lily Allen",
+                    "time": "25m",
+                    "message": "**@Username** Can we move the deadline to Friday? We still need some time to finalize the details."
+                  },
+                  {
+                    "id": "m2",
+                    "use": "SubNotification",
+                    "sender": "Adam Smith",
+                    "time": "40m",
+                    "message": "Hey **@Username**, are we still on for the meeting tomorrow morning?",
+                    "unread": true
+                  },
+                  {
+                    "id": "m3",
+                    "use": "SubNotification",
+                    "sender": "Davies",
+                    "time": "1h",
+                    "message": "There are still a few edge cases that need further discussion, particularly around notifications.",
+                    "unread": true
+                  }
+                ]
+              },
+              "on": {
+                "seeAll": {
+                  "emit": "openMentions"
+                }
+              }
+            },
+            {
+              "id": "n5",
+              "use": "NotificationCard",
+              "type": "reaction",
+              "unread": true,
+              "image": "sample/john",
+              "place": "Design Service",
+              "time": "25m",
+              "title": "John Ackles +2 others",
+              "message": "I've updated the design based on your feedback.",
+              "slots": {
+                "reactions": [
+                  {
+                    "id": "x1",
+                    "use": "Reaction",
+                    "emoji": "😀",
+                    "count": "4",
+                    "onCard": true
+                  },
+                  {
+                    "id": "x2",
+                    "use": "Reaction",
+                    "emoji": "😃",
+                    "count": "3",
+                    "onCard": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bar",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "tabsbar",
+          "use": "BottomNavigation",
+          "active": "activities",
+          "image": "sample/me",
+          "youDot": true,
+          "x": 0,
+          "bottom": 0
+        }
+      ]
+    }
+  ]
+}
