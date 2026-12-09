@@ -1433,3 +1433,23 @@ Figma page 25680:123902, one section "Member profile", 11 frames. Two are copies
 - The validator and the agent's instructions take token names from the product's own generated file.
 - Still compiled into the Player, to be dealt with when a second product needs them: the font files, each component's own measures (the component tokens are not in the file), and the generator itself is written for KinSense's stack (brand and override names are fixed in it).
 - Known edge, not handled: a view that does not change between two draws of different products could keep the first product's colour. Does not occur while one product is drawn.
+
+## 2026-12-09: three products, two component systems
+
+- Decision (Hien): KChat's "KChat - Mobile Library" is what ships. KChat is treated as its own component system beside Headless; tokens stay KChat's own design system files. KChat does not extend Headless.
+- Surveys: `docs/notes/kchat-ds-survey.md` (design system file, comparison with Headless, mobile screens), `docs/notes/kinshield-survey.md` (KinShield, for context).
+- Resulting model: foundation (primitives) -> component systems (Headless; KChat Mobile) -> products (KinSense and KinShield on Headless; KChat on KChat Mobile), each with its own tokens, overrides and product components.
+- KinShield builds most screens as instances of whole-screen components; an importer for it would have to read inside them.
+- Decision (Hien, 2026-12-09): KinShield's work on Claude Design was cancelled. KinShield will be built in this tool; the Claude Design setup and the old DS repo stay untouched as legacy. (Supersedes "Pyffe stays on Claude Design".)
+
+## 2026-12-09: KChat set up as a product (step 1)
+
+- `design-system/products/kchat/product.json`: extends foundation + `kchat-mobile`; Figma files named (design system, Mobile Library, screens). Folders for components, overrides, icons, images, screens.
+- `design-system/systems/kchat-mobile/`: the new component system beside Headless, empty until its first components (README says what it is).
+- Token generator takes a product: `python3 tools/token-generator/generate.py kchat`. Each product.json says where its tokens are ("tokenSource": folder under "DS Token repo", brand file, overrides, mode). KinSense's output is byte-identical to before. KChat: brand-mobile, light; 159 semantic colours, 120 ramp colours, 23 spacing, 12 radius, 25 text styles, no problems. Checked against Figma variables (Light, KChat Mobile): text primary #1c1c1e, secondary #48484a, tertiary #636366, brand #553bd8, base #f2f2f7, border #0000001a, scrim #00000073, and five text styles (sizes, line heights, -1% tracking on heading and subheading) all match.
+- KChat's font family token is "system" (Figma: SF Pro). The Player now draws "system" and "SF Pro" with the system font (`Font.token` in TokenStore.swift); every other family is a bundled font as before.
+- The agent's instructions name the component folders and icon packs of the product being worked on (from its product.json), not Headless's.
+- `products/kchat/screens/specimen/tokens@default.json`: colour swatches and text styles, to check KChat's tokens and font in the Player.
+- Decided for step 2: KChat Mobile components that share a name with a Headless one (button) must not reach Headless's Swift view; the Player will choose a component's view by the product's system.
+- Faster check while working on another product (2026-12-09): `bash player/smoke-test.sh` draws 25 KinSense screens that together use every component, every value of the main enum props, the common flags and screen-level options (129 features; list in `player/smoke-screens.txt`, made by `python3 tools/smoke/pick.py`). Results in `player/out/serve-smoke/`. The full `sheet-test.sh` (251 screens) is for now and then, and for changes to how every screen is laid out.
+- Player: the foundation primitive `Shape` (rectangle or ellipse, filled with a token) was listed but never drawn ("Unknown component"); built 2026-12-09.

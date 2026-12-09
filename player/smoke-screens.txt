@@ -1,0 +1,26 @@
+# kinsense: 25 of 275 screens cover all 129 features. Made by tools/smoke/pick.py.
+design-system/products/kinsense/screens/home/map-view@places.map-pin-added.json
+design-system/products/kinsense/screens/pricing/paywall@continue-on-android.json
+design-system/products/kinsense/screens/family/family-details@leave-confirm.json
+design-system/products/kinsense/screens/home/member-location@add-place-prompt.json
+design-system/products/kinsense/screens/settings/delete-account@deleting.json
+design-system/products/kinsense/screens/home/map-view@caregiver.preview-tip.json
+design-system/products/kinsense/screens/family/family-switcher@actions-menu.json
+design-system/products/kinsense/screens/onboarding/welcome@data-replaced.json
+design-system/products/kinsense/screens/settings/settings@edit-name-current.json
+design-system/products/kinsense/screens/onboarding/email-verify@complete.json
+design-system/products/kinsense/screens/onboarding/migrate-welcome@android.json
+design-system/products/kinsense/screens/onboarding/permission@background-location-prompt.json
+design-system/products/kinsense/screens/onboarding/phone-activity@reminder-off.json
+design-system/products/kinsense/screens/places/address-search@add-place-empty.json
+design-system/products/kinsense/screens/places/choose-on-map@address-only.json
+design-system/products/kinsense/screens/family/family-details@2-members.json
+design-system/products/kinsense/screens/family/family-details@leave-paying.json
+design-system/products/kinsense/screens/onboarding/email-verify@empty.json
+design-system/products/kinsense/screens/onboarding/email-verify@invalid.json
+design-system/products/kinsense/screens/onboarding/email-verify@typing.json
+design-system/products/kinsense/screens/onboarding/language@english.json
+design-system/products/kinsense/screens/places/add-place@address-without-name.json
+design-system/products/kinsense/screens/pricing/redeem-code@code-entered.json
+design-system/products/kinsense/screens/settings/account@apple.json
+design-system/products/kinsense/screens/settings/feedback@filled.json

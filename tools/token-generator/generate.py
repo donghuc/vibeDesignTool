@@ -2,28 +2,34 @@
 """Spike S4: resolve a product's token stack and generate Swift.
 
 Usage (from the repo root):
-    python3 tools/token-generator/generate.py "../DS Token repo/headless"
+    python3 tools/token-generator/generate.py [product] [token folder]
 
-Scope of the spike: KinSense, light mode. Colours, spacing, radius, text styles.
+The product (default kinsense) names its token stack in its product.json, under "tokenSource":
+the folder under "../DS Token repo", the brand file, and override files delivered there. Light
+mode. Colours, spacing, radius, text styles.
 Writes:
-    player/Player/Player/Generated/Tokens.swift   (the Player's fallback values)
-    design-system/products/kinsense/generated/tokens-light.json   (what the Player reads per product)
-    tools/token-generator/out/resolved-kinsense-light.json
-    tools/token-generator/out/report.md
+    design-system/products/<product>/generated/tokens-light.json   (what the Player reads per product)
+    tools/token-generator/out/resolved-<product>-light.json
+    tools/token-generator/out/report-<product>.md
+    player/Player/Player/Generated/Tokens.swift   (the Player's fallback values; KinSense only)
 """
 import json, os, re, sys
 
-ROOT = sys.argv[1] if len(sys.argv) > 1 else "../DS Token repo/headless"
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT_DIR = os.path.join(HERE, "out")
 SWIFT_OUT = os.path.join(REPO, "player", "Player", "Player", "Generated", "Tokens.swift")
 
+PRODUCT = sys.argv[1] if len(sys.argv) > 1 and not os.path.isdir(sys.argv[1]) else "kinsense"
+_folder = [a for a in sys.argv[1:] if os.path.isdir(a)]
+SOURCE = json.load(open(os.path.join(REPO, "design-system", "products", PRODUCT, "product.json"))).get("tokenSource", {})
+ROOT = _folder[0] if _folder else os.path.join(REPO, "..", "DS Token repo", SOURCE.get("repo", "headless"))
+
 # The product's stack. DS files are locked; overrides belong to the product.
-BRAND = "brand/strazee-brand-tokens.json"
-OVERRIDES = ["brand/strazee-override.json"]            # delivered in the token repo, belongs to KinSense
-PRODUCT_OVERRIDES = ["design-system/products/kinsense/overrides/tokens.json"]   # in this repo
-MODE = "light"
+BRAND = SOURCE.get("brand", "brand/strazee-brand-tokens.json")
+OVERRIDES = SOURCE.get("overrides", [])                 # delivered in the token repo, belong to the product
+PRODUCT_OVERRIDES = [f"design-system/products/{PRODUCT}/overrides/tokens.json"]   # in this repo
+MODE = SOURCE.get("mode", "light")
 
 # Rules for references the token repo leaves undefined.
 GENERATOR_RULES = {"font.family.subheading": "font.family.heading"}
@@ -214,14 +220,15 @@ walk_styles(TYPO, [])
 def hex8(c):
     return "#" + "".join(f"{round(x * 255):02x}" for x in c[:3]) + (f"{round(c[3] * 255):02x}" if c[3] < 0.999 else "")
 
-EXPECTED_COLOURS = {
+# Only KinSense has values read from Figma so far.
+EXPECTED_COLOURS = {} if PRODUCT != "kinsense" else {
     "sem.text.primary": "#191a16", "sem.text.secondary": "#40423c", "sem.text.tertiary": "#73766e",
     "sem.surface.cont": "#ffffff", "sem.surface.primary": "#ffffff", "sem.surface.base-alt": "#ffffff",
     "sem.border.subtle": "#0708060d", "sem.border.base": "#0708061a", "sem.border.boldest": "#191a16",
     "sem.effect.shadow": "#0708060d", "sem.icon.primary": "#191a16", "sem.surface.alpha-bolder": "#0708061a",
     "sem.accent.brand.subtle": "#b4e544", "sem.accent.brand.subtlest": "#e9f8bb", "sem.misc.system-bar": "#070806",
 }
-EXPECTED_STYLES = {
+EXPECTED_STYLES = {} if PRODUCT != "kinsense" else {
     "heading-m": (24, 32), "subheading-m": (20, 28), "body-l": (18, 26),
     "body-m": (16, 24), "body-s": (15, 22), "caption-l": (14, 20),
 }
@@ -327,18 +334,20 @@ for index, key in enumerate(styles):
 L.append("}")
 L.append("")
 
-os.makedirs(os.path.dirname(SWIFT_OUT), exist_ok=True)
 os.makedirs(OUT_DIR, exist_ok=True)
-open(SWIFT_OUT, "w").write("\n".join(L))
+if PRODUCT == "kinsense":
+    # The compiled fallback stays KinSense's: the Player's values when a product has no file.
+    os.makedirs(os.path.dirname(SWIFT_OUT), exist_ok=True)
+    open(SWIFT_OUT, "w").write("\n".join(L))
 
 resolved = {
     "sem": {k: hex8(v) for k, v in sorted(sem.items())},
     "ramps": {k: hex8(v) for k, v in sorted(ramps.items())},
     "spacing": spacing, "radius": radius, "textStyles": styles,
 }
-json.dump(resolved, open(os.path.join(OUT_DIR, "resolved-kinsense-light.json"), "w"), indent=2)
+json.dump(resolved, open(os.path.join(OUT_DIR, f"resolved-{PRODUCT}-light.json"), "w"), indent=2)
 # The same values where the Player reads them while it draws this product.
-PRODUCT_OUT = os.path.join(REPO, "design-system", "products", "kinsense", "generated")
+PRODUCT_OUT = os.path.join(REPO, "design-system", "products", PRODUCT, "generated")
 os.makedirs(PRODUCT_OUT, exist_ok=True)
 json.dump(resolved, open(os.path.join(PRODUCT_OUT, "tokens-light.json"), "w"), indent=2)
 
@@ -353,7 +362,7 @@ R += ["## Check against Figma values", "", f"{passed} of {len(checks)} match.", 
 R += [f"| `{k}` | {w} | {g} | {'yes' if ok else 'NO'} |" for k, w, g, ok in checks]
 if problems:
     R += ["", "## Problems", ""] + [f"- {p}" for p in sorted(set(problems))]
-open(os.path.join(OUT_DIR, "report.md"), "w").write("\n".join(R) + "\n")
+open(os.path.join(OUT_DIR, "report.md" if PRODUCT == "kinsense" else f"report-{PRODUCT}.md"), "w").write("\n".join(R) + "\n")
 
 print(f"sem colours {len(sem)}, ramps {len(ramps)}, spacing {len(spacing)}, radius {len(radius)}, styles {len(styles)}")
 print(f"checks: {passed}/{len(checks)} match; problems: {len(set(problems))}")

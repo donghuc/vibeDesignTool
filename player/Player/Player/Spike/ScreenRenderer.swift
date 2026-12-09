@@ -441,6 +441,19 @@ struct NodeView: View {
             FreePrimitive(node: node, context: context, path: frameID)
         case "Image":
             ImagePrimitive(node: node, context: context)
+        case "Shape":
+            // A plain filled rectangle or ellipse (foundation primitive; built 2026-12-09).
+            let fill = resolveColor(context.resolved(node.props["fill"])) ?? Color.clear
+            let width = resolveLength(context.resolved(node.props["width"]))
+            let height = resolveLength(context.resolved(node.props["height"]))
+            Group {
+                if context.string(node.props, "kind") == "ellipse" {
+                    Ellipse().fill(fill)
+                } else {
+                    RoundedRectangle(cornerRadius: resolveLength(context.resolved(node.props["radius"])), style: .continuous).fill(fill)
+                }
+            }
+            .frame(width: width > 0 ? width : nil, height: height > 0 ? height : nil)
         case "MapPin":
             KSMapPin(
                 initials: context.string(node.props, "initials") ?? "",
@@ -844,7 +857,7 @@ func richText(_ raw: String, style: TokenTextStyle, boldColor: Color?, linkColor
             // the link colour.
             if isLink, let linkColor { piece = piece.foregroundColor(linkColor) }
             if index % 2 == 1 {
-                piece = piece.font(.custom(style.family, fixedSize: style.size).weight(.semibold))
+                piece = piece.font(.token(style.family, size: style.size).weight(.semibold))
                 if let boldColor, !(isLink && linkColor != nil) { piece = piece.foregroundColor(boldColor) }
             }
             result = result + piece
@@ -873,7 +886,7 @@ extension View {
     /// Applies a text style from the tokens to single-line text: font, tracking and line box.
     func tokenText(_ style: TokenTextStyle, weight: Font.Weight) -> some View {
         self
-            .font(.custom(style.family, fixedSize: style.size).weight(weight))
+            .font(.token(style.family, size: style.size).weight(weight))
             .tracking(style.tracking)
             .lineLimit(1)
             .fixedSize(horizontal: true, vertical: false)
@@ -886,7 +899,7 @@ extension View {
         let lineHeight = style.lineHeight ?? style.size * 1.3
         let extra = max(0, lineHeight - naturalLineHeight(family: style.family, size: style.size))
         return self
-            .font(.custom(style.family, fixedSize: style.size).weight(weight))
+            .font(.token(style.family, size: style.size).weight(weight))
             .tracking(style.tracking)
             .lineSpacing(extra)
             .padding(.vertical, extra / 2)

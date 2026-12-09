@@ -19,6 +19,14 @@
     "color-mode.json",
     "component.json"
   ],
+  "tokenSource": {
+    "repo": "headless",
+    "brand": "brand/strazee-brand-tokens.json",
+    "overrides": [
+      "brand/strazee-override.json"
+    ],
+    "mode": "light"
+  },
   "overrides": [
     "products/kinsense/overrides/strazee-override.json",
     "products/kinsense/overrides/tokens.json",

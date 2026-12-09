@@ -503,6 +503,13 @@ ipcMain.handle('export:run', async () => {
 const chatFile = project => path.join(project.dir, '.vdt', 'chat.json');
 const sessionsFile = project => path.join(project.dir, '.vdt', 'sessions.json');
 const readJSON = (file, fallback) => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; } };
+// The component systems a product is built on, and its icon packs, as its product.json names them.
+const productInfo = product => readJSON(path.join(designSystemDir, 'products', product, 'product.json'), {});
+const systemFolders = product => (productInfo(product).extends || []).filter(layer => layer !== 'foundation')
+  .map(layer => path.join(designSystemDir, 'systems', layer, 'components'));
+const iconFiles = product => (productInfo(product).icons || []).map(dir => path.join(designSystemDir, dir, 'icons.json'))
+  .filter(file => fs.existsSync(file));
+
 function writeJSON(file, value) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n');
@@ -513,7 +520,7 @@ function writeJSON(file, value) {
 const librarySeenFile = project => path.join(project.dir, '.vdt', 'library-seen.json');
 function libraryStamps(product) {
   const stamps = {};
-  const folders = [path.join(designSystemDir, 'systems', 'headless', 'components'), path.join(designSystemDir, 'products', product, 'components')];
+  const folders = [...systemFolders(product), path.join(designSystemDir, 'products', product, 'components')];
   for (const folder of folders) {
     let names = [];
     try { names = fs.readdirSync(folder); } catch { continue; }
@@ -580,6 +587,8 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName, 
   const projectFile = path.join(project.dir, 'project.json');
   const projectText = fs.readFileSync(projectFile, 'utf8');
   const rules = fs.readFileSync(path.join(__dirname, 'agent', 'rules.md'), 'utf8')
+    .replace(/\{\{systemComponents\}\}/g, systemFolders(project.product).map(dir => dir + '/').join(', '))
+    .replace(/\{\{iconFiles\}\}/g, iconFiles(project.product).join(' and '))
     .replace(/\{\{repo\}\}/g, repoDir).replace(/\{\{product\}\}/g, project.product).replace(/\{\{project\}\}/g, project.dir) + contextFor(project);
   // The agent may pull library screens during this turn (app/agent/library.js): at most
   // pull.LIMIT, placed where the designer is looking. Positions are part of the undo step.

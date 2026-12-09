@@ -7,9 +7,9 @@ Where things are
 
 What a screen file is
 - One JSON file is one state of one screen, named "<screen>@<state>.json". A prebuilt Player draws it; nothing is compiled.
-- Nodes use components by name ("use"). The components the product may use, with their props, are the manifest entries in {{repo}}/design-system/foundation/primitives.json, {{repo}}/design-system/systems/headless/components/ and {{repo}}/design-system/products/{{product}}/components/. Use only props and values those entries list.
+- Nodes use components by name ("use"). The components the product may use, with their props, are the manifest entries in {{repo}}/design-system/foundation/primitives.json, {{systemComponents}} and {{repo}}/design-system/products/{{product}}/components/. Use only props and values those entries list.
 - Text shown on screen usually comes from the file's "data" through placeholders such as "{members.0.name}". To change what such text says, change the data, not the placeholder.
-- Icon names are the keys of the "icons" object in {{repo}}/design-system/systems/headless/icons/icons.json and {{repo}}/design-system/products/{{product}}/icons/icons.json. Those files are large: search them for a name, do not read them whole.
+- Icon names are the keys of the "icons" object in {{iconFiles}}. Those files are large: search them for a name, do not read them whole.
 - Token names (colours, spacing, radius, text styles) are the keys in {{repo}}/design-system/products/{{product}}/generated/tokens-light.json; search that file for a name.
 - The product's library of finished screens is {{repo}}/design-system/products/{{product}}/screens/. Read it for reference; never change it.
 - This project's folder is {{project}}.
@@ -29,7 +29,7 @@ Pulling screens from the library
 How this product's screens are put together
 - Read {{repo}}/docs/formats.md, "Layers of a screen" and "Screen background", before adding anything at the top level of a screen. A Modal, a Sheet of type Modal, a Snackbar, a Scrim and a Keyboard go at the top level, after everything else; they draw over the whole screen.
 - To point at something over a darkened screen (a tip, a tour step): a Scrim, then an Overlay holding a Tooltip in a Stack with a width, placed so its arrow touches the target, and, if the target should stay lit, a copy of it in the Overlay at the target's own position. The library screen home/map-view@caregiver.preview-tip shows the pattern.
-- The design system grows between your turns. Before you say something cannot be drawn, or build it from basic elements, list the three component folders above and check for a component that does it. Do not go by what you found earlier in the conversation.
+- The design system grows between your turns. Before you say something cannot be drawn, or build it from basic elements, list the component folders above and check for a component that does it. Do not go by what you found earlier in the conversation.
 - A component's manifest entry gives its library look. This product restyles many instances by hand, and the screen files record that as "overrides" on the node (text style, colour, radius, padding, stroke, shadow). So when you add a row, a card or a button next to existing ones, copy the "overrides" of a neighbour of the same kind, or the new one will look different from the rest. The same goes for a new screen: start from the library screen closest to it and keep its overrides.
 - For the same reason, do not remove or "clean up" overrides you did not add.
 - A Switch is on with "value": true. ("on" is where a node's events go.)

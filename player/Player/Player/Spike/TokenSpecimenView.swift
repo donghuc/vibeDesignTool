@@ -24,7 +24,7 @@ struct TokenSpecimenView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(Array(TextStyles.all.prefix(15).enumerated()), id: \.offset) { _, item in
                             Text("\(item.name)  \(Int(item.style.size))")
-                                .font(.custom(item.style.family, fixedSize: item.style.size))
+                                .font(.token(item.style.family, size: item.style.size))
                                 .tracking(item.style.tracking)
                                 .foregroundStyle(SemColor.textPrimary)
                                 .lineLimit(1)
@@ -114,7 +114,7 @@ struct TokenSpecimenView: View {
         HStack(spacing: 14) {
             ForEach(Array(weights.enumerated()), id: \.offset) { _, item in
                 Text("Mommy \(item.0)")
-                    .font(.custom(family, fixedSize: size).weight(item.1))
+                    .font(.token(family, size: size).weight(item.1))
                     .foregroundStyle(SemColor.textPrimary)
             }
         }

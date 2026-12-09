@@ -389,7 +389,7 @@ struct DSInputInline: View {
     @ViewBuilder private func valueView(style: TokenTextStyle, weight: Font.Weight) -> some View {
         if playEmit != nil {
             TextField("", text: Binding(get: { typed ?? value }, set: { typed = $0 }), prompt: Text(placeholder ?? "").foregroundStyle(SemColor.textQuaternary))
-                .font(.custom(style.family, fixedSize: style.size).weight(weight))
+                .font(.token(style.family, size: style.size).weight(weight))
                 .multilineTextAlignment(.center)
                 .autocorrectionDisabled()
                 .tint(SemColor.borderBrand)
@@ -730,7 +730,7 @@ struct DSModalSheet<Content: View, Buttons: View>: View {
                     let titleStyle = largeTitle ? TextStyles.headingM : TextStyles.headingS
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title)
-                            .font(.custom(titleStyle.family, fixedSize: titleStyle.size).weight(.semibold))
+                            .font(.token(titleStyle.family, size: titleStyle.size).weight(.semibold))
                             .tracking(titleStyle.tracking)
                             .lineLimit(1)
                             .truncationMode(.tail)
@@ -738,7 +738,7 @@ struct DSModalSheet<Content: View, Buttons: View>: View {
                             .foregroundStyle(SemColor.textPrimary)
                         if let subtitle {
                             Text(subtitle)
-                                .font(.custom(TextStyles.captionL.family, fixedSize: TextStyles.captionL.size))
+                                .font(.token(TextStyles.captionL.family, size: TextStyles.captionL.size))
                                 .lineLimit(1)
                                 .truncationMode(.tail)
                                 .frame(height: TextStyles.captionL.lineHeight ?? 20)
@@ -997,7 +997,7 @@ struct DSSnackbar: View {
                 .padding(.leading, Spacing.s16)
             if let button {
                 Text(button)
-                    .font(.custom(TextStyles.captionL.family, fixedSize: 13).weight(.semibold))
+                    .font(.token(TextStyles.captionL.family, size: 13).weight(.semibold))
                     .foregroundStyle(SemColor.textBrand)
                     .padding(.horizontal, Spacing.s16)
                     .frame(height: 32)
@@ -1473,7 +1473,7 @@ struct DSSearchBar: View {
             Group {
                 if playEmit != nil {
                     TextField("", text: Binding(get: { typed ?? value }, set: { typed = $0 }), prompt: Text(placeholder ?? "").foregroundStyle(SemColor.textQuaternary))
-                        .font(.custom(TextStyles.bodyL.family, fixedSize: TextStyles.bodyL.size))
+                        .font(.token(TextStyles.bodyL.family, size: TextStyles.bodyL.size))
                         .autocorrectionDisabled()
                         .tint(SemColor.borderActive)
                         .focused($typing)
@@ -1483,7 +1483,7 @@ struct DSSearchBar: View {
                 } else {
                     // Not tokenText: that never shrinks, and a long search text must be cut at the field's edge.
                     Text(value.isEmpty ? (placeholder ?? "") : value)
-                        .font(.custom(TextStyles.bodyL.family, fixedSize: TextStyles.bodyL.size))
+                        .font(.token(TextStyles.bodyL.family, size: TextStyles.bodyL.size))
                         .tracking(TextStyles.bodyL.tracking)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -1549,7 +1549,7 @@ struct DSInputLabeled: View {
                     .foregroundStyle(SemColor.textSecondary)
                 if required {
                     Text("*")
-                        .font(.custom(TextStyles.captionL.family, fixedSize: 13).weight(.medium))
+                        .font(.token(TextStyles.captionL.family, size: 13).weight(.medium))
                         .foregroundStyle(SemColor.textCritical)
                 }
             }
@@ -1558,7 +1558,7 @@ struct DSInputLabeled: View {
                 Group {
                     if playEmit != nil && !disabled {
                         TextField("", text: Binding(get: { typed ?? value }, set: { typed = $0 }), prompt: Text(placeholder ?? "").foregroundStyle(SemColor.textQuaternary))
-                            .font(.custom(TextStyles.bodyL.family, fixedSize: TextStyles.bodyL.size).weight(weight))
+                            .font(.token(TextStyles.bodyL.family, size: TextStyles.bodyL.size).weight(weight))
                             .autocorrectionDisabled()
                             .tint(SemColor.borderActive)
                             .focused($typing)
@@ -1566,7 +1566,7 @@ struct DSInputLabeled: View {
                     } else {
                         // Not tokenText: that never shrinks, and a long address must be cut at the field's edge.
                         Text(value.isEmpty ? (placeholder ?? "") : value)
-                            .font(.custom(TextStyles.bodyL.family, fixedSize: TextStyles.bodyL.size).weight(value.isEmpty ? .regular : weight))
+                            .font(.token(TextStyles.bodyL.family, size: TextStyles.bodyL.size).weight(value.isEmpty ? .regular : weight))
                             .tracking(TextStyles.bodyL.tracking)
                             .lineLimit(1)
                             .truncationMode(.tail)

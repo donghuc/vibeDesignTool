@@ -137,3 +137,15 @@ nonisolated enum TokenStore {
         return nil
     }
 }
+
+extension Font {
+    /// A text style's font. "system" (KChat's design system names the platform font so) and
+    /// "SF Pro" draw with the system font; any other family is a bundled font, by name.
+    static func token(_ family: String, size: CGFloat) -> Font {
+        let name = family.lowercased()
+        if name == "system" || name.hasPrefix("sf pro") || name == "-apple-system" {
+            return .system(size: size)
+        }
+        return .custom(family, fixedSize: size)
+    }
+}

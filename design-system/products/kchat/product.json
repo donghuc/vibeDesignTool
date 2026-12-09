@@ -1,0 +1,32 @@
+{
+  "product": "kchat",
+  "name": "KChat",
+  "extends": [
+    "foundation",
+    "kchat-mobile"
+  ],
+  "platforms": [
+    "ios"
+  ],
+  "figma": {
+    "designSystem": "x9Nb2RjbO3jFUMHJTCxiVU",
+    "componentLibrary": "KChat - Mobile Library",
+    "screens": "J67A4Sznwbqe9Kjk4A6uzO"
+  },
+  "tokens": [
+    "primitive.json",
+    "brand-mobile.json",
+    "color-mode.json",
+    "component.json"
+  ],
+  "tokenSource": {
+    "repo": "kchat",
+    "brand": "brand-mobile.json",
+    "overrides": [],
+    "mode": "light"
+  },
+  "overrides": [],
+  "icons": [
+    "products/kchat/icons"
+  ]
+}

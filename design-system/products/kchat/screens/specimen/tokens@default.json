@@ -1,0 +1,274 @@
+{
+  "schema": 1,
+  "screen": "specimen/tokens",
+  "state": "default",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "x9Nb2RjbO3jFUMHJTCxiVU",
+    "note": "Checks that KChat's tokens and the system font are read at run time. Expected: brand #553bd8, text primary #1c1c1e, secondary #48484a, tertiary #636366, base #f2f2f7. Built 2026-12-09."
+  },
+  "background": {
+    "top": "sem.surface.base"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.16",
+      "padding": "spacing.20",
+      "paddingTop": 72,
+      "stretch": true,
+      "children": [
+        {
+          "id": "t1",
+          "use": "RawText",
+          "text": "KChat tokens",
+          "style": "typography.heading-m",
+          "weight": "semibold",
+          "color": "sem.text.primary",
+          "wrap": true
+        },
+        {
+          "id": "t2",
+          "use": "RawText",
+          "text": "Read at run time from products/kchat/generated/tokens-light.json. The text is the system font (SF Pro).",
+          "style": "typography.body-m",
+          "weight": "regular",
+          "color": "sem.text.secondary",
+          "wrap": true
+        },
+        {
+          "id": "row1",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": "spacing.12",
+          "children": [
+            {
+              "id": "sw1",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.4",
+              "children": [
+                {
+                  "id": "chip",
+                  "use": "Shape",
+                  "fill": "sem.surface.brand",
+                  "width": 72,
+                  "height": 48,
+                  "radius": "radius.12"
+                },
+                {
+                  "id": "name",
+                  "use": "RawText",
+                  "text": "surface.brand",
+                  "style": "typography.caption-s",
+                  "color": "sem.text.tertiary"
+                }
+              ]
+            },
+            {
+              "id": "sw2",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.4",
+              "children": [
+                {
+                  "id": "chip",
+                  "use": "Shape",
+                  "fill": "sem.text.primary",
+                  "width": 72,
+                  "height": 48,
+                  "radius": "radius.12"
+                },
+                {
+                  "id": "name",
+                  "use": "RawText",
+                  "text": "text.primary",
+                  "style": "typography.caption-s",
+                  "color": "sem.text.tertiary"
+                }
+              ]
+            },
+            {
+              "id": "sw3",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.4",
+              "children": [
+                {
+                  "id": "chip",
+                  "use": "Shape",
+                  "fill": "sem.text.secondary",
+                  "width": 72,
+                  "height": 48,
+                  "radius": "radius.12"
+                },
+                {
+                  "id": "name",
+                  "use": "RawText",
+                  "text": "text.secondary",
+                  "style": "typography.caption-s",
+                  "color": "sem.text.tertiary"
+                }
+              ]
+            },
+            {
+              "id": "sw4",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.4",
+              "children": [
+                {
+                  "id": "chip",
+                  "use": "Shape",
+                  "fill": "sem.text.tertiary",
+                  "width": 72,
+                  "height": 48,
+                  "radius": "radius.12"
+                },
+                {
+                  "id": "name",
+                  "use": "RawText",
+                  "text": "text.tertiary",
+                  "style": "typography.caption-s",
+                  "color": "sem.text.tertiary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "row2",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": "spacing.12",
+          "children": [
+            {
+              "id": "sw5",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.4",
+              "children": [
+                {
+                  "id": "chip",
+                  "use": "Shape",
+                  "fill": "sem.surface.base",
+                  "width": 72,
+                  "height": 48,
+                  "radius": "radius.12"
+                },
+                {
+                  "id": "name",
+                  "use": "RawText",
+                  "text": "surface.base",
+                  "style": "typography.caption-s",
+                  "color": "sem.text.tertiary"
+                }
+              ]
+            },
+            {
+              "id": "sw6",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.4",
+              "children": [
+                {
+                  "id": "chip",
+                  "use": "Shape",
+                  "fill": "sem.surface.primary",
+                  "width": 72,
+                  "height": 48,
+                  "radius": "radius.12"
+                },
+                {
+                  "id": "name",
+                  "use": "RawText",
+                  "text": "surface.primary",
+                  "style": "typography.caption-s",
+                  "color": "sem.text.tertiary"
+                }
+              ]
+            },
+            {
+              "id": "sw7",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.4",
+              "children": [
+                {
+                  "id": "chip",
+                  "use": "Shape",
+                  "fill": "sem.border.base",
+                  "width": 72,
+                  "height": 48,
+                  "radius": "radius.12"
+                },
+                {
+                  "id": "name",
+                  "use": "RawText",
+                  "text": "border.base",
+                  "style": "typography.caption-s",
+                  "color": "sem.text.tertiary"
+                }
+              ]
+            },
+            {
+              "id": "sw8",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.4",
+              "children": [
+                {
+                  "id": "chip",
+                  "use": "Shape",
+                  "fill": "sem.surface.scrim",
+                  "width": 72,
+                  "height": 48,
+                  "radius": "radius.12"
+                },
+                {
+                  "id": "name",
+                  "use": "RawText",
+                  "text": "surface.scrim",
+                  "style": "typography.caption-s",
+                  "color": "sem.text.tertiary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "use": "RawText",
+          "text": "Subheading M semibold",
+          "style": "typography.subheading-m",
+          "weight": "semibold",
+          "color": "sem.text.primary",
+          "wrap": true
+        },
+        {
+          "id": "t4",
+          "use": "RawText",
+          "text": "Body S semibold",
+          "style": "typography.body-s",
+          "weight": "semibold",
+          "color": "sem.text.primary",
+          "wrap": true
+        },
+        {
+          "id": "t5",
+          "use": "RawText",
+          "text": "Caption S medium",
+          "style": "typography.caption-s",
+          "weight": "medium",
+          "color": "sem.text.secondary",
+          "wrap": true
+        }
+      ]
+    }
+  ]
+}
