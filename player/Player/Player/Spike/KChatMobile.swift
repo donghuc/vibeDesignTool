@@ -77,7 +77,10 @@ struct KChatMobileNode: View {
                 pinned: context.bool(node.props, "pinned"),
                 muted: context.bool(node.props, "muted"),
                 count: context.string(node.props, "count"),
-                images: [context.string(node.props, "image"), context.string(node.props, "image2"), context.string(node.props, "image3")]
+                images: [context.string(node.props, "image"), context.string(node.props, "image2"), context.string(node.props, "image3")],
+                selectable: context.bool(node.props, "selectable"),
+                checked: context.bool(node.props, "checked"),
+                events: node.events
             )
         case "Button":
             KCButton(
@@ -162,7 +165,8 @@ struct KChatMobileNode: View {
                 type: context.string(node.props, "type") ?? "default",
                 text: context.string(node.props, "text") ?? "",
                 arrow: context.bool(node.props, "arrow"),
-                centered: context.bool(node.props, "centered")
+                centered: context.bool(node.props, "centered"),
+                spread: context.bool(node.props, "spread")
             )
         case "ChatMessage":
             KCChatMessage(
@@ -601,6 +605,11 @@ struct KCListChat: View {
     let muted: Bool
     let count: String?
     let images: [String?]
+    /// The -action types (Forward message, 30524:222190): a round checkbox at the end instead of
+    /// the time and count; the message line may name a place in brand ("From [[General]]").
+    var selectable: Bool = false
+    var checked: Bool = false
+    var events: [String: String] = [:]
 
     var body: some View {
         let community = type == "announcement" || type == "general"
@@ -614,10 +623,12 @@ struct KCListChat: View {
                         // Figma: the secondary icon colour at 30% opacity, set on the instance.
                         if pinned { icon("ic-solid-pin", color: "sem.icon.secondary").opacity(0.3) }
                         if muted { icon("ic-solid-volume-slash-alt", color: "sem.icon.secondary").opacity(0.3) }
+                        if !selectable {
                         KCLine(text: time, style: TextStyles.captionS, weight: unread ? .medium : .regular,
                                color: unread || community ? "sem.text.primary" : "sem.text.tertiary")
                             .opacity(community && !unread ? 0.6 : 1)
                             .fixedSize()
+                        }
                     }
                 }
                 .frame(height: 22)
@@ -627,18 +638,28 @@ struct KCListChat: View {
                         if let messageIcon, !messageIcon.isEmpty { icon(messageIcon, color: "sem.icon.tertiary").opacity(0.7) }
                         // Community rows (announcement, general): primary when unread, secondary
                         // otherwise, both at 80%.
+                        if message.contains("[[") {
+                            richText(message, style: TextStyles.bodyS, boldColor: nil, linkColor: KChatMobile.color("sem.text.brand"))
+                                .font(.token(TextStyles.bodyS.family, size: TextStyles.bodyS.size))
+                                .foregroundStyle(KChatMobile.color("sem.text.secondary"))
+                                .lineLimit(1)
+                        } else {
                         KCLine(text: (sender ?? "") + message, style: TextStyles.bodyS, weight: unread ? .medium : .regular,
                                color: community && unread ? "sem.text.primary" : "sem.text.secondary")
                             .opacity(community ? 0.8 : 1)
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     if let count, !count.isEmpty { KCCountBadge(text: count) }
                 }
                 .frame(height: 20)
             }
+            if selectable {
+                KCCheckbox(checked: checked).modifier(TapEmit(event: events["toggle"]))
+            }
         }
         .padding(.vertical, type == "announcement" ? 8 : 12)
-        .padding(.horizontal, community ? 12 : 0)
+        .padding(.horizontal, community && !selectable ? 12 : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
     }
@@ -1199,6 +1220,8 @@ struct KCSectionTitle: View {
     let text: String
     let arrow: Bool
     var centered: Bool = false
+    /// The chevron at the far right (Forward message's Recent chats, a collapsible section).
+    var spread: Bool = false
 
     var body: some View {
         HStack(spacing: 4) {
@@ -1214,6 +1237,7 @@ struct KCSectionTitle: View {
                 KCLine(text: text, style: TextStyles.captionM, weight: .semibold, color: "sem.text.tertiary")
             } else if type == "sub" {
                 KCLine(text: text, style: TextStyles.captionM, weight: .semibold, color: "sem.text.secondary").opacity(0.6)
+                if spread { Spacer(minLength: 0) }
                 if arrow {
                     IconView(name: "ic-line-chevron-down", size: 20).foregroundStyle(KChatMobile.color("sem.icon.tertiary"))
                 }

@@ -44,6 +44,11 @@
       "type": "boolean",
       "default": false,
       "description": "Centre the title (e.g. Joined groups (1))."
+    },
+    "spread": {
+      "type": "boolean",
+      "default": false,
+      "description": "Type sub: the chevron at the far right (a collapsible section)."
     }
   },
   "children": false,

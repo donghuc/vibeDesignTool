@@ -89,10 +89,20 @@
     "image3": {
       "type": "image",
       "description": "Group only: third picture."
+    },
+    "selectable": {
+      "type": "boolean",
+      "default": false,
+      "description": "A round checkbox at the end instead of the time (the -action types, e.g. Forward message). The message can name a place in brand: \"From [[General]]\"."
+    },
+    "checked": {
+      "type": "boolean",
+      "default": false
     }
   },
   "children": false,
   "events": [
-    "tap"
+    "tap",
+    "toggle"
   ]
 }
