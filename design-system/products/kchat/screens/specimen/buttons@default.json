@@ -208,8 +208,8 @@
           "name": "Helen John",
           "handle": "@helenjohn",
           "image": "sample/john",
-          "online": true,
-          "actionLabel": "Accept"
+          "actionLabel": "Accept",
+          "status": "online"
         }
       ]
     }

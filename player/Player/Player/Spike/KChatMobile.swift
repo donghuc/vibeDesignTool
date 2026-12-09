@@ -89,7 +89,7 @@ struct KChatMobileNode: View {
                 name: context.string(node.props, "name") ?? "",
                 handle: context.string(node.props, "handle"),
                 image: context.string(node.props, "image"),
-                online: context.bool(node.props, "online"),
+                status: context.string(node.props, "status") ?? "none",
                 checked: context.bool(node.props, "checked"),
                 badge: context.string(node.props, "badge"),
                 actionLabel: context.string(node.props, "actionLabel") ?? "Accept",
@@ -551,7 +551,7 @@ struct KCListUser: View {
     let name: String
     let handle: String?
     let image: String?
-    let online: Bool
+    let status: String
     let checked: Bool
     let badge: String?
     let actionLabel: String
@@ -562,8 +562,9 @@ struct KCListUser: View {
         HStack(spacing: 12) {
             KCRing { KCPicture(name: image).frame(width: small ? 40 : 48, height: small ? 40 : 48).clipShape(Circle()) }
                 .overlay(alignment: .bottomTrailing) {
-                    if online {
-                        Circle().fill(KChatMobile.color("sem.icon.success"))
+                    if status == "online" || status == "offline" {
+                        // Figma status-badge: green when online, the quaternary grey when away.
+                        Circle().fill(KChatMobile.color(status == "online" ? "sem.icon.success" : "sem.icon.quaternary"))
                             .overlay(Circle().strokeBorder(KChatMobile.color("sem.border.outer-base-alt"), lineWidth: 3))
                             .frame(width: 14, height: 14)
                     }

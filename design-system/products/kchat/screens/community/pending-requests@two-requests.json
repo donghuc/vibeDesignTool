@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "screen": "community/pending-requests",
+  "state": "two-requests",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "13067:149566",
+    "note": "Community Detail / 1.1.1.1 Manage Member, Invite page (2026-12-09). The top bar is Figma's custom-navigation (Type title, older library), assembled here from a White icon button and two texts; not yet a component. Figma's subtitle says 2 requests over three rows."
+  },
+  "background": {
+    "top": "sem.surface.primary"
+  },
+  "data": {
+    "title": "Pending requests",
+    "subtitle": "2 requests"
+  },
+  "body": [
+    {
+      "id": "list",
+      "use": "Stack",
+      "axis": "vertical",
+      "paddingTop": 58,
+      "paddingLeading": "spacing.16",
+      "paddingTrailing": "spacing.16",
+      "stretch": true,
+      "children": [
+        {
+          "id": "r1",
+          "use": "ListUser",
+          "type": "2-actions",
+          "name": "Helen John",
+          "handle": "@helenjohn",
+          "image": "sample/helen-john",
+          "status": "offline",
+          "actionLabel": "Accept",
+          "on": {
+            "accept": {
+              "emit": "accept"
+            },
+            "dismiss": {
+              "emit": "decline"
+            },
+            "tap": {
+              "emit": "openProfile"
+            }
+          }
+        },
+        {
+          "id": "r2",
+          "use": "ListUser",
+          "type": "2-actions",
+          "name": "Helen Smith",
+          "handle": "@helensmith",
+          "image": "sample/helen-smith",
+          "status": "online",
+          "actionLabel": "Accept",
+          "on": {
+            "accept": {
+              "emit": "accept"
+            },
+            "dismiss": {
+              "emit": "decline"
+            },
+            "tap": {
+              "emit": "openProfile"
+            }
+          }
+        },
+        {
+          "id": "r3",
+          "use": "ListUser",
+          "type": "2-actions",
+          "name": "James Smith",
+          "handle": "@jamessmith",
+          "image": "sample/me",
+          "status": "online",
+          "actionLabel": "Accept",
+          "on": {
+            "accept": {
+              "emit": "accept"
+            },
+            "dismiss": {
+              "emit": "decline"
+            },
+            "tap": {
+              "emit": "openProfile"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bar",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "back",
+          "use": "Button",
+          "type": "White",
+          "size": "M",
+          "iconOnly": true,
+          "icon": "ic-line-arrow-left",
+          "x": 16,
+          "y": 65,
+          "on": {
+            "tap": {
+              "emit": "back"
+            }
+          }
+        },
+        {
+          "id": "heading",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "width": 200,
+          "x": 96.5,
+          "y": 62,
+          "children": [
+            {
+              "id": "title",
+              "use": "RawText",
+              "text": "{title}",
+              "style": "typography.body-l",
+              "weight": "semibold",
+              "color": "sem.text.primary",
+              "align": "center"
+            },
+            {
+              "id": "subtitle",
+              "use": "RawText",
+              "text": "{subtitle}",
+              "style": "typography.caption-m",
+              "color": "sem.text.tertiary",
+              "align": "center"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

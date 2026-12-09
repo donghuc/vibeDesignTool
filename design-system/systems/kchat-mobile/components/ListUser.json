@@ -38,9 +38,15 @@
     "image": {
       "type": "image"
     },
-    "online": {
-      "type": "boolean",
-      "default": false
+    "status": {
+      "type": "enum",
+      "values": [
+        "none",
+        "online",
+        "offline"
+      ],
+      "default": "none",
+      "description": "A dot on the avatar: green online, grey offline."
     },
     "checked": {
       "type": "boolean",
