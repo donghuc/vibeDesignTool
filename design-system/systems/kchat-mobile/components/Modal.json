@@ -11,11 +11,11 @@
     "library": "KChat - Mobile Library",
     "props": {}
   },
-  "description": "A dialog over a dimmed screen: a centred white card with a title, an optional message and one or two buttons (buttons slot; give each Button size L and fullWidth). actions horizontal: side by side (Cancel and Unpin); vertical: stacked (a single OK). Place it last in the screen body; the Player draws it over everything.",
+  "description": "A dialog over a dimmed screen: a centred white card with a title, an optional message and one or two buttons (buttons slot; give each Button size L and fullWidth). actions horizontal: side by side (Cancel and Unpin); vertical: stacked (a single OK). Place it last in the screen body; the Player draws it over everything. With a label it is a request card instead (Contact Request): a labelled pill and a close button, the content slot, then the buttons.",
   "props": {
     "title": {
       "type": "text",
-      "required": true
+      "required": false
     },
     "message": {
       "type": "text"
@@ -27,6 +27,13 @@
         "vertical"
       ],
       "default": "horizontal"
+    },
+    "label": {
+      "type": "text",
+      "description": "Request card (Figma: sheet, Contact Request): the label in a pill at the top-left, with icon; a close button on the right. The content slot replaces title and message; the buttons slot sits in a row under it (give each Button fullWidth). 310 wide."
+    },
+    "icon": {
+      "type": "icon"
     }
   },
   "children": false,
@@ -35,7 +42,12 @@
       "accepts": [
         "Button"
       ]
+    },
+    "content": {
+      "description": "With label: anything (Image, RawText, Stack, Field, Tag)."
     }
   },
-  "events": []
+  "events": [
+    "close"
+  ]
 }

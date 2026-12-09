@@ -17,7 +17,7 @@ enum KChatMobile {
         "NotificationCard", "SubNotification", "TabBar", "Tag", "ProfileAction", "Input", "ButtonCall",
         "ChatAvatars", "CardFeed", "CardGathering", "InputVerification",
         "InputPin", "PinPad", "EmptyState", "EmojiBar", "ContextMenu", "MenuItem", "Modal", "ThreadItem", "GatheringPost",
-        "RepliesLine", "SnackBar", "Sheet",
+        "RepliesLine", "SnackBar",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -281,6 +281,16 @@ struct KChatMobileNode: View {
         case "MenuItem":
             KCMenuItem(icon: context.string(node.props, "icon") ?? "", label: context.string(node.props, "label") ?? "",
                        critical: context.bool(node.props, "critical"), separated: context.bool(node.props, "separated"))
+        case "Modal" where context.string(node.props, "label") != nil:
+            KCSheet(
+                label: context.string(node.props, "label") ?? "",
+                icon: context.string(node.props, "icon"),
+                content: node.slots["content"] ?? [],
+                buttons: node.slots["buttons"] ?? [],
+                closeEvent: node.events["close"],
+                context: context,
+                path: node.id
+            )
         case "Modal":
             KCModal(title: context.string(node.props, "title") ?? "", message: context.string(node.props, "message"),
                     stacked: context.string(node.props, "actions") == "vertical",
@@ -303,16 +313,6 @@ struct KChatMobileNode: View {
                 message: context.string(node.props, "message"),
                 image: context.string(node.props, "image"),
                 event: node.events["tap"]
-            )
-        case "Sheet":
-            KCSheet(
-                label: context.string(node.props, "label") ?? "",
-                icon: context.string(node.props, "icon"),
-                content: node.slots["content"] ?? [],
-                buttons: node.slots["buttons"] ?? [],
-                closeEvent: node.events["close"],
-                context: context,
-                path: node.id
             )
         case "ThreadItem":
             KCThreadItem(
@@ -2777,7 +2777,7 @@ struct KCSnackBar: View {
     }
 }
 
-/// sheet (Notification, Invites: the Contact Request card, 51515:114941): over the scrim, a 310
+/// Modal with a label, Figma "sheet" (Notification, Invites: the Contact Request card, 51515:114941): over the scrim, a 310
 /// card, radius 24, fading from the base surface at the top to white. A 56 header (16 at the
 /// sides): a white pill (8 inside, soft shadows) with a 16 icon and the label in caption-s medium
 /// primary; a 32 white close button with a 20 x-mark on the right. The content slot follows (16 at

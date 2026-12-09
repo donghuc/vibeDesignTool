@@ -7,7 +7,7 @@
   "mode": "system",
   "source": {
     "figma": "51515:114941",
-    "note": "Notification page, frame \"Explore / 1.1 Gathering\" (2026-12-09): the Invites tab with the Contact Request card open. The invite icons use old palette colours in Figma (green 500, pink 500; hex used). Figma's tab bar here is 68 + 92 wide (90 + 90 on the Activity frame); the component keeps 90. The two card buttons differ in Figma (Accept Primary M, 40; Decline Gray L, 48); kept as drawn. The card's name fields have no rounded group in the dump; drawn as one group with radius 14 like the message field. Sample pictures for the people."
+    "note": "Notification page, frame \"Explore / 1.1 Gathering\" (2026-12-09): the Invites tab with the Contact Request card open. The invite icons use old palette colours in Figma (green 500, pink 500; hex used). The Decline and Cancel buttons are ds-button Secondary in Figma (the light grey fill): Button Gray. Figma's tab bar here is 68 + 92 wide (90 + 90 on the Activity frame); the component keeps 90. The two card buttons differ in Figma (Accept Primary M, 40; Decline Gray L, 48); kept as drawn. The card's name fields have no rounded group in the dump; drawn as one group with radius 14 like the message field. Sample pictures for the people."
   },
   "background": {
     "top": "sem.surface.base",
@@ -98,7 +98,7 @@
                   {
                     "id": "decline1",
                     "use": "Button",
-                    "type": "Secondary",
+                    "type": "Gray",
                     "size": "S",
                     "label": "Decline",
                     "fullWidth": true,
@@ -137,7 +137,7 @@
                   {
                     "id": "decline2",
                     "use": "Button",
-                    "type": "Secondary",
+                    "type": "Gray",
                     "size": "S",
                     "label": "Decline",
                     "fullWidth": true,
@@ -163,7 +163,7 @@
                   {
                     "id": "cancel3",
                     "use": "Button",
-                    "type": "Secondary",
+                    "type": "Gray",
                     "size": "S",
                     "label": "Cancel",
                     "fullWidth": true,
@@ -202,7 +202,7 @@
                   {
                     "id": "decline4",
                     "use": "Button",
-                    "type": "Secondary",
+                    "type": "Gray",
                     "size": "S",
                     "label": "Decline",
                     "fullWidth": true,
@@ -229,7 +229,7 @@
                   {
                     "id": "cancel5",
                     "use": "Button",
-                    "type": "Secondary",
+                    "type": "Gray",
                     "size": "S",
                     "label": "Cancel",
                     "fullWidth": true,
@@ -264,7 +264,7 @@
     },
     {
       "id": "request",
-      "use": "Sheet",
+      "use": "Modal",
       "label": "Contact Request",
       "icon": "ic-solid-user-add",
       "on": {
