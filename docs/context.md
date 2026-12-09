@@ -1424,3 +1424,12 @@ Figma page 25680:123902, one section "Member profile", 11 frames. Two are copies
 - Evidence in the library: Figma shows the home sheet at two positions (top edge 404 and 106); they are built as separate static states today.
 - If picked up: (1) rebuild Sheet with resting positions, on the home map, replacing the scroll-inside-a-fixed-sheet stopgap of 2026-12-08; (2) a behaviour audit of all 25 components; (3) the rule written into the docs and the agent's instructions.
 - Limit to state plainly: this gives real behaviour under the finger, not app logic or real data.
+
+## 2026-12-08: tokens are read per product at run time
+
+- Decision (Hien): iOS only for now; make tokens run-time data per product before a second product.
+- The Player reads `design-system/products/<product>/generated/tokens-light.json` (semantic colours, ramps, spacing, radius, text styles) whenever it is asked to draw a screen of that product, and again when the file changes. `TokenStore.swift` holds them; the generated enums (`SemColor`, `BrandColor`, `Spacing`, `Radius`, `TextStyles`) ask it first and fall back on the values compiled into `Generated/Tokens.swift`. No call site changed.
+- `tools/token-generator/generate.py` writes both files. Run for KinSense on 2026-12-08: the resolved values are byte-identical to before, so every screen must draw exactly as it did.
+- The validator and the agent's instructions take token names from the product's own generated file.
+- Still compiled into the Player, to be dealt with when a second product needs them: the font files, each component's own measures (the component tokens are not in the file), and the generator itself is written for KinSense's stack (brand and override names are fixed in it).
+- Known edge, not handled: a view that does not change between two draws of different products could keep the first product's colour. Does not occur while one product is drawn.

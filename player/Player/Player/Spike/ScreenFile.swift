@@ -141,6 +141,7 @@ struct ScreenFile {
         var file = try ScreenFile(data: Data(contentsOf: URL(fileURLWithPath: path)))
         file.icons = IconPack(files: IconPack.sourceFiles(forScreenFile: path))
         file.productFolder = IconPack.productFolder(forScreenFile: path)
+        TokenStore.use(productFolder: file.productFolder)
         return file
     }
 

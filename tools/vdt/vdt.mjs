@@ -54,8 +54,18 @@ function loadIcons(dsDir, product) {
   return found ? names : null;
 }
 
-function loadTokens() {
-  const file = join(REPO, 'tools', 'token-generator', 'out', 'resolved-kinsense-light.json');
+// A product's token names come from its own generated file (what the Player reads too). The
+// token generator's output is the fallback for a product that has none yet.
+const tokenSets = new Map();
+function loadTokens(product) {
+  if (tokenSets.has(product)) return tokenSets.get(product);
+  const set = readTokens(product);
+  tokenSets.set(product, set);
+  return set;
+}
+function readTokens(product) {
+  const own = product ? join(REPO, 'design-system', 'products', product, 'generated', 'tokens-light.json') : null;
+  const file = own && existsSync(own) ? own : join(REPO, 'tools', 'token-generator', 'out', 'resolved-kinsense-light.json');
   if (!existsSync(file)) return null;
   const t = readJSON(file);
   const known = new Set();
@@ -103,7 +113,7 @@ function sharedBody(base, screen) {
   return [...(base.body || []), ...own];
 }
 
-function validateScreen(file, dsDir, tokens) {
+function validateScreen(file, dsDir) {
   const issues = [];
   const error = (path, message) => issues.push({ level: 'error', path, message });
   const warn = (path, message) => issues.push({ level: 'warning', path, message });
@@ -122,6 +132,7 @@ function validateScreen(file, dsDir, tokens) {
   if (screen.mode !== undefined && !['system', 'freestyle'].includes(screen.mode)) error('mode', `must be "system" or "freestyle", found "${screen.mode}"`);
   if (screen.body !== undefined && !Array.isArray(screen.body)) error('body', 'must be a list of nodes');
   if (issues.some(i => i.level === 'error')) return issues;
+  const tokens = loadTokens(screen.product);
 
   const loaded = loadRegistry(dsDir, screen.product);
   if (!loaded) {
@@ -430,8 +441,8 @@ function main() {
   }
   if (!files.length) { console.error('vdt validate: give at least one screen file'); process.exit(2); }
 
-  const tokens = loadTokens();
-  const results = files.map(file => ({ file, issues: validateScreen(file, dsDir, tokens) }));
+  const results = files.map(file => ({ file, issues: validateScreen(file, dsDir) }));
+  const tokens = [...tokenSets.values()].every(Boolean); // false when a product's token names could not be read
   const errors = results.reduce((n, r) => n + r.issues.filter(i => i.level === 'error').length, 0);
   const warnings = results.reduce((n, r) => n + r.issues.filter(i => i.level === 'warning').length, 0);
 

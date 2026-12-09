@@ -10,7 +10,7 @@ What a screen file is
 - Nodes use components by name ("use"). The components the product may use, with their props, are the manifest entries in {{repo}}/design-system/foundation/primitives.json, {{repo}}/design-system/systems/headless/components/ and {{repo}}/design-system/products/{{product}}/components/. Use only props and values those entries list.
 - Text shown on screen usually comes from the file's "data" through placeholders such as "{members.0.name}". To change what such text says, change the data, not the placeholder.
 - Icon names are the keys of the "icons" object in {{repo}}/design-system/systems/headless/icons/icons.json and {{repo}}/design-system/products/{{product}}/icons/icons.json. Those files are large: search them for a name, do not read them whole.
-- Token names (colours, spacing, radius, text styles) are the keys in {{repo}}/tools/token-generator/out/resolved-kinsense-light.json; search that file for a name.
+- Token names (colours, spacing, radius, text styles) are the keys in {{repo}}/design-system/products/{{product}}/generated/tokens-light.json; search that file for a name.
 - The product's library of finished screens is {{repo}}/design-system/products/{{product}}/screens/. Read it for reference; never change it.
 - This project's folder is {{project}}.
 

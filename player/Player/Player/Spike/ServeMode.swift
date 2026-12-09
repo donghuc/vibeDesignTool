@@ -113,6 +113,7 @@ final class PlaySession: ObservableObject {
                 }
                 file.icons = packs[file.product] ?? IconPack.empty
                 file.productFolder = productFolder
+                TokenStore.use(productFolder: productFolder)   // every screen of a project is one product's
                 let key = "\(file.screen)@\(file.state)"
                 screens[key] = file
                 if first == nil || key < first! { first = key }
@@ -284,6 +285,8 @@ final class ServeModel: ObservableObject {
             }
             file.icons = iconPack
             file.productFolder = productFolder
+            // The product's tokens, read again only when they are another product's or have changed.
+            TokenStore.use(productFolder: productFolder)
             let loaded = Date()
 
             // "show": false asks for the off-screen image only; the screen on display is left alone.
