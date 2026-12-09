@@ -1,0 +1,27 @@
+{
+  "name": "Timestamp",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "timestamp",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "text": {
+        "property": "Text"
+      }
+    }
+  },
+  "description": "A centred grey line between messages: a day and time (\"Today, 1:50 AM\") or a notice (\"**You** set messages to auto-delete after **3 months**\"; ** marks the medium parts).",
+  "props": {
+    "text": {
+      "type": "text",
+      "required": true
+    }
+  },
+  "children": false,
+  "events": []
+}

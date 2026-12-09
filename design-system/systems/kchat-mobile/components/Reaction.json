@@ -1,0 +1,36 @@
+{
+  "name": "Reaction",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "reaction",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "mine": {
+        "property": "Status"
+      }
+    }
+  },
+  "description": "An emoji reaction under a message: the emoji and how many reacted. mine: the user reacted too (a brand outline instead of the grey fill). Goes in a ChatMessage's reactions slot.",
+  "props": {
+    "emoji": {
+      "type": "text",
+      "required": true
+    },
+    "count": {
+      "type": "text"
+    },
+    "mine": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "events": [
+    "tap"
+  ]
+}

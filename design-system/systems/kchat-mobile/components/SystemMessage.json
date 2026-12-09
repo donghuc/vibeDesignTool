@@ -1,0 +1,28 @@
+{
+  "name": "SystemMessage",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "system-message",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "A centred grey notice in a group chat with an optional brand action after it, e.g. \"3 group info updates\" and \"View\".",
+  "props": {
+    "text": {
+      "type": "text",
+      "required": true
+    },
+    "action": {
+      "type": "text"
+    }
+  },
+  "children": false,
+  "events": [
+    "action"
+  ]
+}

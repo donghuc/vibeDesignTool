@@ -1,0 +1,93 @@
+{
+  "name": "ChatMessage",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "chat-message-bubble",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "type": {
+        "property": "Type"
+      }
+    }
+  },
+  "description": "A text message in a chat. received: a white bubble on the left with the sender's picture beside its bottom and, in groups, the sender's name; sent: a pale brand bubble on the right with a read tick. The time sits in the bubble's bottom-right corner. Reactions go in the \"reactions\" slot (Reaction); a thread line (picture stack, reply count, time) can follow the bubble. Full width; stack messages in a vertical Stack. Text only: no replies, media, files, links or voice yet.",
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "received",
+        "sent"
+      ],
+      "default": "received"
+    },
+    "text": {
+      "type": "text",
+      "required": true
+    },
+    "time": {
+      "type": "text",
+      "required": true
+    },
+    "sender": {
+      "type": "text",
+      "description": "The sender's name over the text (received, group chats)."
+    },
+    "mention": {
+      "type": "text",
+      "description": "A mention before the text, in the mention colour (e.g. \"Guys,\")."
+    },
+    "image": {
+      "type": "image",
+      "description": "The sender's picture (received)."
+    },
+    "showAvatar": {
+      "type": "boolean",
+      "default": true,
+      "description": "Off for all but the last of several messages in a row from one sender: the space stays."
+    },
+    "receipt": {
+      "type": "enum",
+      "values": [
+        "seen",
+        "sent",
+        "none"
+      ],
+      "default": "seen",
+      "description": "The tick after the time (sent)."
+    },
+    "thread": {
+      "type": "text",
+      "description": "The reply count under the bubble, e.g. \"3 replies\"."
+    },
+    "threadTime": {
+      "type": "text"
+    },
+    "threadImage": {
+      "type": "image"
+    },
+    "threadImage2": {
+      "type": "image"
+    },
+    "threadImage3": {
+      "type": "image"
+    }
+  },
+  "children": false,
+  "slots": {
+    "reactions": {
+      "accepts": [
+        "Reaction"
+      ]
+    }
+  },
+  "events": [
+    "tap",
+    "tapSender",
+    "openThread"
+  ]
+}

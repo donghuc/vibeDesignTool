@@ -1,0 +1,28 @@
+{
+  "name": "ChatBar",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "chat-bar",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "The message bar at the bottom of a chat: a plus button, a round field with the placeholder and an emoji button, and a microphone button, over a fade; 84 high with the home indicator's room. Place it in an over layer at the bottom (bottom 0). Empty state only.",
+  "props": {
+    "placeholder": {
+      "type": "text",
+      "default": "Message"
+    }
+  },
+  "children": false,
+  "events": [
+    "plus",
+    "field",
+    "emoji",
+    "voice"
+  ]
+}
