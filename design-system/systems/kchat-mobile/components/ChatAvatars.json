@@ -41,7 +41,8 @@
     },
     "active": {
       "type": "boolean",
-      "default": false
+      "default": false,
+      "description": "image: the dark bar under it; icon: brand fill, white icon and the bar."
     }
   },
   "children": false,

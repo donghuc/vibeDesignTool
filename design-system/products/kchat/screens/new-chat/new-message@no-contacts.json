@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "screen": "new-chat/new-message",
+  "state": "no-contacts",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "12156:94108",
+    "note": "Starting a new chat page, New message with no contacts yet (2026-12-09). The row icons are guessed from the names (the Figma rows use 32 icon frames not read)."
+  },
+  "background": {
+    "top": "sem.surface.primary"
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "default",
+          "title": "New message",
+          "rightIcon": "ic-line-user",
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            },
+            "tapTrail": {
+              "emit": "openContacts"
+            }
+          }
+        },
+        {
+          "id": "g1",
+          "use": "Spacer",
+          "size": 3
+        },
+        {
+          "id": "search-box",
+          "use": "Stack",
+          "axis": "vertical",
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "search",
+              "use": "Input",
+              "type": "search",
+              "placeholder": "Search",
+              "on": {
+                "tap": {
+                  "emit": "search"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "g2",
+          "use": "Spacer",
+          "size": 6
+        },
+        {
+          "id": "funcs",
+          "use": "Stack",
+          "axis": "vertical",
+          "stretch": true,
+          "children": [
+            {
+              "id": "group",
+              "use": "ItemList",
+              "list": true,
+              "icon": "ic-line-user-group",
+              "iconColor": "sem.icon.primary",
+              "label": "Create group",
+              "chevron": true,
+              "on": {
+                "tap": {
+                  "emit": "createGroup"
+                }
+              }
+            },
+            {
+              "id": "community",
+              "use": "ItemList",
+              "list": true,
+              "icon": "ic-line-user-group-alt2",
+              "iconColor": "sem.icon.primary",
+              "label": "Create community",
+              "chevron": true,
+              "on": {
+                "tap": {
+                  "emit": "createCommunity"
+                }
+              }
+            },
+            {
+              "id": "link",
+              "use": "ItemList",
+              "list": true,
+              "icon": "ic-line-link-03",
+              "iconColor": "sem.icon.primary",
+              "label": "Invite by link",
+              "chevron": true,
+              "on": {
+                "tap": {
+                  "emit": "inviteByLink"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "g3",
+          "use": "Spacer",
+          "size": 86
+        },
+        {
+          "id": "empty",
+          "use": "EmptyState",
+          "title": "Empty contact list",
+          "message": "Please search for your friends to start a new conversation"
+        }
+      ]
+    }
+  ]
+}

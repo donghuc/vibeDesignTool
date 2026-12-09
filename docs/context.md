@@ -1539,3 +1539,11 @@ Figma page 25680:123902, one section "Member profile", 11 frames. Two are copies
 - Pictures: the welcome background exported at 1x and upscaled (`images/illustration/welcome-bg.jpg`); the logo and the device-transfer illustration rendered at 3x from Figma's SVG exports (`images/brand/kchat-logo.png`, `images/illustration/transfer-device.png`); a generated sample QR (`images/sample/qr-link-device.png`).
 - Figma notes: Register on Welcome is a brand gradient (sem/accent/brand/base); drawn solid. The illustrations are at 80% opacity in Figma (a 20% white layer here). Link this Device puts the top bar 6 higher than the other onboarding screens (no gap under the status bar).
 - First look at the onboarding batch (2026-12-09): fixed the PIN pad (its keys collapsed in the over layer; now fixed 120 x 75), the Work Account Log in (centred; the row ends with a Spacer) and the Welcome page bottom (black under the picture with the light status bar; the screen background is now white to lavender).
+- Welcome background fix (2026-12-09): the exported picture had a transparent bottom that turned black as JPG; it is now flattened on white.
+
+## 2026-12-09: KChat chat actions and empty states (batch)
+
+- `chat/message-menu@received` (Chat Action 44614:227780): `EmojiBar` (quick reactions with more), the pressed message (`ChatMessage avatarSpace: false`), `ContextMenu` with `MenuItem` rows (Reply with quote, Forward, Copy text, Edit, Delete in red, Select in a new section). The blurred chat behind is not drawn (no blur in the Player): chat background under white at 80%, the message bar under it.
+- `new-chat/new-message@no-contacts` (12156:94108): TopNav default with title and a right button (`rightIcon`), search, three full-width rows (`ItemList list: true`, primary icons, dividers), `EmptyState` (Empty contact list). Row icons guessed.
+- `home/messages@empty` (13186:174731): an earlier home layout: Messages title, a three-button pill, the chat switcher (`ChatAvatars` icon active), a white sheet with `EmptyState` (Inbox is empty), the floating new-message button (icon exported: ic-line-new-message) and the bottom bar.
+- Empty-state illustration rendered at 3x from Figma's SVG (`images/illustration/empty-chat.png`). Empty-state titles are 19 bold in Figma (no text style; body-l bold here).

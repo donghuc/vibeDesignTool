@@ -1,0 +1,25 @@
+{
+  "name": "ContextMenu",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "context-menu-chat-bubbles",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "The menu under a pressed message, 200 wide. Its rows go in the items slot (MenuItem).",
+  "props": {},
+  "children": false,
+  "slots": {
+    "items": {
+      "accepts": [
+        "MenuItem"
+      ]
+    }
+  },
+  "events": []
+}

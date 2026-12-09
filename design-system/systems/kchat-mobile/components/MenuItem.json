@@ -1,0 +1,37 @@
+{
+  "name": "MenuItem",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "context-menu-item",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "One row of a ContextMenu: an icon and a label; critical: red (Delete); separated: starts a new section (a grey band above).",
+  "props": {
+    "icon": {
+      "type": "icon",
+      "required": true
+    },
+    "label": {
+      "type": "text",
+      "required": true
+    },
+    "critical": {
+      "type": "boolean",
+      "default": false
+    },
+    "separated": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "events": [
+    "tap"
+  ]
+}

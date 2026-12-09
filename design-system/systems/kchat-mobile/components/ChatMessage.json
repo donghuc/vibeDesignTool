@@ -75,6 +75,11 @@
     },
     "threadImage3": {
       "type": "image"
+    },
+    "avatarSpace": {
+      "type": "boolean",
+      "default": true,
+      "description": "Off: no room kept for the sender's picture (a message lifted by a context menu)."
     }
   },
   "children": false,

@@ -58,6 +58,15 @@
       "type": "boolean",
       "default": false,
       "description": "Where the toggle stands (type toggle)."
+    },
+    "iconColor": {
+      "type": "token",
+      "default": "sem.icon.brand"
+    },
+    "list": {
+      "type": "boolean",
+      "default": false,
+      "description": "A full-width list row: 16 at the sides and a divider under it (New message)."
     }
   },
   "children": false,

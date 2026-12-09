@@ -1,0 +1,198 @@
+{
+  "schema": 1,
+  "screen": "home/messages",
+  "state": "empty",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "13186:174731",
+    "note": "Starting a new chat page, Messages with an empty inbox (2026-12-09): an earlier home layout (title Messages, a three-button pill, the chat switcher) than home/chats. The bottom bar shows Activities as in Figma. The empty-state title is 19 bold (no text style; body-l bold here)."
+  },
+  "background": {
+    "top": "sem.surface.tertiary"
+  },
+  "body": [
+    {
+      "id": "sheet",
+      "use": "Stack",
+      "axis": "vertical",
+      "paddingTop": 111,
+      "stretch": true,
+      "children": [
+        {
+          "id": "sheet-card",
+          "use": "Stack",
+          "axis": "vertical",
+          "height": 682,
+          "background": "#ffffffcc",
+          "radius": "radius.12",
+          "corners": "top",
+          "shadow": "soft",
+          "stretch": true,
+          "children": [
+            {
+              "id": "sheet-gap",
+              "use": "Spacer",
+              "size": 215
+            },
+            {
+              "id": "empty",
+              "use": "EmptyState",
+              "title": "Inbox is empty",
+              "message": "Join an gathering or conversation to connect with others!"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "header",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "title",
+          "use": "RawText",
+          "text": "Messages",
+          "style": "typography.subheading-m",
+          "weight": "semibold",
+          "color": "sem.text.primary",
+          "x": 16,
+          "y": 60
+        },
+        {
+          "id": "actions",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": 2,
+          "background": "sem.surface.primary",
+          "radius": "radius.circle",
+          "shadow": "soft",
+          "x": 249,
+          "y": 52,
+          "children": [
+            {
+              "id": "search",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "width": 44,
+              "height": 44,
+              "paddingTop": 12,
+              "children": [
+                {
+                  "id": "search-icon",
+                  "use": "Icon",
+                  "name": "ic-line-search",
+                  "size": 20,
+                  "color": "sem.icon.primary"
+                }
+              ],
+              "on": {
+                "tap": {
+                  "emit": "search"
+                }
+              }
+            },
+            {
+              "id": "contacts",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "width": 44,
+              "height": 44,
+              "paddingTop": 12,
+              "children": [
+                {
+                  "id": "contacts-icon",
+                  "use": "Icon",
+                  "name": "ic-line-user",
+                  "size": 20,
+                  "color": "sem.icon.primary"
+                }
+              ],
+              "on": {
+                "tap": {
+                  "emit": "openContacts"
+                }
+              }
+            },
+            {
+              "id": "settings",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "width": 44,
+              "height": 44,
+              "paddingTop": 12,
+              "children": [
+                {
+                  "id": "settings-icon",
+                  "use": "Icon",
+                  "name": "ic-line-settings-02",
+                  "size": 20,
+                  "color": "sem.icon.primary"
+                }
+              ],
+              "on": {
+                "tap": {
+                  "emit": "openSettings"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "switcher",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": 12,
+          "align": "center",
+          "x": 20,
+          "y": 98,
+          "children": [
+            {
+              "id": "my-chats",
+              "use": "ChatAvatars",
+              "type": "icon",
+              "active": true
+            },
+            {
+              "id": "line",
+              "use": "Shape",
+              "fill": "sem.border.bold",
+              "width": 1,
+              "height": 24
+            }
+          ]
+        },
+        {
+          "id": "new",
+          "use": "Button",
+          "type": "Primary",
+          "size": "L",
+          "iconOnly": true,
+          "icon": "ic-line-new-message",
+          "floating": true,
+          "x": 325,
+          "y": 700,
+          "on": {
+            "tap": {
+              "emit": "newMessage"
+            }
+          }
+        },
+        {
+          "id": "tabsbar",
+          "use": "BottomNavigation",
+          "active": "activities",
+          "image": "sample/me",
+          "youDot": true,
+          "x": 0,
+          "bottom": 0
+        }
+      ]
+    }
+  ]
+}

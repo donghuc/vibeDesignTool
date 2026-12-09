@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "screen": "chat/message-menu",
+  "state": "received",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "44614:227780",
+    "note": "Chat Action page, 1-1 with Contextual menu (2026-12-09): a received message pressed; quick reactions above it, the action menu under it. In Figma the chat behind is blurred (a 32 background blur under white at 20%); the Player has no blur, so the chat is left out and the page is the chat background under white at 80%."
+  },
+  "background": {
+    "top": "sem.surface.base-chat"
+  },
+  "body": [
+    {
+      "id": "behind",
+      "use": "Free",
+      "children": [
+        {
+          "id": "bar",
+          "use": "ChatBar",
+          "x": 0,
+          "bottom": 0
+        },
+        {
+          "id": "veil",
+          "use": "Shape",
+          "fill": "#ffffffcc",
+          "width": 393,
+          "height": 852,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "menu-group",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 8,
+      "paddingTop": 256,
+      "stretch": true,
+      "children": [
+        {
+          "id": "reactions-row",
+          "use": "Stack",
+          "axis": "horizontal",
+          "paddingLeading": "spacing.12",
+          "stretch": true,
+          "children": [
+            {
+              "id": "reactions",
+              "use": "EmojiBar",
+              "on": {
+                "react": {
+                  "emit": "react"
+                },
+                "more": {
+                  "emit": "moreReactions"
+                }
+              }
+            },
+            {
+              "id": "r-rest",
+              "use": "Spacer"
+            }
+          ]
+        },
+        {
+          "id": "message",
+          "use": "ChatMessage",
+          "type": "received",
+          "avatarSpace": false,
+          "text": "Let me know if you will be ready available on sunday!",
+          "time": "10:41 AM"
+        },
+        {
+          "id": "menu-row",
+          "use": "Stack",
+          "axis": "horizontal",
+          "paddingLeading": "spacing.12",
+          "stretch": true,
+          "children": [
+            {
+              "id": "menu",
+              "use": "ContextMenu",
+              "slots": {
+                "items": [
+                  {
+                    "id": "reply",
+                    "use": "MenuItem",
+                    "icon": "ic-line-reply",
+                    "label": "Reply with quote",
+                    "on": {
+                      "tap": {
+                        "emit": "reply"
+                      }
+                    }
+                  },
+                  {
+                    "id": "forward",
+                    "use": "MenuItem",
+                    "icon": "ic-line-share-alt2",
+                    "label": "Forward",
+                    "on": {
+                      "tap": {
+                        "emit": "forward"
+                      }
+                    }
+                  },
+                  {
+                    "id": "copy",
+                    "use": "MenuItem",
+                    "icon": "ic-line-copy",
+                    "label": "Copy text",
+                    "on": {
+                      "tap": {
+                        "emit": "copy"
+                      }
+                    }
+                  },
+                  {
+                    "id": "edit",
+                    "use": "MenuItem",
+                    "icon": "ic-line-edit-square",
+                    "label": "Edit",
+                    "on": {
+                      "tap": {
+                        "emit": "edit"
+                      }
+                    }
+                  },
+                  {
+                    "id": "delete",
+                    "use": "MenuItem",
+                    "icon": "ic-line-trash",
+                    "label": "Delete",
+                    "critical": true,
+                    "on": {
+                      "tap": {
+                        "emit": "delete"
+                      }
+                    }
+                  },
+                  {
+                    "id": "select",
+                    "use": "MenuItem",
+                    "icon": "ic-line-circle-check",
+                    "label": "Select",
+                    "separated": true,
+                    "on": {
+                      "tap": {
+                        "emit": "select"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "m-rest",
+              "use": "Spacer"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "EmojiBar",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "icon-wrap (quick reactions)",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "The quick reactions shown over a pressed message: five emoji and a 'more' button in a white pill. emojis: the five emoji separated by spaces.",
+  "props": {
+    "emojis": {
+      "type": "text",
+      "default": "😄 😐 🤓 👌 👹"
+    }
+  },
+  "children": false,
+  "events": [
+    "react",
+    "more"
+  ]
+}

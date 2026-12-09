@@ -43,6 +43,10 @@
     "subtitle": {
       "type": "text",
       "description": "Under the title (type group), e.g. \"3500 members\"."
+    },
+    "rightIcon": {
+      "type": "icon",
+      "description": "type default: a white round button on the right (e.g. contacts)."
     }
   },
   "children": false,

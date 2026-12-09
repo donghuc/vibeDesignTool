@@ -1,0 +1,30 @@
+{
+  "name": "EmptyState",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "empty/contact-list",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "An empty page: a 120 illustration, a bold title and a short grey message, centred (e.g. Inbox is empty, Empty contact list).",
+  "props": {
+    "title": {
+      "type": "text",
+      "required": true
+    },
+    "message": {
+      "type": "text"
+    },
+    "image": {
+      "type": "image",
+      "default": "illustration/empty-chat"
+    }
+  },
+  "children": false,
+  "events": []
+}
