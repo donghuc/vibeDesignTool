@@ -10,7 +10,8 @@
     "note": "Onboarding / 1.1 Default, the first screen (2026-12-09). The background (a soft brand fade with a dotted texture) is a picture exported from Figma at 1x and upscaled (images/illustration/welcome-bg.jpg); the logo is rendered from Figma's SVG (images/brand/kchat-logo.png). Figma draws Register with a brand gradient; the solid brand fill is used here."
   },
   "background": {
-    "top": "sem.surface.base-alt"
+    "top": "#ffffff",
+    "bottom": "#f6f5ff"
   },
   "systemBars": "light",
   "body": [
@@ -250,6 +251,10 @@
                                   }
                                 }
                               ]
+                            },
+                            {
+                              "id": "work-rest",
+                              "use": "Spacer"
                             }
                           ]
                         }

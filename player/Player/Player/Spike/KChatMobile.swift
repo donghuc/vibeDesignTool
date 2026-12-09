@@ -2085,14 +2085,15 @@ struct KCPinPad: View {
             ForEach(0..<rows.count, id: \.self) { row in
                 HStack(spacing: 0) {
                     ForEach(0..<3, id: \.self) { column in
+                        // Fixed key sizes: the pad sits in an over layer, which gives its
+                        // children their own size (a flexible width would collapse).
                         key(rows[row][column])
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 75)
+                            .frame(width: 361.0 / 3, height: 75)
                     }
                 }
             }
         }
-        .frame(maxWidth: 361)
+        .frame(width: 361)
     }
 
     @ViewBuilder private func key(_ label: String) -> some View {
