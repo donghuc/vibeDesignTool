@@ -79,6 +79,7 @@ struct ScreenView: View {
         .environment(\.iconPack, file.icons)
         .environment(\.productFolder, file.productFolder)
         .environment(\.componentOverrides, ComponentOverrides(productFolder: file.productFolder))
+        .environment(\.componentSystems, ComponentSystems.of(file.productFolder))
     }
 }
 
@@ -101,6 +102,7 @@ struct SnapshotScreen: View {
         .environment(\.iconPack, file.icons)
         .environment(\.productFolder, file.productFolder)
         .environment(\.componentOverrides, ComponentOverrides(productFolder: file.productFolder))
+        .environment(\.componentSystems, ComponentSystems.of(file.productFolder))
     }
 }
 
@@ -422,9 +424,18 @@ struct NodeView: View {
     let node: ScreenNode
     let context: RenderContext
     let frameID: String
+    @Environment(\.componentSystems) private var componentSystems
 
     var body: some View {
-        content
+        Group {
+            // A product's own component system draws its components; a name it does not build
+            // goes to the shared views below.
+            if componentSystems.contains(KChatMobile.system) && KChatMobile.names.contains(node.use) {
+                KChatMobileNode(node: node, context: context)
+            } else {
+                content
+            }
+        }
             .modifier(TapEmit(event: node.events["tap"]))
             .background(
                 GeometryReader { geometry in

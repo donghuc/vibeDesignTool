@@ -27,6 +27,7 @@
   },
   "overrides": [],
   "icons": [
+    "systems/headless/icons",
     "products/kchat/icons"
   ]
 }

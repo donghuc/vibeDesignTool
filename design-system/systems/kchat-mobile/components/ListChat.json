@@ -1,0 +1,96 @@
+{
+  "name": "ListChat",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "list-chat",
+    "library": "KChat - Mobile Library",
+    "key": "ff159babb8621cfb58290d1a3b11671af52a5f46",
+    "props": {
+      "type": {
+        "property": "Type"
+      },
+      "unread": {
+        "property": "Unread?"
+      },
+      "pinned": {
+        "property": "Pin?"
+      },
+      "muted": {
+        "property": "Mute?"
+      },
+      "count": {
+        "property": "Badges?"
+      },
+      "messageIcon": {
+        "property": "Media?"
+      }
+    }
+  },
+  "description": "A conversation in the chat list: avatar, name, time, last message and an unread count. Built: Type single, group and community, read and unread (88% of the rows on the finished pages). Not built: the other 10 types, calls, the pressed background, the action button, the divider line.",
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "single",
+        "group",
+        "community"
+      ],
+      "default": "single"
+    },
+    "unread": {
+      "type": "boolean",
+      "default": false
+    },
+    "name": {
+      "type": "text",
+      "required": true
+    },
+    "time": {
+      "type": "text"
+    },
+    "message": {
+      "type": "text"
+    },
+    "sender": {
+      "type": "text",
+      "description": "Group only: who wrote the last message, shown before it (\"Lily: \")."
+    },
+    "messageIcon": {
+      "type": "icon",
+      "description": "A small icon before the message, such as ic-solid-camera for a photo."
+    },
+    "pinned": {
+      "type": "boolean",
+      "default": false
+    },
+    "muted": {
+      "type": "boolean",
+      "default": false
+    },
+    "count": {
+      "type": "text",
+      "description": "Unread count in a dark badge; empty for none."
+    },
+    "image": {
+      "type": "image",
+      "description": "The avatar; for a group the first of three pictures."
+    },
+    "image2": {
+      "type": "image",
+      "description": "Group only: second picture."
+    },
+    "image3": {
+      "type": "image",
+      "description": "Group only: third picture."
+    }
+  },
+  "children": false,
+  "events": [
+    "tap"
+  ]
+}

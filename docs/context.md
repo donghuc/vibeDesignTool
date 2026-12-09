@@ -1453,3 +1453,13 @@ Figma page 25680:123902, one section "Member profile", 11 frames. Two are copies
 - Decided for step 2: KChat Mobile components that share a name with a Headless one (button) must not reach Headless's Swift view; the Player will choose a component's view by the product's system.
 - Faster check while working on another product (2026-12-09): `bash player/smoke-test.sh` draws 25 KinSense screens that together use every component, every value of the main enum props, the common flags and screen-level options (129 features; list in `player/smoke-screens.txt`, made by `python3 tools/smoke/pick.py`). Results in `player/out/serve-smoke/`. The full `sheet-test.sh` (251 screens) is for now and then, and for changes to how every screen is laid out.
 - Player: the foundation primitive `Shape` (rectangle or ellipse, filled with a token) was listed but never drawn ("Unknown component"); built 2026-12-09.
+
+## 2026-12-09: first KChat Mobile component (step 2 begins)
+
+- The Player chooses a component's view by the product's component systems (`ComponentSystems.of`, from product.json "extends"; environment `componentSystems`). A KChat Mobile name is drawn by `KChatMobileNode` (`KChatMobile.swift`) only for a product that extends `kchat-mobile`; KinSense never reaches it, so names may repeat across systems.
+- `ListChat` (Figma list-chat, Mobile Library): Type single, group and community, read and unread, pin, mute, message icon, sender prefix, count badge, group avatar (three pictures) and community avatar (picture on two tilted cards with a group badge). These cover 538 of the 611 rows on the finished Home page. Not built: the other 10 types, calls, pressed background, action button, divider line.
+- Measured on the Homepage frame 47991:86328. Read rows: the time is the tertiary colour (Figma binds primary; the frame shows it lighter, about #777778). To confirm with the KChat designers.
+- KChat uses the Headless icon pack (same ic- names, same glyphs) besides its own: product.json "icons" lists both.
+- Sample pictures for the rows: `products/kchat/images/sample/` (from the Figma frame, cropped square).
+- Proof screen: `products/kchat/screens/home/chats@rows.json`, the ten rows of that frame without the top bar and bottom bar.
+- Checked against the Figma frame (2026-12-09): rows match in layout, type, avatars and badges. Fixed after the first look: the screen's white background (the Home frame is white, `sem.surface.primary`; KChat's base surface is grey #f2f2f7), and the row icons' opacity. Drift for the KChat designers: the pin and mute icons are the secondary icon colour at 30% opacity and the message icon the tertiary colour at 70%, set by hand on the instances, not as tokens.
