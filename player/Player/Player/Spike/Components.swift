@@ -239,7 +239,15 @@ struct DSAvatar: View {
 /// Reads "<product>/images/<name>" with a .jpeg, .jpg or .png ending.
 func loadProductImage(_ name: String?, in productFolder: URL?) -> UIImage? {
     guard let name, !name.isEmpty, let productFolder else { return nil }
-    let base = productFolder.appendingPathComponent("images").appendingPathComponent(name)
+    let folder = productFolder.appendingPathComponent("images")
+    // In dark mode a picture made for it is used when there is one: "<name>-dark".
+    if TokenStore.appearance == "dark" {
+        let dark = folder.appendingPathComponent(name + "-dark")
+        for ending in ["jpeg", "jpg", "png"] {
+            if let image = UIImage(contentsOfFile: dark.appendingPathExtension(ending).path) { return image }
+        }
+    }
+    let base = folder.appendingPathComponent(name)
     for ending in ["jpeg", "jpg", "png"] {
         if let image = UIImage(contentsOfFile: base.appendingPathExtension(ending).path) { return image }
     }

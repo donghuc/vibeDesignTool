@@ -119,8 +119,8 @@
                       "use": "RawText",
                       "text": "Request a new code in **{countdown}**",
                       "style": "typography.body-s",
-                      "color": "#1c1c1e4d",
-                      "boldColor": "#1c1c1e4d"
+                      "color": "sem.text.quaternary",
+                      "boldColor": "sem.text.quaternary"
                     }
                   ]
                 }

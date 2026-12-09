@@ -9,6 +9,8 @@ import SwiftUI
 nonisolated enum TokenStore {
     private static let lock = NSLock()
     nonisolated(unsafe) private static var source: String?
+    /// The appearance of the tokens in use ("light" or "dark"): pictures pick their dark version by it.
+    nonisolated(unsafe) static var appearance = "light"
     nonisolated(unsafe) private static var stamp: Date?
     nonisolated(unsafe) private static var colorValues: [String: Color] = [:]
     nonisolated(unsafe) private static var numberValues: [String: [String: CGFloat]] = [:]
@@ -22,9 +24,14 @@ nonisolated enum TokenStore {
     static func use(productFolder: URL?, appearance: String = "light") {
         let generated = productFolder?.appendingPathComponent("generated")
         var url = generated?.appendingPathComponent("tokens-\(appearance).json")
+        var used = appearance
         if let candidate = url, !FileManager.default.fileExists(atPath: candidate.path) {
             url = generated?.appendingPathComponent("tokens-light.json")
+            used = "light"
         }
+        lock.lock()
+        self.appearance = used
+        lock.unlock()
         let path = url?.path
         let modified = path.flatMap { (try? FileManager.default.attributesOfItem(atPath: $0))?[.modificationDate] as? Date }
         lock.lock()

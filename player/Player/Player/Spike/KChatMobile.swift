@@ -600,7 +600,7 @@ struct KCTopNav: View {
 
     private var chatsTab: some View {
         ZStack(alignment: .top) {
-            LinearGradient(colors: [KChatMobile.color("sem.surface.base"), Color.white.opacity(0)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [KChatMobile.color("sem.surface.base"), KChatMobile.color("sem.surface.base").opacity(0)], startPoint: .top, endPoint: .bottom)
                 .frame(height: 106)
                 .allowsHitTesting(false)
             ZStack {
@@ -664,7 +664,7 @@ struct KCBottomNavigation: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            LinearGradient(colors: [Color.white.opacity(0), Color.white], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [KChatMobile.color("sem.surface.primary").opacity(0), KChatMobile.color("sem.surface.primary")], startPoint: .top, endPoint: .bottom)
                 .allowsHitTesting(false)
             HStack(spacing: 0) {
                 ForEach(tabs, id: \.id) { tab in item(tab) }
@@ -1283,7 +1283,7 @@ struct KCItemList: View {
         .background(KChatMobile.color("sem.surface.primary"))
         .overlay(alignment: .bottom) {
             if list {
-                Rectangle().fill(Color.black.opacity(0.1)).frame(height: 1).padding(.leading, 64)
+                Rectangle().fill(KChatMobile.color("sem.border.base")).frame(height: 1).padding(.leading, 64)
             }
         }
         .contentShape(Rectangle())
