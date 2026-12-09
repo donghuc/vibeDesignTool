@@ -15,7 +15,7 @@
       }
     }
   },
-  "description": "A text message in a chat. received: a white bubble on the left with the sender's picture beside its bottom and, in groups, the sender's name; sent: a pale brand bubble on the right with a read tick. The time sits in the bubble's bottom-right corner. Reactions go in the \"reactions\" slot (Reaction); a thread line (picture stack, reply count, time) can follow the bubble. Full width; stack messages in a vertical Stack. Text only: no replies, media, files, links or voice yet.",
+  "description": "A text message in a chat. received: a white bubble on the left with the sender's picture beside its bottom and, in groups, the sender's name; sent: a pale brand bubble on the right with a read tick. The time sits in the bubble's bottom-right corner. Reactions go in the \"reactions\" slot (Reaction); a thread line (picture stack, reply count, time) can follow the bubble. Full width; stack messages in a vertical Stack. Text only: no replies, media, files, links or voice yet. photo: a picture message with the text as its caption.",
   "props": {
     "type": {
       "type": "enum",
@@ -80,6 +80,10 @@
       "type": "boolean",
       "default": true,
       "description": "Off: no room kept for the sender's picture (a message lifted by a context menu)."
+    },
+    "photo": {
+      "type": "image",
+      "description": "A picture sent in the message, at the top of the bubble (276 x 200); text becomes its caption."
     }
   },
   "children": false,
@@ -93,6 +97,7 @@
   "events": [
     "tap",
     "tapSender",
-    "openThread"
+    "openThread",
+    "openPhoto"
   ]
 }

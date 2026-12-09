@@ -11,7 +11,7 @@
     "library": "KChat - Mobile Library",
     "props": {}
   },
-  "description": "A centred grey notice in a group chat with an optional brand action after it, e.g. \"3 group info updates\" and \"View\".",
+  "description": "A centred grey notice in a group chat with an optional brand action after it, e.g. \"3 group info updates\" and \"View\". With icon (the end-to-end line at the top of a chat): \"Your messages are **end-to-end encrypted**\", action Learn more; **words** are drawn heavier.",
   "props": {
     "text": {
       "type": "text",
@@ -19,6 +19,10 @@
     },
     "action": {
       "type": "text"
+    },
+    "icon": {
+      "type": "icon",
+      "description": "e2e: ic-line-lock-close before the text."
     }
   },
   "children": false,

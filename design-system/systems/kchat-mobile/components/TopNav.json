@@ -16,7 +16,7 @@
       }
     }
   },
-  "description": "The top bar. type chats-tab (default): the home bar, Subtype Center Title; the user's avatar on the left, the title in the middle, a round button on the right, over a fade behind the status bar, 106 high, placed at the top in an over layer. type default: a back button and an optional title beside it, 56 high, first in the page under the status bar. type group: a chat's bar, 118 high from the very top (over layer, y 0): a back button, a white pill with the chat's picture, name and subtitle (e.g. member count), and a pill with threads and call buttons. type call (Call Video, Center Title): 112 high from the very top (over layer, y 0) over a dark fade: a round dark minimise button, the title after a lock (\"End-to-end Encrypted\"), a switch-camera button. type topic (Thread List): the back button, the chat's name, a divider, Topic with the count (subtitle) and a search button. Not built: the other 13 types. thread: a thread opened from a group or community; title is the place (\"Thread from SGS Padel\"), drawn in the link colour. Events tapLead (back), tapTitle.",
+  "description": "The top bar. type chats-tab (default): the home bar, Subtype Center Title; the user's avatar on the left, the title in the middle, a round button on the right, over a fade behind the status bar, 106 high, placed at the top in an over layer. type default: a back button and an optional title beside it, 56 high, first in the page under the status bar. type group: a chat's bar, 118 high from the very top (over layer, y 0): a back button, a white pill with the chat's picture, name and subtitle (e.g. member count), and a pill with threads and call buttons. type call (Call Video, Center Title): 112 high from the very top (over layer, y 0) over a dark fade: a round dark minimise button, the title after a lock (\"End-to-end Encrypted\"), a switch-camera button. type topic (Thread List): the back button, the chat's name, a divider, Topic with the count (subtitle) and a search button. Not built: the other 13 types. thread: a thread opened from a group or community; title is the place (\"Thread from SGS Padel\"), drawn in the link colour. Events tapLead (back), tapTitle. direct: a one-to-one chat; the person's picture with an online badge and the name (title), video and call buttons on the right (events tapVideo, tapCall).",
   "props": {
     "type": {
       "type": "enum",
@@ -26,7 +26,8 @@
         "group",
         "call",
         "topic",
-        "thread"
+        "thread",
+        "direct"
       ],
       "default": "chats-tab"
     },
@@ -57,6 +58,7 @@
     "tapTrail",
     "tapTitle",
     "tapThreads",
-    "tapCall"
+    "tapCall",
+    "tapVideo"
   ]
 }

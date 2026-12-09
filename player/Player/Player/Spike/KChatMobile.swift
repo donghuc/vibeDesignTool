@@ -185,6 +185,7 @@ struct KChatMobileNode: View {
                 thread: context.string(node.props, "thread"),
                 threadTime: context.string(node.props, "threadTime"),
                 threadImages: [context.string(node.props, "threadImage"), context.string(node.props, "threadImage2"), context.string(node.props, "threadImage3")],
+                photo: context.string(node.props, "photo"),
                 reactions: node.slots["reactions"] ?? [],
                 context: context,
                 path: node.id,
@@ -343,6 +344,7 @@ struct KChatMobileNode: View {
             KCTimestamp(text: context.string(node.props, "text") ?? "")
         case "SystemMessage":
             KCSystemMessage(
+                icon: context.string(node.props, "icon"),
                 text: context.string(node.props, "text") ?? "",
                 action: context.string(node.props, "action"),
                 event: node.events["action"]
@@ -388,7 +390,7 @@ struct KCTopNav: View {
     var body: some View {
         switch type {
         case "default": backBar
-        case "group": groupBar
+        case "group", "direct": groupBar
         case "call": callBar
         case "topic": topicBar
         case "thread": threadBar
@@ -406,8 +408,17 @@ struct KCTopNav: View {
             KChatMobile.color("sem.surface.base-chat").frame(height: 50)
             HStack(spacing: 8) {
                 KCNavButton(icon: "ic-line-arrow-left", event: leadEvent)
-                HStack(spacing: 8) {
+                HStack(spacing: type == "direct" ? 12 : 8) {
                     KCAvatarImage(name: image, size: 36)
+                        .overlay(alignment: .bottomTrailing) {
+                            // Type Direct: the person's 14 online badge (success, a 3 white edge).
+                            if type == "direct" {
+                                Circle().fill(KChatMobile.color("sem.icon.success"))
+                                    .overlay(Circle().strokeBorder(KChatMobile.color("sem.border.outer-base-alt"), lineWidth: 3))
+                                    .frame(width: 14, height: 14)
+                                    .offset(x: 4, y: 4)
+                            }
+                        }
                     VStack(alignment: .leading, spacing: 0) {
                         KCLine(text: title, style: TextStyles.bodyM, weight: .semibold, color: "sem.text.primary")
                         if let subtitle, !subtitle.isEmpty {
@@ -423,7 +434,11 @@ struct KCTopNav: View {
                 .layoutPriority(-1)
                 Spacer(minLength: 0)
                 HStack(spacing: 2) {
-                    KCNavButton(icon: "ic-line-chat-bubbles", event: events["tapThreads"], shadow: false)
+                    if type == "direct" {
+                        KCNavButton(icon: "ic-line-video", event: events["tapVideo"], shadow: false)
+                    } else {
+                        KCNavButton(icon: "ic-line-chat-bubbles", event: events["tapThreads"], shadow: false)
+                    }
                     KCNavButton(icon: "ic-line-call", event: events["tapCall"], shadow: false)
                 }
                 .background(Capsule().fill(KChatMobile.color("comp.nav.fill")).kcSoftShadow(16, 8))
@@ -1493,12 +1508,16 @@ struct KCChatMessage: View {
     let thread: String?
     let threadTime: String?
     let threadImages: [String?]
+    /// A picture sent in the message (1-1 chat, 48109:382366): 276 x 200, radius 12, at the top
+    /// of a 280 bubble; the text (the caption) follows under it.
+    let photo: String?
     let reactions: [ScreenNode]
     let context: RenderContext
     let path: String
     let events: [String: String]
 
     private var sent: Bool { type == "sent" }
+    private var hasPhoto: Bool { !(photo ?? "").isEmpty }
 
     var body: some View {
         VStack(alignment: sent ? .trailing : .leading, spacing: 6) {
@@ -1527,6 +1546,12 @@ struct KCChatMessage: View {
                     .padding(.top, 6)
                     .padding(.horizontal, 8)
             }
+            if hasPhoto {
+                KCPicture(name: photo)
+                    .frame(width: 276, height: 200)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .modifier(TapEmit(event: events["openPhoto"]))
+            }
             VStack(alignment: .leading, spacing: 6) {
                 messageText
                 if !reactions.isEmpty {
@@ -1535,6 +1560,7 @@ struct KCChatMessage: View {
                     }
                 }
             }
+            .frame(maxWidth: hasPhoto ? 276 : nil, alignment: .leading)
             .padding(.horizontal, 8)
             .padding(.top, sender == nil || sent ? 6 : 4)
             .padding(.bottom, 6)
@@ -1547,7 +1573,7 @@ struct KCChatMessage: View {
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(KChatMobile.color(sent ? "comp.chat.bubble-sent-border" : "sem.border.base"), lineWidth: 0.75))
         // At most 276 wide, otherwise as wide as the text: the text wraps at 276 and the
         // bubble keeps the height of the wrapped text.
-        .modifier(KCMaxWidth(width: 276))
+        .modifier(KCMaxWidth(width: hasPhoto ? 280 : 276))
     }
 
     private var messageText: some View {
@@ -1669,12 +1695,19 @@ struct KCTimestamp: View {
 /// system-message (group chat): a centred line, 6 above and below, 12 at the sides: the text in
 /// caption-m regular tertiary and an optional action in caption-m semibold brand, 4 apart.
 struct KCSystemMessage: View {
+    /// Type e2e (1-1 chat): a 12 lock before the text; **words** in the text are drawn heavier.
+    var icon: String? = nil
     let text: String
     let action: String?
     let event: String?
     var body: some View {
         HStack(spacing: 4) {
-            KCLine(text: text, style: TextStyles.captionM, weight: .regular, color: "sem.text.tertiary")
+            if let icon, !icon.isEmpty {
+                IconView(name: icon, size: 12).foregroundStyle(KChatMobile.color("sem.icon.tertiary"))
+            }
+            kcRich(text, style: TextStyles.captionM, color: "sem.text.tertiary", strongColor: "sem.text.tertiary")
+                .lineLimit(1)
+                .frame(height: TextStyles.captionM.lineHeight ?? 18)
             if let action, !action.isEmpty {
                 KCLine(text: action, style: TextStyles.captionM, weight: .semibold, color: "sem.text.brand")
                     .modifier(TapEmit(event: event))
