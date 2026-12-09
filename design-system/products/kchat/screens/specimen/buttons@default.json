@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "screen": "specimen/buttons",
+  "state": "default",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "Invite page (11334:111177)",
+    "note": "KChat Mobile Button and ListUser variants as used on the finished pages (2026-12-09)."
+  },
+  "background": {
+    "top": "sem.surface.primary"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.12",
+      "paddingLeading": "spacing.16",
+      "paddingTrailing": "spacing.16",
+      "stretch": true,
+      "children": [
+        {
+          "id": "t1",
+          "use": "RawText",
+          "text": "Buttons",
+          "style": "typography.subheading-m",
+          "weight": "semibold",
+          "color": "sem.text.primary"
+        },
+        {
+          "id": "b1",
+          "use": "Button",
+          "type": "Primary",
+          "size": "L",
+          "label": "Request to join",
+          "fullWidth": true
+        },
+        {
+          "id": "b2",
+          "use": "Button",
+          "type": "Secondary",
+          "size": "L",
+          "label": "Share",
+          "fullWidth": true
+        },
+        {
+          "id": "r1",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": "spacing.12",
+          "align": "center",
+          "children": [
+            {
+              "id": "b3",
+              "use": "Button",
+              "type": "Primary",
+              "size": "M",
+              "label": "Register"
+            },
+            {
+              "id": "b4",
+              "use": "Button",
+              "type": "Critical",
+              "size": "M",
+              "intent": "Critical",
+              "label": "Revoke"
+            },
+            {
+              "id": "b5",
+              "use": "Button",
+              "type": "Ghost",
+              "size": "M",
+              "label": "Cancel"
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": "spacing.12",
+          "align": "center",
+          "children": [
+            {
+              "id": "b6",
+              "use": "Button",
+              "type": "Primary",
+              "size": "S",
+              "label": "Accept"
+            },
+            {
+              "id": "b7",
+              "use": "Button",
+              "type": "Gray",
+              "size": "S",
+              "label": "Decline"
+            },
+            {
+              "id": "b8",
+              "use": "Button",
+              "type": "Link",
+              "size": "M",
+              "intent": "Critical",
+              "label": "Remove"
+            }
+          ]
+        },
+        {
+          "id": "r3",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": "spacing.12",
+          "align": "center",
+          "children": [
+            {
+              "id": "b9",
+              "use": "Button",
+              "type": "White",
+              "size": "M",
+              "iconOnly": true,
+              "icon": "ic-line-arrow-left"
+            },
+            {
+              "id": "b10",
+              "use": "Button",
+              "type": "White",
+              "size": "S",
+              "iconOnly": true,
+              "icon": "ic-line-x-mark"
+            },
+            {
+              "id": "b11",
+              "use": "Button",
+              "type": "Ghost",
+              "size": "L",
+              "iconOnly": true,
+              "icon": "ic-line-dots-horizontal"
+            },
+            {
+              "id": "b12",
+              "use": "Button",
+              "type": "Primary",
+              "size": "L",
+              "icon": "ic-line-plus",
+              "label": "New group"
+            },
+            {
+              "id": "b13",
+              "use": "Button",
+              "type": "Primary",
+              "size": "S",
+              "label": "Off",
+              "disabled": true
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "use": "RawText",
+          "text": "People",
+          "style": "typography.subheading-m",
+          "weight": "semibold",
+          "color": "sem.text.primary"
+        },
+        {
+          "id": "u1",
+          "use": "ListUser",
+          "type": "default",
+          "name": "You",
+          "handle": "@alice.johnson",
+          "image": "sample/kira",
+          "badge": "Admin"
+        },
+        {
+          "id": "u2",
+          "use": "ListUser",
+          "type": "selection",
+          "name": "Alice Johnson",
+          "handle": "@alice.johnson",
+          "image": "sample/sonya",
+          "checked": true
+        },
+        {
+          "id": "u3",
+          "use": "ListUser",
+          "type": "selection",
+          "name": "Cristian Tello",
+          "handle": "@cristian.tello",
+          "image": "sample/cristian",
+          "checked": false
+        },
+        {
+          "id": "u4",
+          "use": "ListUser",
+          "type": "action",
+          "name": "Aaron Smith",
+          "handle": "@aaron.smith",
+          "image": "sample/adam"
+        },
+        {
+          "id": "u5",
+          "use": "ListUser",
+          "type": "2-actions",
+          "name": "Helen John",
+          "handle": "@helenjohn",
+          "image": "sample/john",
+          "online": true,
+          "actionLabel": "Accept"
+        }
+      ]
+    }
+  ]
+}

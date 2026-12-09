@@ -1,0 +1,65 @@
+{
+  "name": "ListUser",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "list-user",
+    "library": "KChat - Mobile Library",
+    "key": "fa62d6261d51f915dd1b00a74c9176bb02288124",
+    "props": {
+      "type": {
+        "property": "Type"
+      }
+    }
+  },
+  "description": "A person in a list: avatar, name and handle, with a trailing part by type: default (an optional label such as Admin), selection (a round checkbox), action (a more button) or 2-actions (an accept button and a close button). Horizontal, medium only.",
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "default",
+        "selection",
+        "action",
+        "2-actions"
+      ],
+      "default": "default"
+    },
+    "name": {
+      "type": "text",
+      "required": true
+    },
+    "handle": {
+      "type": "text"
+    },
+    "image": {
+      "type": "image"
+    },
+    "online": {
+      "type": "boolean",
+      "default": false
+    },
+    "checked": {
+      "type": "boolean",
+      "default": false
+    },
+    "badge": {
+      "type": "text"
+    },
+    "actionLabel": {
+      "type": "text",
+      "default": "Accept"
+    }
+  },
+  "children": false,
+  "events": [
+    "tap",
+    "toggle",
+    "more",
+    "accept",
+    "dismiss"
+  ]
+}

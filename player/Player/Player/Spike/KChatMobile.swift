@@ -10,7 +10,7 @@ enum KChatMobile {
     /// The phone the screens are drawn for (iPhone 16, as the rest of the library).
     static let screenWidth: CGFloat = 393
     /// The components built so far, by the name screen files use.
-    static let names: Set<String> = ["ListChat", "TopNav", "BottomNavigation"]
+    static let names: Set<String> = ["ListChat", "TopNav", "BottomNavigation", "Button", "ListUser"]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
     static func color(_ name: String) -> Color {
@@ -71,6 +71,29 @@ struct KChatMobileNode: View {
                 muted: context.bool(node.props, "muted"),
                 count: context.string(node.props, "count"),
                 images: [context.string(node.props, "image"), context.string(node.props, "image2"), context.string(node.props, "image3")]
+            )
+        case "Button":
+            KCButton(
+                type: context.string(node.props, "type") ?? "Primary",
+                size: context.string(node.props, "size") ?? "M",
+                intent: context.string(node.props, "intent") ?? "Default",
+                label: context.string(node.props, "label"),
+                icon: context.string(node.props, "icon"),
+                iconOnly: context.bool(node.props, "iconOnly"),
+                fullWidth: context.bool(node.props, "fullWidth"),
+                disabled: context.bool(node.props, "disabled")
+            )
+        case "ListUser":
+            KCListUser(
+                type: context.string(node.props, "type") ?? "default",
+                name: context.string(node.props, "name") ?? "",
+                handle: context.string(node.props, "handle"),
+                image: context.string(node.props, "image"),
+                online: context.bool(node.props, "online"),
+                checked: context.bool(node.props, "checked"),
+                badge: context.string(node.props, "badge"),
+                actionLabel: context.string(node.props, "actionLabel") ?? "Accept",
+                events: node.events
             )
         case "TopNav":
             KCTopNav(
@@ -417,5 +440,173 @@ private struct KCCountBadge: View {
             .frame(minWidth: 18, minHeight: 18, maxHeight: 18)
             .background(Capsule().fill(KChatMobile.color(fill)))
             .fixedSize()
+    }
+}
+
+
+/// button (Mobile Library). Measured on the Invite page, 2026-12-09. Fully round. L 48 high,
+/// 16 at the sides, body-s semibold; M 40, 16 at the sides; S 32, 12 at the sides, caption-m
+/// semibold. Icon only: a square of the height with a 20 icon (24 for L). Types: Primary (brand
+/// fill, white text), Secondary (dark fill, light text), Gray (white with a soft shadow, dark
+/// text), White (white with a soft shadow, for icons), Ghost (no fill), Critical (pale red fill,
+/// red text) and Link (text only; red with intent Critical). Not built: XS, XL, Outline,
+/// Success, Secondary-Alt, the brand-gradient Primary of the sign-up screens.
+struct KCButton: View {
+    let type: String
+    let size: String
+    let intent: String
+    let label: String?
+    let icon: String?
+    let iconOnly: Bool
+    let fullWidth: Bool
+    let disabled: Bool
+
+    private var height: CGFloat { size == "L" ? 48 : size == "S" ? 32 : 40 }
+    private var side: CGFloat { size == "S" ? 12 : 16 }
+    private var iconSize: CGFloat { iconOnly ? (size == "L" ? 24 : 20) : (size == "S" ? 16 : 20) }
+    private var style: TokenTextStyle { size == "S" ? TextStyles.captionM : TextStyles.bodyS }
+
+    private var contentColor: String {
+        switch type {
+        case "Primary": return "sem.text.primary-ist"
+        case "Secondary": return "sem.text.primary-inv"
+        case "Critical": return "sem.text.critical"
+        case "Link": return intent == "Critical" ? "sem.text.critical" : "sem.text.brand"
+        default: return intent == "Critical" ? "sem.text.critical" : "sem.text.primary"
+        }
+    }
+
+    var body: some View {
+        let color = KChatMobile.color(contentColor)
+        HStack(spacing: size == "S" ? 4 : 8) {
+            if let icon, !icon.isEmpty {
+                IconView(name: icon, size: iconSize).foregroundStyle(color)
+            }
+            if !iconOnly, let label, !label.isEmpty {
+                Text(label)
+                    .font(.token(style.family, size: style.size).weight(.semibold))
+                    .foregroundStyle(color)
+                    .lineLimit(1)
+            }
+        }
+        .padding(.horizontal, iconOnly || type == "Link" ? 0 : side)
+        .frame(width: iconOnly ? height : nil, height: height)
+        .frame(maxWidth: fullWidth ? .infinity : nil)
+        // A button keeps its label whole: in a row it takes its own width, never less.
+        .fixedSize(horizontal: !fullWidth, vertical: false)
+        .background(background)
+        .opacity(disabled ? 0.4 : 1)
+    }
+
+    @ViewBuilder private var background: some View {
+        switch type {
+        case "Primary": Capsule().fill(KChatMobile.color("comp.button.primary.fill"))
+        case "Secondary": Capsule().fill(KChatMobile.color("sem.surface.primary-inv"))
+        case "Critical": Capsule().fill(KChatMobile.color("comp.button.secondary-critical.fill"))
+        case "Gray": Capsule().fill(KChatMobile.color("sem.surface.base-alt")).kcSoftShadow(6, 2)
+        case "White": Capsule().fill(KChatMobile.color("comp.button.white.fill")).kcSoftShadow(6, 2)
+        default: Color.clear
+        }
+    }
+}
+
+/// checkbox, Circle: 20, brand fill with a white tick when checked, white with a 1 pt border
+/// when not; 30% opacity when disabled.
+private struct KCCheckbox: View {
+    let checked: Bool
+    var body: some View {
+        ZStack {
+            if checked {
+                Circle().fill(KChatMobile.color("sem.surface.brand"))
+                IconView(name: "ic-line-check", size: 14).foregroundStyle(KChatMobile.color("sem.icon.primary-ist"))
+            } else {
+                Circle().fill(KChatMobile.color("sem.surface.primary"))
+                    .overlay(Circle().strokeBorder(KChatMobile.color("sem.border.bold"), lineWidth: 1))
+            }
+        }
+        .frame(width: 20, height: 20)
+    }
+}
+
+/// tag, icon only, no fill: a 16 icon in a 24 (xs, radius 12) or 32 (sm, radius 14) box.
+private struct KCIconTag: View {
+    let icon: String
+    let box: CGFloat
+    var body: some View {
+        IconView(name: icon, size: 16)
+            .foregroundStyle(KChatMobile.color("sem.icon.primary"))
+            .frame(width: box, height: box)
+            .contentShape(RoundedRectangle(cornerRadius: box == 24 ? 12 : 14))
+    }
+}
+
+/// list-user, Direction horizontal, Size medium. Measured on the Invite page, 2026-12-09: 68
+/// high, the avatar in a 52 white ring (44 ring and 40 avatar for 2-actions), 12 to the text:
+/// name body-s medium, the handle caption-m regular in the tertiary colour at 80% opacity, 16
+/// to the trailing part. Types: default (an optional label badge such as Admin), selection
+/// (a round checkbox), action (a "more" tag) and 2-actions (a Primary S button and a close tag).
+/// Not built: the vertical and small directions.
+struct KCListUser: View {
+    let type: String
+    let name: String
+    let handle: String?
+    let image: String?
+    let online: Bool
+    let checked: Bool
+    let badge: String?
+    let actionLabel: String
+    let events: [String: String]
+
+    var body: some View {
+        let small = type == "2-actions"
+        HStack(spacing: 12) {
+            KCRing { KCPicture(name: image).frame(width: small ? 40 : 48, height: small ? 40 : 48).clipShape(Circle()) }
+                .overlay(alignment: .bottomTrailing) {
+                    if online {
+                        Circle().fill(KChatMobile.color("sem.icon.success"))
+                            .overlay(Circle().strokeBorder(KChatMobile.color("sem.border.outer-base-alt"), lineWidth: 3))
+                            .frame(width: 14, height: 14)
+                    }
+                }
+            HStack(spacing: 16) {
+                VStack(alignment: .leading, spacing: 0) {
+                    KCLine(text: name, style: TextStyles.bodyS, weight: .medium, color: "sem.text.primary")
+                    if let handle, !handle.isEmpty {
+                        KCLine(text: handle, style: TextStyles.captionM, weight: .regular, color: "sem.text.tertiary").opacity(0.8)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                trailing
+            }
+        }
+        .frame(height: 68)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
+    @ViewBuilder private var trailing: some View {
+        switch type {
+        case "selection":
+            KCCheckbox(checked: checked).modifier(TapEmit(event: events["toggle"]))
+        case "action":
+            KCIconTag(icon: "ic-line-dots-horizontal", box: 24).modifier(TapEmit(event: events["more"]))
+        case "2-actions":
+            HStack(spacing: 6) {
+                KCButton(type: "Primary", size: "S", intent: "Default", label: actionLabel, icon: nil, iconOnly: false, fullWidth: false, disabled: false)
+                    .modifier(TapEmit(event: events["accept"]))
+                KCIconTag(icon: "ic-line-x-mark", box: 32).modifier(TapEmit(event: events["dismiss"]))
+            }
+        default:
+            if let badge, !badge.isEmpty {
+                Text(badge)
+                    .font(.token(TextStyles.captionM.family, size: TextStyles.captionM.size))
+                    .foregroundStyle(KChatMobile.color("sem.text.secondary"))
+                    .lineLimit(1)
+                    .padding(.horizontal, 6)
+                    .frame(height: 20)
+                    .background(Capsule().fill(KChatMobile.color("sem.surface.secondary")))
+                    .fixedSize()
+            }
+        }
     }
 }
