@@ -1873,7 +1873,7 @@ struct KCChatAvatars: View {
                         UnevenRoundedRectangle(topLeadingRadius: 4, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 4)
                             .fill(KChatMobile.color("sem.surface.primary-inv"))
                             .frame(width: 32, height: 4)
-                            .offset(y: 15)
+                            .offset(y: 11)
                     }
                 }
         case "action":

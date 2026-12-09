@@ -28,7 +28,7 @@
           "axis": "horizontal",
           "gap": 6,
           "align": "center",
-          "height": 56,
+          "height": 38,
           "paddingLeading": "spacing.16",
           "stretch": true,
           "children": [
@@ -52,6 +52,11 @@
               "use": "Spacer"
             }
           ]
+        },
+        {
+          "id": "nav-gap",
+          "use": "Spacer",
+          "size": 9
         },
         {
           "id": "rail",
