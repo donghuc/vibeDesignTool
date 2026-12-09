@@ -16,11 +16,19 @@
       }
     }
   },
-  "description": "The home top bar: Type Chats Tab, Subtype Center Title. The user's avatar on the left, the title in the middle, a round button on the right, over a fade behind the status bar. 106 high; place it at the top of the screen in an over layer. Not built: the other 17 types.",
+  "description": "The top bar. type chats-tab (default): the home bar, Subtype Center Title; the user's avatar on the left, the title in the middle, a round button on the right, over a fade behind the status bar, 106 high, placed at the top in an over layer. type default: a back button only, 56 high, first in the page under the status bar. Not built: the other 16 types.",
   "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "chats-tab",
+        "default"
+      ],
+      "default": "chats-tab"
+    },
     "title": {
       "type": "text",
-      "required": true
+      "required": false
     },
     "image": {
       "type": "image",

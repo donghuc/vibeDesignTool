@@ -1,0 +1,46 @@
+{
+  "name": "SectionTitle",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "section-title",
+    "library": "KChat - Mobile Library",
+    "key": "50e23eb2753d968a5f81978e1d933929203fbcd2",
+    "props": {
+      "text": {
+        "property": "Name"
+      },
+      "type": {
+        "property": "Type"
+      }
+    }
+  },
+  "description": "A heading over a group of rows: default (body-s semibold) or sub (a small grey caption with an optional chevron). 30 high, full width.",
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "default",
+        "sub"
+      ],
+      "default": "default"
+    },
+    "text": {
+      "type": "text",
+      "required": true
+    },
+    "arrow": {
+      "type": "boolean",
+      "default": false,
+      "description": "A chevron after the text (type sub)."
+    }
+  },
+  "children": false,
+  "events": [
+    "tap"
+  ]
+}

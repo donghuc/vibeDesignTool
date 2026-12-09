@@ -10,7 +10,10 @@ enum KChatMobile {
     /// The phone the screens are drawn for (iPhone 16, as the rest of the library).
     static let screenWidth: CGFloat = 393
     /// The components built so far, by the name screen files use.
-    static let names: Set<String> = ["ListChat", "TopNav", "BottomNavigation", "Button", "ListUser"]
+    static let names: Set<String> = [
+        "ListChat", "TopNav", "BottomNavigation", "Button", "ListUser",
+        "CustomNavigation", "ItemList", "Field", "SectionTitle", "Toggle",
+    ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
     static func color(_ name: String) -> Color {
@@ -97,6 +100,7 @@ struct KChatMobileNode: View {
             )
         case "TopNav":
             KCTopNav(
+                type: context.string(node.props, "type") ?? "chats-tab",
                 title: context.string(node.props, "title") ?? "",
                 image: context.string(node.props, "image"),
                 trailIcon: context.string(node.props, "trailIcon") ?? "ic-line-edit-square",
@@ -111,6 +115,43 @@ struct KChatMobileNode: View {
                 youDot: context.bool(node.props, "youDot"),
                 events: node.events
             )
+        case "CustomNavigation":
+            KCCustomNavigation(
+                title: context.string(node.props, "title") ?? "",
+                subtitle: context.string(node.props, "subtitle"),
+                leftIcon: context.string(node.props, "leftIcon") ?? "ic-line-arrow-left",
+                rightIcon: context.string(node.props, "rightIcon"),
+                events: node.events
+            )
+        case "ItemList":
+            KCItemList(
+                type: context.string(node.props, "type") ?? "default",
+                label: context.string(node.props, "label") ?? "",
+                value: context.string(node.props, "value"),
+                icon: context.string(node.props, "icon"),
+                chevron: context.bool(node.props, "chevron"),
+                on: context.bool(node.props, "checked"),
+                fileType: context.string(node.props, "fileType") ?? "PDF",
+                events: node.events
+            )
+        case "Field":
+            KCField(
+                type: context.string(node.props, "type") ?? "default",
+                label: context.string(node.props, "label") ?? "",
+                icon: context.string(node.props, "icon"),
+                value: context.string(node.props, "value"),
+                on: context.bool(node.props, "checked"),
+                tone: context.string(node.props, "tone") ?? "default",
+                events: node.events
+            )
+        case "SectionTitle":
+            KCSectionTitle(
+                type: context.string(node.props, "type") ?? "default",
+                text: context.string(node.props, "text") ?? "",
+                arrow: context.bool(node.props, "arrow")
+            )
+        case "Toggle":
+            KCToggle(on: context.bool(node.props, "value"), disabled: context.bool(node.props, "disabled"), event: node.events["change"])
         default:
             UnknownComponent(name: node.use)
         }
@@ -131,7 +172,11 @@ private extension View {
 /// behind the status bar and the bar; the bar is 56 high from y 50, 16 at the sides: the user's
 /// avatar (48, round, 1.5 white edge outside) on the left, the title in subheading-m semibold in
 /// the middle, and a 44 round white button with a 20 icon on the right.
+///
+/// Type Default, Subtype Default (chat info, 42467:455674): 56 high in the page flow, a 44 round
+/// button with the 20 back arrow at 16 from the left, nothing else.
 struct KCTopNav: View {
+    let type: String
     let title: String
     let image: String?
     let trailIcon: String
@@ -139,6 +184,25 @@ struct KCTopNav: View {
     let trailEvent: String?
 
     var body: some View {
+        if type == "default" { backBar } else { chatsTab }
+    }
+
+    private var backBar: some View {
+        HStack(spacing: 8) {
+            IconView(name: "ic-line-arrow-left", size: 20)
+                .foregroundStyle(KChatMobile.color("sem.icon.primary"))
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(KChatMobile.color("comp.nav.fill")))
+                .kcSoftShadow(6, 2)
+                .modifier(TapEmit(event: leadEvent))
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 56)
+        .frame(maxWidth: .infinity)
+    }
+
+    private var chatsTab: some View {
         ZStack(alignment: .top) {
             LinearGradient(colors: [KChatMobile.color("sem.surface.base"), Color.white.opacity(0)], startPoint: .top, endPoint: .bottom)
                 .frame(height: 106)
@@ -609,5 +673,239 @@ struct KCListUser: View {
                     .fixedSize()
             }
         }
+    }
+}
+
+/// toggle, Size 24 (Mobile Library). Measured 2026-12-09: 44 x 24, fully round, 2 inside; a 20
+/// knob in sem.surface.primary-sta. On: sem.surface.brand, knob right. Off: sem.surface.alpha-bolder
+/// (black at 10%), knob left. Disabled: 30% opacity. While a flow is played a tap flips it (the
+/// screen file is not changed) and sends the "change" event. Sizes 20, 32 and 48 are not built.
+struct KCToggle: View {
+    let on: Bool
+    var disabled: Bool = false
+    var event: String? = nil
+    @State private var flipped = false
+    @Environment(\.playEmit) private var emit
+
+    var body: some View {
+        let on = self.on != flipped
+        Circle()
+            .fill(KChatMobile.color("sem.surface.primary-sta"))
+            .frame(width: 20, height: 20)
+            .padding(2)
+            .frame(width: 44, height: 24, alignment: on ? .trailing : .leading)
+            .background(Capsule().fill(KChatMobile.color(on ? "sem.surface.brand" : "sem.surface.alpha-bolder")))
+            .opacity(disabled ? 0.3 : 1)
+            .contentShape(Capsule())
+            .onTapGesture {
+                guard let emit, !disabled else { return }
+                withAnimation(.easeOut(duration: 0.15)) { flipped.toggle() }
+                if let event { emit(event) }
+            }
+            // The next state of a flow says where the toggle stands; a flip made by the tap that
+            // led there must not be counted on top of it.
+            .onChange(of: self.on) { flipped = false }
+    }
+}
+
+/// custom-navigation, Type title, Icon set true (older library; the only variant the screens
+/// use, 242 times). Measured on 42411:626338, 2026-12-09: 393 x 56, 16 at the sides, white
+/// (sem.surface.primary); a White M icon-only button (40) on the left, an optional one on the
+/// right; the title in body-l semibold and an optional subtitle in caption-m regular tertiary,
+/// centred in a 200 x 44 box. Type stacked and the text sets are not built.
+struct KCCustomNavigation: View {
+    let title: String
+    let subtitle: String?
+    let leftIcon: String
+    let rightIcon: String?
+    let events: [String: String]
+
+    var body: some View {
+        ZStack {
+            VStack(spacing: 0) {
+                KCLine(text: title, style: TextStyles.bodyL, weight: .semibold, color: "sem.text.primary")
+                if let subtitle, !subtitle.isEmpty {
+                    KCLine(text: subtitle, style: TextStyles.captionM, weight: .regular, color: "sem.text.tertiary")
+                }
+            }
+            .frame(width: 200, height: 44)
+            HStack(spacing: 0) {
+                KCButton(type: "White", size: "M", intent: "Default", label: nil, icon: leftIcon, iconOnly: true, fullWidth: false, disabled: false)
+                    .modifier(TapEmit(event: events["back"]))
+                Spacer(minLength: 0)
+                if let rightIcon, !rightIcon.isEmpty {
+                    KCButton(type: "White", size: "M", intent: "Default", label: nil, icon: rightIcon, iconOnly: true, fullWidth: false, disabled: false)
+                        .modifier(TapEmit(event: events["right"]))
+                }
+            }
+        }
+        .padding(.horizontal, 16)
+        // A screen-wide bar: in an over layer its children get their own size.
+        .frame(width: KChatMobile.screenWidth, height: 56)
+        .background(KChatMobile.color("sem.surface.primary"))
+    }
+}
+
+/// item-list (a local component of the KChat Core Mobile file, not the Mobile Library; 1,451
+/// uses). Measured on Create Gathering (48838:1358611), 2026-12-09. Rows are white, 12 inside
+/// (16 on the right for toggle), 12 between parts. default and toggle: a 24 icon in brand inside
+/// a 32 box, the label in body-m regular, an optional value under it in caption-m tertiary (2
+/// closer); 56 high, 64 with a value. Trailing: a 24 chevron at 70% (default, when asked) or a
+/// toggle. link: a 40 round grey box with a link icon; file: a 40 file badge; both with the label
+/// in body-s medium and the value in caption-m. Figma binds link and file to the old token names
+/// (surface/surface2, text/heading, text/neutral); the matching sem tokens are used here.
+/// Not built: Type10, list + button, toggl-no-icon, no-icon, check-list, the badge.
+struct KCItemList: View {
+    let type: String
+    let label: String
+    let value: String?
+    let icon: String?
+    let chevron: Bool
+    let on: Bool
+    let fileType: String
+    let events: [String: String]
+
+    private var small: Bool { type == "link" || type == "file" }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            lead
+            VStack(alignment: .leading, spacing: -2) {
+                KCLine(text: label, style: small ? TextStyles.bodyS : TextStyles.bodyM, weight: small ? .medium : .regular, color: "sem.text.primary")
+                if let value, !value.isEmpty {
+                    KCLine(text: value, style: TextStyles.captionM, weight: .regular, color: "sem.text.tertiary")
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            trailing
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, type == "toggle" ? 16 : 12)
+        .padding(.vertical, 12)
+        .frame(minHeight: 56)
+        .frame(maxWidth: .infinity)
+        .background(KChatMobile.color("sem.surface.primary"))
+        .contentShape(Rectangle())
+    }
+
+    @ViewBuilder private var lead: some View {
+        switch type {
+        case "link":
+            IconView(name: icon ?? "ic-line-link-alt", size: 24)
+                .foregroundStyle(KChatMobile.color("sem.icon.primary"))
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(KChatMobile.color("sem.surface.secondary")))
+        case "file":
+            // Figma: document-type, Type pdf. Drawn as a pale brand badge with the file type.
+            Text(fileType)
+                .font(.token(TextStyles.captionS.family, size: TextStyles.captionS.size).weight(.semibold))
+                .foregroundStyle(KChatMobile.color("sem.text.brand"))
+                .frame(width: 40, height: 40)
+                .background(RoundedRectangle(cornerRadius: 8).fill(KChatMobile.color("sem.surface.highlight")))
+        default:
+            if let icon, !icon.isEmpty {
+                IconView(name: icon, size: 24)
+                    .foregroundStyle(KChatMobile.color("sem.icon.brand"))
+                    .frame(width: 32, height: 32)
+            }
+        }
+    }
+
+    @ViewBuilder private var trailing: some View {
+        if type == "toggle" {
+            KCToggle(on: on, event: events["change"])
+        } else if chevron {
+            IconView(name: "ic-line-chevron-right", size: 24)
+                .foregroundStyle(KChatMobile.color("sem.icon.secondary"))
+                .opacity(0.7)
+        }
+    }
+}
+
+/// field (Mobile Library). Measured on chat info (42467:455674), 2026-12-09: white, 56 high, 12
+/// inside and between parts. Lead: a 24 icon in brand inside a 32 box (brand-active for Switch).
+/// The label in body-m regular primary. Trail: default, a 24 chevron in sem.icon.secondary;
+/// menu, the value in body-s regular tertiary and the chevron, 2 apart; switch, a toggle.
+/// plain (Figma Type default, State no-icon): the label only, in a tone: default (primary),
+/// brand (Figma binds sem.surface.brand-active to the text) or critical (sem.text.critical).
+/// Not built: Date, Input, Input Title, Invalid.
+struct KCField: View {
+    let type: String
+    let label: String
+    let icon: String?
+    let value: String?
+    let on: Bool
+    let tone: String
+    let events: [String: String]
+
+    private var labelColor: String {
+        guard type == "plain" else { return "sem.text.primary" }
+        switch tone {
+        case "brand": return "sem.surface.brand-active"
+        case "critical": return "sem.text.critical"
+        default: return "sem.text.primary"
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if type != "plain", let icon, !icon.isEmpty {
+                IconView(name: icon, size: 24)
+                    .foregroundStyle(KChatMobile.color(type == "switch" ? "sem.icon.brand-active" : "sem.icon.brand"))
+                    .frame(width: 32, height: 32)
+            }
+            KCLine(text: label, style: TextStyles.bodyM, weight: .regular, color: labelColor)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            trailing
+        }
+        .padding(12)
+        .frame(height: 56)
+        .frame(maxWidth: .infinity)
+        .background(KChatMobile.color("sem.surface.primary"))
+        .contentShape(Rectangle())
+    }
+
+    @ViewBuilder private var trailing: some View {
+        switch type {
+        case "switch":
+            KCToggle(on: on, event: events["change"])
+        case "plain":
+            EmptyView()
+        default:
+            HStack(spacing: 2) {
+                if type == "menu", let value, !value.isEmpty {
+                    KCLine(text: value, style: TextStyles.bodyS, weight: .regular, color: "sem.text.tertiary")
+                }
+                IconView(name: "ic-line-chevron-right", size: 24)
+                    .foregroundStyle(KChatMobile.color("sem.icon.secondary"))
+            }
+        }
+    }
+}
+
+/// section-title (Mobile Library). Measured 2026-12-09. default (48838:1360574): 30 high, 2
+/// inside, the text in body-s semibold primary. sub (42455:445453): the text in caption-m
+/// semibold secondary at 60%, with an optional 20 chevron-down in tertiary, 4 apart.
+/// Not built: the filter-head, recent-search and filter-list kinds.
+struct KCSectionTitle: View {
+    let type: String
+    let text: String
+    let arrow: Bool
+
+    var body: some View {
+        HStack(spacing: 4) {
+            if type == "sub" {
+                KCLine(text: text, style: TextStyles.captionM, weight: .semibold, color: "sem.text.secondary").opacity(0.6)
+                if arrow {
+                    IconView(name: "ic-line-chevron-down", size: 20).foregroundStyle(KChatMobile.color("sem.icon.tertiary"))
+                }
+            } else {
+                KCLine(text: text, style: TextStyles.bodyS, weight: .semibold, color: "sem.text.primary")
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(2)
+        .frame(height: 30)
+        .frame(maxWidth: .infinity)
     }
 }

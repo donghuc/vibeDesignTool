@@ -805,6 +805,17 @@ struct StackPrimitive: View {
             )
             .fill(resolveColor(context.resolved(node.props["background"])) ?? Color.clear)
         )
+        // "clip": true cuts the children to the rounded shape (Figma: clip content), so white
+        // rows in a rounded group keep the group's corners.
+        .clipShape(
+            UnevenRoundedRectangle(
+                topLeadingRadius: corners == "bottom" ? 0 : radius,
+                bottomLeadingRadius: corners == "top" ? 0 : radius,
+                bottomTrailingRadius: corners == "top" ? 0 : radius,
+                topTrailingRadius: corners == "bottom" ? 0 : radius
+            ),
+            disabled: !context.bool(node.props, "clip")
+        )
     }
 
     /// Where the content sits when the stack is wider than its content.
@@ -978,4 +989,11 @@ func naturalLineHeight(family: String, size: CGFloat) -> CGFloat {
     #else
     return size * 1.3
     #endif
+}
+
+extension View {
+    /// Clips to the shape unless disabled (a stack's "clip" prop).
+    @ViewBuilder func clipShape<S: Shape>(_ shape: S, disabled: Bool) -> some View {
+        if disabled { self } else { self.clipShape(shape) }
+    }
 }

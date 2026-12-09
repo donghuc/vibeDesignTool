@@ -1,0 +1,69 @@
+{
+  "name": "Field",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "field",
+    "library": "KChat - Mobile Library",
+    "key": "dee7755bdad5d2df8716955d8af3403ee4aca9d1",
+    "props": {
+      "type": {
+        "property": "Type"
+      },
+      "label": {
+        "property": "Text Label"
+      },
+      "value": {
+        "property": "Value"
+      }
+    }
+  },
+  "description": "A white settings row, 56 high: default (a brand icon, the label, a chevron), menu (the same with the current value before the chevron), switch (a toggle at the end) or plain (the label only, in a tone, for actions such as Report or Block). Put fields in a rounded group (a Stack with radius 14 and clip). Not built: Date, Input, Input Title, Invalid.",
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "default",
+        "menu",
+        "switch",
+        "plain"
+      ],
+      "default": "default"
+    },
+    "label": {
+      "type": "text",
+      "required": true
+    },
+    "icon": {
+      "type": "icon"
+    },
+    "value": {
+      "type": "text",
+      "description": "The current choice (type menu), e.g. Off."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "default",
+        "brand",
+        "critical"
+      ],
+      "default": "default",
+      "description": "The label colour (type plain)."
+    },
+    "checked": {
+      "type": "boolean",
+      "default": false,
+      "description": "Where the toggle stands (type switch)."
+    }
+  },
+  "children": false,
+  "events": [
+    "tap",
+    "change"
+  ]
+}

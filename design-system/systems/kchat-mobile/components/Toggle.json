@@ -1,0 +1,37 @@
+{
+  "name": "Toggle",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "toggle",
+    "library": "KChat - Mobile Library",
+    "key": "72ae1459622d6e850f4279564f150fc6a9fb166f",
+    "props": {
+      "on": {
+        "property": "On"
+      },
+      "disabled": {
+        "property": "Disabled"
+      }
+    }
+  },
+  "description": "A switch, 44 x 24: brand when on, grey when off. Field and ItemList already draw one; use this only on its own. Size 24 only.",
+  "props": {
+    "value": {
+      "type": "boolean",
+      "default": false
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "events": [
+    "change"
+  ]
+}

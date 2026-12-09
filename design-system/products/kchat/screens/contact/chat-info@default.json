@@ -1,0 +1,459 @@
+{
+  "schema": 1,
+  "screen": "contact/chat-info",
+  "state": "default",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "42467:455674",
+    "note": "Home / 1.1 Message (With Chats), the chat info of a one-to-one chat (2026-12-09). Off-system in Figma: the name is 20 semibold (no text style; body-l 18 used), the page fade #c6b8fd to white has no token, the action tiles (profile-action) have soft shadows the Stack cannot draw, the media photos are football pictures (sample photos used)."
+  },
+  "background": {
+    "top": "#c6b8fd",
+    "bottom": "sem.surface.primary",
+    "end": 0.55
+  },
+  "data": {
+    "name": "John Ackles",
+    "handle": "@johnackles",
+    "disappearing": "Off",
+    "hint": "Chat screenshots are blocked by default. Disabling this feature requires the other participant’s approval."
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "paddingTop": 56,
+      "stretch": true,
+      "gap": 16,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "default",
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            }
+          }
+        },
+        {
+          "id": "who",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "gap": 16,
+          "stretch": true,
+          "children": [
+            {
+              "id": "avatar",
+              "use": "Image",
+              "src": "sample/john",
+              "width": 96,
+              "height": 96,
+              "radius": 48
+            },
+            {
+              "id": "names",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "children": [
+                {
+                  "id": "name",
+                  "use": "RawText",
+                  "text": "{name}",
+                  "style": "typography.body-l",
+                  "weight": "semibold",
+                  "color": "sem.text.primary",
+                  "align": "center"
+                },
+                {
+                  "id": "handle",
+                  "use": "RawText",
+                  "text": "{handle}",
+                  "style": "typography.caption-m",
+                  "color": "sem.text.primary",
+                  "align": "center"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "actions",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": 6,
+          "stretch": true,
+          "children": [
+            {
+              "id": "call",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "gap": 6,
+              "width": 86,
+              "height": 64,
+              "padding": "spacing.8",
+              "background": "sem.surface.primary",
+              "radius": "radius.14",
+              "children": [
+                {
+                  "id": "call-icon",
+                  "use": "Icon",
+                  "name": "ic-line-call",
+                  "size": 24,
+                  "color": "sem.icon.brand"
+                },
+                {
+                  "id": "call-text",
+                  "use": "RawText",
+                  "text": "Call",
+                  "style": "typography.caption-m",
+                  "color": "sem.text.primary"
+                }
+              ],
+              "on": {
+                "tap": {
+                  "emit": "call"
+                }
+              }
+            },
+            {
+              "id": "video",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "gap": 6,
+              "width": 86,
+              "height": 64,
+              "padding": "spacing.8",
+              "background": "sem.surface.primary",
+              "radius": "radius.14",
+              "children": [
+                {
+                  "id": "video-icon",
+                  "use": "Icon",
+                  "name": "ic-line-video",
+                  "size": 24,
+                  "color": "sem.icon.brand"
+                },
+                {
+                  "id": "video-text",
+                  "use": "RawText",
+                  "text": "Video",
+                  "style": "typography.caption-m",
+                  "color": "sem.text.primary"
+                }
+              ],
+              "on": {
+                "tap": {
+                  "emit": "videoCall"
+                }
+              }
+            },
+            {
+              "id": "mute",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "gap": 6,
+              "width": 86,
+              "height": 64,
+              "padding": "spacing.8",
+              "background": "sem.surface.primary",
+              "radius": "radius.14",
+              "children": [
+                {
+                  "id": "mute-icon",
+                  "use": "Icon",
+                  "name": "ic-line-bell",
+                  "size": 24,
+                  "color": "sem.icon.brand"
+                },
+                {
+                  "id": "mute-text",
+                  "use": "RawText",
+                  "text": "Mute",
+                  "style": "typography.caption-m",
+                  "color": "sem.text.primary"
+                }
+              ],
+              "on": {
+                "tap": {
+                  "emit": "mute"
+                }
+              }
+            },
+            {
+              "id": "search",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "gap": 6,
+              "width": 86,
+              "height": 64,
+              "padding": "spacing.8",
+              "background": "sem.surface.primary",
+              "radius": "radius.14",
+              "children": [
+                {
+                  "id": "search-icon",
+                  "use": "Icon",
+                  "name": "ic-line-search",
+                  "size": 24,
+                  "color": "sem.icon.brand"
+                },
+                {
+                  "id": "search-text",
+                  "use": "RawText",
+                  "text": "Search",
+                  "style": "typography.caption-m",
+                  "color": "sem.text.primary"
+                }
+              ],
+              "on": {
+                "tap": {
+                  "emit": "search"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "groups",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 20,
+          "stretch": true,
+          "paddingTop": 6,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "paddingBottom": 40,
+          "children": [
+            {
+              "id": "media",
+              "use": "Stack",
+              "axis": "vertical",
+              "stretch": true,
+              "background": "sem.surface.primary",
+              "radius": "radius.14",
+              "clip": true,
+              "children": [
+                {
+                  "id": "photos",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "gap": 7,
+                  "padding": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "photo1",
+                      "use": "Image",
+                      "src": "sample/worldcup",
+                      "width": 48,
+                      "height": 48,
+                      "radius": 12
+                    },
+                    {
+                      "id": "photo2",
+                      "use": "Image",
+                      "src": "sample/movie-night",
+                      "width": 48,
+                      "height": 48,
+                      "radius": 12
+                    },
+                    {
+                      "id": "photo3",
+                      "use": "Image",
+                      "src": "sample/friends-1",
+                      "width": 48,
+                      "height": 48,
+                      "radius": 12
+                    },
+                    {
+                      "id": "photo4",
+                      "use": "Image",
+                      "src": "sample/friends-2",
+                      "width": 48,
+                      "height": 48,
+                      "radius": 12
+                    },
+                    {
+                      "id": "photo5",
+                      "use": "Image",
+                      "src": "sample/friends-3",
+                      "width": 48,
+                      "height": 48,
+                      "radius": 12
+                    },
+                    {
+                      "id": "photo6",
+                      "use": "Image",
+                      "src": "sample/kira",
+                      "width": 48,
+                      "height": 48,
+                      "radius": 12
+                    }
+                  ]
+                },
+                {
+                  "id": "divider",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "paddingLeading": "spacing.16",
+                  "paddingTrailing": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "line",
+                      "use": "Shape",
+                      "fill": "sem.border.subtle",
+                      "height": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "media-row",
+                  "use": "Field",
+                  "label": "Media, Files & Links",
+                  "icon": "ic-line-gallery",
+                  "on": {
+                    "tap": {
+                      "emit": "openMedia"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "privacy",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 8,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "privacy-rows",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "stretch": true,
+                  "background": "sem.surface.primary",
+                  "radius": "radius.14",
+                  "clip": true,
+                  "children": [
+                    {
+                      "id": "contact",
+                      "use": "Field",
+                      "label": "Contact Details",
+                      "icon": "ic-line-user-circle",
+                      "on": {
+                        "tap": {
+                          "emit": "openContact"
+                        }
+                      }
+                    },
+                    {
+                      "id": "disappearing",
+                      "use": "Field",
+                      "type": "menu",
+                      "label": "Disappearing Chats",
+                      "icon": "ic-line-chat-bubble-out",
+                      "value": "{disappearing}",
+                      "on": {
+                        "tap": {
+                          "emit": "openDisappearing"
+                        }
+                      }
+                    },
+                    {
+                      "id": "protection",
+                      "use": "Field",
+                      "type": "switch",
+                      "label": "Screen Protection",
+                      "icon": "ic-line-mobile-key",
+                      "checked": true,
+                      "on": {
+                        "change": {
+                          "emit": "toggleProtection"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "hint",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "paddingLeading": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "hint-text",
+                      "use": "RawText",
+                      "text": "{hint}",
+                      "style": "typography.caption-m",
+                      "color": "sem.text.tertiary",
+                      "wrap": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "danger",
+              "use": "Stack",
+              "axis": "vertical",
+              "stretch": true,
+              "background": "sem.surface.primary",
+              "radius": "radius.14",
+              "clip": true,
+              "children": [
+                {
+                  "id": "report",
+                  "use": "Field",
+                  "type": "plain",
+                  "label": "Report User",
+                  "tone": "brand",
+                  "on": {
+                    "tap": {
+                      "emit": "report"
+                    }
+                  }
+                },
+                {
+                  "id": "block",
+                  "use": "Field",
+                  "type": "plain",
+                  "label": "Block User",
+                  "tone": "critical",
+                  "on": {
+                    "tap": {
+                      "emit": "block"
+                    }
+                  }
+                },
+                {
+                  "id": "delete",
+                  "use": "Field",
+                  "type": "plain",
+                  "label": "Delete Chat",
+                  "tone": "critical",
+                  "on": {
+                    "tap": {
+                      "emit": "deleteChat"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

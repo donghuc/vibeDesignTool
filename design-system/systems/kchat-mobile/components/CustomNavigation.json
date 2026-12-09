@@ -1,0 +1,44 @@
+{
+  "name": "CustomNavigation",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "custom-navigation",
+    "library": "KChat - Mobile Library",
+    "key": "d35d78941b48d1819572b5691796331fe24d97d0",
+    "props": {
+      "title": {
+        "property": "Headline"
+      },
+      "subtitle": {
+        "property": "subtitle"
+      }
+    }
+  },
+  "description": "A white top bar for inner screens: a round back button on the left, an optional round button on the right, the title (and an optional subtitle) centred. 56 high and screen wide; place it in an over layer just under the status bar (y 56), or first in the page. Type title only.",
+  "props": {
+    "title": {
+      "type": "text",
+      "required": true
+    },
+    "subtitle": {
+      "type": "text"
+    },
+    "leftIcon": {
+      "type": "icon",
+      "default": "ic-line-arrow-left"
+    },
+    "rightIcon": {
+      "type": "icon"
+    }
+  },
+  "children": false,
+  "events": [
+    "back",
+    "right"
+  ]
+}

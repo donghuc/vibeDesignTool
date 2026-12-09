@@ -1,0 +1,68 @@
+{
+  "name": "ItemList",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "item-list",
+    "library": "KChat Core - Mobile C (local component)",
+    "key": "41771205decfa0f6702bcb4d08f7d412542c577c",
+    "props": {
+      "type": {
+        "property": "Type"
+      },
+      "label": {
+        "property": "Label"
+      },
+      "value": {
+        "property": "Value"
+      }
+    }
+  },
+  "description": "A white list row: default (a brand icon, the label, an optional value under it, an optional chevron), toggle (the same with a toggle), link (a round grey link icon, title and address) or file (a file badge, name and size). Put rows in a rounded group (a Stack with radius 14 and clip). Not built: list + button, no-icon, check-list, badge.",
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "default",
+        "toggle",
+        "link",
+        "file"
+      ],
+      "default": "default"
+    },
+    "label": {
+      "type": "text",
+      "required": true
+    },
+    "value": {
+      "type": "text",
+      "description": "A second line under the label: a description, an address or a size."
+    },
+    "icon": {
+      "type": "icon"
+    },
+    "chevron": {
+      "type": "boolean",
+      "default": false
+    },
+    "fileType": {
+      "type": "text",
+      "default": "PDF",
+      "description": "The file badge's text (type file)."
+    },
+    "checked": {
+      "type": "boolean",
+      "default": false,
+      "description": "Where the toggle stands (type toggle)."
+    }
+  },
+  "children": false,
+  "events": [
+    "tap",
+    "change"
+  ]
+}

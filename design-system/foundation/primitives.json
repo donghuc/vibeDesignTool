@@ -76,6 +76,11 @@
             "bottom"
           ],
           "default": "all"
+        },
+        "clip": {
+          "type": "boolean",
+          "default": false,
+          "description": "Cut the children to the rounded shape (Figma: clip content)."
         }
       },
       "children": true,
