@@ -1504,3 +1504,4 @@ Figma page 25680:123902, one section "Member profile", 11 frames. Two are copies
 - Proof screen: `products/kchat/screens/community/invite-people@seven-chosen.json`.
 - Figma inconsistency for the KChat designers: the title says 7 chosen, the strip shows 6 and three ticked rows are visible; a sibling frame says 0/100 with ticked rows. Titles again 20 semibold with no text style.
 - The Notification and ProfileAction changes of the previous commit were not drawn yet (the last quick test ran the older file list); they are in this smoke run.
+- First look at Invite people (2026-12-09, smoke test: 23 KinSense screens unchanged): layout, strip, ticks and Add button match Figma. Fixed: the pale (disabled) tick lost its white check (the 30% opacity now applies to the drawn checkbox as a whole, as in Figma), and the list sat 3 low (the flowing content starts under the status bar at 59, Figma's top bar at 56: the gap under the bar is 3, not 6).

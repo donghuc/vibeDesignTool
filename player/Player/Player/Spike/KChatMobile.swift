@@ -820,7 +820,7 @@ struct KCListUser: View {
     @ViewBuilder private var trailing: some View {
         switch type {
         case "selection":
-            KCCheckbox(checked: checked).opacity(disabled ? 0.3 : 1).modifier(TapEmit(event: disabled ? nil : events["toggle"]))
+            KCCheckbox(checked: checked).compositingGroup().opacity(disabled ? 0.3 : 1).modifier(TapEmit(event: disabled ? nil : events["toggle"]))
         case "action":
             KCIconTag(icon: "ic-line-dots-horizontal", box: 24).modifier(TapEmit(event: events["more"]))
         case "2-actions":
