@@ -1525,3 +1525,9 @@ Figma page 25680:123902, one section "Member profile", 11 frames. Two are copies
 
 - `products/kchat/context.md`: a first product brief for KChat (what it is, the four tabs, chats, chat info, communities, activities, calls; privacy stance; how the screens look), drafted from the screens file for the product team to correct. The agent reads it in every KChat project.
 - Test brief (outside the repo): `kchat-disappearing-chats-brief.md`, chat info, then a Disappearing Chats choice screen, then the chat notice. It deliberately needs two parts KChat does not have yet (a choice list with a marked option, a one-to-one chat top bar) to see whether the agent reports gaps instead of faking them.
+
+## 2026-12-09: KChat OTP verification
+
+- Built from Onboarding page frame 52004:80401 (OTP Verification): `InputVerification` (6 or 4 boxes, active edge; digits and error state guessed). Proof screen `products/kchat/screens/onboarding/verify-code@empty.json`: title with "Code" in brand (RawText [[ ]] link colour), the email, the code boxes, the greyed resend countdown, and the dark number pad as a picture (`images/system/keyboard-numeric-dark.png`, exported from Figma at 1x and upscaled; in live play the real keyboard shows).
+- Two earlier Button guesses settled by this frame: Link Default text is primary (was brand), disabled is 30% (was 40%).
+- The test brief for the agent run (`kchat-disappearing-chats-brief.md`) is waiting; the screens it pulls are unchanged.

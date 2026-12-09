@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "screen": "onboarding/verify-code",
+  "state": "empty",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "52004:80401",
+    "note": "Onboarding page, OTP Verification, 2026-12-09: the code sent to an email, nothing typed yet, the resend link counting down. The dark number pad is a picture exported from Figma (images/system/keyboard-numeric-dark.png, upscaled from 1x); in live play the real keyboard comes up instead."
+  },
+  "background": {
+    "top": "sem.surface.base-alt"
+  },
+  "data": {
+    "email": "test@qualgo.net",
+    "countdown": "00:56"
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "default",
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            }
+          }
+        },
+        {
+          "id": "gap",
+          "use": "Spacer",
+          "size": 11
+        },
+        {
+          "id": "wrap",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 24,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "info",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 8,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "title",
+                  "use": "RawText",
+                  "text": "Verification [[Code]]",
+                  "style": "typography.heading-l",
+                  "weight": "semibold",
+                  "color": "sem.text.primary",
+                  "linkColor": "sem.text.brand"
+                },
+                {
+                  "id": "desc",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "desc-1",
+                      "use": "RawText",
+                      "text": "Enter the code we’ve sent to your email",
+                      "style": "typography.body-m",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "desc-2",
+                      "use": "RawText",
+                      "text": "{email}",
+                      "style": "typography.body-m",
+                      "weight": "semibold",
+                      "color": "sem.text.primary"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "code",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "gap": 12,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "otp",
+                  "use": "InputVerification",
+                  "count": "6",
+                  "value": "",
+                  "on": {
+                    "tap": {
+                      "emit": "focusCode"
+                    }
+                  }
+                },
+                {
+                  "id": "resend",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "height": 40,
+                  "children": [
+                    {
+                      "id": "resend-text",
+                      "use": "RawText",
+                      "text": "Request a new code in **{countdown}**",
+                      "style": "typography.body-s",
+                      "color": "#1c1c1e4d",
+                      "boldColor": "#1c1c1e4d"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "use": "Keyboard",
+      "src": "system/keyboard-numeric-dark",
+      "height": 283
+    }
+  ]
+}

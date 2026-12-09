@@ -15,7 +15,7 @@ enum KChatMobile {
         "CustomNavigation", "ItemList", "Field", "SectionTitle", "Toggle",
         "ChatMessage", "Reaction", "Timestamp", "SystemMessage", "ChatBar",
         "NotificationCard", "SubNotification", "TabBar", "Tag", "ProfileAction", "Input", "ButtonCall",
-        "ChatAvatars", "CardFeed", "CardGathering",
+        "ChatAvatars", "CardFeed", "CardGathering", "InputVerification",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -245,6 +245,12 @@ struct KChatMobileNode: View {
                 title: context.string(node.props, "title") ?? "",
                 place: context.string(node.props, "place") ?? "",
                 trophy: context.bool(node.props, "trophy")
+            )
+        case "InputVerification":
+            KCInputVerification(
+                count: Int(context.string(node.props, "count") ?? "6") ?? 6,
+                value: context.string(node.props, "value") ?? "",
+                error: context.bool(node.props, "error")
             )
         case "ProfileAction":
             KCProfileAction(icon: context.string(node.props, "icon") ?? "ic-line-call", label: context.string(node.props, "label") ?? "")
@@ -724,7 +730,7 @@ private struct KCCountBadge: View {
 /// semibold. Icon only: a square of the height with a 20 icon (24 for L). Types: Primary (brand
 /// fill, white text), Secondary (dark fill, light text), Gray (white with a soft shadow, dark
 /// text), White (white with a soft shadow, for icons), Ghost (no fill), Critical (pale red fill,
-/// red text) and Link (text only; red with intent Critical). Not built: XS, XL, Outline,
+/// red text) and Link (text only, primary; red with intent Critical). Not built: XS, XL, Outline,
 /// Success, Secondary-Alt, the brand-gradient Primary of the sign-up screens.
 struct KCButton: View {
     let type: String
@@ -750,7 +756,8 @@ struct KCButton: View {
         case "Primary": return "sem.text.primary-ist"
         case "Secondary": return "sem.text.primary-inv"
         case "Critical": return "sem.text.critical"
-        case "Link": return intent == "Critical" ? "sem.text.critical" : "sem.text.brand"
+        // Link Default is primary text (OTP Verification 52004:80401: "Request a new code in").
+        case "Link": return intent == "Critical" ? "sem.text.critical" : "sem.text.primary"
         default: return intent == "Critical" ? "sem.text.critical" : "sem.text.primary"
         }
     }
@@ -776,7 +783,8 @@ struct KCButton: View {
         .background(background)
         .shadow(color: Color.black.opacity(floating ? 0.05 : 0), radius: 6, x: 0, y: 8)
         .shadow(color: Color.black.opacity(floating ? 0.05 : 0), radius: 1)
-        .opacity(disabled ? 0.4 : 1)
+        // Disabled: 30% (OTP Verification 52004:80401).
+        .opacity(disabled ? 0.3 : 1)
     }
 
     @ViewBuilder private var background: some View {
@@ -2004,5 +2012,33 @@ struct KCCardGathering: View {
                     .background(UnevenRoundedRectangle(topLeadingRadius: 12, bottomLeadingRadius: 0, bottomTrailingRadius: 12, topTrailingRadius: 0).fill(KChatMobile.color("sem.surface.secondary")))
             }
         }
+    }
+}
+
+/// input-verification, Type 6-items (Mobile Library). Measured on OTP Verification
+/// (52004:80401), 2026-12-09: six (or four) 54 boxes, 8 apart, radius 8; the next box to fill is
+/// active (a 1.5 sem.border.brand-active edge), the others a 1 sem.border.brand-alt edge. Typed
+/// digits in subheading-m semibold primary (guessed: HasValue was not measured). error: the
+/// edges in sem.border.critical (guessed).
+struct KCInputVerification: View {
+    let count: Int
+    let value: String
+    let error: Bool
+    var body: some View {
+        let digits = Array(value.prefix(count))
+        HStack(spacing: 8) {
+            ForEach(0..<count, id: \.self) { index in
+                let active = index == digits.count && !error
+                Text(index < digits.count ? String(digits[index]) : "")
+                    .font(.token(TextStyles.subheadingM.family, size: TextStyles.subheadingM.size).weight(.semibold))
+                    .foregroundStyle(KChatMobile.color("sem.text.primary"))
+                    .frame(width: 54, height: 54)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .strokeBorder(KChatMobile.color(error ? "sem.border.critical" : (active ? "sem.border.brand-active" : "sem.border.brand-alt")), lineWidth: active ? 1.5 : 1)
+                    )
+            }
+        }
+        .frame(maxWidth: .infinity)
     }
 }

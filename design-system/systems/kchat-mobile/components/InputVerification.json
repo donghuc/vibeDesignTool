@@ -1,0 +1,41 @@
+{
+  "name": "InputVerification",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "input-verification",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "count": {
+        "property": "Type"
+      }
+    }
+  },
+  "description": "A one-time code field: 6 (or 4) square boxes; the next box to fill has a brand edge. value: the digits typed so far. error: red edges.",
+  "props": {
+    "count": {
+      "type": "enum",
+      "values": [
+        "4",
+        "6"
+      ],
+      "default": "6"
+    },
+    "value": {
+      "type": "text",
+      "default": ""
+    },
+    "error": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "events": [
+    "tap"
+  ]
+}
