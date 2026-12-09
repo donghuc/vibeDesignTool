@@ -1,0 +1,637 @@
+{
+  "schema": 1,
+  "screen": "gathering/event-detail",
+  "state": "default",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "15755:121410",
+    "note": "Chat Action page, Event Detail / 1.1 Default (2026-12-09): a padel gathering with Check in and Manage. Sample pictures for the album, the place and the people; the tournament's square picture is a sample too."
+  },
+  "background": {
+    "top": "sem.surface.primary"
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "paddingBottom": 48,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "default",
+          "rightIcon": "ic-line-user",
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            },
+            "tapTrail": {
+              "emit": "openMembers"
+            }
+          }
+        },
+        {
+          "id": "g0",
+          "use": "Spacer",
+          "size": 7
+        },
+        {
+          "id": "body",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 20,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "heading",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 8,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "type",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "gap": 6,
+                  "align": "center",
+                  "children": [
+                    {
+                      "id": "type-pic",
+                      "use": "Image",
+                      "src": "sample/friends-2",
+                      "width": 20,
+                      "height": 20,
+                      "radius": 4
+                    },
+                    {
+                      "id": "type-name",
+                      "use": "RawText",
+                      "text": "Padel Tournament",
+                      "style": "typography.caption-m",
+                      "color": "sem.text.primary",
+                      "weight": "medium"
+                    },
+                    {
+                      "id": "type-chev",
+                      "use": "Icon",
+                      "name": "ic-line-chevron-right",
+                      "size": 16,
+                      "color": "sem.icon.secondary"
+                    }
+                  ],
+                  "on": {
+                    "tap": {
+                      "emit": "openTournament"
+                    }
+                  }
+                },
+                {
+                  "id": "title",
+                  "use": "RawText",
+                  "text": "Padel Together - Challenge Your Limits",
+                  "style": "typography.heading-m",
+                  "weight": "semibold",
+                  "color": "sem.text.primary",
+                  "wrap": true
+                },
+                {
+                  "id": "price",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "gap": 6,
+                  "align": "center",
+                  "children": [
+                    {
+                      "id": "price-icon",
+                      "use": "Icon",
+                      "name": "ic-line-ticket",
+                      "size": 16,
+                      "color": "sem.text.success"
+                    },
+                    {
+                      "id": "price-text",
+                      "use": "RawText",
+                      "text": "20 USD",
+                      "style": "typography.body-s",
+                      "color": "sem.text.success",
+                      "weight": "medium"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "actions",
+              "use": "Stack",
+              "axis": "horizontal",
+              "gap": 6,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "check-in",
+                  "use": "Button",
+                  "type": "Primary",
+                  "size": "M",
+                  "icon": "ic-line-scan-qr-code",
+                  "label": "Check in",
+                  "fullWidth": true,
+                  "on": {
+                    "tap": {
+                      "emit": "checkIn"
+                    }
+                  }
+                },
+                {
+                  "id": "manage",
+                  "use": "Button",
+                  "type": "Gray",
+                  "size": "M",
+                  "icon": "ic-line-settings-02",
+                  "label": "Manage",
+                  "fullWidth": true,
+                  "on": {
+                    "tap": {
+                      "emit": "manage"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "content",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 16,
+              "paddingTop": 6,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "when",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "gap": 12,
+                  "align": "start",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "when-icon-box",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 44,
+                      "children": [
+                        {
+                          "id": "when-icon",
+                          "use": "Icon",
+                          "name": "ic-line-calendar-check",
+                          "size": 28,
+                          "color": "sem.icon.secondary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "when-desc",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "when-date",
+                          "use": "RawText",
+                          "text": "Monday, September 24th at 6:00 AM",
+                          "style": "typography.body-s",
+                          "color": "sem.text.primary",
+                          "weight": "semibold"
+                        },
+                        {
+                          "id": "when-repeat",
+                          "use": "Stack",
+                          "axis": "horizontal",
+                          "gap": 6,
+                          "align": "center",
+                          "children": [
+                            {
+                              "id": "when-every",
+                              "use": "RawText",
+                              "text": "Every Monday",
+                              "style": "typography.caption-m",
+                              "color": "sem.text.secondary"
+                            },
+                            {
+                              "id": "when-dot",
+                              "use": "Shape",
+                              "kind": "ellipse",
+                              "fill": "sem.surface.neutral-alt",
+                              "width": 3,
+                              "height": 3
+                            },
+                            {
+                              "id": "when-time",
+                              "use": "RawText",
+                              "text": "06:00 AM",
+                              "style": "typography.caption-m",
+                              "color": "sem.text.secondary"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "add-cal-row",
+                          "use": "Stack",
+                          "axis": "horizontal",
+                          "children": [
+                            {
+                              "id": "add-cal",
+                              "use": "Button",
+                              "type": "Link",
+                              "size": "S",
+                              "icon": "ic-line-plus",
+                              "iconColor": "sem.icon.brand",
+                              "label": "Add to calendar",
+                              "on": {
+                                "tap": {
+                                  "emit": "addToCalendar"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "where",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "gap": 12,
+                  "align": "start",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "where-icon-box",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 44,
+                      "children": [
+                        {
+                          "id": "where-icon",
+                          "use": "Icon",
+                          "name": "ic-line-location-alt",
+                          "size": 28,
+                          "color": "sem.icon.secondary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "where-desc",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "children": [
+                        {
+                          "id": "where-name",
+                          "use": "RawText",
+                          "text": "Marina Bay Sports Hub",
+                          "style": "typography.body-s",
+                          "color": "sem.text.primary",
+                          "weight": "semibold"
+                        },
+                        {
+                          "id": "where-area",
+                          "use": "RawText",
+                          "text": "Queenstown, Singapore",
+                          "style": "typography.caption-m",
+                          "color": "sem.text.secondary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "where-gap",
+                      "use": "Spacer"
+                    },
+                    {
+                      "id": "where-map",
+                      "use": "Image",
+                      "src": "sample/worldcup",
+                      "width": 48,
+                      "height": 48,
+                      "radius": 8
+                    }
+                  ]
+                },
+                {
+                  "id": "who",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "gap": 12,
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "who-icon-box",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 44,
+                      "children": [
+                        {
+                          "id": "who-icon",
+                          "use": "Icon",
+                          "name": "ic-line-user-group",
+                          "size": 28,
+                          "color": "sem.icon.secondary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "who-faces",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "gap": -8,
+                      "children": [
+                        {
+                          "id": "f1",
+                          "use": "Image",
+                          "src": "sample/john",
+                          "width": 24,
+                          "height": 24,
+                          "radius": 12
+                        },
+                        {
+                          "id": "f2",
+                          "use": "Image",
+                          "src": "sample/kira",
+                          "width": 24,
+                          "height": 24,
+                          "radius": 12
+                        },
+                        {
+                          "id": "f3",
+                          "use": "Image",
+                          "src": "sample/sonya",
+                          "width": 24,
+                          "height": 24,
+                          "radius": 12
+                        }
+                      ]
+                    },
+                    {
+                      "id": "who-text",
+                      "use": "RawText",
+                      "text": "**James, Anne, Kim** and 12 more",
+                      "style": "typography.caption-m",
+                      "color": "sem.text.secondary",
+                      "boldColor": "sem.text.primary"
+                    },
+                    {
+                      "id": "who-rest",
+                      "use": "Spacer"
+                    }
+                  ]
+                },
+                {
+                  "id": "host",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "gap": 12,
+                  "align": "start",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "host-icon-box",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 44,
+                      "children": [
+                        {
+                          "id": "host-icon",
+                          "use": "Icon",
+                          "name": "ic-line-user-group-alt",
+                          "size": 28,
+                          "color": "sem.icon.secondary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "host-desc",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "host-label",
+                          "use": "RawText",
+                          "text": "Hosted by",
+                          "style": "typography.caption-m",
+                          "color": "sem.text.secondary"
+                        },
+                        {
+                          "id": "host-row",
+                          "use": "Stack",
+                          "axis": "horizontal",
+                          "gap": 4,
+                          "align": "center",
+                          "children": [
+                            {
+                              "id": "host-name",
+                              "use": "RawText",
+                              "text": "Sports Lovers",
+                              "style": "typography.body-s",
+                              "color": "sem.text.primary",
+                              "weight": "semibold"
+                            },
+                            {
+                              "id": "host-verified",
+                              "use": "Icon",
+                              "name": "ic-solid-shield-check",
+                              "size": 20,
+                              "color": "sem.icon.success"
+                            },
+                            {
+                              "id": "host-chev",
+                              "use": "Icon",
+                              "name": "ic-line-chevron-right",
+                              "size": 16,
+                              "color": "sem.icon.secondary"
+                            }
+                          ],
+                          "on": {
+                            "tap": {
+                              "emit": "openHost"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "album",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "gap": 12,
+                  "align": "start",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "album-icon-box",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 44,
+                      "children": [
+                        {
+                          "id": "album-icon",
+                          "use": "Icon",
+                          "name": "ic-line-gallery",
+                          "size": 28,
+                          "color": "sem.icon.secondary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "album-desc",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "album-title",
+                          "use": "RawText",
+                          "text": "Album",
+                          "style": "typography.body-s",
+                          "color": "sem.text.primary",
+                          "weight": "semibold"
+                        },
+                        {
+                          "id": "album-gap",
+                          "use": "Spacer",
+                          "size": 8
+                        },
+                        {
+                          "id": "album-row1",
+                          "use": "Stack",
+                          "axis": "horizontal",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "id": "p1",
+                              "use": "Image",
+                              "src": "sample/friends-1",
+                              "width": 99,
+                              "height": 99,
+                              "radius": 8
+                            },
+                            {
+                              "id": "p2",
+                              "use": "Image",
+                              "src": "sample/friends-3",
+                              "width": 99,
+                              "height": 99,
+                              "radius": 8
+                            },
+                            {
+                              "id": "p3",
+                              "use": "Image",
+                              "src": "sample/movie-night",
+                              "width": 99,
+                              "height": 99,
+                              "radius": 8
+                            }
+                          ]
+                        },
+                        {
+                          "id": "album-gap2",
+                          "use": "Spacer",
+                          "size": 4
+                        },
+                        {
+                          "id": "album-row2",
+                          "use": "Stack",
+                          "axis": "horizontal",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "id": "p4",
+                              "use": "Image",
+                              "src": "sample/tan-1",
+                              "width": 99,
+                              "height": 99,
+                              "radius": 8
+                            },
+                            {
+                              "id": "p5",
+                              "use": "Image",
+                              "src": "sample/tan-2",
+                              "width": 99,
+                              "height": 99,
+                              "radius": 8
+                            },
+                            {
+                              "id": "p6",
+                              "use": "Image",
+                              "src": "sample/tan-3",
+                              "width": 99,
+                              "height": 99,
+                              "radius": 8
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "more",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "more-dim",
+          "use": "Shape",
+          "fill": "#00000066",
+          "width": 99,
+          "height": 99,
+          "radius": 8,
+          "x": 278,
+          "y": 711
+        },
+        {
+          "id": "more-count",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "width": 99,
+          "height": 99,
+          "paddingTop": 35,
+          "x": 278,
+          "y": 711,
+          "children": [
+            {
+              "id": "more-text",
+              "use": "RawText",
+              "text": "+78",
+              "style": "typography.subheading-m",
+              "weight": "medium",
+              "color": "sem.text.primary-ist"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

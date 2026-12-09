@@ -1244,7 +1244,7 @@ struct KCSectionTitle: View {
             } else {
                 KCLine(text: text, style: TextStyles.bodyS, weight: .semibold, color: "sem.text.primary")
             }
-            Spacer(minLength: 0)
+            if !(spread && type == "sub") { Spacer(minLength: 0) }
         }
         .padding(type == "alphabet" ? 0 : 2)
         .frame(height: type == "alphabet" ? 18 : 30)
