@@ -789,7 +789,7 @@ struct KCListUser: View {
         .frame(minWidth: 48)
     }
 
-    private var horizontal: some View {
+    @ViewBuilder private var horizontal: some View {
         let small = type == "2-actions"
         HStack(spacing: 12) {
             KCRing { KCPicture(name: image).frame(width: small ? 40 : 48, height: small ? 40 : 48).clipShape(Circle()) }
