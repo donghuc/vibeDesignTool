@@ -231,3 +231,5 @@ SVG export drops Figma's variable bindings, which is why the rules exist: they p
 - Not supported, and reported per icon instead of drawn wrongly: gradients, masks, filters, images, text. Clip paths other than the icon's own box are ignored with a note.
 - The icon is fitted and centred in the size the component asks for; stroke widths scale with it.
 
+
+A screen file may carry `"appearance": "dark"` at the top level (added 2026-12-09): the screen is drawn with the product's dark tokens (`generated/tokens-dark.json`, made by `python3 tools/token-generator/generate.py <product> --mode dark`), and the status bar and home indicator turn white. Left out, it is `"light"`. A serve request may carry `"appearance"` too, to draw any screen in either mode without editing its file. A product without a dark file draws its light tokens.

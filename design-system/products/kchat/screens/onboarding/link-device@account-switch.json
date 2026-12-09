@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "screen": "onboarding/link-device",
+  "state": "account-switch",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "52842:328031",
+    "note": "Account Switch, Onboarding / 1.1 Default (2026-12-09): Link this Device while adding an account, in dark mode. A close button instead of back; Work Email is the only other way in. The QR code is a generated sample (white on dark here; Figma draws it in sem/surface/primary-sta and primary-ist)."
+  },
+  "background": {
+    "top": "sem.surface.primary"
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "default",
+          "on": {
+            "tapLead": {
+              "emit": "close"
+            }
+          },
+          "leadIcon": "ic-line-x-mark"
+        },
+        {
+          "id": "gap",
+          "use": "Spacer",
+          "size": 7
+        },
+        {
+          "id": "dock",
+          "use": "Stack",
+          "axis": "vertical",
+          "paddingLeading": "spacing.24",
+          "paddingTrailing": "spacing.24",
+          "stretch": true,
+          "children": [
+            {
+              "id": "info",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 12,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "title",
+                  "use": "RawText",
+                  "text": "Link this [[Device]]",
+                  "style": "typography.heading-l",
+                  "weight": "semibold",
+                  "color": "sem.text.primary",
+                  "linkColor": "sem.text.brand",
+                  "wrap": true
+                },
+                {
+                  "id": "desc",
+                  "use": "RawText",
+                  "text": "Go to **Settings > Device Management > Link New Device** on your primary phone and scan this code to link and sync your chats.",
+                  "style": "typography.body-s",
+                  "color": "sem.text.primary",
+                  "wrap": true,
+                  "boldColor": "sem.text.primary"
+                }
+              ]
+            },
+            {
+              "id": "qr-gap",
+              "use": "Spacer",
+              "size": 85
+            },
+            {
+              "id": "qr",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 12,
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "qr-code",
+                  "use": "Image",
+                  "src": "sample/qr-link-device",
+                  "width": 180,
+                  "height": 180,
+                  "radius": 12
+                },
+                {
+                  "id": "refresh",
+                  "use": "Button",
+                  "type": "Gray",
+                  "size": "S",
+                  "label": "Refresh QR (05:00)",
+                  "on": {
+                    "tap": {
+                      "emit": "refreshQR"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "opt-gap",
+              "use": "Spacer",
+              "size": 85
+            },
+            {
+              "id": "other",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 16,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "other-title",
+                  "use": "RawText",
+                  "text": "No access to your account? **Log-in via:**",
+                  "style": "typography.body-s",
+                  "color": "sem.text.tertiary",
+                  "wrap": true,
+                  "boldColor": "sem.text.brand"
+                },
+                {
+                  "id": "options-shadow",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "background": "sem.surface.primary",
+                  "radius": "radius.14",
+                  "shadow": "soft",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "options",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "radius": "radius.14",
+                      "clip": true,
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "work-email",
+                          "use": "ItemList",
+                          "label": "Work Email",
+                          "value": "Receive a verification code",
+                          "chevron": true,
+                          "on": {
+                            "tap": {
+                              "emit": "useWorkEmail"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "appearance": "dark"
+}

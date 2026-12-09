@@ -119,6 +119,7 @@ struct KChatMobileNode: View {
                 trailIcon: context.string(node.props, "trailIcon") ?? "ic-line-edit-square",
                 subtitle: context.string(node.props, "subtitle"),
                 rightIcon: context.string(node.props, "rightIcon"),
+                leadIcon: context.string(node.props, "leadIcon"),
                 leadEvent: node.events["tapLead"],
                 trailEvent: node.events["tapTrail"],
                 events: node.events
@@ -383,6 +384,7 @@ struct KCTopNav: View {
     let trailIcon: String
     let subtitle: String?
     let rightIcon: String?
+    let leadIcon: String?
     let leadEvent: String?
     let trailEvent: String?
     let events: [String: String]
@@ -568,7 +570,8 @@ struct KCTopNav: View {
 
     private var backBar: some View {
         HStack(spacing: 8) {
-            IconView(name: "ic-line-arrow-left", size: 20)
+            // leadIcon: ic-line-x-mark where the page closes instead of going back (Account Switch).
+            IconView(name: leadIcon ?? "ic-line-arrow-left", size: 20)
                 .foregroundStyle(KChatMobile.color("sem.icon.primary"))
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(KChatMobile.color("comp.nav.fill")))

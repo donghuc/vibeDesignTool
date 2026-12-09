@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The tokens of the product being drawn, read from the product's own folder at run time:
-/// `<product folder>/generated/tokens-light.json`, written by tools/token-generator. The
+/// `<product folder>/generated/tokens-<appearance>.json` (light, or dark when the screen asks for
+/// it and the product has that file), written by tools/token-generator. The
 /// generated enums (SemColor, BrandColor, Spacing, Radius, TextStyles) ask here first and fall
 /// back on the values compiled into them, so one Player draws any product and a token change
 /// needs no rebuild. A product without that file draws with the compiled values.
@@ -18,8 +19,12 @@ nonisolated enum TokenStore {
 
     /// Call before a screen of this product is drawn. Reads the file again only when it is
     /// another product's or has changed on disk.
-    static func use(productFolder: URL?) {
-        let url = productFolder?.appendingPathComponent("generated").appendingPathComponent("tokens-light.json")
+    static func use(productFolder: URL?, appearance: String = "light") {
+        let generated = productFolder?.appendingPathComponent("generated")
+        var url = generated?.appendingPathComponent("tokens-\(appearance).json")
+        if let candidate = url, !FileManager.default.fileExists(atPath: candidate.path) {
+            url = generated?.appendingPathComponent("tokens-light.json")
+        }
         let path = url?.path
         let modified = path.flatMap { (try? FileManager.default.attributesOfItem(atPath: $0))?[.modificationDate] as? Date }
         lock.lock()

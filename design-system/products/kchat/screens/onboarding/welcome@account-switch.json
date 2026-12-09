@@ -1,0 +1,322 @@
+{
+  "schema": 1,
+  "screen": "onboarding/welcome",
+  "state": "account-switch",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "53555:1251840",
+    "note": "Account Switch, Onboarding / 1.1 Default (2026-12-09): the welcome page opened to add another account, in dark mode, with a close button at the top-left. The background picture is Figma's dark render (community-bg in linear burn over the purple fade) with the status bar and the close button painted out (images/illustration/welcome-bg-dark.jpg)."
+  },
+  "background": {
+    "top": "sem.surface.base"
+  },
+  "body": [
+    {
+      "id": "bg",
+      "use": "Free",
+      "children": [
+        {
+          "id": "bg-picture",
+          "use": "Image",
+          "src": "illustration/welcome-bg-dark",
+          "width": 393,
+          "height": 852,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 16,
+      "paddingTop": 189,
+      "paddingLeading": "spacing.24",
+      "paddingTrailing": "spacing.24",
+      "stretch": true,
+      "children": [
+        {
+          "id": "logo",
+          "use": "Image",
+          "src": "brand/kchat-logo",
+          "width": 50,
+          "height": 60
+        },
+        {
+          "id": "content",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 28,
+          "stretch": true,
+          "children": [
+            {
+              "id": "title",
+              "use": "RawText",
+              "text": "Your communication, **privately.**",
+              "style": "typography.heading-l",
+              "color": "sem.text.primary",
+              "boldColor": "sem.text.brand",
+              "wrap": true
+            },
+            {
+              "id": "cards",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 16,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "card-list",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": 20,
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "personal",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": 16,
+                      "paddingTop": 16,
+                      "paddingBottom": 16,
+                      "paddingLeading": "spacing.20",
+                      "paddingTrailing": "spacing.20",
+                      "background": "sem.surface.primary",
+                      "radius": "radius.14",
+                      "shadow": "soft",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "personal-text",
+                          "use": "Stack",
+                          "axis": "vertical",
+                          "gap": 8,
+                          "stretch": true,
+                          "children": [
+                            {
+                              "id": "personal-head",
+                              "use": "Stack",
+                              "axis": "horizontal",
+                              "gap": 8,
+                              "align": "center",
+                              "children": [
+                                {
+                                  "id": "personal-icon",
+                                  "use": "Icon",
+                                  "name": "ic-solid-user-circle",
+                                  "size": 24,
+                                  "color": "sem.icon.brand"
+                                },
+                                {
+                                  "id": "personal-name",
+                                  "use": "RawText",
+                                  "text": "Personal Account",
+                                  "style": "typography.body-s",
+                                  "weight": "medium",
+                                  "color": "sem.text.primary"
+                                }
+                              ]
+                            },
+                            {
+                              "id": "personal-desc",
+                              "use": "RawText",
+                              "text": "Explore communities and connect with your friends and your family.",
+                              "style": "typography.caption-m",
+                              "color": "sem.text.tertiary",
+                              "wrap": true
+                            }
+                          ]
+                        },
+                        {
+                          "id": "personal-buttons",
+                          "use": "Stack",
+                          "axis": "horizontal",
+                          "gap": 12,
+                          "stretch": true,
+                          "children": [
+                            {
+                              "id": "register",
+                              "use": "Button",
+                              "type": "Primary",
+                              "size": "M",
+                              "label": "Register",
+                              "fullWidth": true,
+                              "on": {
+                                "tap": {
+                                  "emit": "register"
+                                }
+                              }
+                            },
+                            {
+                              "id": "login",
+                              "use": "Button",
+                              "type": "Secondary-Alt",
+                              "size": "M",
+                              "label": "Log in",
+                              "fullWidth": true,
+                              "on": {
+                                "tap": {
+                                  "emit": "logIn"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "work",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": 16,
+                      "paddingTop": 16,
+                      "paddingBottom": 16,
+                      "paddingLeading": "spacing.20",
+                      "paddingTrailing": "spacing.20",
+                      "background": "sem.surface.primary",
+                      "radius": "radius.14",
+                      "shadow": "soft",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "work-text",
+                          "use": "Stack",
+                          "axis": "vertical",
+                          "gap": 8,
+                          "stretch": true,
+                          "children": [
+                            {
+                              "id": "work-head",
+                              "use": "Stack",
+                              "axis": "horizontal",
+                              "gap": 8,
+                              "align": "center",
+                              "children": [
+                                {
+                                  "id": "work-icon",
+                                  "use": "Icon",
+                                  "name": "ic-solid-briefcase",
+                                  "size": 24,
+                                  "color": "sem.icon.brand"
+                                },
+                                {
+                                  "id": "work-name",
+                                  "use": "RawText",
+                                  "text": "Work Account",
+                                  "style": "typography.body-s",
+                                  "weight": "medium",
+                                  "color": "sem.text.primary"
+                                }
+                              ]
+                            },
+                            {
+                              "id": "work-desc",
+                              "use": "RawText",
+                              "text": "Connect to KChat Work, designed for enterprise solutions.",
+                              "style": "typography.caption-m",
+                              "color": "sem.text.tertiary",
+                              "wrap": true
+                            }
+                          ]
+                        },
+                        {
+                          "id": "work-buttons",
+                          "use": "Stack",
+                          "axis": "horizontal",
+                          "gap": 12,
+                          "stretch": true,
+                          "children": [
+                            {
+                              "id": "work-login-box",
+                              "use": "Stack",
+                              "axis": "horizontal",
+                              "width": 149,
+                              "children": [
+                                {
+                                  "id": "work-login",
+                                  "use": "Button",
+                                  "type": "Secondary-Alt",
+                                  "size": "M",
+                                  "label": "Log in",
+                                  "fullWidth": true,
+                                  "on": {
+                                    "tap": {
+                                      "emit": "logInWork"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "work-rest",
+                              "use": "Spacer"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "terms-box",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "paddingLeading": "spacing.16",
+                  "paddingTrailing": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "terms",
+                      "use": "RawText",
+                      "text": "By continuing, you acknowledge and accept our **Terms & Conditions** and **Privacy Policy**",
+                      "style": "typography.caption-m",
+                      "color": "sem.text.tertiary",
+                      "wrap": true,
+                      "boldColor": "sem.text.brand",
+                      "align": "center"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "close-layer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "close",
+          "use": "Stack",
+          "axis": "horizontal",
+          "width": 40,
+          "height": 40,
+          "align": "center",
+          "x": 16,
+          "y": 66,
+          "on": {
+            "tap": {
+              "emit": "close"
+            }
+          },
+          "children": [
+            {
+              "id": "close-icon",
+              "use": "Icon",
+              "name": "ic-line-x-mark",
+              "size": 20,
+              "color": "sem.icon.primary"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "appearance": "dark"
+}

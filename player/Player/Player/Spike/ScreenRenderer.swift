@@ -39,6 +39,9 @@ struct ScreenView: View {
     }
 
     var body: some View {
+        // The screen's own tokens (light or dark) before anything of it is drawn: a played flow
+        // may move between screens of different appearances.
+        let _ = TokenStore.use(productFolder: file.productFolder, appearance: file.appearance)
         ZStack(alignment: .bottom) {
             ScreenBody(file: file, layer: .free)
                 .offset(y: -scrollY)
@@ -75,7 +78,7 @@ struct ScreenView: View {
         .background(ScreenBackground(spec: file.background).ignoresSafeArea())
         .ignoresSafeArea(edges: .bottom)
         // "systemBars": "light" — a dark screen asks for the white status bar and home indicator.
-        .preferredColorScheme(file.systemBars == "light" ? .dark : nil)
+        .preferredColorScheme(file.systemBars == "light" || file.appearance == "dark" ? .dark : nil)
         .environment(\.iconPack, file.icons)
         .environment(\.productFolder, file.productFolder)
         .environment(\.componentOverrides, ComponentOverrides(productFolder: file.productFolder))
@@ -88,6 +91,7 @@ struct SnapshotScreen: View {
     let file: ScreenFile
 
     var body: some View {
+        let _ = TokenStore.use(productFolder: file.productFolder, appearance: file.appearance)
         ZStack(alignment: .bottom) {
             ScreenBody(file: file, layer: .free)
             ScreenBody(file: file, layer: .flow)

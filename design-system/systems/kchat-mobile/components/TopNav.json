@@ -50,6 +50,10 @@
     "rightIcon": {
       "type": "icon",
       "description": "type default: a white round button on the right (e.g. contacts)."
+    },
+    "leadIcon": {
+      "type": "icon",
+      "description": "default: the icon of the round button on the left (ic-line-x-mark to close); the back arrow when left out."
     }
   },
   "children": false,

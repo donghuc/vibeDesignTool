@@ -127,6 +127,9 @@ struct ScreenFile {
     let mode: String
     /// "light" on a dark screen: the status bar and the home indicator are drawn white.
     let systemBars: String?
+    /// "dark": the product's dark tokens (generated/tokens-dark.json), with white system bars.
+    /// "light" otherwise. A serve request may set it for any screen ("appearance").
+    var appearance: String
     let data: JSONValue
     let body: [ScreenNode]
     /// What sits behind the screen; see ScreenBackground. Nil for the base surface.
@@ -141,7 +144,7 @@ struct ScreenFile {
         var file = try ScreenFile(data: Data(contentsOf: URL(fileURLWithPath: path)))
         file.icons = IconPack(files: IconPack.sourceFiles(forScreenFile: path))
         file.productFolder = IconPack.productFolder(forScreenFile: path)
-        TokenStore.use(productFolder: file.productFolder)
+        TokenStore.use(productFolder: file.productFolder, appearance: file.appearance)
         return file
     }
 
@@ -172,6 +175,7 @@ struct ScreenFile {
         product = object["product"]?.stringValue ?? ""
         mode = object["mode"]?.stringValue ?? "system"
         systemBars = object["systemBars"]?.stringValue
+        appearance = object["appearance"]?.stringValue ?? "light"
         data = object["data"] ?? .object([:])
         background = object["background"]
         body = (object["body"]?.arrayValue ?? []).enumerated().compactMap { index, node in

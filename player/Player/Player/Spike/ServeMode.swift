@@ -113,7 +113,7 @@ final class PlaySession: ObservableObject {
                 }
                 file.icons = packs[file.product] ?? IconPack.empty
                 file.productFolder = productFolder
-                TokenStore.use(productFolder: productFolder)   // every screen of a project is one product's
+                TokenStore.use(productFolder: productFolder, appearance: file.appearance)   // every screen of a project is one product's; ScreenView switches per screen
                 let key = "\(file.screen)@\(file.state)"
                 screens[key] = file
                 if first == nil || key < first! { first = key }
@@ -285,8 +285,13 @@ final class ServeModel: ObservableObject {
             }
             file.icons = iconPack
             file.productFolder = productFolder
-            // The product's tokens, read again only when they are another product's or have changed.
-            TokenStore.use(productFolder: productFolder)
+            // "appearance": "dark" or "light" draws this screen in that mode, whatever its file says.
+            if let appearance = request.value(at: ["appearance"])?.stringValue, !appearance.isEmpty {
+                file.appearance = appearance
+            }
+            // The product's tokens, read again only when they are another product's, another
+            // appearance's or have changed.
+            TokenStore.use(productFolder: productFolder, appearance: file.appearance)
             let loaded = Date()
 
             // "show": false asks for the off-screen image only; the screen on display is left alone.
