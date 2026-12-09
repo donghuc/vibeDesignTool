@@ -1,0 +1,21 @@
+{
+  "name": "PinPad",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "custom-keyboard",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "KChat's own number pad for PIN screens (not the system keyboard): 1-9, 0 and delete in a 3 x 4 grid, 361 wide, 300 high. Place it at the bottom of the page, 16 from the sides.",
+  "props": {},
+  "children": false,
+  "events": [
+    "key",
+    "delete"
+  ]
+}

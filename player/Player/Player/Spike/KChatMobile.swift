@@ -16,6 +16,7 @@ enum KChatMobile {
         "ChatMessage", "Reaction", "Timestamp", "SystemMessage", "ChatBar",
         "NotificationCard", "SubNotification", "TabBar", "Tag", "ProfileAction", "Input", "ButtonCall",
         "ChatAvatars", "CardFeed", "CardGathering", "InputVerification",
+        "InputPin", "PinPad",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -252,6 +253,10 @@ struct KChatMobileNode: View {
                 value: context.string(node.props, "value") ?? "",
                 error: context.bool(node.props, "error")
             )
+        case "InputPin":
+            KCInputPin(count: Int(context.string(node.props, "count") ?? "6") ?? 6, filled: Int(context.string(node.props, "filled") ?? "0") ?? 0)
+        case "PinPad":
+            KCPinPad(events: node.events)
         case "ProfileAction":
             KCProfileAction(icon: context.string(node.props, "icon") ?? "ic-line-call", label: context.string(node.props, "label") ?? "")
         case "Tag":
@@ -746,16 +751,18 @@ struct KCButton: View {
     /// The icon's own colour (Community home: a brand sparkle and a red calendar on Gray S).
     var iconColor: String? = nil
 
-    private var height: CGFloat { size == "L" ? 48 : size == "S" ? 32 : 40 }
+    private var height: CGFloat { size == "XL" ? 56 : size == "L" ? 48 : size == "S" ? 32 : 40 }
     private var side: CGFloat { size == "S" ? 12 : 16 }
     private var iconSize: CGFloat { iconOnly ? (size == "L" ? 24 : 20) : (size == "S" ? 16 : 20) }
-    private var style: TokenTextStyle { size == "S" ? TextStyles.captionM : TextStyles.bodyS }
+    // XL (onboarding's Continue, 52020:90145): 56 high, body-m semibold.
+    private var style: TokenTextStyle { size == "S" ? TextStyles.captionM : size == "XL" ? TextStyles.bodyM : TextStyles.bodyS }
 
     private var contentColor: String {
         switch type {
         case "Primary": return "sem.text.primary-ist"
         case "Secondary": return "sem.text.primary-inv"
         case "Critical": return "sem.text.critical"
+        case "Secondary-Alt": return "sem.text.brand"
         // Link Default is primary text (OTP Verification 52004:80401: "Request a new code in").
         case "Link": return intent == "Critical" ? "sem.text.critical" : "sem.text.primary"
         default: return intent == "Critical" ? "sem.text.critical" : "sem.text.primary"
@@ -792,9 +799,12 @@ struct KCButton: View {
         case "Primary": Capsule().fill(KChatMobile.color("comp.button.primary.fill"))
         case "Secondary": Capsule().fill(KChatMobile.color("sem.surface.primary-inv"))
         case "Critical": Capsule().fill(KChatMobile.color("comp.button.secondary-critical.fill"))
-        // Gray S on the Community home (29276:297551) is the secondary grey with no shadow;
-        // Gray M and L on the Invite page are white with soft shadows.
-        case "Gray" where size == "S": Capsule().fill(KChatMobile.color("sem.surface.secondary"))
+        // Gray S and XL (Community home, Link this Device, Waiting For Other Device) are
+        // comp.button.secondary.fill (black at 5%) with no shadow; Gray M and L on the Invite
+        // page are white with soft shadows.
+        case "Gray" where size == "S" || size == "XL": Capsule().fill(KChatMobile.color("comp.button.secondary.fill"))
+        // Secondary-Alt (Welcome's Log in): pale brand, comp.button.secondary-alt.fill.
+        case "Secondary-Alt": Capsule().fill(KChatMobile.color("comp.button.secondary-alt.fill"))
         case "Gray": Capsule().fill(KChatMobile.color("sem.surface.base-alt")).kcSoftShadow(6, 2)
         case "White": Capsule().fill(KChatMobile.color("comp.button.white.fill")).kcSoftShadow(6, 2)
         default: Color.clear
@@ -2040,5 +2050,65 @@ struct KCInputVerification: View {
             }
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// input-pin, Type default (Mobile Library). Measured on PIN Creation (52004:80283), 2026-12-09:
+/// six 12 circles, 20 apart, 16 at the sides, in a 54 high row, each with a 1 sem.border.brand
+/// edge. Filled dots are sem.surface.brand (guessed: only the empty state was measured).
+struct KCInputPin: View {
+    let count: Int
+    let filled: Int
+    var body: some View {
+        HStack(spacing: 20) {
+            ForEach(0..<count, id: \.self) { index in
+                Circle()
+                    .fill(index < filled ? KChatMobile.color("sem.surface.brand") : Color.clear)
+                    .overlay(Circle().strokeBorder(KChatMobile.color("sem.border.brand"), lineWidth: 1))
+                    .frame(width: 12, height: 12)
+            }
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 54)
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// custom-keyboard, Type Numeric (Mobile Library). Measured on PIN Creation (52004:80283): a 3 x 4
+/// grid of 120 x 75 keys (361 wide, no gaps), digits in heading-l (30) medium primary, the last row
+/// empty, 0 and a 32 ic-line-delete. While a flow is played a key sends "key" (digits) or "delete".
+struct KCPinPad: View {
+    let events: [String: String]
+    private let rows: [[String]] = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["", "0", "delete"]]
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(0..<rows.count, id: \.self) { row in
+                HStack(spacing: 0) {
+                    ForEach(0..<3, id: \.self) { column in
+                        key(rows[row][column])
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 75)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: 361)
+    }
+
+    @ViewBuilder private func key(_ label: String) -> some View {
+        if label == "delete" {
+            IconView(name: "ic-line-delete", size: 32)
+                .foregroundStyle(KChatMobile.color("sem.icon.primary"))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .modifier(TapEmit(event: events["delete"]))
+        } else if label.isEmpty {
+            Color.clear
+        } else {
+            Text(label)
+                .font(.token(TextStyles.headingL.family, size: TextStyles.headingL.size).weight(.medium))
+                .foregroundStyle(KChatMobile.color("sem.text.primary"))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .modifier(TapEmit(event: events["key"]))
+        }
     }
 }

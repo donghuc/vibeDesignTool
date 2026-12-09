@@ -1,0 +1,40 @@
+{
+  "name": "InputPin",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "input-pin",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "PIN dots: six small brand-edged circles; filled: how many digits are entered (filled dots are brand).",
+  "props": {
+    "count": {
+      "type": "enum",
+      "values": [
+        "4",
+        "6"
+      ],
+      "default": "6"
+    },
+    "filled": {
+      "type": "enum",
+      "values": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "default": "0"
+    }
+  },
+  "children": false,
+  "events": []
+}

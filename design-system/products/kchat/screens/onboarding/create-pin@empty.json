@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "screen": "onboarding/create-pin",
+  "state": "empty",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "52004:80283",
+    "note": "PIN Creation, Your PIN, nothing entered (2026-12-09). Figma keeps an empty top bar (no back button). The number pad is KChat's own custom-keyboard, not the system keyboard."
+  },
+  "background": {
+    "top": "sem.surface.base-alt"
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "children": [
+        {
+          "id": "bar-room",
+          "use": "Spacer",
+          "size": 67
+        },
+        {
+          "id": "wrap",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 32,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "info",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 12,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "title",
+                  "use": "RawText",
+                  "text": "Your [[PIN]]",
+                  "style": "typography.heading-l",
+                  "weight": "semibold",
+                  "color": "sem.text.primary",
+                  "linkColor": "sem.text.brand",
+                  "wrap": true
+                },
+                {
+                  "id": "desc",
+                  "use": "RawText",
+                  "text": "You'll use this PIN to sign in and to recover your account",
+                  "style": "typography.body-m",
+                  "color": "sem.text.primary",
+                  "wrap": true
+                }
+              ]
+            },
+            {
+              "id": "pin",
+              "use": "InputPin",
+              "count": "6",
+              "filled": "0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pad",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "keys",
+          "use": "PinPad",
+          "x": 16,
+          "y": 523,
+          "on": {
+            "key": {
+              "emit": "digit"
+            },
+            "delete": {
+              "emit": "deleteDigit"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

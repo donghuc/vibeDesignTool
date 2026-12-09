@@ -29,7 +29,7 @@
       }
     }
   },
-  "description": "KChat's button. Fully round. Types: Primary, Secondary, Gray, White (soft shadow, for icons), Ghost, Critical and Link. Sizes S 32, M 40, L 48. An icon on the left, or icon only. Not built: XS, XL, Outline, Success, Secondary-Alt.",
+  "description": "KChat's button. Fully round. Types: Primary, Secondary, Gray, White (soft shadow, for icons), Ghost, Critical and Link. Sizes S 32, M 40, L 48, XL 56 (full-width onboarding buttons). Secondary-Alt: pale brand with brand text. An icon on the left, or icon only. Not built: XS, Outline, Success.",
   "props": {
     "type": {
       "type": "enum",
@@ -40,7 +40,8 @@
         "White",
         "Ghost",
         "Critical",
-        "Link"
+        "Link",
+        "Secondary-Alt"
       ],
       "default": "Primary"
     },
@@ -49,7 +50,8 @@
       "values": [
         "S",
         "M",
-        "L"
+        "L",
+        "XL"
       ],
       "default": "M"
     },
