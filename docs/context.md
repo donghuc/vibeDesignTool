@@ -1494,3 +1494,5 @@ Figma page 25680:123902, one section "Member profile", 11 frames. Two are copies
 - Notification Card, Sub Notification Card and Tab bar are local components of the screens file, not the Mobile Library (drift note for the KChat designers). The reaction chips on cards are an older `ds-d-chat-bubble--reaction-button-s` component, different from the chat's reaction.
 - Proof screen: `products/kchat/screens/notification/activity@default.json` with the KChat BottomNavigation (Activities active).
 - Guessed: the red count in the tab bar (drawn as the critical count badge), the header's fade (sem.surface.base to white; Figma: a gradient bound to sem/surface/base with a background blur).
+- First look at the Notification page (2026-12-09): fixed the filter pills (centred; a horizontal Stack centres its content, so the row ends with a Spacer), the title row (4 too low), and message lines (20 high as in Figma). Still different: the Thread type icon is the Headless ic-solid-chat-bubble (round); Figma's KChat icon is squarer.
+- 2026-12-09: KChat Mobile `ProfileAction` (profile-action, with its soft shadows); chat info's four tiles now use it.

@@ -57,7 +57,8 @@
                 }
               }
             }
-          ]
+          ],
+          "paddingBottom": 8
         },
         {
           "id": "filters",
@@ -94,6 +95,10 @@
                   "emit": "filterMention"
                 }
               }
+            },
+            {
+              "id": "rest",
+              "use": "Spacer"
             }
           ]
         },

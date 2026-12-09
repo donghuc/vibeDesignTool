@@ -7,7 +7,7 @@
   "mode": "system",
   "source": {
     "figma": "42467:455674",
-    "note": "Home / 1.1 Message (With Chats), the chat info of a one-to-one chat (2026-12-09). Off-system in Figma: the name is 20 semibold (no text style; body-l 18 used), the page fade #c6b8fd to white has no token, the action tiles (profile-action) have soft shadows the Stack cannot draw, the media photos are football pictures (sample photos used)."
+    "note": "Home / 1.1 Message (With Chats), the chat info of a one-to-one chat (2026-12-09). Off-system in Figma: the name is 20 semibold (no text style; body-l 18 used), the page fade #c6b8fd to white has no token, the media photos are football pictures (sample photos used)."
   },
   "background": {
     "top": "#c6b8fd",
@@ -91,31 +91,9 @@
           "children": [
             {
               "id": "call",
-              "use": "Stack",
-              "axis": "vertical",
-              "align": "center",
-              "gap": 6,
-              "width": 86,
-              "height": 64,
-              "padding": "spacing.8",
-              "background": "sem.surface.primary",
-              "radius": "radius.14",
-              "children": [
-                {
-                  "id": "call-icon",
-                  "use": "Icon",
-                  "name": "ic-line-call",
-                  "size": 24,
-                  "color": "sem.icon.brand"
-                },
-                {
-                  "id": "call-text",
-                  "use": "RawText",
-                  "text": "Call",
-                  "style": "typography.caption-m",
-                  "color": "sem.text.primary"
-                }
-              ],
+              "use": "ProfileAction",
+              "icon": "ic-line-call",
+              "label": "Call",
               "on": {
                 "tap": {
                   "emit": "call"
@@ -124,31 +102,9 @@
             },
             {
               "id": "video",
-              "use": "Stack",
-              "axis": "vertical",
-              "align": "center",
-              "gap": 6,
-              "width": 86,
-              "height": 64,
-              "padding": "spacing.8",
-              "background": "sem.surface.primary",
-              "radius": "radius.14",
-              "children": [
-                {
-                  "id": "video-icon",
-                  "use": "Icon",
-                  "name": "ic-line-video",
-                  "size": 24,
-                  "color": "sem.icon.brand"
-                },
-                {
-                  "id": "video-text",
-                  "use": "RawText",
-                  "text": "Video",
-                  "style": "typography.caption-m",
-                  "color": "sem.text.primary"
-                }
-              ],
+              "use": "ProfileAction",
+              "icon": "ic-line-video",
+              "label": "Video",
               "on": {
                 "tap": {
                   "emit": "videoCall"
@@ -157,31 +113,9 @@
             },
             {
               "id": "mute",
-              "use": "Stack",
-              "axis": "vertical",
-              "align": "center",
-              "gap": 6,
-              "width": 86,
-              "height": 64,
-              "padding": "spacing.8",
-              "background": "sem.surface.primary",
-              "radius": "radius.14",
-              "children": [
-                {
-                  "id": "mute-icon",
-                  "use": "Icon",
-                  "name": "ic-line-bell",
-                  "size": 24,
-                  "color": "sem.icon.brand"
-                },
-                {
-                  "id": "mute-text",
-                  "use": "RawText",
-                  "text": "Mute",
-                  "style": "typography.caption-m",
-                  "color": "sem.text.primary"
-                }
-              ],
+              "use": "ProfileAction",
+              "icon": "ic-line-bell",
+              "label": "Mute",
               "on": {
                 "tap": {
                   "emit": "mute"
@@ -190,38 +124,18 @@
             },
             {
               "id": "search",
-              "use": "Stack",
-              "axis": "vertical",
-              "align": "center",
-              "gap": 6,
-              "width": 86,
-              "height": 64,
-              "padding": "spacing.8",
-              "background": "sem.surface.primary",
-              "radius": "radius.14",
-              "children": [
-                {
-                  "id": "search-icon",
-                  "use": "Icon",
-                  "name": "ic-line-search",
-                  "size": 24,
-                  "color": "sem.icon.brand"
-                },
-                {
-                  "id": "search-text",
-                  "use": "RawText",
-                  "text": "Search",
-                  "style": "typography.caption-m",
-                  "color": "sem.text.primary"
-                }
-              ],
+              "use": "ProfileAction",
+              "icon": "ic-line-search",
+              "label": "Search",
               "on": {
                 "tap": {
                   "emit": "search"
                 }
               }
             }
-          ]
+          ],
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16"
         },
         {
           "id": "groups",

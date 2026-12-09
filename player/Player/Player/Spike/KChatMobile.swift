@@ -14,7 +14,7 @@ enum KChatMobile {
         "ListChat", "TopNav", "BottomNavigation", "Button", "ListUser",
         "CustomNavigation", "ItemList", "Field", "SectionTitle", "Toggle",
         "ChatMessage", "Reaction", "Timestamp", "SystemMessage", "ChatBar",
-        "NotificationCard", "SubNotification", "TabBar", "Tag",
+        "NotificationCard", "SubNotification", "TabBar", "Tag", "ProfileAction",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -211,6 +211,8 @@ struct KChatMobileNode: View {
                 badge2: context.string(node.props, "badge2"),
                 events: node.events
             )
+        case "ProfileAction":
+            KCProfileAction(icon: context.string(node.props, "icon") ?? "ic-line-call", label: context.string(node.props, "label") ?? "")
         case "Tag":
             KCTag(label: context.string(node.props, "label") ?? "", selected: context.bool(node.props, "selected"))
         case "Timestamp":
@@ -1441,6 +1443,7 @@ struct KCNotificationCard: View {
                         kcRich(message, style: TextStyles.captionL, color: "sem.text.secondary", strongColor: "sem.text.primary")
                             .lineLimit(2)
                             .lineSpacing((TextStyles.captionL.lineHeight ?? 20) - TextStyles.captionL.size * 1.2)
+                            .padding(.vertical, ((TextStyles.captionL.lineHeight ?? 20) - TextStyles.captionL.size * 1.2) / 2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if !reactions.isEmpty {
@@ -1544,6 +1547,7 @@ struct KCSubNotification: View {
             kcRich(message, style: TextStyles.captionL, color: "sem.text.secondary", strongColor: "sem.text.primary")
                 .lineLimit(2)
                 .lineSpacing((TextStyles.captionL.lineHeight ?? 20) - TextStyles.captionL.size * 1.2)
+                            .padding(.vertical, ((TextStyles.captionL.lineHeight ?? 20) - TextStyles.captionL.size * 1.2) / 2)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -1599,5 +1603,23 @@ struct KCTag: View {
                 if selected { Capsule().fill(KChatMobile.color("sem.surface.primary")).kcSoftShadow(6, 2) }
             }
             .fixedSize()
+    }
+}
+
+/// profile-action (Mobile Library). Measured on chat info (42467:455674), 2026-12-09: white,
+/// radius 14, 8 above and below, 12 at the sides, 6 between a 24 brand icon and the label in
+/// caption-m regular primary; two soft shadows. In a row of four they share the width equally.
+struct KCProfileAction: View {
+    let icon: String
+    let label: String
+    var body: some View {
+        VStack(spacing: 6) {
+            IconView(name: icon, size: 24).foregroundStyle(KChatMobile.color("sem.icon.brand"))
+            KCLine(text: label, style: TextStyles.captionM, weight: .regular, color: "sem.text.primary")
+        }
+        .padding(.vertical, 8)
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color("sem.surface.primary")).kcSoftShadow(6, 2))
     }
 }

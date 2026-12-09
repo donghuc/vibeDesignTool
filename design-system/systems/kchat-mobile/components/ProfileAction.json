@@ -1,0 +1,33 @@
+{
+  "name": "ProfileAction",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "profile-action",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "label": {
+        "property": "Text"
+      }
+    }
+  },
+  "description": "A white tile with a brand icon over a short label (Call, Video, Mute, Search) under a profile. Put four in a horizontal Stack, 6 apart, 16 from the screen sides: they share the width.",
+  "props": {
+    "icon": {
+      "type": "icon",
+      "required": true
+    },
+    "label": {
+      "type": "text",
+      "required": true
+    }
+  },
+  "children": false,
+  "events": [
+    "tap"
+  ]
+}
