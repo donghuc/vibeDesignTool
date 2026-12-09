@@ -1520,3 +1520,8 @@ Figma page 25680:123902, one section "Member profile", 11 frames. Two are copies
 - Proof screen: `products/kchat/screens/communities/home@owner.json`.
 - Guessed: the switcher's active bar (a 32 x 4 dark bar 7 under the picture; Figma: a 4 x 32 shape rotated), the white sheet's corner radius (24) and shadow (raised), the card-gathering hairline (Figma: a 0-blur shadow at 7%).
 - First look at the Communities tab (2026-12-09): matches Figma; fixed the title row (9 low) and the switcher's active bar (4 low).
+
+## 2026-12-09: KChat agent test
+
+- `products/kchat/context.md`: a first product brief for KChat (what it is, the four tabs, chats, chat info, communities, activities, calls; privacy stance; how the screens look), drafted from the screens file for the product team to correct. The agent reads it in every KChat project.
+- Test brief (outside the repo): `kchat-disappearing-chats-brief.md`, chat info, then a Disappearing Chats choice screen, then the chat notice. It deliberately needs two parts KChat does not have yet (a choice list with a marked option, a one-to-one chat top bar) to see whether the agent reports gaps instead of faking them.
