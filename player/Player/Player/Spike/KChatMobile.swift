@@ -7,12 +7,14 @@ import SwiftUI
 
 enum KChatMobile {
     static let system = "kchat-mobile"
+    /// The phone the screens are drawn for (iPhone 16, as the rest of the library).
+    static let screenWidth: CGFloat = 393
     /// The components built so far, by the name screen files use.
-    static let names: Set<String> = ["ListChat"]
+    static let names: Set<String> = ["ListChat", "TopNav", "BottomNavigation"]
 
-    /// A semantic colour by token name, from the product's tokens.
+    /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
     static func color(_ name: String) -> Color {
-        SemColor.all.first { $0.name == name }?.color ?? .clear
+        TokenStore.color(name) ?? SemColor.all.first { $0.name == name }?.color ?? .clear
     }
 }
 
@@ -70,9 +72,171 @@ struct KChatMobileNode: View {
                 count: context.string(node.props, "count"),
                 images: [context.string(node.props, "image"), context.string(node.props, "image2"), context.string(node.props, "image3")]
             )
+        case "TopNav":
+            KCTopNav(
+                title: context.string(node.props, "title") ?? "",
+                image: context.string(node.props, "image"),
+                trailIcon: context.string(node.props, "trailIcon") ?? "ic-line-edit-square",
+                leadEvent: node.events["tapLead"],
+                trailEvent: node.events["tapTrail"]
+            )
+        case "BottomNavigation":
+            KCBottomNavigation(
+                active: context.string(node.props, "active") ?? "chats",
+                image: context.string(node.props, "image"),
+                activitiesCount: context.string(node.props, "activitiesCount"),
+                youDot: context.bool(node.props, "youDot"),
+                events: node.events
+            )
         default:
             UnknownComponent(name: node.use)
         }
+    }
+}
+
+/// Two soft black shadows, as on the bars' buttons and pills (Figma: drop shadows at 5%).
+private extension View {
+    func kcSoftShadow(_ large: CGFloat, _ small: CGFloat) -> some View {
+        self
+            .shadow(color: Color.black.opacity(0.05), radius: large / 2)
+            .shadow(color: Color.black.opacity(0.05), radius: small / 2)
+    }
+}
+
+/// top-nav, Type Chats Tab, Subtype Center Title. Measured on the KChat Homepage (47991:86328),
+/// 2026-12-09: 106 high in all, a fade from the base surface at the top to clear at the bottom
+/// behind the status bar and the bar; the bar is 56 high from y 50, 16 at the sides: the user's
+/// avatar (48, round, 1.5 white edge outside) on the left, the title in subheading-m semibold in
+/// the middle, and a 44 round white button with a 20 icon on the right.
+struct KCTopNav: View {
+    let title: String
+    let image: String?
+    let trailIcon: String
+    let leadEvent: String?
+    let trailEvent: String?
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            LinearGradient(colors: [KChatMobile.color("sem.surface.base"), Color.white.opacity(0)], startPoint: .top, endPoint: .bottom)
+                .frame(height: 106)
+                .allowsHitTesting(false)
+            ZStack {
+                Text(title)
+                    .font(.token(TextStyles.subheadingM.family, size: TextStyles.subheadingM.size).weight(.semibold))
+                    .tracking(TextStyles.subheadingM.tracking)
+                    .foregroundStyle(KChatMobile.color("sem.text.primary"))
+                    .lineLimit(1)
+                    .frame(width: 200, height: 28)
+                    .kcSoftShadow(12, 6)
+                HStack(spacing: 0) {
+                    KCAvatarImage(name: image, size: 48)
+                        .overlay(Circle().stroke(KChatMobile.color("sem.border.outer-primary"), lineWidth: 1.5).padding(-0.75))
+                        .modifier(TapEmit(event: leadEvent))
+                    Spacer(minLength: 0)
+                    IconView(name: trailIcon, size: 20)
+                        .foregroundStyle(KChatMobile.color("sem.icon.primary"))
+                        .frame(width: 44, height: 44)
+                        .background(Circle().fill(KChatMobile.color("comp.nav.fill")))
+                        .kcSoftShadow(6, 2)
+                        .modifier(TapEmit(event: trailEvent))
+                }
+                .padding(.horizontal, 16)
+            }
+            .frame(height: 56)
+            .padding(.top, 50)
+        }
+        // A screen-wide bar: it sits in an over layer, which gives its children their own size.
+        .frame(width: KChatMobile.screenWidth, height: 106, alignment: .top)
+    }
+}
+
+/// A round picture from the product's images.
+private struct KCAvatarImage: View {
+    let name: String?
+    let size: CGFloat
+    var body: some View {
+        KCPicture(name: name).frame(width: size, height: size).clipShape(Circle())
+    }
+}
+
+/// bottom-navigation (older "[KChat] Design System" library). Measured on the KChat Homepage,
+/// 2026-12-09: 82 high, fading from clear at the top to white at the bottom; a white pill 361 x
+/// 56 (16 from the sides, 2 inside, soft shadows) with four 89.3 wide items: a 30 icon and a
+/// hint-m semibold label. The active item has a pale brand fill and the brand colour. The last
+/// item is the user's 24 avatar with a white 2 edge and an optional red dot. Figma draws the
+/// active icon with a brand gradient; it is drawn in the active colour here.
+struct KCBottomNavigation: View {
+    let active: String
+    let image: String?
+    let activitiesCount: String?
+    let youDot: Bool
+    let events: [String: String]
+
+    private let tabs: [(id: String, label: String, icon: String?)] = [
+        ("activities", "Activities", "nav/activities"),
+        ("communities", "Communities", "nav/communities"),
+        ("chats", "Chats", "nav/chats"),
+        ("you", "You", nil),
+    ]
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            LinearGradient(colors: [Color.white.opacity(0), Color.white], startPoint: .top, endPoint: .bottom)
+                .allowsHitTesting(false)
+            HStack(spacing: 0) {
+                ForEach(tabs, id: \.id) { tab in item(tab) }
+            }
+            .padding(2)
+            .background(Capsule().fill(KChatMobile.color("sem.surface.primary")))
+            .kcSoftShadow(12, 6)
+            .padding(.horizontal, 16)
+        }
+        .frame(width: KChatMobile.screenWidth, height: 82, alignment: .top)
+    }
+
+    private func item(_ tab: (id: String, label: String, icon: String?)) -> some View {
+        let on = tab.id == active
+        let color = KChatMobile.color(on ? "comp.nav.item-active" : "comp.nav.item")
+        return VStack(spacing: 0) {
+            ZStack(alignment: .topTrailing) {
+                if let icon = tab.icon {
+                    IconView(name: icon, size: 30).foregroundStyle(color)
+                } else {
+                    KCAvatarImage(name: image, size: 24)
+                        .overlay(Circle().stroke(KChatMobile.color("sem.border.outer-cont-secondary"), lineWidth: 2).padding(-1))
+                        .kcSoftShadow(6, 2)
+                        .frame(width: 30, height: 30)
+                        .overlay(alignment: .topTrailing) {
+                            if youDot {
+                                Circle().fill(KChatMobile.color("sem.surface.critical-alt"))
+                                    .frame(width: 8, height: 8)
+                                    .overlay(Circle().stroke(KChatMobile.color("sem.border.white"), lineWidth: 2).padding(-1))
+                                    .offset(x: -3, y: 3)
+                            }
+                        }
+                }
+            }
+            .frame(width: 30, height: 30)
+            .overlay(alignment: .topLeading) {
+                if tab.id == "activities", let count = activitiesCount, !count.isEmpty {
+                    // Figma: a critical number badge placed over the tab, its left edge 21.5
+                    // right of the icon's, 4 above it.
+                    KCCountBadge(text: count, fill: "sem.surface.critical-alt", textColor: "sem.text.primary-ist")
+                        .offset(x: 21.4, y: -4)
+                }
+            }
+            Text(tab.label)
+                .font(.token(TextStyles.hintM.family, size: TextStyles.hintM.size).weight(.semibold))
+                .foregroundStyle(color)
+                .lineLimit(1)
+                .frame(height: 14)
+        }
+        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity)
+        .frame(height: 52)
+        .background(Capsule().fill(on ? KChatMobile.color("comp.nav.fill-active") : Color.clear))
+        .contentShape(Capsule())
+        .modifier(TapEmit(event: events["tap" + tab.id.prefix(1).uppercased() + tab.id.dropFirst()]))
     }
 }
 
@@ -242,14 +406,16 @@ private struct KCCommunityAvatar: View {
 /// sides, the number in caption-s medium.
 private struct KCCountBadge: View {
     let text: String
+    var fill = "sem.surface.primary-inv"
+    var textColor = "sem.text.primary-inv"
     var body: some View {
         Text(text)
             .font(.token(TextStyles.captionS.family, size: TextStyles.captionS.size).weight(.medium))
-            .foregroundStyle(KChatMobile.color("sem.text.primary-inv"))
+            .foregroundStyle(KChatMobile.color(textColor))
             .lineLimit(1)
             .padding(.horizontal, 2)
             .frame(minWidth: 18, minHeight: 18, maxHeight: 18)
-            .background(Capsule().fill(KChatMobile.color("sem.surface.primary-inv")))
+            .background(Capsule().fill(KChatMobile.color(fill)))
             .fixedSize()
     }
 }

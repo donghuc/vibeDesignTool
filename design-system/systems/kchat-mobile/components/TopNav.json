@@ -1,0 +1,39 @@
+{
+  "name": "TopNav",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "top-nav",
+    "library": "KChat - Mobile Library",
+    "key": "9b54273ad82c33817c4359bf24cde7b5f457fb1a",
+    "props": {
+      "title": {
+        "property": "Text"
+      }
+    }
+  },
+  "description": "The home top bar: Type Chats Tab, Subtype Center Title. The user's avatar on the left, the title in the middle, a round button on the right, over a fade behind the status bar. 106 high; place it at the top of the screen in an over layer. Not built: the other 17 types.",
+  "props": {
+    "title": {
+      "type": "text",
+      "required": true
+    },
+    "image": {
+      "type": "image",
+      "description": "The user's avatar."
+    },
+    "trailIcon": {
+      "type": "icon",
+      "default": "ic-line-edit-square"
+    }
+  },
+  "children": false,
+  "events": [
+    "tapLead",
+    "tapTrail"
+  ]
+}

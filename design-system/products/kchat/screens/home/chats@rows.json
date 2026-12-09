@@ -18,7 +18,7 @@
       "id": "list",
       "use": "Stack",
       "axis": "vertical",
-      "paddingTop": 58,
+      "paddingTop": 0,
       "paddingLeading": "spacing.16",
       "paddingTrailing": "spacing.16",
       "stretch": true,

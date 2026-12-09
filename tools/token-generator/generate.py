@@ -172,6 +172,17 @@ for key, value in MODE_T.items():
         if c is not None:
             sem[key] = c
 
+# Component colours of the colour mode (comp.nav.fill ...): only in the JSON file the Player
+# reads, not in the compiled fallback. Some do not resolve to a colour; those are left out.
+comp = {}
+_before = len(problems)
+for key, value in MODE_T.items():
+    if key.startswith("comp."):
+        c = colour(value, key, "mode")
+        if c is not None:
+            comp[key] = c
+del problems[_before:]
+
 ramps = {}
 for key, value in BRAND_T.items():
     parts = key.split(".")
@@ -343,6 +354,7 @@ if PRODUCT == "kinsense":
 resolved = {
     "sem": {k: hex8(v) for k, v in sorted(sem.items())},
     "ramps": {k: hex8(v) for k, v in sorted(ramps.items())},
+    "comp": {k: hex8(v) for k, v in sorted(comp.items())},
     "spacing": spacing, "radius": radius, "textStyles": styles,
 }
 json.dump(resolved, open(os.path.join(OUT_DIR, f"resolved-{PRODUCT}-light.json"), "w"), indent=2)

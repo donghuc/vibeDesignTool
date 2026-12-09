@@ -1,0 +1,51 @@
+{
+  "name": "BottomNavigation",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "bottom-navigation",
+    "library": "[KChat] Design System",
+    "props": {
+      "active": {
+        "property": "Active"
+      }
+    }
+  },
+  "description": "The tab bar: Activities, Communities, Chats and You in a white pill, 82 high with a fade above it. Place it at the bottom of the screen in an over layer. The active tab has a pale brand fill.",
+  "props": {
+    "active": {
+      "type": "enum",
+      "values": [
+        "activities",
+        "communities",
+        "chats",
+        "you"
+      ],
+      "default": "chats"
+    },
+    "image": {
+      "type": "image",
+      "description": "The user's avatar on the You tab."
+    },
+    "activitiesCount": {
+      "type": "text",
+      "description": "A red count badge on the Activities tab; empty for none."
+    },
+    "youDot": {
+      "type": "boolean",
+      "default": false,
+      "description": "A red dot on the user's avatar."
+    }
+  },
+  "children": false,
+  "events": [
+    "tapActivities",
+    "tapCommunities",
+    "tapChats",
+    "tapYou"
+  ]
+}

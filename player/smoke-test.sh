@@ -27,6 +27,9 @@ if command -v python3 > /dev/null 2>&1; then
   for SOURCE in design-system/systems/headless/icons design-system/products/kinsense/icons; do
     python3 tools/icon-pack/build.py "$SOURCE" --tokens "$TOKENS" || { echo "FAILED: icon pack $SOURCE"; exit 1; }
   done
+  if [ -d design-system/products/kchat/icons/svg ]; then
+    python3 tools/icon-pack/build.py design-system/products/kchat/icons --tokens tools/token-generator/out/resolved-kchat-light.json || { echo "FAILED: icon pack kchat"; exit 1; }
+  fi
 fi
 echo "== validate"
 if command -v node > /dev/null 2>&1; then

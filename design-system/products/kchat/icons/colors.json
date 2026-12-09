@@ -1,0 +1,6 @@
+{
+  "note": "Colour rules for KChat's own icons. nav/ holds the three tab icons of the bottom bar (.ic-nav-1 to 3 in the Mobile Library), exported from the KChat Homepage 2026-12-09 and drawn in the tab's colour: in Figma the active one is a brand gradient (#553BD8 to #382887) and the others #8E8E93.",
+  "rules": [
+    {"match": "nav/*", "colors": {"*": "container"}}
+  ]
+}
