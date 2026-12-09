@@ -124,7 +124,7 @@
           "id": "empty",
           "use": "EmptyState",
           "title": "Empty contact list",
-          "message": "Please search for your friends to start a new conversation"
+          "message": "Please search for your friends to start\na new conversation"
         }
       ]
     }

@@ -18,12 +18,6 @@
       "use": "Free",
       "children": [
         {
-          "id": "bar",
-          "use": "ChatBar",
-          "x": 0,
-          "bottom": 0
-        },
-        {
           "id": "veil",
           "use": "Shape",
           "fill": "#ffffffcc",

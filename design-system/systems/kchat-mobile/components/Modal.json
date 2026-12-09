@@ -1,0 +1,41 @@
+{
+  "name": "Modal",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "modal",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "A dialog over a dimmed screen: a centred white card with a title, an optional message and one or two buttons (buttons slot; give each Button size L and fullWidth). actions horizontal: side by side (Cancel and Unpin); vertical: stacked (a single OK). Place it last in the screen body; the Player draws it over everything.",
+  "props": {
+    "title": {
+      "type": "text",
+      "required": true
+    },
+    "message": {
+      "type": "text"
+    },
+    "actions": {
+      "type": "enum",
+      "values": [
+        "horizontal",
+        "vertical"
+      ],
+      "default": "horizontal"
+    }
+  },
+  "children": false,
+  "slots": {
+    "buttons": {
+      "accepts": [
+        "Button"
+      ]
+    }
+  },
+  "events": []
+}

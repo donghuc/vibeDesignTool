@@ -41,6 +41,10 @@
               "use": "EmptyState",
               "title": "Inbox is empty",
               "message": "Join an gathering or conversation to connect with others!"
+            },
+            {
+              "id": "sheet-rest",
+              "use": "Spacer"
             }
           ]
         }

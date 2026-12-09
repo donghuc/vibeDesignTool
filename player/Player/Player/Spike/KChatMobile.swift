@@ -16,7 +16,7 @@ enum KChatMobile {
         "ChatMessage", "Reaction", "Timestamp", "SystemMessage", "ChatBar",
         "NotificationCard", "SubNotification", "TabBar", "Tag", "ProfileAction", "Input", "ButtonCall",
         "ChatAvatars", "CardFeed", "CardGathering", "InputVerification",
-        "InputPin", "PinPad", "EmptyState", "EmojiBar", "ContextMenu", "MenuItem",
+        "InputPin", "PinPad", "EmptyState", "EmojiBar", "ContextMenu", "MenuItem", "Modal",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -272,6 +272,10 @@ struct KChatMobileNode: View {
         case "MenuItem":
             KCMenuItem(icon: context.string(node.props, "icon") ?? "", label: context.string(node.props, "label") ?? "",
                        critical: context.bool(node.props, "critical"), separated: context.bool(node.props, "separated"))
+        case "Modal":
+            KCModal(title: context.string(node.props, "title") ?? "", message: context.string(node.props, "message"),
+                    stacked: context.string(node.props, "actions") == "vertical",
+                    buttons: node.slots["buttons"] ?? [], context: context, path: node.id)
         case "ProfileAction":
             KCProfileAction(icon: context.string(node.props, "icon") ?? "ic-line-call", label: context.string(node.props, "label") ?? "")
         case "Tag":
@@ -821,16 +825,17 @@ struct KCButton: View {
 
     @ViewBuilder private var background: some View {
         switch type {
+        // Primary with intent Critical (Unpin, 44685:211641): comp.button.critical.fill, white text.
+        case "Primary" where intent == "Critical": Capsule().fill(KChatMobile.color("comp.button.critical.fill"))
         case "Primary": Capsule().fill(KChatMobile.color("comp.button.primary.fill"))
         case "Secondary": Capsule().fill(KChatMobile.color("sem.surface.primary-inv"))
         case "Critical": Capsule().fill(KChatMobile.color("comp.button.secondary-critical.fill"))
-        // Gray S and XL (Community home, Link this Device, Waiting For Other Device) are
-        // comp.button.secondary.fill (black at 5%) with no shadow; Gray M and L on the Invite
-        // page are white with soft shadows.
-        case "Gray" where size == "S" || size == "XL": Capsule().fill(KChatMobile.color("comp.button.secondary.fill"))
+        // Gray, every size (Community home, Link this Device, Waiting, the Unpin dialog):
+        // comp.button.secondary.fill (black at 5%), no shadow. (The white button with soft
+        // shadows first measured on the Invite page is the White type.)
+        case "Gray": Capsule().fill(KChatMobile.color("comp.button.secondary.fill"))
         // Secondary-Alt (Welcome's Log in): pale brand, comp.button.secondary-alt.fill.
         case "Secondary-Alt": Capsule().fill(KChatMobile.color("comp.button.secondary-alt.fill"))
-        case "Gray": Capsule().fill(KChatMobile.color("sem.surface.base-alt")).kcSoftShadow(6, 2)
         case "White": Capsule().fill(KChatMobile.color("comp.button.white.fill")).kcSoftShadow(6, 2)
         default: Color.clear
         }
@@ -2252,5 +2257,54 @@ struct KCMenuItem: View {
         .overlay(alignment: .top) {
             if separated { KChatMobile.color("sem.surface.secondary").frame(height: 4) }
         }
+    }
+}
+
+/// modal, Type Default (Mobile Library), with bottom-modal. Measured on Time to update
+/// (52004:80049) and Unpin all messages (44685:211641), 2026-12-09: the whole screen under
+/// sem.surface.scrim (black at 45%); a 345 white card (radius 14) centred, 24 inside; the title in
+/// body-l medium primary, 8 above the message in body-s regular tertiary, both centred; 24 below,
+/// the buttons (L) side by side 12 apart (horizontal) or one under the other (vertical). The
+/// buttons come from the buttons slot; give them fullWidth.
+struct KCModal: View {
+    let title: String
+    let message: String?
+    let stacked: Bool
+    let buttons: [ScreenNode]
+    let context: RenderContext
+    let path: String
+    var body: some View {
+        ZStack {
+            KChatMobile.color("sem.surface.scrim").ignoresSafeArea()
+            VStack(spacing: 0) {
+                VStack(spacing: 8) {
+                    Text(title)
+                        .font(.token(TextStyles.bodyL.family, size: TextStyles.bodyL.size).weight(.medium))
+                        .foregroundStyle(KChatMobile.color("sem.text.primary"))
+                    if let message, !message.isEmpty {
+                        Text(message)
+                            .font(.token(TextStyles.bodyS.family, size: TextStyles.bodyS.size))
+                            .foregroundStyle(KChatMobile.color("sem.text.tertiary"))
+                            .lineSpacing((TextStyles.bodyS.lineHeight ?? 22) - TextStyles.bodyS.size * 1.2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 24)
+                .padding(.top, 24)
+                Group {
+                    if stacked {
+                        VStack(spacing: 12) { NodeList(nodes: buttons, context: context, path: path + "/buttons") }
+                    } else {
+                        HStack(spacing: 12) { NodeList(nodes: buttons, context: context, path: path + "/buttons") }
+                    }
+                }
+                .padding(24)
+            }
+            .frame(width: 345)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color("sem.surface.primary")))
+        }
+        .frame(width: KChatMobile.screenWidth, height: 852)
     }
 }
