@@ -210,6 +210,7 @@ struct KChatMobileNode: View {
                 unread: context.bool(node.props, "unread"),
                 seeAll: context.string(node.props, "seeAll"),
                 image2: context.string(node.props, "image2"),
+                placeImage: context.string(node.props, "placeImage"),
                 actions: node.slots["actions"] ?? [],
                 mentions: node.slots["mentions"] ?? [],
                 reactions: node.slots["reactions"] ?? [],
@@ -1793,6 +1794,8 @@ struct KCNotificationCard: View {
     let seeAll: String?
     /// Invites (group-request): a second picture; the avatar is split in two halves.
     let image2: String?
+    /// contact-request: the picture in the From chip (the community or group the person came from).
+    let placeImage: String?
     /// Invites: the buttons under the card (Join and Decline, or Cancel), sharing the width.
     let actions: [ScreenNode]
     let mentions: [ScreenNode]
@@ -1881,7 +1884,34 @@ struct KCNotificationCard: View {
         .contentShape(Rectangle())
     }
 
-    private var infoLine: some View {
+    @ViewBuilder private var infoLine: some View {
+        if type == "contact-request" {
+            // Contact request (Unavailable community, 51504:79650): 22 high; after the dot, "From"
+            // and a chip (sem.surface.active, fully round, 2 above and below, 4 at the sides) with
+            // a 16 picture and the place in caption-s medium brand.
+            HStack(spacing: 4) {
+                typeIcon.frame(width: 14, height: 14)
+                KCLine(text: label ?? defaultLabel, style: TextStyles.captionS, weight: .regular, color: "sem.text.secondary")
+                    .fixedSize()
+                Circle().fill(KChatMobile.color("sem.icon.tertiary")).frame(width: 2, height: 2)
+                KCLine(text: "From", style: TextStyles.captionS, weight: .regular, color: "sem.text.secondary").fixedSize()
+                HStack(spacing: 4) {
+                    KCAvatarImage(name: placeImage, size: 16)
+                    KCLine(text: place, style: TextStyles.captionS, weight: .medium, color: "sem.text.brand")
+                }
+                .padding(.vertical, 2)
+                .padding(.horizontal, 4)
+                .background(Capsule().fill(KChatMobile.color("sem.surface.active")))
+                .layoutPriority(-1)
+                Spacer(minLength: 4)
+                Text(time)
+                    .font(.token(TextStyles.hintL.family, size: TextStyles.hintL.size))
+                    .foregroundStyle(KChatMobile.color("sem.text.secondary"))
+                    .opacity(0.6)
+                    .fixedSize()
+            }
+            .frame(height: 22)
+        } else {
         HStack(spacing: 4) {
             typeIcon.frame(width: 14, height: 14)
             KCLine(text: label ?? defaultLabel, style: TextStyles.captionS, weight: .regular, color: "sem.text.secondary")
@@ -1898,6 +1928,7 @@ struct KCNotificationCard: View {
                 .fixedSize()
         }
         .frame(height: 16)
+        }
     }
 
     private var defaultLabel: String {
@@ -1907,7 +1938,8 @@ struct KCNotificationCard: View {
         case "reaction": return "Reaction"
         case "community-invite": return "Invited to community"
         case "group-invite": return "Invited to group"
-        case "contact-request": return "Contact request sent"
+        case "contact-request": return "Contact request"
+        case "contact-request-sent": return "Contact request sent"
         case "group-request": return "Group request sent"
         default: return "Thread"
         }
@@ -1928,7 +1960,7 @@ struct KCNotificationCard: View {
             IconView(name: "ic-solid-user-group-alt", size: 16).foregroundStyle(Color(red: 34.0 / 255, green: 197.0 / 255, blue: 94.0 / 255))
         case "group-invite", "group-request":
             IconView(name: "ic-solid-user-group", size: 16).foregroundStyle(Color(red: 236.0 / 255, green: 72.0 / 255, blue: 153.0 / 255))
-        case "contact-request":
+        case "contact-request", "contact-request-sent":
             IconView(name: "ic-solid-user", size: 16).foregroundStyle(KChatMobile.color("sem.icon.brand"))
         default:
             IconView(name: "ic-solid-chat-bubble", size: 16).foregroundStyle(KChatMobile.color("sem.icon.info"))

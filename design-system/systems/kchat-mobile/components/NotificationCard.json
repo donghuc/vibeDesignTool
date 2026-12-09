@@ -15,7 +15,7 @@
       }
     }
   },
-  "description": "One activity on the Notification page: the sender's picture; the type (Thread, Mention, Reaction, or several mentions) with its icon, the place (group or community) and the time; the title (who) with an optional count; the message (two lines, **@mentions** bold). grouped: the mentions are listed under it (mentions slot) with a See all link. reaction: the reactions follow the message (reactions slot, Reaction with onCard). Unread cards are tinted. Full width inside 10 side margins. Invites tab: community-invite, group-invite (Join, Decline), contact-request (Cancel; no place) and group-request (Cancel; no title, two pictures). Leave title empty to drop the name line.",
+  "description": "One activity on the Notification page: the sender's picture; the type (Thread, Mention, Reaction, or several mentions) with its icon, the place (group or community) and the time; the title (who) with an optional count; the message (two lines, **@mentions** bold). grouped: the mentions are listed under it (mentions slot) with a See all link. reaction: the reactions follow the message (reactions slot, Reaction with onCard). Unread cards are tinted. Full width inside 10 side margins. Invites tab: community-invite, group-invite (Join, Decline), contact-request (Accept, Decline; place is shown in a From chip with placeImage), contact-request-sent (Cancel; no place) and group-request (Cancel; no title, two pictures). Leave title empty to drop the name line.",
   "props": {
     "type": {
       "type": "enum",
@@ -27,6 +27,7 @@
         "community-invite",
         "group-invite",
         "contact-request",
+        "contact-request-sent",
         "group-request"
       ],
       "default": "thread"
@@ -69,6 +70,10 @@
     "image2": {
       "type": "image",
       "description": "group-request: a second picture; the avatar is split in two halves."
+    },
+    "placeImage": {
+      "type": "image",
+      "description": "contact-request: the picture in the From chip (where the person found you)."
     }
   },
   "children": false,

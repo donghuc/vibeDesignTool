@@ -1,0 +1,327 @@
+{
+  "schema": 1,
+  "screen": "notification/invites",
+  "state": "unavailable-community",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "51504:79650",
+    "note": "Notification page, Invites tab (2026-12-09): the community of an invite is gone, so tapping Join shows \"Unavailable community\" (modal, one OK button). The first card is a contact request from someone who found you in a community: the From chip holds the community's picture and name. Figma's copy reads \"You are no longer have access\" (kept as written). The invite icons use old palette colours in Figma (hex used). Sample pictures for the people."
+  },
+  "background": {
+    "top": "sem.surface.base",
+    "bottom": "sem.surface.primary",
+    "end": 0.17
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "paddingBottom": 96,
+      "children": [
+        {
+          "id": "nav",
+          "use": "Stack",
+          "axis": "horizontal",
+          "align": "center",
+          "height": 48,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "title",
+              "use": "RawText",
+              "text": "Notification",
+              "style": "typography.subheading-m",
+              "weight": "semibold",
+              "color": "sem.text.primary"
+            },
+            {
+              "id": "gap",
+              "use": "Spacer"
+            },
+            {
+              "id": "tabs",
+              "use": "TabBar",
+              "tab1": "Activity",
+              "tab2": "Invites",
+              "selected": "2",
+              "badge2": "2",
+              "on": {
+                "select1": {
+                  "emit": "openActivity"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "cards",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 4,
+          "paddingTop": 8,
+          "paddingLeading": 8,
+          "paddingTrailing": 11,
+          "stretch": true,
+          "children": [
+            {
+              "id": "n1",
+              "use": "NotificationCard",
+              "type": "contact-request",
+              "image": "sample/adam",
+              "place": "Leeds United FC",
+              "time": "25m",
+              "title": "User name",
+              "placeImage": "sample/worldcup",
+              "slots": {
+                "actions": [
+                  {
+                    "id": "accept1",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "S",
+                    "label": "Accept",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "acceptRequest"
+                      }
+                    }
+                  },
+                  {
+                    "id": "decline1",
+                    "use": "Button",
+                    "type": "Gray",
+                    "size": "S",
+                    "label": "Decline",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "declineRequest"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "n2",
+              "use": "NotificationCard",
+              "type": "community-invite",
+              "image": "sample/sonya",
+              "place": "Community Name",
+              "time": "25m",
+              "title": "Miranda Jones",
+              "slots": {
+                "actions": [
+                  {
+                    "id": "join2",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "S",
+                    "label": "Join",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "join"
+                      }
+                    }
+                  },
+                  {
+                    "id": "decline2",
+                    "use": "Button",
+                    "type": "Gray",
+                    "size": "S",
+                    "label": "Decline",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "decline"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "n3",
+              "use": "NotificationCard",
+              "type": "group-invite",
+              "image": "sample/cristian",
+              "place": "Leeds United Watch Party",
+              "time": "25m",
+              "title": "Sam Willis",
+              "slots": {
+                "actions": [
+                  {
+                    "id": "join3",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "S",
+                    "label": "Join",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "join"
+                      }
+                    }
+                  },
+                  {
+                    "id": "decline3",
+                    "use": "Button",
+                    "type": "Gray",
+                    "size": "S",
+                    "label": "Decline",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "decline"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "n4",
+              "use": "NotificationCard",
+              "type": "contact-request-sent",
+              "image": "sample/kira",
+              "place": "",
+              "time": "25m",
+              "title": "Hailey Smith",
+              "slots": {
+                "actions": [
+                  {
+                    "id": "cancel4",
+                    "use": "Button",
+                    "type": "Gray",
+                    "size": "S",
+                    "label": "Cancel",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "cancelRequest"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "n5",
+              "use": "NotificationCard",
+              "type": "community-invite",
+              "image": "sample/john",
+              "place": "Leeds United FC",
+              "time": "25m",
+              "title": "User name",
+              "slots": {
+                "actions": [
+                  {
+                    "id": "join5",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "S",
+                    "label": "Join",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "join"
+                      }
+                    }
+                  },
+                  {
+                    "id": "decline5",
+                    "use": "Button",
+                    "type": "Gray",
+                    "size": "S",
+                    "label": "Decline",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "decline"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "n6",
+              "use": "NotificationCard",
+              "type": "group-request",
+              "image": "sample/helen-smith",
+              "place": "Leeds United Watch Party",
+              "time": "25m",
+              "title": "",
+              "image2": "sample/tan-1",
+              "slots": {
+                "actions": [
+                  {
+                    "id": "cancel6",
+                    "use": "Button",
+                    "type": "Gray",
+                    "size": "S",
+                    "label": "Cancel",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "cancelRequest"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bars",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "tabsbar",
+          "use": "BottomNavigation",
+          "active": "activities",
+          "image": "sample/me",
+          "youDot": true,
+          "x": 0,
+          "bottom": 0
+        }
+      ]
+    },
+    {
+      "id": "unavailable",
+      "use": "Modal",
+      "title": "Unavailable community",
+      "message": "You are no longer have access to this community",
+      "actions": "vertical",
+      "slots": {
+        "buttons": [
+          {
+            "id": "ok",
+            "use": "Button",
+            "type": "Primary",
+            "size": "L",
+            "label": "OK",
+            "fullWidth": true,
+            "on": {
+              "tap": {
+                "emit": "dismiss"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
