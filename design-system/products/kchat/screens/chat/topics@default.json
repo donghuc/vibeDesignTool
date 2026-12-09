@@ -62,8 +62,8 @@
                   "id": "div",
                   "use": "Shape",
                   "fill": "sem.border.base",
-                  "width": 16,
-                  "height": 1
+                  "width": 1,
+                  "height": 16
                 },
                 {
                   "id": "tags",
@@ -113,7 +113,7 @@
                 {
                   "id": "t1",
                   "use": "ThreadItem",
-                  "title": "**Henry:** I'll bring the equipment, everyone!",
+                  "title": "Henry: I'll bring the equipment, everyone!",
                   "preview": "**Samatha Fox:** Can I arrive late?",
                   "image": "sample/john",
                   "replies": "4 replies",
@@ -127,7 +127,7 @@
                 {
                   "id": "t2",
                   "use": "ThreadItem",
-                  "title": "**Henry:** I'll bring the equipment, everyone!",
+                  "title": "Henry: I'll bring the equipment, everyone!",
                   "preview": "**Samatha Fox:** Can I arrive late?",
                   "image": "sample/john",
                   "replies": "4 replies",

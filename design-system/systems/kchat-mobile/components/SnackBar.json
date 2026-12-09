@@ -1,0 +1,32 @@
+{
+  "name": "SnackBar",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "snack-bar",
+    "library": "KChat Core - Mobile C",
+    "props": {}
+  },
+  "description": "A short dark message near the bottom of the screen after an action (\"Joined Leeds United FC\"), with a picture, a title, a one-line message and a chevron. 353 wide: place it in a Free layer at x 16, above the bottom bar.",
+  "props": {
+    "title": {
+      "type": "text",
+      "required": true
+    },
+    "message": {
+      "type": "text"
+    },
+    "image": {
+      "type": "image"
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "tap"
+  ]
+}

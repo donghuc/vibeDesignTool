@@ -1,6 +1,6 @@
 # Icon pack report: design-system/products/kchat/icons
 
-- Icons built: 13
+- Icons built: 15
 - Files that could not be built: 0
 - Icons needing attention: 0
 
@@ -16,6 +16,8 @@
 | `ic-line-sport-padel` | 24 x 24 | 2 | container x2 |
 | `ic-line-users-plus` | 24 x 24 | 1 | container x1 |
 | `ic-solid-calendar-01` | 20 x 20 | 1 | container x1 |
+| `ic-solid-category-soccer` | 24 x 24 | 1 | container x1 |
+| `ic-solid-chat-bubbles` | 24 x 24 | 2 | container x2 |
 | `ic-solid-highlight` | 20 x 20 | 1 | container x1 |
 | `icc-trophy` | 12 x 12 | 5 | literal x5 |
 | `nav/activities` | 30 x 30 | 2 | container x2 |

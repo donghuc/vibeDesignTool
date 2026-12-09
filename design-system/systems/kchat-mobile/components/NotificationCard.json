@@ -15,7 +15,7 @@
       }
     }
   },
-  "description": "One activity on the Notification page: the sender's picture; the type (Thread, Mention, Reaction, or several mentions) with its icon, the place (group or community) and the time; the title (who) with an optional count; the message (two lines, **@mentions** bold). grouped: the mentions are listed under it (mentions slot) with a See all link. reaction: the reactions follow the message (reactions slot, Reaction with onCard). Unread cards are tinted. Full width inside 10 side margins.",
+  "description": "One activity on the Notification page: the sender's picture; the type (Thread, Mention, Reaction, or several mentions) with its icon, the place (group or community) and the time; the title (who) with an optional count; the message (two lines, **@mentions** bold). grouped: the mentions are listed under it (mentions slot) with a See all link. reaction: the reactions follow the message (reactions slot, Reaction with onCard). Unread cards are tinted. Full width inside 10 side margins. Invites tab: community-invite, group-invite (Join, Decline), contact-request (Cancel; no place) and group-request (Cancel; no title, two pictures). Leave title empty to drop the name line.",
   "props": {
     "type": {
       "type": "enum",
@@ -23,7 +23,11 @@
         "thread",
         "mention",
         "grouped",
-        "reaction"
+        "reaction",
+        "community-invite",
+        "group-invite",
+        "contact-request",
+        "group-request"
       ],
       "default": "thread"
     },
@@ -61,6 +65,10 @@
     "seeAll": {
       "type": "text",
       "description": "The link under the mentions (grouped), e.g. \"See all\"."
+    },
+    "image2": {
+      "type": "image",
+      "description": "group-request: a second picture; the avatar is split in two halves."
     }
   },
   "children": false,
@@ -74,6 +82,12 @@
       "accepts": [
         "Reaction"
       ]
+    },
+    "actions": {
+      "accepts": [
+        "Button"
+      ],
+      "description": "Invites: the buttons under the card, sharing the width (give each Button size S and fullWidth): Join and Decline (Primary, Secondary), or Cancel."
     }
   },
   "events": [

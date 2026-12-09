@@ -1,0 +1,490 @@
+{
+  "schema": 1,
+  "screen": "notification/invites",
+  "state": "contact-request",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "51515:114941",
+    "note": "Notification page, frame \"Explore / 1.1 Gathering\" (2026-12-09): the Invites tab with the Contact Request card open. The invite icons use old palette colours in Figma (green 500, pink 500; hex used). Figma's tab bar here is 68 + 92 wide (90 + 90 on the Activity frame); the component keeps 90. The two card buttons differ in Figma (Accept Primary M, 40; Decline Gray L, 48); kept as drawn. The card's name fields have no rounded group in the dump; drawn as one group with radius 14 like the message field. Sample pictures for the people."
+  },
+  "background": {
+    "top": "sem.surface.base",
+    "bottom": "sem.surface.primary",
+    "end": 0.17
+  },
+  "data": {
+    "sender": "Bruce Lee"
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "paddingBottom": 96,
+      "children": [
+        {
+          "id": "nav",
+          "use": "Stack",
+          "axis": "horizontal",
+          "align": "center",
+          "height": 48,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "title",
+              "use": "RawText",
+              "text": "Notification",
+              "style": "typography.subheading-m",
+              "weight": "semibold",
+              "color": "sem.text.primary"
+            },
+            {
+              "id": "gap",
+              "use": "Spacer"
+            },
+            {
+              "id": "tabs",
+              "use": "TabBar",
+              "tab1": "Activity",
+              "tab2": "Invites",
+              "selected": "2",
+              "badge2": "2",
+              "on": {
+                "select1": {
+                  "emit": "openActivity"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "cards",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 4,
+          "paddingTop": 8,
+          "paddingLeading": 8,
+          "paddingTrailing": 11,
+          "stretch": true,
+          "children": [
+            {
+              "id": "n1",
+              "use": "NotificationCard",
+              "type": "community-invite",
+              "image": "sample/adam",
+              "place": "Community Name",
+              "time": "25m",
+              "title": "James Jones",
+              "slots": {
+                "actions": [
+                  {
+                    "id": "join1",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "S",
+                    "label": "Join",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "join"
+                      }
+                    }
+                  },
+                  {
+                    "id": "decline1",
+                    "use": "Button",
+                    "type": "Secondary",
+                    "size": "S",
+                    "label": "Decline",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "decline"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "n2",
+              "use": "NotificationCard",
+              "type": "group-invite",
+              "image": "sample/cristian",
+              "place": "Leeds United Watch Party",
+              "time": "25m",
+              "title": "Sam Willis",
+              "slots": {
+                "actions": [
+                  {
+                    "id": "join2",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "S",
+                    "label": "Join",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "join"
+                      }
+                    }
+                  },
+                  {
+                    "id": "decline2",
+                    "use": "Button",
+                    "type": "Secondary",
+                    "size": "S",
+                    "label": "Decline",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "decline"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "n3",
+              "use": "NotificationCard",
+              "type": "contact-request",
+              "image": "sample/sonya",
+              "place": "",
+              "time": "25m",
+              "title": "Hailey Smith",
+              "slots": {
+                "actions": [
+                  {
+                    "id": "cancel3",
+                    "use": "Button",
+                    "type": "Secondary",
+                    "size": "S",
+                    "label": "Cancel",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "cancelRequest"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "n4",
+              "use": "NotificationCard",
+              "type": "community-invite",
+              "image": "sample/kira",
+              "place": "Leeds United FC",
+              "time": "25m",
+              "title": "User name",
+              "slots": {
+                "actions": [
+                  {
+                    "id": "join4",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "S",
+                    "label": "Join",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "join"
+                      }
+                    }
+                  },
+                  {
+                    "id": "decline4",
+                    "use": "Button",
+                    "type": "Secondary",
+                    "size": "S",
+                    "label": "Decline",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "decline"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "n5",
+              "use": "NotificationCard",
+              "type": "group-request",
+              "image": "sample/john",
+              "place": "Leeds United Watch Party",
+              "time": "25m",
+              "title": "",
+              "image2": "sample/helen-smith",
+              "slots": {
+                "actions": [
+                  {
+                    "id": "cancel5",
+                    "use": "Button",
+                    "type": "Secondary",
+                    "size": "S",
+                    "label": "Cancel",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "cancelRequest"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bars",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "tabsbar",
+          "use": "BottomNavigation",
+          "active": "activities",
+          "image": "sample/me",
+          "youDot": true,
+          "x": 0,
+          "bottom": 0
+        }
+      ]
+    },
+    {
+      "id": "request",
+      "use": "Sheet",
+      "label": "Contact Request",
+      "icon": "ic-solid-user-add",
+      "on": {
+        "close": {
+          "emit": "closeRequest"
+        }
+      },
+      "slots": {
+        "content": [
+          {
+            "id": "photo",
+            "use": "Stack",
+            "axis": "vertical",
+            "paddingBottom": 4,
+            "children": [
+              {
+                "id": "photo-img",
+                "use": "Image",
+                "src": "sample/cristian",
+                "width": 72,
+                "height": 72,
+                "radius": 36
+              }
+            ]
+          },
+          {
+            "id": "from",
+            "use": "Stack",
+            "axis": "horizontal",
+            "align": "center",
+            "gap": 4,
+            "paddingTop": 2,
+            "paddingBottom": 2,
+            "paddingLeading": 6,
+            "paddingTrailing": 6,
+            "children": [
+              {
+                "id": "from-label",
+                "use": "RawText",
+                "text": "From",
+                "style": "typography.caption-s",
+                "weight": "regular",
+                "color": "sem.text.secondary"
+              },
+              {
+                "id": "chip",
+                "use": "Stack",
+                "axis": "horizontal",
+                "align": "center",
+                "gap": 4,
+                "paddingTop": 2,
+                "paddingBottom": 2,
+                "paddingLeading": 2,
+                "paddingTrailing": 4,
+                "background": "sem.surface.active",
+                "radius": "radius.circle",
+                "children": [
+                  {
+                    "id": "chip-icon",
+                    "use": "Stack",
+                    "axis": "horizontal",
+                    "width": 18,
+                    "height": 18,
+                    "background": "sem.surface.brand",
+                    "radius": "radius.circle",
+                    "children": [
+                      {
+                        "id": "link-icon",
+                        "use": "Icon",
+                        "name": "ic-line-link-alt-02",
+                        "size": 12,
+                        "color": "sem.icon.primary-ist"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "chip-label",
+                    "use": "RawText",
+                    "text": "Shared Profile",
+                    "style": "typography.caption-s",
+                    "weight": "medium",
+                    "color": "sem.text.brand"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "names",
+            "use": "Stack",
+            "axis": "vertical",
+            "stretch": true,
+            "background": "sem.surface.secondary-alt",
+            "radius": 14,
+            "clip": true,
+            "children": [
+              {
+                "id": "first",
+                "use": "Stack",
+                "axis": "horizontal",
+                "align": "center",
+                "height": 48,
+                "paddingLeading": 12,
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "first-name",
+                    "use": "RawText",
+                    "text": "Bruce",
+                    "style": "typography.caption-m",
+                    "weight": "medium",
+                    "color": "sem.text.primary"
+                  },
+                  {
+                    "id": "first-rest",
+                    "use": "Spacer"
+                  }
+                ]
+              },
+              {
+                "id": "divider",
+                "use": "Stack",
+                "axis": "horizontal",
+                "paddingLeading": 11,
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "line",
+                    "use": "Shape",
+                    "fill": "sem.border.base",
+                    "width": 256,
+                    "height": 1
+                  }
+                ]
+              },
+              {
+                "id": "last",
+                "use": "Stack",
+                "axis": "horizontal",
+                "align": "center",
+                "height": 48,
+                "paddingLeading": 12,
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "last-name",
+                    "use": "RawText",
+                    "text": "Lee",
+                    "style": "typography.caption-m",
+                    "weight": "medium",
+                    "color": "sem.text.primary"
+                  },
+                  {
+                    "id": "last-rest",
+                    "use": "Spacer"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "message",
+            "use": "Stack",
+            "axis": "vertical",
+            "gap": 2,
+            "padding": 12,
+            "stretch": true,
+            "background": "sem.surface.secondary-alt",
+            "radius": 14,
+            "children": [
+              {
+                "id": "message-label",
+                "use": "RawText",
+                "text": "Message",
+                "style": "typography.caption-m",
+                "weight": "regular",
+                "color": "sem.text.tertiary"
+              },
+              {
+                "id": "message-text",
+                "use": "RawText",
+                "text": "Hi, I’m **{sender}**, approaching you from **shared profile**, please add me as your contact now!",
+                "style": "typography.caption-m",
+                "weight": "regular",
+                "color": "sem.text.tertiary",
+                "boldColor": "sem.text.tertiary",
+                "wrap": true
+              }
+            ]
+          }
+        ],
+        "buttons": [
+          {
+            "id": "accept",
+            "use": "Button",
+            "type": "Primary",
+            "size": "M",
+            "label": "Accept",
+            "fullWidth": true,
+            "on": {
+              "tap": {
+                "emit": "acceptRequest"
+              }
+            }
+          },
+          {
+            "id": "decline",
+            "use": "Button",
+            "type": "Gray",
+            "size": "L",
+            "label": "Decline",
+            "fullWidth": true,
+            "on": {
+              "tap": {
+                "emit": "declineRequest"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

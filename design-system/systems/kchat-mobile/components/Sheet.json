@@ -1,0 +1,38 @@
+{
+  "name": "Sheet",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "sheet",
+    "library": "KChat Core - Mobile C",
+    "props": {}
+  },
+  "description": "A card over a dimmed screen for a request to review (Contact Request): a labelled pill with an icon and a close button at the top, the content slot (pictures, tags, fields, text built from primitives), then the buttons slot in a row (give each Button fullWidth). 310 wide. Place it last in the screen body; the Player draws it over everything.",
+  "props": {
+    "label": {
+      "type": "text",
+      "required": true
+    },
+    "icon": {
+      "type": "icon"
+    }
+  },
+  "children": false,
+  "slots": {
+    "content": {
+      "description": "Anything: Image, RawText, Stack, Field, Tag."
+    },
+    "buttons": {
+      "accepts": [
+        "Button"
+      ]
+    }
+  },
+  "events": [
+    "close"
+  ]
+}

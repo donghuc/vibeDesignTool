@@ -49,6 +49,11 @@
       "type": "boolean",
       "default": false,
       "description": "Type sub: the chevron at the far right (a collapsible section)."
+    },
+    "expanded": {
+      "type": "boolean",
+      "default": false,
+      "description": "sub with arrow: the section is open, so the chevron points up (tertiary at 50%)."
     }
   },
   "children": false,

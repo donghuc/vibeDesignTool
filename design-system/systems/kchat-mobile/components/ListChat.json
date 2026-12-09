@@ -31,7 +31,7 @@
       }
     }
   },
-  "description": "A conversation in the chat list: avatar, name, time, last message and an unread count. Built: Type single, group and community, read and unread (88% of the rows on the finished pages). Not built: the other 10 types, calls, the pressed background, the action button, the divider line. announcement and general: a community's own chats (Community home), with a brand tile and role badge; 68 and 76 high, 12 at the sides.",
+  "description": "A conversation in the chat list: avatar, name, time, last message and an unread count. Built: Type single, group and community, read and unread (88% of the rows on the finished pages). Not built: the other 10 types, calls, the pressed background, the action button, the divider line. announcement and general: a community's own chats (Community home), with a brand tile and role badge; 68 and 76 high, 12 at the sides. community-general: a community's announcement or general chat inside the Communities chat list (round brand avatar with avatarIcon, no side inset). not-joined: a community group the user has not joined; message holds the member count (\"236 members\") and there is no time.",
   "props": {
     "type": {
       "type": "enum",
@@ -40,7 +40,9 @@
         "group",
         "community",
         "announcement",
-        "general"
+        "general",
+        "community-general",
+        "not-joined"
       ],
       "default": "single"
     },
@@ -98,6 +100,10 @@
     "checked": {
       "type": "boolean",
       "default": false
+    },
+    "avatarIcon": {
+      "type": "icon",
+      "description": "community-general only: the icon in the brand circle (default the group icon; the announcement row uses ic-solid-announcement-02). The small badge always shows the group icon."
     }
   },
   "children": false,

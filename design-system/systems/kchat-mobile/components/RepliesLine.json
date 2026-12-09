@@ -1,0 +1,43 @@
+{
+  "name": "RepliesLine",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "replies-line",
+    "library": "KChat Core - Mobile C",
+    "props": {}
+  },
+  "description": "A divider row in a thread: replies shows a turn-down arrow, up to three small pictures of who replied and \"Replies\"; new marks where unread messages start (\"New Messages\", brand). A thin line fills the rest. Full width; put it between ChatMessages with a 12 Spacer each side.",
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "replies",
+        "new"
+      ],
+      "default": "replies"
+    },
+    "label": {
+      "type": "text",
+      "default": "Replies"
+    },
+    "image": {
+      "type": "image"
+    },
+    "image2": {
+      "type": "image"
+    },
+    "image3": {
+      "type": "image"
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "tap"
+  ]
+}

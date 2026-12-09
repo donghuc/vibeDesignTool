@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "screen": "thread/replies",
+  "state": "new-messages",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "52097:102396",
+    "note": "Notification page, frame \"thread\" (2026-12-09): a thread from SGS Padel, opened from a notification, with unread replies under New Messages. Figma draws the first message's picture under its bubble and the others inside the bubble at the bottom-left; here each sits in the 42 kept beside the bubble (as on the other chat frames). The place name uses sem.text.link, which is purple in Figma and blue in the KChat tokens here (token drift). The emoji are the system's; sample pictures for the people."
+  },
+  "background": {
+    "top": "sem.surface.base-chat"
+  },
+  "data": {
+    "place": "SGS Padel"
+  },
+  "body": [
+    {
+      "id": "messages",
+      "use": "Stack",
+      "axis": "vertical",
+      "paddingTop": 63,
+      "paddingBottom": 96,
+      "stretch": true,
+      "children": [
+        {
+          "id": "root",
+          "use": "ChatMessage",
+          "type": "received",
+          "sender": "John Ackles",
+          "text": "It will be so fun!",
+          "time": "10:41 AM",
+          "image": "sample/john"
+        },
+        {
+          "id": "s1",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "replies",
+          "use": "RepliesLine",
+          "type": "replies",
+          "label": "Replies",
+          "image": "sample/john",
+          "image2": "sample/adam",
+          "image3": "sample/cristian"
+        },
+        {
+          "id": "s2",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "r1",
+          "use": "ChatMessage",
+          "type": "received",
+          "sender": "John Ackles",
+          "text": "Let me know if you will be available on sunday!",
+          "time": "10:41 AM",
+          "image": "sample/john",
+          "slots": {
+            "reactions": [
+              {
+                "id": "e1",
+                "use": "Reaction",
+                "emoji": "🖐🏼",
+                "count": "4",
+                "mine": false
+              },
+              {
+                "id": "e2",
+                "use": "Reaction",
+                "emoji": "😧",
+                "count": "3",
+                "mine": false
+              },
+              {
+                "id": "e3",
+                "use": "Reaction",
+                "emoji": "😲",
+                "count": "3",
+                "mine": false
+              },
+              {
+                "id": "e4",
+                "use": "Reaction",
+                "emoji": "😄",
+                "count": "3",
+                "mine": false
+              },
+              {
+                "id": "e5",
+                "use": "Reaction",
+                "emoji": "😨",
+                "count": "3",
+                "mine": false
+              },
+              {
+                "id": "e6",
+                "use": "Reaction",
+                "emoji": "😰",
+                "count": "4",
+                "mine": false
+              },
+              {
+                "id": "e7",
+                "use": "Reaction",
+                "emoji": "😃",
+                "count": "3",
+                "mine": false
+              },
+              {
+                "id": "e8",
+                "use": "Reaction",
+                "emoji": "😄",
+                "count": "2",
+                "mine": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "s3",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "r2",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "Hi, how are your doing today? We will have a match today! Looking foward to it!",
+          "time": "10:41 AM",
+          "receipt": "seen"
+        },
+        {
+          "id": "s4",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "new",
+          "use": "RepliesLine",
+          "type": "new",
+          "label": "New Messages"
+        },
+        {
+          "id": "s5",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "r3",
+          "use": "ChatMessage",
+          "type": "received",
+          "sender": "Lily Allen",
+          "text": "Let me know if you will be available on sunday!",
+          "time": "10:41 AM",
+          "image": "sample/sonya"
+        },
+        {
+          "id": "s6",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "r4",
+          "use": "ChatMessage",
+          "type": "received",
+          "sender": "Gerald Smith",
+          "text": "I'll update the screens.",
+          "time": "10:41 AM",
+          "image": "sample/adam"
+        }
+      ]
+    },
+    {
+      "id": "bars",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "thread",
+          "title": "{place}",
+          "x": 0,
+          "y": 0,
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            },
+            "tapTitle": {
+              "emit": "openPlace"
+            }
+          }
+        },
+        {
+          "id": "bar",
+          "use": "ChatBar",
+          "x": 0,
+          "bottom": 0,
+          "on": {
+            "field": {
+              "emit": "startTyping"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
