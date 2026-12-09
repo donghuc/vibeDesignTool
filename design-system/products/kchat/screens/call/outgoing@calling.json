@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "screen": "call/outgoing",
+  "state": "calling",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "systemBars": "light",
+  "source": {
+    "figma": "39474:104637",
+    "note": "Voice & Video calls page, Group Chat / 1.1 Default: calling John Ackles, 2026-12-09. Behind: the user's camera, blurred under black at 50% (Figma: a 64 background blur); here a pre-blurred sample picture (images/sample/camera-blur.jpg)."
+  },
+  "background": {
+    "top": "sem.surface.primary-inv"
+  },
+  "data": {
+    "name": "John Ackles",
+    "status": "Calling..."
+  },
+  "body": [
+    {
+      "id": "camera",
+      "use": "Free",
+      "children": [
+        {
+          "id": "camera-picture",
+          "use": "Image",
+          "src": "sample/camera-blur",
+          "width": 393,
+          "height": 852,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "dim",
+          "use": "Shape",
+          "fill": "#00000080",
+          "width": 393,
+          "height": 852,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "callee",
+      "use": "Stack",
+      "axis": "vertical",
+      "align": "center",
+      "gap": 16,
+      "paddingTop": 292,
+      "stretch": true,
+      "children": [
+        {
+          "id": "avatar",
+          "use": "Image",
+          "src": "sample/john",
+          "width": 72,
+          "height": 72,
+          "radius": 36
+        },
+        {
+          "id": "desc",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "gap": 8,
+          "children": [
+            {
+              "id": "name",
+              "use": "RawText",
+              "text": "{name}",
+              "style": "typography.heading-m",
+              "weight": "semibold",
+              "color": "sem.text.primary-inv",
+              "align": "center"
+            },
+            {
+              "id": "status",
+              "use": "RawText",
+              "text": "{status}",
+              "style": "typography.body-s",
+              "color": "sem.text.primary-inv",
+              "align": "center"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "controls",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "call",
+          "title": "End-to-end Encrypted",
+          "x": 0,
+          "y": 0,
+          "on": {
+            "tapLead": {
+              "emit": "minimise"
+            },
+            "tapTrail": {
+              "emit": "switchCamera"
+            }
+          }
+        },
+        {
+          "id": "buttons",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": 20,
+          "x": 40,
+          "y": 702,
+          "children": [
+            {
+              "id": "end",
+              "use": "ButtonCall",
+              "type": "leave",
+              "label": "End call",
+              "on": {
+                "tap": {
+                  "emit": "endCall"
+                }
+              }
+            },
+            {
+              "id": "video",
+              "use": "ButtonCall",
+              "type": "video-mode",
+              "label": "Video call",
+              "on": {
+                "tap": {
+                  "emit": "switchToVideo"
+                }
+              }
+            },
+            {
+              "id": "voice",
+              "use": "ButtonCall",
+              "type": "call",
+              "label": "Voice only",
+              "on": {
+                "tap": {
+                  "emit": "voiceOnly"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

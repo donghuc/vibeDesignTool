@@ -1,0 +1,46 @@
+{
+  "name": "ButtonCall",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "button-call",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "type": {
+        "property": "Type"
+      },
+      "active": {
+        "property": "Active?"
+      }
+    }
+  },
+  "description": "A round 56 call control with an optional label under it: leave (red, end call), video-mode (dark, video), call (green), mute and speaker (dark; white when active). Put three or four in a horizontal Stack, 20 apart, 40 from the sides, on a dark call screen.",
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "leave",
+        "video-mode",
+        "call",
+        "mute",
+        "speaker"
+      ],
+      "default": "call"
+    },
+    "label": {
+      "type": "text"
+    },
+    "active": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "events": [
+    "tap"
+  ]
+}

@@ -14,7 +14,7 @@ enum KChatMobile {
         "ListChat", "TopNav", "BottomNavigation", "Button", "ListUser",
         "CustomNavigation", "ItemList", "Field", "SectionTitle", "Toggle",
         "ChatMessage", "Reaction", "Timestamp", "SystemMessage", "ChatBar",
-        "NotificationCard", "SubNotification", "TabBar", "Tag", "ProfileAction", "Input",
+        "NotificationCard", "SubNotification", "TabBar", "Tag", "ProfileAction", "Input", "ButtonCall",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -216,6 +216,8 @@ struct KChatMobileNode: View {
             )
         case "Input":
             KCSearchInput(placeholder: context.string(node.props, "placeholder") ?? "Search", value: context.string(node.props, "value"))
+        case "ButtonCall":
+            KCButtonCall(type: context.string(node.props, "type") ?? "call", label: context.string(node.props, "label"), active: context.bool(node.props, "active"))
         case "ProfileAction":
             KCProfileAction(icon: context.string(node.props, "icon") ?? "ic-line-call", label: context.string(node.props, "label") ?? "")
         case "Tag":
@@ -269,6 +271,7 @@ struct KCTopNav: View {
         switch type {
         case "default": backBar
         case "group": groupBar
+        case "call": callBar
         default: chatsTab
         }
     }
@@ -314,6 +317,39 @@ struct KCTopNav: View {
             )
         }
         .frame(width: KChatMobile.screenWidth, height: 118, alignment: .top)
+    }
+
+    /// Type Call Video, Subtype Center Title (calling screen 39474:104637): 112 high from the very
+    /// top over a fade from black at 90% to clear; the bar is 56 from y 56, 12 at the sides: a 44
+    /// round button in comp.nav.fill-ist (dark at 70%) with a white chevron-down, the title in
+    /// body-s semibold white after a 14 lock, and a 44 button with the camera-rotate icon and a
+    /// 0.5 white 15% edge. Events tapLead (minimise) and tapTrail (switch camera).
+    private var callBar: some View {
+        VStack(spacing: 0) {
+            Color.clear.frame(height: 56)
+            HStack(spacing: 0) {
+                callButton("ic-line-chevron-down", edge: false).modifier(TapEmit(event: leadEvent))
+                Spacer(minLength: 0)
+                HStack(spacing: 2) {
+                    IconView(name: "ic-line-lock-close", size: 14).foregroundStyle(KChatMobile.color("sem.icon.primary-ist"))
+                    KCLine(text: title, style: TextStyles.bodyS, weight: .semibold, color: "sem.text.primary-ist")
+                }
+                Spacer(minLength: 0)
+                callButton(trailIcon == "ic-line-edit-square" ? "ic-line-camera-rotate" : trailIcon, edge: true).modifier(TapEmit(event: trailEvent))
+            }
+            .padding(.horizontal, 12)
+            .frame(height: 56)
+        }
+        .frame(width: KChatMobile.screenWidth, height: 112, alignment: .top)
+        .background(LinearGradient(colors: [Color.black.opacity(0.9), Color.black.opacity(0)], startPoint: .top, endPoint: .bottom).allowsHitTesting(false))
+    }
+
+    private func callButton(_ icon: String, edge: Bool) -> some View {
+        IconView(name: icon, size: 24)
+            .foregroundStyle(KChatMobile.color("sem.icon.primary-ist"))
+            .frame(width: 44, height: 44)
+            .background(Circle().fill(KChatMobile.color("comp.nav.fill-ist")))
+            .overlay(Circle().strokeBorder(Color.white.opacity(edge ? 0.15 : 0), lineWidth: 0.5))
     }
 
     private var backBar: some View {
@@ -1691,5 +1727,41 @@ struct KCSearchInput: View {
         .frame(height: 40)
         .frame(maxWidth: .infinity)
         .background(Capsule().fill(KChatMobile.color("sem.surface.alpha-bold")))
+    }
+}
+
+/// button-call, Size md (Mobile Library). Measured on the calling screen (39474:104637),
+/// 2026-12-09: a 56 circle with a 24 icon; leave: sem.surface.critical-alt (red) with the white
+/// call-end; video-mode: sem.surface.primary-ist (dark) with a white video; call:
+/// sem.surface.success-alt (green) with the call icon in sem.icon.primary-inv; mute and speaker:
+/// dark with a white microphone or speaker (white with a dark icon when active). An optional label
+/// under it in caption-m regular sem.text.primary-inv, 4 apart, in an 81 wide column.
+/// Not built: the other sizes, the other types.
+struct KCButtonCall: View {
+    let type: String
+    let label: String?
+    let active: Bool
+
+    private var look: (fill: String, icon: String, iconColor: String) {
+        switch type {
+        case "leave": return ("sem.surface.critical-alt", "ic-solid-call-end", "sem.icon.primary-ist")
+        case "video-mode": return ("sem.surface.primary-ist", "ic-solid-video", "sem.icon.primary-ist")
+        case "mute": return (active ? "sem.surface.primary-sta" : "sem.surface.primary-ist", "ic-solid-microphone", active ? "sem.icon.primary" : "sem.icon.primary-ist")
+        case "speaker": return (active ? "sem.surface.primary-sta" : "sem.surface.primary-ist", "ic-solid-volume-high", active ? "sem.icon.primary" : "sem.icon.primary-ist")
+        default: return ("sem.surface.success-alt", "ic-solid-call", "sem.icon.primary-inv")
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 4) {
+            IconView(name: look.icon, size: 24)
+                .foregroundStyle(KChatMobile.color(look.iconColor))
+                .frame(width: 56, height: 56)
+                .background(Circle().fill(KChatMobile.color(look.fill)))
+            if let label, !label.isEmpty {
+                KCLine(text: label, style: TextStyles.captionM, weight: .regular, color: "sem.text.primary-inv")
+            }
+        }
+        .frame(width: label == nil ? 56 : 81)
     }
 }
