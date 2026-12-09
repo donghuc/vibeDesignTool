@@ -77,8 +77,18 @@ function onProjectFileChange(name) {
   else if (full === flows.flowFile(current)) send('canvas:changed');
 }
 
+// Light or dark for the whole project (.vdt/settings.json): every screen is drawn with that
+// mode's tokens, whatever its file says. Only offered when the product has dark tokens.
+const settingsFile = project => path.join(project.dir, '.vdt', 'settings.json');
+const darkAvailable = product => fs.existsSync(path.join(designSystemDir, 'products', product, 'generated', 'tokens-dark.json'));
+function projectAppearance(project) {
+  const value = readJSON(settingsFile(project), {}).appearance;
+  return value === 'dark' && darkAvailable(project.product) ? 'dark' : 'light';
+}
+
 function openProject(project) {
   current = project;
+  player.appearance = projectAppearance(project) === 'dark' ? 'dark' : null;
   undoStack.length = 0;
   for (const [agentName, id] of Object.entries(readJSON(path.join(project.dir, '.vdt', 'sessions.json'), {}))) {
     if (typeof id === 'string') sessions.set(`${project.slug}:${agentName}`, id);
@@ -148,7 +158,21 @@ ipcMain.handle('canvas:load', () => {
     flow: flows.readFlow(current),
     positions: projects.placeScreens(current),
     undoCount: undoStack.length,
+    appearance: projectAppearance(current),
+    darkAvailable: darkAvailable(current.product),
   };
+});
+
+ipcMain.handle('appearance:set', (_event, value) => {
+  if (!current) return { ok: false };
+  const appearance = value === 'dark' && darkAvailable(current.product) ? 'dark' : 'light';
+  const settings = readJSON(settingsFile(current), {});
+  settings.appearance = appearance;
+  fs.mkdirSync(path.dirname(settingsFile(current)), { recursive: true });
+  fs.writeFileSync(settingsFile(current), JSON.stringify(settings, null, 2) + '\n');
+  player.appearance = appearance === 'dark' ? 'dark' : null;
+  schedule(screens().map(s => s.file), 'appearance');
+  return { ok: true, appearance };
 });
 
 ipcMain.handle('project:open', (_event, slug) => {

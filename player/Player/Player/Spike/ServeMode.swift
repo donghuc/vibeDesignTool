@@ -113,6 +113,8 @@ final class PlaySession: ObservableObject {
                 }
                 file.icons = packs[file.product] ?? IconPack.empty
                 file.productFolder = productFolder
+                // The app's light/dark switch: every screen of the played flow in that mode.
+                if let appearance = spec["appearance"]?.stringValue, !appearance.isEmpty { file.appearance = appearance }
                 TokenStore.use(productFolder: productFolder, appearance: file.appearance)   // every screen of a project is one product's; ScreenView switches per screen
                 let key = "\(file.screen)@\(file.state)"
                 screens[key] = file

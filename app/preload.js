@@ -29,6 +29,7 @@ contextBridge.exposeInMainWorld('vdt', {
   setStart: key => ipcRenderer.invoke('flow:start', key),
   setTimed: timed => ipcRenderer.invoke('flow:timed', timed),
   undo: () => ipcRenderer.invoke('edit:undo'),
+  setAppearance: value => ipcRenderer.invoke('appearance:set', value),
   sendToAgent: message => ipcRenderer.invoke('agent:send', message),
   stopAgent: () => ipcRenderer.invoke('agent:stop'),
   onFrameRendered: handler => ipcRenderer.on('frame:rendered', (_event, payload) => handler(payload)),

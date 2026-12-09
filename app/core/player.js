@@ -73,6 +73,7 @@ class PlayerClient {
     this.started = false;
     this.counter = 0;
     this.latest = new Map(); // screen file -> id of its latest render
+    this.appearance = null;  // 'light' | 'dark' for every screen of the open project; null: as each file says
     this.queue = Promise.resolve();
   }
 
@@ -126,6 +127,7 @@ class PlayerClient {
     const shot = async (suffix, scrollY) => {
       const p = prefix + suffix;
       const request = { id: id + suffix, screenFile, outPrefix: p, show: true, snapshot: false, designSystem: this.designSystemDir };
+      if (this.appearance) request.appearance = this.appearance;
       if (scrollY) request.scrollY = scrollY;
       fs.writeFileSync(p + '.tmp', JSON.stringify(request) + '\n');
       fs.renameSync(p + '.tmp', p + '.request.json');
@@ -175,6 +177,7 @@ class PlayerClient {
       const id = `p${String(++this.counter).padStart(5, '0')}`;
       const prefix = path.join(this.serveDir, id);
       const spec = { screens: screensDir, designSystem: this.designSystemDir };
+      if (this.appearance) spec.appearance = this.appearance;
       if (flowFile && fs.existsSync(flowFile)) spec.flow = flowFile;
       if (start) spec.start = start;
       fs.writeFileSync(prefix + '.tmp', JSON.stringify({ id, outPrefix: prefix, play: spec }) + '\n');

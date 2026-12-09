@@ -1238,6 +1238,21 @@ function toggle(button, key) {
   });
 }
 toggle(el('toggle-diff'), 'showDiff');
+
+// Light or dark for every screen of the project; the Player draws them again in that mode.
+function drawAppearance() {
+  const button = el('toggle-dark');
+  const dark = state.appearance === 'dark';
+  button.hidden = !state.darkAvailable;
+  button.setAttribute('aria-pressed', dark ? 'true' : 'false');
+  button.dataset.tip = dark ? 'Light mode' : 'Dark mode';
+  button.setAttribute('aria-label', button.dataset.tip);
+  setIcon(button, dark ? 'sun' : 'moon');
+}
+el('toggle-dark').addEventListener('click', async () => {
+  const answer = await window.vdt.setAppearance(state.appearance === 'dark' ? 'light' : 'dark');
+  if (answer && answer.ok) { state.appearance = answer.appearance; drawAppearance(); }
+});
 toggle(el('toggle-debug'), 'debug');
 
 el('zoom-fit').addEventListener('click', () => {
@@ -1637,6 +1652,9 @@ async function load() {
   state.library = data.library;
   state.flow = data.flow || { start: null, links: [] };
   state.positions = data.positions || {};
+  state.appearance = data.appearance || 'light';
+  state.darkAvailable = !!data.darkAvailable;
+  drawAppearance();
   if (switched) { state.corner = null; group.clear(); if (state.mode === 'flow') setMode('canvas', true); }
   const old = new Map(switched ? [] : state.frames.map(f => [f.file, f]));
   // Frames already on the canvas keep their picture until the new render arrives.
