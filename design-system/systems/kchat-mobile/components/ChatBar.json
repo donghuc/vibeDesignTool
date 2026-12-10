@@ -50,7 +50,7 @@
     },
     "value": {
       "type": "text",
-      "description": "media: the typed caption (two lines at most)."
+      "description": "media: the typed caption (two lines at most). Type default: the typed text; the microphone becomes the send button (event send), and long text turns the field into a box of up to 6 lines."
     }
   },
   "children": false,

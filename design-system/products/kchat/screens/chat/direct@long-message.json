@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "screen": "chat/direct",
+  "state": "long-message",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "34798:307203",
+    "note": "1-1 chat states (Starting a new chat, 2026-12-10; Figma marks the section Not Ready): Case 5, Long message: the field grows to 6 lines and then scrolls. The list is scrolled; it starts at 'Cool!'."
+  },
+  "data": {
+    "name": "John Ackles"
+  },
+  "background": {
+    "top": "sem.surface.base-chat"
+  },
+  "body": [
+    {
+      "id": "messages",
+      "use": "Stack",
+      "axis": "vertical",
+      "paddingTop": 80,
+      "paddingBottom": 58,
+      "stretch": true,
+      "children": [
+        {
+          "id": "m3",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "Cool!",
+          "time": "10:41 AM",
+          "receipt": "seen"
+        },
+        {
+          "id": "s6",
+          "use": "Spacer",
+          "size": 4
+        },
+        {
+          "id": "m4",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "See you guys",
+          "time": "10:41 AM",
+          "receipt": "seen"
+        },
+        {
+          "id": "s7",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m5",
+          "use": "ChatMessage",
+          "type": "received",
+          "text": "Let me know if you will be ready on sunday!",
+          "time": "10:41 AM",
+          "avatarSpace": false,
+          "slots": {
+            "reactions": [
+              {
+                "id": "r2",
+                "use": "Reaction",
+                "emoji": "😄",
+                "count": "2",
+                "mine": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bars",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "direct",
+          "title": "{name}",
+          "image": "sample/john",
+          "x": 0,
+          "y": 0,
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            },
+            "tapTitle": {
+              "emit": "openContactInfo"
+            },
+            "tapVideo": {
+              "emit": "videoCall"
+            },
+            "tapCall": {
+              "emit": "call"
+            }
+          }
+        },
+        {
+          "id": "bar",
+          "use": "ChatBar",
+          "x": 0,
+          "bottom": 291,
+          "on": {
+            "send": {
+              "emit": "send"
+            }
+          },
+          "focus": true,
+          "value": "Quisque condimentum vel leo a posuere. Integer bibendum sed turpis nec mollis. Cras vel magna auctor, accumsan tortor sit amet, congue arcum lorem ipsum dolor"
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "use": "Keyboard",
+      "src": "system/keyboard-alphabetic-light",
+      "height": 291
+    }
+  ]
+}

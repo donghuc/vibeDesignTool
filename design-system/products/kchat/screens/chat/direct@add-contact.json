@@ -1,0 +1,243 @@
+{
+  "schema": 1,
+  "screen": "chat/direct",
+  "state": "add-contact",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "34962:224924",
+    "note": "1-1 chat states (Starting a new chat, 2026-12-10; Figma marks the section Not Ready): Receiving side, the sender is not a contact (Case 1: added as a contact, then removed): a bar to add them under the top bar, a card in the middle, and no replying."
+  },
+  "data": {
+    "name": "John Ackles"
+  },
+  "background": {
+    "top": "sem.surface.base-chat"
+  },
+  "body": [
+    {
+      "id": "messages",
+      "use": "Stack",
+      "axis": "vertical",
+      "paddingTop": 534,
+      "paddingBottom": 96,
+      "stretch": true,
+      "children": [
+        {
+          "id": "e2e",
+          "use": "SystemMessage",
+          "icon": "ic-line-lock-close",
+          "text": "Your messages are **end-to-end encrypted**",
+          "action": "Learn more",
+          "on": {
+            "action": {
+              "emit": "openEncryption"
+            }
+          }
+        },
+        {
+          "id": "s0",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "request",
+          "use": "Timestamp",
+          "text": "You’ve sent a contact request"
+        },
+        {
+          "id": "s1",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m1",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "Hi, I'm John, please accept me now!",
+          "time": "10:41 AM",
+          "receipt": "seen"
+        }
+      ]
+    },
+    {
+      "id": "bars",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "direct",
+          "title": "{name}",
+          "image": "sample/john",
+          "x": 0,
+          "y": 0,
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            },
+            "tapTitle": {
+              "emit": "openContactInfo"
+            },
+            "tapVideo": {
+              "emit": "videoCall"
+            },
+            "tapCall": {
+              "emit": "call"
+            }
+          }
+        },
+        {
+          "id": "request-bar",
+          "use": "Stack",
+          "axis": "horizontal",
+          "align": "center",
+          "gap": 8,
+          "width": 369,
+          "height": 52,
+          "x": 12,
+          "y": 114,
+          "paddingLeading": 16,
+          "paddingTrailing": 8,
+          "background": "sem.surface.primary",
+          "radius": 9999,
+          "shadow": "soft",
+          "children": [
+            {
+              "id": "request-text",
+              "use": "RawText",
+              "text": "Add [[John]] as your contact",
+              "style": "typography.body-s",
+              "weight": "medium",
+              "color": "sem.text.primary",
+              "linkColor": "sem.text.brand"
+            },
+            {
+              "id": "request-gap",
+              "use": "Spacer"
+            },
+            {
+              "id": "request-add",
+              "use": "Button",
+              "type": "Primary",
+              "size": "M",
+              "label": "Add",
+              "on": {
+                "tap": {
+                  "emit": "addContact"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "bar",
+          "use": "Stack",
+          "axis": "horizontal",
+          "align": "center",
+          "gap": 8,
+          "width": 280,
+          "height": 40,
+          "x": 56,
+          "bottom": 38,
+          "paddingLeading": 16,
+          "paddingTrailing": 16,
+          "background": "sem.surface.primary",
+          "radius": 9999,
+          "children": [
+            {
+              "id": "blocked-icon",
+              "use": "Icon",
+              "name": "ic-line-forbidden",
+              "size": 24,
+              "color": "sem.icon.tertiary"
+            },
+            {
+              "id": "blocked-text",
+              "use": "RawText",
+              "text": "You can't reply to this conversation",
+              "style": "typography.caption-m",
+              "weight": "regular",
+              "color": "sem.text.tertiary"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "card-layer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "add-card",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "gap": 16,
+          "padding": 24,
+          "width": 313,
+          "x": 40,
+          "y": 304,
+          "background": "sem.surface.primary",
+          "radius": 14,
+          "children": [
+            {
+              "id": "card-avatar",
+              "use": "Image",
+              "src": "sample/helen-smith",
+              "width": 40,
+              "height": 40,
+              "radius": 20
+            },
+            {
+              "id": "card-text",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "gap": 8,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "card-title",
+                  "use": "RawText",
+                  "text": "Add “Helen” to your contacts",
+                  "style": "typography.body-s",
+                  "weight": "semibold",
+                  "color": "sem.text.primary",
+                  "align": "center"
+                },
+                {
+                  "id": "card-desc",
+                  "use": "RawText",
+                  "text": "Add **Helen James (@helenjames)** to your contacts to unlock the complete chat experience",
+                  "style": "typography.caption-m",
+                  "weight": "regular",
+                  "color": "sem.text.tertiary",
+                  "boldColor": "sem.text.tertiary",
+                  "align": "center",
+                  "wrap": true
+                }
+              ]
+            },
+            {
+              "id": "card-add",
+              "use": "Button",
+              "type": "Primary",
+              "size": "M",
+              "label": "Add to contact",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "addContact"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

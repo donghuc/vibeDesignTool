@@ -1599,3 +1599,35 @@ Fix and more search states (same day):
 - RepliesLine `more`: stacked 24 pictures, brand label, brand chevron-down.
 - ListChat `more` (similar-result): a brand "View 3 matching results" line, and a 40 grid avatar at the top. The time stays tertiary; Figma has primary at 60%.
 - Both Figma sections (Universal search, Search result) are labelled "Not Ready".
+- Search no-result picture re-exported from Figma at 3x (download_assets with a scale works; get_screenshot is 1x only). It replaces the hand-made SVG.
+
+## 2026-12-10: KChat 1-1 chat states (Starting a new chat, Send contact request section; Figma marks it Not Ready)
+
+Screens added under `screens/chat/`, all with the "{name}" data John Ackles:
+- `direct@not-sent` (34798:306321)
+- `direct@cant-display` (34798:304228)
+- `direct@update-app` (34798:303586)
+- `direct@desktop-only` (35224:79738)
+- `direct@offline` (34798:304433) and `direct@online` (34798:304693)
+- `direct@links` (34798:308232)
+- `direct@typing` (34792:357976)
+- `direct@long-message` (34798:307203)
+- `direct@e2e-info` (41476:591266, the bottom sheet behind Learn more)
+- `direct@add-contact` (34962:224924, receiving side, the sender is not a contact)
+
+Components:
+- ChatMessage `failed`: "Not sent. Tap to retry" in critical, event retry.
+- ChatMessage type `notice`: a white bubble with a brand alert icon, tertiary text and an optional `action`, event action.
+- ChatMessage `link`: text in sem.text.link.
+- ChatMessage `deleted` with its own text now shows a brand info icon instead of the trash.
+- ChatBar type default `value`: the typed text and caret; send replaces the microphone (event send). Over 28 characters, the field becomes a 12-radius box of up to 6 lines.
+- The toast, the request bar, the add-contact card, the blocked bar and the e2e sheet are built from primitives.
+- New picture `illustration/e2e-spot.png` (Figma 3x export).
+
+Drift:
+- Message lists are top-anchored, with paddingTop = Figma's e2e line y − 70 (the same offset as `direct@deleted`). Keyboard screens start further down the list.
+- Not built: the tinted chip on a long-pressed link.
+- The toast's size and place are measured from the picture (its Figma layers are not readable).
+- The caret in a typed field is a brand "|" character.
+- The e2e sheet scrim is sem.surface.primary-inv at 10%.
+- The request bar sits at y 114, under our 118-high direct bar. Figma has no 6 gap there.

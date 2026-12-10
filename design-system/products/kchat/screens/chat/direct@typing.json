@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "screen": "chat/direct",
+  "state": "typing",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "34792:357976",
+    "note": "1-1 chat states (Starting a new chat, 2026-12-10; Figma marks the section Not Ready): typing a short message: the keyboard is up, the text and caret in the field, send in place of the microphone. The list is scrolled; it starts at 'It will be so fun!'."
+  },
+  "data": {
+    "name": "John Ackles"
+  },
+  "background": {
+    "top": "sem.surface.base-chat"
+  },
+  "body": [
+    {
+      "id": "messages",
+      "use": "Stack",
+      "axis": "vertical",
+      "paddingTop": 2,
+      "paddingBottom": 58,
+      "stretch": true,
+      "children": [
+        {
+          "id": "m1",
+          "use": "ChatMessage",
+          "type": "received",
+          "text": "It will be so fun!",
+          "time": "10:41 AM",
+          "avatarSpace": false
+        },
+        {
+          "id": "s3",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "day",
+          "use": "Timestamp",
+          "text": "Today, 1:50 AM"
+        },
+        {
+          "id": "s4",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m2",
+          "use": "ChatMessage",
+          "type": "received",
+          "text": "Let me know if you will be ready available on sunday!",
+          "time": "10:41 AM",
+          "avatarSpace": false,
+          "slots": {
+            "reactions": [
+              {
+                "id": "r1",
+                "use": "Reaction",
+                "emoji": "😄",
+                "count": "1",
+                "mine": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "s5",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m3",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "Cool!",
+          "time": "10:41 AM",
+          "receipt": "seen"
+        },
+        {
+          "id": "s6",
+          "use": "Spacer",
+          "size": 4
+        },
+        {
+          "id": "m4",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "See you guys",
+          "time": "10:41 AM",
+          "receipt": "seen"
+        },
+        {
+          "id": "s7",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m5",
+          "use": "ChatMessage",
+          "type": "received",
+          "text": "Let me know if you will be ready on sunday!",
+          "time": "10:41 AM",
+          "avatarSpace": false,
+          "slots": {
+            "reactions": [
+              {
+                "id": "r2",
+                "use": "Reaction",
+                "emoji": "😄",
+                "count": "2",
+                "mine": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bars",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "direct",
+          "title": "{name}",
+          "image": "sample/john",
+          "x": 0,
+          "y": 0,
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            },
+            "tapTitle": {
+              "emit": "openContactInfo"
+            },
+            "tapVideo": {
+              "emit": "videoCall"
+            },
+            "tapCall": {
+              "emit": "call"
+            }
+          }
+        },
+        {
+          "id": "bar",
+          "use": "ChatBar",
+          "x": 0,
+          "bottom": 291,
+          "on": {
+            "send": {
+              "emit": "send"
+            }
+          },
+          "focus": true,
+          "value": "Hi, how are your doing today?"
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "use": "Keyboard",
+      "src": "system/keyboard-alphabetic-light",
+      "height": 291
+    }
+  ]
+}

@@ -203,6 +203,9 @@ struct KChatMobileNode: View {
                 highlightWord: context.string(node.props, "highlightWord"),
                 deleted: context.bool(node.props, "deleted"),
                 edited: context.bool(node.props, "edited"),
+                failed: context.bool(node.props, "failed"),
+                link: context.bool(node.props, "link"),
+                action: context.string(node.props, "action"),
                 reactions: node.slots["reactions"] ?? [],
                 context: context,
                 path: node.id,
@@ -1725,6 +1728,13 @@ struct KCChatMessage: View {
     var deleted: Bool = false
     /// Edited: "Edited · " before the time.
     var edited: Bool = false
+    /// message-status Type error (1-1 chat, 34798:306321): "Not sent. Tap to retry" in caption-s
+    /// regular critical under the sent bubble, right-aligned, 24 high. Event retry.
+    var failed: Bool = false
+    /// A link message (34798:308232): the text in sem.text.link.
+    var link: Bool = false
+    /// type notice: the action under the notice text ("Update now"), body-s semibold brand.
+    var action: String? = nil
     let reactions: [ScreenNode]
     let context: RenderContext
     let path: String
@@ -1745,6 +1755,11 @@ struct KCChatMessage: View {
                 }
                 bubble
             }
+            if failed {
+                KCLine(text: "Not sent. Tap to retry", style: TextStyles.captionS, weight: .regular, color: "sem.text.critical")
+                    .frame(height: 24)
+                    .modifier(TapEmit(event: events["retry"]))
+            }
             if let thread, !thread.isEmpty {
                 threadLine.padding(.leading, sent || !avatarSpace ? 0 : 42).modifier(TapEmit(event: events["openThread"]))
             }
@@ -1759,12 +1774,46 @@ struct KCChatMessage: View {
     private var mediaOnly: Bool { hasPhoto && text.isEmpty && (file ?? "").isEmpty }
 
     @ViewBuilder private var bubble: some View {
-        if deleted { deletedBubble } else if mediaOnly { mediaBubble } else { textBubble }
+        if type == "notice" { noticeBubble } else if deleted { deletedBubble } else if mediaOnly { mediaBubble } else { textBubble }
+    }
+
+    /// A message this version cannot show (1-1 chat, 34798:303586 and 35224:79738): a white bubble
+    /// with a sem.border.base edge, radius 14, 12 above, below and on the left, 16 on the right; a
+    /// 16 brand alert-circle in a 24 box, 4, then the text in body-s regular tertiary and an optional
+    /// action in body-s semibold brand, 6 apart. At most 288 wide. Event action.
+    private var noticeBubble: some View {
+        HStack(alignment: .top, spacing: 4) {
+            IconView(name: "ic-line-alert-circle", size: 16)
+                .foregroundStyle(KChatMobile.color("sem.icon.brand"))
+                .frame(width: 24, height: 24)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(text)
+                    .font(.token(TextStyles.bodyS.family, size: TextStyles.bodyS.size))
+                    .foregroundStyle(KChatMobile.color("sem.text.tertiary"))
+                    .lineSpacing((TextStyles.bodyS.lineHeight ?? 22) - TextStyles.bodyS.size * 1.2)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let action, !action.isEmpty {
+                    KCLine(text: action, style: TextStyles.bodyS, weight: .semibold, color: "sem.text.brand")
+                        .modifier(TapEmit(event: events["action"]))
+                }
+            }
+        }
+        .padding(.vertical, 12)
+        .padding(.leading, 12)
+        .padding(.trailing, 16)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color("sem.surface.primary")))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(KChatMobile.color("sem.border.base"), lineWidth: 0.75))
+        .modifier(KCMaxWidth(width: 288))
     }
 
     private var deletedBubble: some View {
         HStack(spacing: 8) {
-            IconView(name: "ic-line-trash", size: 16).foregroundStyle(KChatMobile.color("sem.icon.secondary"))
+            // With its own text ("This message can't be displayed", 34798:304228): a brand info icon.
+            if text.isEmpty {
+                IconView(name: "ic-line-trash", size: 16).foregroundStyle(KChatMobile.color("sem.icon.secondary"))
+            } else {
+                IconView(name: "ic-line-info-circle", size: 16).foregroundStyle(KChatMobile.color("sem.icon.brand"))
+            }
             KCLine(text: text.isEmpty ? "Deleted message" : text, style: TextStyles.bodyS, weight: .regular, color: "sem.text.primary").opacity(0.6)
         }
         .padding(.vertical, 10)
@@ -1924,7 +1973,7 @@ struct KCChatMessage: View {
                 + Text(String(text[range])).foregroundColor(KChatMobile.color(sent ? "comp.chat.mention" : "sem.text.brand"))
                 + Text(String(text[range.upperBound...])).foregroundColor(KChatMobile.color("sem.text.primary"))
         } else {
-            line = line + Text(text).foregroundColor(KChatMobile.color("sem.text.primary"))
+            line = line + Text(text).foregroundColor(KChatMobile.color(link ? "sem.text.link" : "sem.text.primary"))
         }
         // Room for the time on the last line (Figma: "Avoidance", 56 received, 72 sent). Not
         // needed when reactions follow: the time then sits beside the last row of reactions.
@@ -2086,6 +2135,42 @@ struct KCChatBar: View {
     let events: [String: String]
 
     private var replying: Bool { !(replyName ?? "").isEmpty }
+    private var typed: Bool { type != "media" && !(value ?? "").isEmpty }
+
+    /// State typing (1-1 chat, 34798:307203): the typed text in body-m primary with a brand caret
+    /// after it, the smile at the bottom right, and the send button in place of the microphone.
+    /// One line: the 40 capsule; longer text: a 12-radius box that grows to 6 lines (6 above and
+    /// below, 12 on the left, 6 on the right) and then scrolls.
+    private var typedField: some View {
+        let style = TextStyles.bodyM
+        let long = (value ?? "").count > 28
+        return HStack(alignment: .bottom, spacing: 8) {
+            (Text(value ?? "").foregroundColor(KChatMobile.color("sem.text.primary"))
+             + Text(focus ? "|" : "").foregroundColor(KChatMobile.color("sem.icon.brand")))
+                .font(.token(style.family, size: style.size))
+                .lineSpacing((style.lineHeight ?? 24) - style.size * 1.2)
+                .lineLimit(6)
+                .truncationMode(.head)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, long ? 0 : 4)
+            IconView(name: "ic-line-smile", size: 24)
+                .foregroundStyle(KChatMobile.color("sem.icon.brand"))
+                .frame(width: 32, height: 32)
+                .modifier(TapEmit(event: events["emoji"]))
+        }
+        .padding(.vertical, long ? 6 : 4)
+        .padding(.leading, 12)
+        .padding(.trailing, long ? 6 : 4)
+        .frame(minHeight: 40)
+        .background {
+            if long {
+                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(KChatMobile.color("comp.nav.fill")).kcSoftShadow(6, 2)
+            } else {
+                Capsule().fill(KChatMobile.color("comp.nav.fill")).kcSoftShadow(6, 2)
+            }
+        }
+        .modifier(TapEmit(event: events["field"]))
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -2095,8 +2180,12 @@ struct KCChatBar: View {
                     roundButton("ic-solid-send-alt", events["send"])
                 } else {
                     roundButton(open ? "ic-line-x-mark" : "ic-line-plus", events["plus"])
-                    if replying { replyField } else { plainField }
-                    roundButton("ic-line-microphone", events["voice"])
+                    if replying { replyField } else if typed { typedField } else { plainField }
+                    if typed {
+                        roundButton("ic-solid-send-alt", events["send"])
+                    } else {
+                        roundButton("ic-line-microphone", events["voice"])
+                    }
                 }
             }
             .padding(8)

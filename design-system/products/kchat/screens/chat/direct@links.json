@@ -1,0 +1,204 @@
+{
+  "schema": 1,
+  "screen": "chat/direct",
+  "state": "links",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "34798:308232",
+    "note": "1-1 chat states (Starting a new chat, 2026-12-10; Figma marks the section Not Ready): Case 6, links: a received and a sent link, in the link colour. Figma draws the long-pressed link with a tinted chip (no shadow, no size change); not built."
+  },
+  "data": {
+    "name": "John Ackles"
+  },
+  "background": {
+    "top": "sem.surface.base-chat"
+  },
+  "body": [
+    {
+      "id": "messages",
+      "use": "Stack",
+      "axis": "vertical",
+      "paddingTop": 134,
+      "paddingBottom": 96,
+      "stretch": true,
+      "children": [
+        {
+          "id": "e2e",
+          "use": "SystemMessage",
+          "icon": "ic-line-lock-close",
+          "text": "Your messages are **end-to-end encrypted**",
+          "action": "Learn more",
+          "on": {
+            "action": {
+              "emit": "openEncryption"
+            }
+          }
+        },
+        {
+          "id": "s0",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "request",
+          "use": "Timestamp",
+          "text": "You’ve sent a contact request"
+        },
+        {
+          "id": "s1",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "mutual",
+          "use": "Timestamp",
+          "text": "You and **{name}** has become mutual contacts"
+        },
+        {
+          "id": "s2",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m1",
+          "use": "ChatMessage",
+          "type": "received",
+          "text": "It will be so fun!",
+          "time": "10:41 AM",
+          "avatarSpace": false
+        },
+        {
+          "id": "s3",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "day",
+          "use": "Timestamp",
+          "text": "Today, 1:50 AM"
+        },
+        {
+          "id": "s4",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m2",
+          "use": "ChatMessage",
+          "type": "received",
+          "text": "Let me know if you will be ready available on sunday!",
+          "time": "10:41 AM",
+          "avatarSpace": false,
+          "slots": {
+            "reactions": [
+              {
+                "id": "r1",
+                "use": "Reaction",
+                "emoji": "😄",
+                "count": "1",
+                "mine": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "s5",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m3",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "Cool!",
+          "time": "10:41 AM",
+          "receipt": "seen"
+        },
+        {
+          "id": "s6",
+          "use": "Spacer",
+          "size": 4
+        },
+        {
+          "id": "m4",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "See you guys",
+          "time": "10:41 AM",
+          "receipt": "seen"
+        },
+        {
+          "id": "s7",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m5",
+          "use": "ChatMessage",
+          "type": "received",
+          "text": "https://www.google.com",
+          "time": "10:41 AM",
+          "avatarSpace": false,
+          "link": true
+        },
+        {
+          "id": "s9",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m6",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "https://www.google.com",
+          "time": "10:41 AM",
+          "receipt": "seen",
+          "link": true
+        }
+      ]
+    },
+    {
+      "id": "bars",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "direct",
+          "title": "{name}",
+          "image": "sample/john",
+          "x": 0,
+          "y": 0,
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            },
+            "tapTitle": {
+              "emit": "openContactInfo"
+            },
+            "tapVideo": {
+              "emit": "videoCall"
+            },
+            "tapCall": {
+              "emit": "call"
+            }
+          }
+        },
+        {
+          "id": "bar",
+          "use": "ChatBar",
+          "x": 0,
+          "bottom": 0,
+          "on": {
+            "field": {
+              "emit": "startTyping"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

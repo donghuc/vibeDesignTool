@@ -15,13 +15,14 @@
       }
     }
   },
-  "description": "A text message in a chat. received: a white bubble on the left with the sender's picture beside its bottom and, in groups, the sender's name; sent: a pale brand bubble on the right with a read tick. The time sits in the bubble's bottom-right corner. Reactions go in the \"reactions\" slot (Reaction); a thread line (picture stack, reply count, time) can follow the bubble. Full width; stack messages in a vertical Stack. Text only: no replies, media, files, links or voice yet. photo: a picture message with the text as its caption. photo2-photo4 make a 2 x 2 grid (more: '+8'); video puts a play button on the picture. file/fileInfo/fileType: a file attachment (text is optional; without it the bubble keeps only the time). A photo with no text is drawn on its own: the sender in a pill above, the time on the picture, the reactions under it. highlight/highlightWord: the message found by a search.",
+  "description": "A text message in a chat. received: a white bubble on the left with the sender's picture beside its bottom and, in groups, the sender's name; sent: a pale brand bubble on the right with a read tick. The time sits in the bubble's bottom-right corner. Reactions go in the \"reactions\" slot (Reaction); a thread line (picture stack, reply count, time) can follow the bubble. Full width; stack messages in a vertical Stack. Text only: no replies, media, files, links or voice yet. photo: a picture message with the text as its caption. photo2-photo4 make a 2 x 2 grid (more: '+8'); video puts a play button on the picture. file/fileInfo/fileType: a file attachment (text is optional; without it the bubble keeps only the time). A photo with no text is drawn on its own: the sender in a pill above, the time on the picture, the reactions under it. highlight/highlightWord: the message found by a search. notice: a message this version cannot show (an unsupported sticker, a gathering only on desktop): a white bubble with a brand alert icon, the text in grey and an optional action. deleted with text: a notice such as \"This message can't be displayed\" with a brand info icon.",
   "props": {
     "type": {
       "type": "enum",
       "values": [
         "received",
-        "sent"
+        "sent",
+        "notice"
       ],
       "default": "received"
     },
@@ -141,6 +142,20 @@
       "type": "boolean",
       "default": false,
       "description": "Shows 'Edited · ' before the time."
+    },
+    "failed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Sent but not delivered: \"Not sent. Tap to retry\" in red under the bubble (event retry)."
+    },
+    "link": {
+      "type": "boolean",
+      "default": false,
+      "description": "The text is a link, drawn in the link colour."
+    },
+    "action": {
+      "type": "text",
+      "description": "type notice: a brand action under the text (\"Update now\"), event action."
     }
   },
   "children": false,
@@ -156,6 +171,8 @@
     "tapSender",
     "openThread",
     "openPhoto",
-    "openFile"
+    "openFile",
+    "retry",
+    "action"
   ]
 }
