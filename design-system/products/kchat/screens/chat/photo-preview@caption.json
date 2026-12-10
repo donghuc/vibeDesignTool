@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "screen": "chat/photo-preview",
+  "state": "caption",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "appearance": "dark",
+  "source": {
+    "figma": "53158:258447",
+    "note": "File and Media Sharing (2026-12-10), dark: a photo picked to send, with a caption being typed (chat-bar Type Media Sharing). The two round buttons are comp/nav/fill-ist at 70% with a white 15% edge in Figma (drawn as sem.surface.primary at 70%, no edge). The light system keyboard as in Figma. Sample picture."
+  },
+  "background": {
+    "top": "sem.surface.primary"
+  },
+  "body": [
+    {
+      "id": "layer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "close",
+          "use": "Stack",
+          "axis": "horizontal",
+          "width": 44,
+          "height": 44,
+          "align": "center",
+          "background": "sem.surface.primary@70",
+          "radius": "radius.circle",
+          "x": 13,
+          "y": 56,
+          "on": {
+            "tap": {
+              "emit": "close"
+            }
+          },
+          "children": [
+            {
+              "id": "close-icon",
+              "use": "Icon",
+              "name": "ic-line-x-mark",
+              "size": 24,
+              "color": "sem.icon.primary"
+            }
+          ]
+        },
+        {
+          "id": "flip",
+          "use": "Stack",
+          "axis": "horizontal",
+          "width": 44,
+          "height": 44,
+          "align": "center",
+          "background": "sem.surface.primary@70",
+          "radius": "radius.circle",
+          "x": 57,
+          "y": 56,
+          "on": {
+            "tap": {
+              "emit": "flipCamera"
+            }
+          },
+          "children": [
+            {
+              "id": "flip-icon",
+              "use": "Icon",
+              "name": "ic-line-camera-rotate",
+              "size": 24,
+              "color": "sem.icon.primary"
+            }
+          ]
+        },
+        {
+          "id": "photo",
+          "use": "Image",
+          "src": "sample/friends-2",
+          "width": 240,
+          "height": 300,
+          "x": 77,
+          "y": 139
+        },
+        {
+          "id": "bar",
+          "use": "ChatBar",
+          "type": "media",
+          "focus": true,
+          "value": "Hi, how are your doing today? We will have a match today! Looking foward to it!",
+          "x": 0,
+          "y": 492,
+          "on": {
+            "send": {
+              "emit": "send"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "use": "Keyboard",
+      "src": "system/keyboard-alphabetic-light",
+      "height": 291
+    }
+  ]
+}

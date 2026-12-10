@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "screen": "chat/direct",
+  "state": "photo-grid",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "34448:95747",
+    "note": "File and Media Sharing (2026-12-10): twelve pictures sent at once with a caption; four show in a grid and the last says +8. The list starts where Figma's frame shows it. Sample pictures."
+  },
+  "background": {
+    "top": "sem.surface.base-chat"
+  },
+  "data": {
+    "name": "John Ackles"
+  },
+  "body": [
+    {
+      "id": "messages",
+      "use": "Stack",
+      "axis": "vertical",
+      "paddingTop": 35,
+      "paddingBottom": 96,
+      "stretch": true,
+      "children": [
+        {
+          "id": "m1",
+          "use": "ChatMessage",
+          "type": "received",
+          "text": "Let me know if you will be ready available on sunday!",
+          "time": "10:41 AM",
+          "avatarSpace": false
+        },
+        {
+          "id": "s1",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m2",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "Cool!",
+          "time": "10:41 AM",
+          "receipt": "seen"
+        },
+        {
+          "id": "s2",
+          "use": "Spacer",
+          "size": 4
+        },
+        {
+          "id": "m3",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "See you guys",
+          "time": "10:41 AM",
+          "receipt": "seen"
+        },
+        {
+          "id": "s3",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m4",
+          "use": "ChatMessage",
+          "type": "received",
+          "text": "Let me know if you will be ready on sunday!",
+          "time": "10:41 AM",
+          "avatarSpace": false,
+          "slots": {
+            "reactions": [
+              {
+                "id": "r1",
+                "use": "Reaction",
+                "emoji": "😄",
+                "count": "2",
+                "mine": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "s4",
+          "use": "Spacer",
+          "size": 6
+        },
+        {
+          "id": "m5",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "Hi, how are your doing today? We will have a match today! Looking foward to it!",
+          "time": "10:41 AM",
+          "receipt": "seen",
+          "photo": "sample/friends-1",
+          "photo2": "sample/friends-2",
+          "photo3": "sample/friends-3",
+          "photo4": "sample/movie-night",
+          "more": "+8",
+          "on": {
+            "openPhoto": {
+              "emit": "openGallery"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bars",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "direct",
+          "title": "{name}",
+          "image": "sample/john",
+          "x": 0,
+          "y": 0,
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            },
+            "tapTitle": {
+              "emit": "openContactInfo"
+            },
+            "tapVideo": {
+              "emit": "videoCall"
+            },
+            "tapCall": {
+              "emit": "call"
+            }
+          }
+        },
+        {
+          "id": "bar",
+          "use": "ChatBar",
+          "x": 0,
+          "bottom": 0,
+          "on": {
+            "plus": {
+              "emit": "openAttach"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

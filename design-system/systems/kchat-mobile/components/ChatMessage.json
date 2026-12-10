@@ -15,7 +15,7 @@
       }
     }
   },
-  "description": "A text message in a chat. received: a white bubble on the left with the sender's picture beside its bottom and, in groups, the sender's name; sent: a pale brand bubble on the right with a read tick. The time sits in the bubble's bottom-right corner. Reactions go in the \"reactions\" slot (Reaction); a thread line (picture stack, reply count, time) can follow the bubble. Full width; stack messages in a vertical Stack. Text only: no replies, media, files, links or voice yet. photo: a picture message with the text as its caption.",
+  "description": "A text message in a chat. received: a white bubble on the left with the sender's picture beside its bottom and, in groups, the sender's name; sent: a pale brand bubble on the right with a read tick. The time sits in the bubble's bottom-right corner. Reactions go in the \"reactions\" slot (Reaction); a thread line (picture stack, reply count, time) can follow the bubble. Full width; stack messages in a vertical Stack. Text only: no replies, media, files, links or voice yet. photo: a picture message with the text as its caption. photo2-photo4 make a 2 x 2 grid (more: '+8'); video puts a play button on the picture.",
   "props": {
     "type": {
       "type": "enum",
@@ -84,6 +84,25 @@
     "photo": {
       "type": "image",
       "description": "A picture sent in the message, at the top of the bubble (276 x 200); text becomes its caption."
+    },
+    "photo2": {
+      "type": "image"
+    },
+    "photo3": {
+      "type": "image"
+    },
+    "photo4": {
+      "type": "image",
+      "description": "With photo2 and photo3: a 2 x 2 grid of pictures."
+    },
+    "more": {
+      "type": "text",
+      "description": "Grid: the count of further pictures on the last square ('+8')."
+    },
+    "video": {
+      "type": "boolean",
+      "default": false,
+      "description": "The picture is a video: a play button over it."
     }
   },
   "children": false,

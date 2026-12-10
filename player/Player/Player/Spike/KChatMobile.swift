@@ -189,6 +189,9 @@ struct KChatMobileNode: View {
                 threadTime: context.string(node.props, "threadTime"),
                 threadImages: [context.string(node.props, "threadImage"), context.string(node.props, "threadImage2"), context.string(node.props, "threadImage3")],
                 photo: context.string(node.props, "photo"),
+                photos: [context.string(node.props, "photo2"), context.string(node.props, "photo3"), context.string(node.props, "photo4")].compactMap { $0 },
+                more: context.string(node.props, "more"),
+                video: context.bool(node.props, "video"),
                 reactions: node.slots["reactions"] ?? [],
                 context: context,
                 path: node.id,
@@ -282,10 +285,12 @@ struct KChatMobileNode: View {
         case "EmojiBar":
             KCEmojiBar(emojis: (context.string(node.props, "emojis") ?? "😄 😐 🤓 👌 👹").split(separator: " ").map(String.init), events: node.events)
         case "ContextMenu":
-            KCContextMenu(items: node.slots["items"] ?? [], context: context, path: node.id)
+            KCContextMenu(items: node.slots["items"] ?? [], context: context, path: node.id,
+                          width: resolveLength(node.props["width"]) > 0 ? resolveLength(node.props["width"]) : 200)
         case "MenuItem":
             KCMenuItem(icon: context.string(node.props, "icon") ?? "", label: context.string(node.props, "label") ?? "",
-                       critical: context.bool(node.props, "critical"), separated: context.bool(node.props, "separated"))
+                       critical: context.bool(node.props, "critical"), separated: context.bool(node.props, "separated"),
+                       iconColor: context.string(node.props, "iconColor"))
         case "Modal" where context.string(node.props, "label") != nil:
             KCSheet(
                 label: context.string(node.props, "label") ?? "",
@@ -360,7 +365,12 @@ struct KChatMobileNode: View {
                 event: node.events["action"]
             )
         case "ChatBar":
-            KCChatBar(placeholder: context.string(node.props, "placeholder") ?? "Message", events: node.events)
+            KCChatBar(placeholder: context.string(node.props, "placeholder") ?? "Message",
+                      open: context.bool(node.props, "open"), focus: context.bool(node.props, "focus"),
+                      replyName: context.string(node.props, "replyName"), replyText: context.string(node.props, "replyText"),
+                      replyIcon: context.string(node.props, "replyIcon"),
+                      type: context.string(node.props, "type") ?? "default", value: context.string(node.props, "value"),
+                      events: node.events)
         case "Toggle":
             KCToggle(on: context.bool(node.props, "value"), disabled: context.bool(node.props, "disabled"), event: node.events["change"])
         default:
@@ -1588,6 +1598,12 @@ struct KCChatMessage: View {
     /// A picture sent in the message (1-1 chat, 48109:382366): 276 x 200, radius 12, at the top
     /// of a 280 bubble; the text (the caption) follows under it.
     let photo: String?
+    /// photo-chat Number 4+: three more pictures make a 2 x 2 grid of 137 squares, 2 apart; more
+    /// ("+8") darkens the last square (black at 40%) with the count in subheading-m medium white.
+    var photos: [String] = []
+    var more: String? = nil
+    /// A video: a 40 dark round play button over the picture (media-loading, Type play).
+    var video: Bool = false
     let reactions: [ScreenNode]
     let context: RenderContext
     let path: String
@@ -1624,10 +1640,36 @@ struct KCChatMessage: View {
                     .padding(.horizontal, 8)
             }
             if hasPhoto {
-                KCPicture(name: photo)
-                    .frame(width: 276, height: 200)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .modifier(TapEmit(event: events["openPhoto"]))
+                Group {
+                    if photos.count >= 3 {
+                        VStack(spacing: 2) {
+                            HStack(spacing: 2) { cell(photo); cell(photos[0]) }
+                            HStack(spacing: 2) {
+                                cell(photos[1])
+                                cell(photos[2]).overlay {
+                                    if let more, !more.isEmpty {
+                                        ZStack {
+                                            Color.black.opacity(0.4)
+                                            KCLine(text: more, style: TextStyles.subheadingM, weight: .medium, color: "sem.text.primary-ist")
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        KCPicture(name: photo).frame(width: 276, height: 200)
+                    }
+                }
+                .overlay {
+                    if video {
+                        IconView(name: "ic-solid-play", size: 18)
+                            .foregroundStyle(KChatMobile.color("sem.icon.primary-ist"))
+                            .frame(width: 40, height: 40)
+                            .background(Circle().fill(KChatMobile.color("sem.surface.primary-ist")))
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .modifier(TapEmit(event: events["openPhoto"]))
             }
             VStack(alignment: .leading, spacing: 6) {
                 messageText
@@ -1651,6 +1693,10 @@ struct KCChatMessage: View {
         // At most 276 wide, otherwise as wide as the text: the text wraps at 276 and the
         // bubble keeps the height of the wrapped text.
         .modifier(KCMaxWidth(width: hasPhoto ? 280 : 276))
+    }
+
+    private func cell(_ name: String?) -> some View {
+        KCPicture(name: name).frame(width: 137, height: 137).clipped()
     }
 
     private var messageText: some View {
@@ -1804,35 +1850,122 @@ struct KCSystemMessage: View {
 /// microphone. Place it in an over layer at the bottom. Typing and the other states are not built.
 struct KCChatBar: View {
     let placeholder: String
+    /// State action-menu: the attach menu is open, so the plus turns into a close cross.
+    var open: Bool = false
+    /// State focus: the keyboard is up (no home-indicator band under the bar) and a brand caret
+    /// stands before the placeholder.
+    var focus: Bool = false
+    /// Type Reply: the message being answered sits in the field, over the input line: a 2 brand
+    /// bar, the sender in caption-s medium brand, the text in body-m (one line, with an optional
+    /// 20 icon such as ic-line-camera), and a 24 cross. The field becomes a 14-radius box.
+    var replyName: String? = nil
+    var replyText: String? = nil
+    var replyIcon: String? = nil
+    /// Type Media Sharing (photo preview, 53158:258447): no plus; a 14-radius field with the typed
+    /// caption (value, two lines at most, a caret after it) and a 40 round send button in brand.
+    var type: String = "default"
+    var value: String? = nil
     let events: [String: String]
+
+    private var replying: Bool { !(replyName ?? "").isEmpty }
+
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 6) {
-                roundButton("ic-line-plus", events["plus"])
-                HStack(spacing: 8) {
-                    KCLine(text: placeholder, style: TextStyles.bodyM, weight: .regular, color: "sem.text.secondary")
-                        .opacity(0.5)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    IconView(name: "ic-line-smile", size: 24)
-                        .foregroundStyle(KChatMobile.color("sem.icon.brand"))
-                        .frame(width: 32, height: 32)
-                        .modifier(TapEmit(event: events["emoji"]))
+            HStack(alignment: type == "media" ? .center : .bottom, spacing: 6) {
+                if type == "media" {
+                    mediaField
+                    roundButton("ic-solid-send-alt", events["send"])
+                } else {
+                    roundButton(open ? "ic-line-x-mark" : "ic-line-plus", events["plus"])
+                    if replying { replyField } else { plainField }
+                    roundButton("ic-line-microphone", events["voice"])
                 }
-                .padding(.leading, 12)
-                .padding(.trailing, 4)
-                .frame(height: 40)
-                .background(Capsule().fill(KChatMobile.color("comp.nav.fill")).kcSoftShadow(6, 2))
-                .modifier(TapEmit(event: events["field"]))
-                roundButton("ic-line-microphone", events["voice"])
             }
             .padding(8)
-            .frame(height: 56)
             .background(
                 LinearGradient(colors: [KChatMobile.color("sem.surface.base-chat").opacity(0), KChatMobile.color("sem.surface.base-chat")], startPoint: .top, endPoint: .bottom)
             )
-            KChatMobile.color("sem.surface.base-chat").frame(height: 28)
+            if !focus { KChatMobile.color("sem.surface.base-chat").frame(height: 28) }
         }
-        .frame(width: KChatMobile.screenWidth, height: 84)
+        .frame(width: KChatMobile.screenWidth)
+    }
+
+    private var inputLine: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 2) {
+                if focus { RoundedRectangle(cornerRadius: 1).fill(KChatMobile.color("sem.icon.brand")).frame(width: 2, height: 24) }
+                KCLine(text: placeholder, style: TextStyles.bodyM, weight: .regular, color: "sem.text.secondary")
+                    .opacity(0.5)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            IconView(name: "ic-line-smile", size: 24)
+                .foregroundStyle(KChatMobile.color("sem.icon.brand"))
+                .frame(width: 32, height: 32)
+                .modifier(TapEmit(event: events["emoji"]))
+        }
+    }
+
+    private var mediaField: some View {
+        HStack(alignment: .bottom, spacing: 2) {
+            if let value, !value.isEmpty {
+                Text(value)
+                    .font(.token(TextStyles.bodyM.family, size: TextStyles.bodyM.size))
+                    .foregroundStyle(KChatMobile.color("sem.text.primary"))
+                    .lineSpacing((TextStyles.bodyM.lineHeight ?? 24) - TextStyles.bodyM.size * 1.2)
+                    .lineLimit(2)
+                    .truncationMode(.head)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                KCLine(text: placeholder, style: TextStyles.bodyM, weight: .regular, color: "sem.text.secondary").opacity(0.5)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if focus { RoundedRectangle(cornerRadius: 1).fill(KChatMobile.color("sem.icon.primary")).frame(width: 2, height: 24) }
+        }
+        .padding(.vertical, 6)
+        .padding(.leading, 12)
+        .padding(.trailing, 6)
+        .frame(minHeight: 60)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color("comp.nav.fill")))
+        .modifier(TapEmit(event: events["field"]))
+    }
+
+    private var plainField: some View {
+        inputLine
+            .padding(.leading, 12)
+            .padding(.trailing, 4)
+            .frame(height: 40)
+            .background(Capsule().fill(KChatMobile.color("comp.nav.fill")).kcSoftShadow(6, 2))
+            .modifier(TapEmit(event: events["field"]))
+    }
+
+    private var replyField: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 8) {
+                RoundedRectangle(cornerRadius: 4).fill(KChatMobile.color("sem.icon.brand")).frame(width: 2, height: 32)
+                VStack(alignment: .leading, spacing: 0) {
+                    KCLine(text: replyName ?? "", style: TextStyles.captionS, weight: .medium, color: "sem.text.brand")
+                    HStack(spacing: 0) {
+                        if let replyIcon, !replyIcon.isEmpty {
+                            IconView(name: replyIcon, size: 16).foregroundStyle(KChatMobile.color("sem.icon.secondary")).frame(width: 20, height: 20)
+                        }
+                        KCLine(text: replyText ?? "", style: TextStyles.bodyM, weight: .regular, color: "sem.text.primary")
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                IconView(name: "ic-line-x-mark", size: 24)
+                    .foregroundStyle(KChatMobile.color("sem.icon.secondary"))
+                    .frame(width: 32, height: 32)
+                    .modifier(TapEmit(event: events["closeReply"]))
+            }
+            .frame(height: 48)
+            inputLine.frame(height: 32)
+        }
+        .padding(.top, 6)
+        .padding(.bottom, 6)
+        .padding(.leading, 12)
+        .padding(.trailing, 8)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color("comp.nav.fill")).kcSoftShadow(6, 2))
+        .modifier(TapEmit(event: events["field"]))
     }
 
     private func roundButton(_ icon: String, _ event: String?) -> some View {
@@ -2602,11 +2735,13 @@ struct KCContextMenu: View {
     let items: [ScreenNode]
     let context: RenderContext
     let path: String
+    /// 200 on the message menu; 180 for the attach menu (action-menu).
+    var width: CGFloat = 200
     var body: some View {
         VStack(spacing: 0) {
             NodeList(nodes: items, context: context, path: path + "/items")
         }
-        .frame(width: 200)
+        .frame(width: width)
         .background(KChatMobile.color("sem.surface.secondary"))
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color("sem.surface.secondary")).kcSoftShadow(12, 2))
@@ -2621,15 +2756,18 @@ struct KCMenuItem: View {
     let critical: Bool
     /// The first row of a new section: a 4 band of the menu's grey along its top.
     var separated: Bool = false
+    /// The attach menu colours each icon (gallery green, gathering red, photo orange, document blue).
+    var iconColor: String? = nil
     var body: some View {
         let color = critical ? "sem.text.critical" : "sem.text.primary"
         HStack(spacing: 16) {
-            IconView(name: icon, size: 20).foregroundStyle(KChatMobile.color(critical ? "sem.icon.critical" : "sem.icon.primary"))
+            IconView(name: icon, size: 20).foregroundStyle(KChatMobile.color(iconColor ?? (critical ? "sem.icon.critical" : "sem.icon.primary")))
             KCLine(text: label, style: TextStyles.bodyS, weight: .regular, color: color)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 16)
-        .frame(width: 200, height: 52)
+        .frame(maxWidth: .infinity)
+        .frame(height: 52)
         .background(KChatMobile.color("sem.surface.cont"))
         .overlay(alignment: .top) {
             if separated { KChatMobile.color("sem.surface.secondary").frame(height: 4) }

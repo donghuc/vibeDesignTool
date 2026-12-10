@@ -12,7 +12,12 @@
     "props": {}
   },
   "description": "The menu under a pressed message, 200 wide. Its rows go in the items slot (MenuItem).",
-  "props": {},
+  "props": {
+    "width": {
+      "type": "length",
+      "description": "200 by default; 180 for the attach menu."
+    }
+  },
   "children": false,
   "slots": {
     "items": {

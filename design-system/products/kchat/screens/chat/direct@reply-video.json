@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "screen": "chat/direct",
+  "state": "reply-video",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "48109:458114",
+    "note": "File and Media Sharing (2026-12-10): answering a photo message while typing (chat-bar Type Reply, State focus) over the keyboard; the received video shows a play button. The list starts at the video, where Figma's frame shows it. The keyboard is the light system picture (291 high; Figma's is 307 with the emoji row), so the bar sits 16 lower than in Figma. Sample picture."
+  },
+  "background": {
+    "top": "sem.surface.base-chat"
+  },
+  "data": {
+    "name": "John Ackles"
+  },
+  "body": [
+    {
+      "id": "messages",
+      "use": "Stack",
+      "axis": "vertical",
+      "paddingTop": 58,
+      "paddingBottom": 96,
+      "stretch": true,
+      "children": [
+        {
+          "id": "m1",
+          "use": "ChatMessage",
+          "type": "received",
+          "text": "Hi, how are your doing today? We will have a match today! Looking foward to it!",
+          "time": "10:41 AM",
+          "avatarSpace": false,
+          "photo": "sample/friends-2",
+          "video": true,
+          "on": {
+            "openPhoto": {
+              "emit": "playVideo"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bars",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "direct",
+          "title": "{name}",
+          "image": "sample/john",
+          "x": 0,
+          "y": 0,
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            },
+            "tapTitle": {
+              "emit": "openContactInfo"
+            },
+            "tapVideo": {
+              "emit": "videoCall"
+            },
+            "tapCall": {
+              "emit": "call"
+            }
+          }
+        },
+        {
+          "id": "bar",
+          "use": "ChatBar",
+          "focus": true,
+          "replyName": "April Norton",
+          "replyText": "Let me know if you will...",
+          "replyIcon": "ic-line-camera",
+          "x": 0,
+          "bottom": 291,
+          "on": {
+            "closeReply": {
+              "emit": "cancelReply"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "use": "Keyboard",
+      "src": "system/keyboard-alphabetic-light",
+      "height": 291
+    }
+  ]
+}

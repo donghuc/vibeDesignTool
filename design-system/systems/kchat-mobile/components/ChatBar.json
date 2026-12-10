@@ -11,11 +11,46 @@
     "library": "KChat - Mobile Library",
     "props": {}
   },
-  "description": "The message bar at the bottom of a chat: a plus button, a round field with the placeholder and an emoji button, and a microphone button, over a fade; 84 high with the home indicator's room. Place it in an over layer at the bottom (bottom 0). Empty state only.",
+  "description": "The message bar at the bottom of a chat: a plus button, a round field with the placeholder and an emoji button, and a microphone button, over a fade; 84 high with the home indicator's room. Place it in an over layer at the bottom (bottom 0). Empty state only. open: the attach menu is showing. focus: typing, with the keyboard under it. replyName/replyText: answering a message.",
   "props": {
     "placeholder": {
       "type": "text",
       "default": "Message"
+    },
+    "open": {
+      "type": "boolean",
+      "default": false,
+      "description": "The attach menu is open: the plus becomes a cross."
+    },
+    "focus": {
+      "type": "boolean",
+      "default": false,
+      "description": "Typing: the keyboard is up (place the bar above a Keyboard) and a caret shows."
+    },
+    "replyName": {
+      "type": "text",
+      "description": "Replying: the sender of the message answered."
+    },
+    "replyText": {
+      "type": "text",
+      "description": "Replying: the answered message, one line."
+    },
+    "replyIcon": {
+      "type": "icon",
+      "description": "Replying to a photo or file: its icon (ic-line-camera)."
+    },
+    "type": {
+      "type": "enum",
+      "values": [
+        "default",
+        "media"
+      ],
+      "default": "default",
+      "description": "media: the caption bar of the photo preview (no plus; a send button)."
+    },
+    "value": {
+      "type": "text",
+      "description": "media: the typed caption (two lines at most)."
     }
   },
   "children": false,
@@ -23,6 +58,8 @@
     "plus",
     "field",
     "emoji",
-    "voice"
+    "voice",
+    "closeReply",
+    "send"
   ]
 }

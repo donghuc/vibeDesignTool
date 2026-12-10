@@ -1,0 +1,223 @@
+{
+  "schema": 1,
+  "screen": "chat/direct",
+  "state": "attach-menu",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "48109:458103",
+    "note": "File and Media Sharing, Media Upload - Gallery - Individual chat (2026-12-10): the plus opened the attach menu (action-menu, 180 wide). The list starts where Figma's scrolled frame shows it (from Today, 1:50 AM). The menu icons' colours are overrides with no bound colour in the dump: success, critical, warning and info used. Figma also shows message bubbles behind the menu that are outside its list; left out."
+  },
+  "background": {
+    "top": "sem.surface.base-chat"
+  },
+  "data": {
+    "name": "John Ackles"
+  },
+  "body": [
+    {
+      "id": "messages",
+      "use": "Stack",
+      "axis": "vertical",
+      "paddingTop": 24,
+      "paddingBottom": 96,
+      "stretch": true,
+      "children": [
+        {
+          "id": "day",
+          "use": "Timestamp",
+          "text": "Today, 1:50 AM"
+        },
+        {
+          "id": "s1",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m1",
+          "use": "ChatMessage",
+          "type": "received",
+          "text": "Let me know if you will be ready available on sunday!",
+          "time": "10:41 AM",
+          "avatarSpace": false,
+          "slots": {
+            "reactions": [
+              {
+                "id": "r1",
+                "use": "Reaction",
+                "emoji": "😄",
+                "count": "2",
+                "mine": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "s2",
+          "use": "Spacer",
+          "size": 6
+        },
+        {
+          "id": "m2",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "Cool!",
+          "time": "10:41 AM",
+          "receipt": "seen"
+        },
+        {
+          "id": "s3",
+          "use": "Spacer",
+          "size": 4
+        },
+        {
+          "id": "m3",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "See you guys",
+          "time": "10:41 AM",
+          "receipt": "seen"
+        },
+        {
+          "id": "s4",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m4",
+          "use": "ChatMessage",
+          "type": "received",
+          "text": "Let me know if you will be ready on sunday!",
+          "time": "10:41 AM",
+          "avatarSpace": false,
+          "slots": {
+            "reactions": [
+              {
+                "id": "r1",
+                "use": "Reaction",
+                "emoji": "😄",
+                "count": "2",
+                "mine": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "s5",
+          "use": "Spacer",
+          "size": 6
+        },
+        {
+          "id": "m5",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "Hi, how are your doing today? We will have a match today! Looking foward to it!",
+          "time": "10:41 AM",
+          "receipt": "seen"
+        }
+      ]
+    },
+    {
+      "id": "bars",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "direct",
+          "title": "{name}",
+          "image": "sample/john",
+          "x": 0,
+          "y": 0,
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            },
+            "tapTitle": {
+              "emit": "openContactInfo"
+            },
+            "tapVideo": {
+              "emit": "videoCall"
+            },
+            "tapCall": {
+              "emit": "call"
+            }
+          }
+        },
+        {
+          "id": "attach",
+          "use": "ContextMenu",
+          "width": 180,
+          "x": 12,
+          "y": 548,
+          "slots": {
+            "items": [
+              {
+                "id": "gallery",
+                "use": "MenuItem",
+                "icon": "ic-line-gallery",
+                "label": "Gallery",
+                "iconColor": "sem.icon.success",
+                "on": {
+                  "tap": {
+                    "emit": "openGallery"
+                  }
+                }
+              },
+              {
+                "id": "gathering",
+                "use": "MenuItem",
+                "icon": "ic-line-calendar-01",
+                "label": "Gathering",
+                "iconColor": "sem.icon.critical",
+                "on": {
+                  "tap": {
+                    "emit": "newGathering"
+                  }
+                }
+              },
+              {
+                "id": "photo",
+                "use": "MenuItem",
+                "icon": "ic-line-camera",
+                "label": "Photo",
+                "iconColor": "sem.icon.warning",
+                "on": {
+                  "tap": {
+                    "emit": "openCamera"
+                  }
+                }
+              },
+              {
+                "id": "document",
+                "use": "MenuItem",
+                "icon": "ic-line-file-alt",
+                "label": "Document",
+                "iconColor": "sem.icon.info",
+                "on": {
+                  "tap": {
+                    "emit": "pickDocument"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "bar",
+          "use": "ChatBar",
+          "open": true,
+          "x": 0,
+          "bottom": 0,
+          "on": {
+            "plus": {
+              "emit": "closeMenu"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

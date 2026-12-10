@@ -28,6 +28,11 @@
     "separated": {
       "type": "boolean",
       "default": false
+    },
+    "iconColor": {
+      "type": "token",
+      "group": "sem",
+      "description": "The icon's colour (attach menu: sem.icon.success, critical, warning, info)."
     }
   },
   "children": false,
