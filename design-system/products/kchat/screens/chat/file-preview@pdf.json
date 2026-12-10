@@ -36,7 +36,7 @@
           "height": 28,
           "paddingLeading": 8,
           "paddingTrailing": 8,
-          "background": "sem.surface.primary-inv@30",
+          "background": "sem.surface.primary@40",
           "radius": "radius.8",
           "x": 12,
           "y": 145,

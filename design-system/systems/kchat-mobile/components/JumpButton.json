@@ -1,0 +1,26 @@
+{
+  "name": "JumpButton",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "nav-button (jump to newest)",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "Jump to the newest message: a round button with a down chevron and the number of new messages. Place it in an over layer at the right, just above the chat bar.",
+  "props": {
+    "count": {
+      "type": "text",
+      "description": "New messages below ('5')."
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "tap"
+  ]
+}

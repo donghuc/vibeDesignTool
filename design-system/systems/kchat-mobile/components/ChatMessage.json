@@ -15,7 +15,7 @@
       }
     }
   },
-  "description": "A text message in a chat. received: a white bubble on the left with the sender's picture beside its bottom and, in groups, the sender's name; sent: a pale brand bubble on the right with a read tick. The time sits in the bubble's bottom-right corner. Reactions go in the \"reactions\" slot (Reaction); a thread line (picture stack, reply count, time) can follow the bubble. Full width; stack messages in a vertical Stack. Text only: no replies, media, files, links or voice yet. photo: a picture message with the text as its caption. photo2-photo4 make a 2 x 2 grid (more: '+8'); video puts a play button on the picture. file/fileInfo/fileType: a file attachment (text is optional; without it the bubble keeps only the time).",
+  "description": "A text message in a chat. received: a white bubble on the left with the sender's picture beside its bottom and, in groups, the sender's name; sent: a pale brand bubble on the right with a read tick. The time sits in the bubble's bottom-right corner. Reactions go in the \"reactions\" slot (Reaction); a thread line (picture stack, reply count, time) can follow the bubble. Full width; stack messages in a vertical Stack. Text only: no replies, media, files, links or voice yet. photo: a picture message with the text as its caption. photo2-photo4 make a 2 x 2 grid (more: '+8'); video puts a play button on the picture. file/fileInfo/fileType: a file attachment (text is optional; without it the bubble keeps only the time). A photo with no text is drawn on its own: the sender in a pill above, the time on the picture, the reactions under it. highlight/highlightWord: the message found by a search.",
   "props": {
     "type": {
       "type": "enum",
@@ -122,6 +122,15 @@
       ],
       "default": "pdf",
       "description": "Which file picture to show."
+    },
+    "highlight": {
+      "type": "boolean",
+      "default": false,
+      "description": "Jumped to from a search: a ring round the bubble."
+    },
+    "highlightWord": {
+      "type": "text",
+      "description": "The searched word, drawn in brand."
     }
   },
   "children": false,

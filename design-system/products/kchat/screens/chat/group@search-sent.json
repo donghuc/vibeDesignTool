@@ -1,0 +1,279 @@
+{
+  "schema": 1,
+  "screen": "chat/group",
+  "state": "search-sent",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "49501:1294186",
+    "note": "Chat Action, Jump to Searched Text (2026-12-10): a search result opened in a group chat; the found message (the user's own) has a ring and the searched word is in brand. Figma's list is scrolled; this one starts at Cool!, so the message above it (under the top bar in Figma) is left out. Figma has the same frames in dark; switch the app to dark to compare."
+  },
+  "background": {
+    "top": "sem.surface.base-chat"
+  },
+  "body": [
+    {
+      "id": "messages",
+      "use": "Stack",
+      "axis": "vertical",
+      "paddingTop": 149,
+      "paddingBottom": 96,
+      "stretch": true,
+      "children": [
+        {
+          "id": "m1",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "Cool!",
+          "time": "10:41 AM",
+          "receipt": "seen"
+        },
+        {
+          "id": "s1",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m2",
+          "use": "ChatMessage",
+          "type": "received",
+          "sender": "John Ackles",
+          "text": "Let me know if you will be available on sunday!",
+          "time": "10:41 AM",
+          "image": "sample/john",
+          "thread": "3 replies",
+          "threadTime": "10:41 AM",
+          "threadImage": "sample/john",
+          "threadImage2": "sample/helen-smith",
+          "threadImage3": "sample/sonya",
+          "slots": {
+            "reactions": [
+              {
+                "id": "m2r1",
+                "use": "Reaction",
+                "emoji": "🖐🏼",
+                "count": "4",
+                "mine": true
+              },
+              {
+                "id": "m2r2",
+                "use": "Reaction",
+                "emoji": "😧",
+                "count": "3",
+                "mine": true
+              },
+              {
+                "id": "m2r3",
+                "use": "Reaction",
+                "emoji": "😲",
+                "count": "3",
+                "mine": true
+              },
+              {
+                "id": "m2r4",
+                "use": "Reaction",
+                "emoji": "😁",
+                "count": "3",
+                "mine": true
+              },
+              {
+                "id": "m2r5",
+                "use": "Reaction",
+                "emoji": "😰",
+                "count": "3",
+                "mine": true
+              },
+              {
+                "id": "m2r6",
+                "use": "Reaction",
+                "emoji": "😰",
+                "count": "4"
+              },
+              {
+                "id": "m2r7",
+                "use": "Reaction",
+                "emoji": "😃",
+                "count": "3"
+              },
+              {
+                "id": "m2r8",
+                "use": "Reaction",
+                "emoji": "😄",
+                "count": "2",
+                "mine": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "ta",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "day",
+          "use": "Timestamp",
+          "text": "Today, 1:50 AM"
+        },
+        {
+          "id": "tb",
+          "use": "Spacer",
+          "size": 8
+        },
+        {
+          "id": "updates",
+          "use": "SystemMessage",
+          "text": "3 group info updates",
+          "action": "View",
+          "on": {
+            "action": {
+              "emit": "openUpdates"
+            }
+          }
+        },
+        {
+          "id": "tc",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m3",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "Hi, how are your doing today? We will have a match today! Looking foward to it!",
+          "time": "10:41 AM",
+          "receipt": "seen",
+          "slots": {
+            "reactions": [
+              {
+                "id": "m3r1",
+                "use": "Reaction",
+                "emoji": "🖐🏼",
+                "count": "4",
+                "mine": true
+              },
+              {
+                "id": "m3r2",
+                "use": "Reaction",
+                "emoji": "😧",
+                "count": "3",
+                "mine": true
+              },
+              {
+                "id": "m3r3",
+                "use": "Reaction",
+                "emoji": "😲",
+                "count": "3",
+                "mine": true
+              },
+              {
+                "id": "m3r4",
+                "use": "Reaction",
+                "emoji": "😁",
+                "count": "3",
+                "mine": true
+              },
+              {
+                "id": "m3r5",
+                "use": "Reaction",
+                "emoji": "😰",
+                "count": "3",
+                "mine": true
+              },
+              {
+                "id": "m3r6",
+                "use": "Reaction",
+                "emoji": "😰",
+                "count": "4"
+              },
+              {
+                "id": "m3r7",
+                "use": "Reaction",
+                "emoji": "😃",
+                "count": "3"
+              },
+              {
+                "id": "m3r8",
+                "use": "Reaction",
+                "emoji": "😄",
+                "count": "2",
+                "mine": true
+              }
+            ]
+          },
+          "highlight": true,
+          "highlightWord": "match"
+        },
+        {
+          "id": "td",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m4",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "Cool!",
+          "time": "10:41 AM",
+          "receipt": "seen"
+        },
+        {
+          "id": "te",
+          "use": "Spacer",
+          "size": 4
+        },
+        {
+          "id": "m5",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "See you guys",
+          "time": "10:41 AM",
+          "receipt": "seen"
+        }
+      ]
+    },
+    {
+      "id": "bars",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "group",
+          "title": "Group Name",
+          "subtitle": "22 members",
+          "image": "sample/worldcup",
+          "x": 0,
+          "y": 0,
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            },
+            "tapTitle": {
+              "emit": "openGroupInfo"
+            },
+            "tapThreads": {
+              "emit": "openThreads"
+            },
+            "tapCall": {
+              "emit": "call"
+            }
+          }
+        },
+        {
+          "id": "bar",
+          "use": "ChatBar",
+          "x": 0,
+          "bottom": 0,
+          "on": {
+            "field": {
+              "emit": "startTyping"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

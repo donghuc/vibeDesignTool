@@ -17,7 +17,7 @@ enum KChatMobile {
         "NotificationCard", "SubNotification", "TabBar", "Tag", "ProfileAction", "Input", "ButtonCall",
         "ChatAvatars", "CardFeed", "CardGathering", "InputVerification",
         "InputPin", "PinPad", "EmptyState", "EmojiBar", "ContextMenu", "MenuItem", "Modal", "ThreadItem", "GatheringPost",
-        "RepliesLine", "SnackBar", "TextField",
+        "RepliesLine", "SnackBar", "TextField", "JumpButton",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -193,6 +193,8 @@ struct KChatMobileNode: View {
                 more: context.string(node.props, "more"),
                 video: context.bool(node.props, "video"),
                 file: context.string(node.props, "file"),
+                highlight: context.bool(node.props, "highlight"),
+                highlightWord: context.string(node.props, "highlightWord"),
                 fileInfo: context.string(node.props, "fileInfo"),
                 fileType: context.string(node.props, "fileType"),
                 reactions: node.slots["reactions"] ?? [],
@@ -314,6 +316,8 @@ struct KChatMobileNode: View {
         case "Tag":
             KCTag(label: context.string(node.props, "label") ?? "", selected: context.bool(node.props, "selected"),
                   outlined: context.bool(node.props, "outlined"), icon: context.string(node.props, "icon"))
+        case "JumpButton":
+            KCJumpButton(count: context.string(node.props, "count"), event: node.events["tap"])
         case "TextField":
             KCTextField(
                 placeholder: context.string(node.props, "placeholder") ?? "",
@@ -1613,6 +1617,10 @@ struct KCChatMessage: View {
     var file: String? = nil
     var fileInfo: String? = nil
     var fileType: String? = nil
+    /// Jump to searched text (49501:1295122): the found message gets a 2 sem.border.active ring
+    /// (radius 14) and the searched word is drawn in sem.text.brand.
+    var highlight: Bool = false
+    var highlightWord: String? = nil
     let reactions: [ScreenNode]
     let context: RenderContext
     let path: String
@@ -1641,7 +1649,57 @@ struct KCChatMessage: View {
         .frame(maxWidth: .infinity, alignment: sent ? .trailing : .leading)
     }
 
-    private var bubble: some View {
+    /// A picture with no text (Jump to newest, 53549:566514): the sender in a white pill above, the
+    /// picture (272 x 200, radius 12) in a 2-padded bubble with the time in a dark pill on it, and
+    /// the reactions under the bubble.
+    private var mediaOnly: Bool { hasPhoto && text.isEmpty && (file ?? "").isEmpty }
+
+    @ViewBuilder private var bubble: some View {
+        if mediaOnly { mediaBubble } else { textBubble }
+    }
+
+    private var mediaBubble: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if !sent, let sender, !sender.isEmpty {
+                KCLine(text: sender, style: TextStyles.captionS, weight: .medium, color: "comp.chat.username")
+                    .padding(.vertical, 4)
+                    .padding(.horizontal, 8)
+                    .background(Capsule().fill(KChatMobile.color("sem.surface.primary")))
+                    .overlay(Capsule().strokeBorder(KChatMobile.color("sem.border.base"), lineWidth: 0.75))
+                    .padding(.top, 2)
+            }
+            KCPicture(name: photo)
+                .frame(width: 272, height: 200)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(alignment: .bottomTrailing) {
+                    HStack(spacing: 2) {
+                        Text(time)
+                            .font(.token(TextStyles.hintM.family, size: TextStyles.hintM.size))
+                            .foregroundStyle(KChatMobile.color("sem.text.primary-ist"))
+                        if sent, receipt != "none" {
+                            IconView(name: receipt == "seen" ? "ic-line-read-receipts" : "ic-line-check", size: 12)
+                                .foregroundStyle(KChatMobile.color("sem.icon.primary-ist"))
+                        }
+                    }
+                    .padding(.vertical, 2)
+                    .padding(.horizontal, 4)
+                    .background(Capsule().fill(Color.black.opacity(0.3)))
+                    .padding(6)
+                }
+                .padding(2)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color(sent ? "comp.chat.bubble-sent" : "comp.chat.bubble-received")))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(KChatMobile.color(sent ? "comp.chat.bubble-sent-border" : "sem.border.base"), lineWidth: 0.75))
+                .modifier(TapEmit(event: events["openPhoto"]))
+            if !reactions.isEmpty {
+                KCFlow(across: 2, down: 4) {
+                    NodeList(nodes: reactions, context: context, path: path + "/reactions")
+                }
+                .frame(width: 276, alignment: .leading)
+            }
+        }
+    }
+
+    private var textBubble: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !sent, let sender, !sender.isEmpty {
                 KCLine(text: sender, style: TextStyles.captionS, weight: .medium, color: "comp.chat.username")
@@ -1722,6 +1780,11 @@ struct KCChatMessage: View {
         .padding(2)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color(sent ? "comp.chat.bubble-sent" : "comp.chat.bubble-received")))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(KChatMobile.color(sent ? "comp.chat.bubble-sent-border" : "sem.border.base"), lineWidth: 0.75))
+        .overlay {
+            if highlight {
+                RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(KChatMobile.color("sem.border.active"), lineWidth: 2)
+            }
+        }
         // At most 276 wide, otherwise as wide as the text: the text wraps at 276 and the
         // bubble keeps the height of the wrapped text.
         .modifier(KCMaxWidth(width: hasPhoto ? 280 : 276))
@@ -1739,7 +1802,13 @@ struct KCChatMessage: View {
         if let mention, !mention.isEmpty {
             line = line + Text(mention + " ").foregroundColor(KChatMobile.color("comp.chat.mention"))
         }
-        line = line + Text(text).foregroundColor(KChatMobile.color("sem.text.primary"))
+        if let word = highlightWord, !word.isEmpty, let range = text.range(of: word) {
+            line = line + Text(String(text[..<range.lowerBound])).foregroundColor(KChatMobile.color("sem.text.primary"))
+                + Text(String(text[range])).foregroundColor(KChatMobile.color("sem.text.brand"))
+                + Text(String(text[range.upperBound...])).foregroundColor(KChatMobile.color("sem.text.primary"))
+        } else {
+            line = line + Text(text).foregroundColor(KChatMobile.color("sem.text.primary"))
+        }
         // Room for the time on the last line (Figma: "Avoidance", 56 received, 72 sent). Not
         // needed when reactions follow: the time then sits beside the last row of reactions.
         if reactions.isEmpty {
@@ -3195,5 +3264,34 @@ struct KCTextField: View {
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(KChatMobile.color("sem.border.base"), lineWidth: 1))
         .contentShape(Rectangle())
         .modifier(TapEmit(event: event))
+    }
+}
+
+
+/// Jump to newest message (53549:569999): a 40 round nav button (comp.nav.fill, soft shadows) with
+/// a 20 chevron-down in brand, and the count of new messages in an 18 brand badge (caption-s
+/// medium white) centred on its top edge. Place it in an over layer, 12 from the right, just
+/// above the chat bar. Event tap.
+struct KCJumpButton: View {
+    let count: String?
+    let event: String?
+    var body: some View {
+        IconView(name: "ic-line-chevron-down", size: 20)
+            .foregroundStyle(KChatMobile.color("sem.icon.brand"))
+            .frame(width: 40, height: 40)
+            .background(Circle().fill(KChatMobile.color("comp.nav.fill")).kcSoftShadow(6, 2))
+            .overlay(alignment: .top) {
+                if let count, !count.isEmpty {
+                    Text(count)
+                        .font(.token(TextStyles.captionS.family, size: TextStyles.captionS.size).weight(.medium))
+                        .foregroundStyle(KChatMobile.color("sem.text.primary-ist"))
+                        .padding(.horizontal, 2)
+                        .frame(minWidth: 18, minHeight: 18)
+                        .background(Capsule().fill(KChatMobile.color("sem.surface.brand")))
+                        .offset(y: -9)
+                }
+            }
+            .frame(width: 40, height: 40)
+            .modifier(TapEmit(event: event))
     }
 }
