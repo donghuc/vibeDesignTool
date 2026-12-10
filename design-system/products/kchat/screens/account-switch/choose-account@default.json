@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "screen": "account-switch/choose-account",
+  "state": "default",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "appearance": "dark",
+  "source": {
+    "figma": "52842:327240",
+    "note": "Account Switch, Onboarding / 1.1 Default (2026-12-09): choose which account to log in to, in dark mode. The list shows three and a half accounts and scrolls; Add another account stays under it. Figma's welcome background (images/illustration/welcome-bg; the dark version is picked in dark mode). The 'Logged out' note is guessed from the frame's layout (its text sits in a hidden layer). Sample pictures."
+  },
+  "background": {
+    "top": "sem.surface.base"
+  },
+  "body": [
+    {
+      "id": "bg",
+      "use": "Free",
+      "children": [
+        {
+          "id": "bg-picture",
+          "use": "Image",
+          "src": "illustration/welcome-bg",
+          "width": 393,
+          "height": 852,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 16,
+      "paddingTop": 285,
+      "paddingLeading": "spacing.24",
+      "paddingTrailing": "spacing.24",
+      "stretch": true,
+      "children": [
+        {
+          "id": "logo",
+          "use": "Image",
+          "src": "brand/kchat-logo",
+          "width": 50,
+          "height": 60
+        },
+        {
+          "id": "content",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 28,
+          "stretch": true,
+          "children": [
+            {
+              "id": "title",
+              "use": "RawText",
+              "text": "Choose an account\n**to log in.**",
+              "style": "typography.heading-l",
+              "weight": "regular",
+              "color": "sem.text.primary",
+              "boldColor": "sem.text.brand",
+              "wrap": true
+            },
+            {
+              "id": "accounts",
+              "use": "Stack",
+              "axis": "vertical",
+              "background": "sem.surface.primary",
+              "radius": 12,
+              "clip": true,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "list",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "height": 226,
+                  "clip": true,
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "a1",
+                      "use": "ListUser",
+                      "type": "account",
+                      "name": "Personal Account",
+                      "handle": "johnackles",
+                      "image": "sample/john",
+                      "note": "Logged out",
+                      "on": {
+                        "tap": {
+                          "emit": "chooseAccount"
+                        }
+                      }
+                    },
+                    {
+                      "id": "a2",
+                      "use": "ListUser",
+                      "type": "account",
+                      "name": "QA Company",
+                      "handle": "johnackles@qateam.com",
+                      "image": "sample/adam",
+                      "note": "Logged out",
+                      "on": {
+                        "tap": {
+                          "emit": "chooseAccount"
+                        }
+                      }
+                    },
+                    {
+                      "id": "a3",
+                      "use": "ListUser",
+                      "type": "account",
+                      "name": "Personal Account",
+                      "handle": "john.work",
+                      "image": "sample/cristian",
+                      "note": "Logged out",
+                      "on": {
+                        "tap": {
+                          "emit": "chooseAccount"
+                        }
+                      }
+                    },
+                    {
+                      "id": "a4",
+                      "use": "ListUser",
+                      "type": "account",
+                      "name": "Personal Account",
+                      "handle": "johnackles.team",
+                      "image": "sample/me",
+                      "note": "Logged out",
+                      "on": {
+                        "tap": {
+                          "emit": "chooseAccount"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "add",
+                  "use": "ListUser",
+                  "type": "account",
+                  "name": "Add another account",
+                  "icon": "ic-line-plus",
+                  "on": {
+                    "tap": {
+                      "emit": "addAccount"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -20,7 +20,7 @@
         {
           "id": "veil",
           "use": "Shape",
-          "fill": "#ffffffcc",
+          "fill": "sem.surface.primary@80",
           "width": 393,
           "height": 852,
           "x": 0,

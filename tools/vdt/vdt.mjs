@@ -200,6 +200,12 @@ function validateScreen(file, dsDir) {
       if (!freestyle) warn(path, `literal colour ${value}; use a token in system mode`);
       return;
     }
+    // "token@80": the token at 80% (a veil or tint that follows light and dark).
+    const at = value.match(/^(.+)@(\d{1,3})$/);
+    if (at) {
+      if (Number(at[2]) > 100) error(path, `"${value}": the percentage after @ must be 0 to 100`);
+      value = at[1];
+    }
     if (def.group && !value.startsWith(def.group + '.')) error(path, `"${value}" is not a ${def.group} token`);
     else if (tokens && !tokens.has(value)) error(path, `unknown token "${value}"`);
   }

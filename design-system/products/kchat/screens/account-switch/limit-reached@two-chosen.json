@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "screen": "account-switch/limit-reached",
+  "state": "two-chosen",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "appearance": "dark",
+  "source": {
+    "figma": "52842:327076",
+    "note": "Account Switch, 'Limit Reached' (2026-12-09), in dark mode: removing an account goes over the limit, so more accounts must be chosen. Figma's frame has a white fill under dark variables (drawn as the dark base-alt surface here). Figma's placeholders {2} and {x} are filled with 2 and 1. Sample pictures."
+  },
+  "background": {
+    "top": "sem.surface.base-alt"
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "default",
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            }
+          }
+        },
+        {
+          "id": "gap",
+          "use": "Spacer",
+          "size": 3
+        },
+        {
+          "id": "wrap",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 24,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "info",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 12,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "title",
+                  "use": "RawText",
+                  "text": "Limit [[Reached]]",
+                  "style": "typography.heading-l",
+                  "weight": "semibold",
+                  "color": "sem.text.primary",
+                  "linkColor": "sem.text.brand"
+                },
+                {
+                  "id": "desc",
+                  "use": "RawText",
+                  "text": "You will reach the limit of **2 personal accounts** after removing this account. Please select 1 account to remove as well:",
+                  "style": "typography.body-m",
+                  "weight": "regular",
+                  "color": "sem.text.secondary",
+                  "boldColor": "sem.text.secondary",
+                  "wrap": true
+                }
+              ]
+            },
+            {
+              "id": "accounts",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 6,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "c1",
+                  "use": "ListUser",
+                  "type": "card",
+                  "name": "Personal Account",
+                  "handle": "johnackles",
+                  "image": "sample/john",
+                  "checked": true,
+                  "on": {
+                    "toggle": {
+                      "emit": "toggleAccount"
+                    }
+                  }
+                },
+                {
+                  "id": "c2",
+                  "use": "ListUser",
+                  "type": "card",
+                  "name": "Personal Account",
+                  "handle": "john.work",
+                  "image": "sample/cristian",
+                  "checked": false,
+                  "on": {
+                    "toggle": {
+                      "emit": "toggleAccount"
+                    }
+                  }
+                },
+                {
+                  "id": "c3",
+                  "use": "ListUser",
+                  "type": "card",
+                  "name": "Personal Account",
+                  "handle": "johnackles.team",
+                  "image": "sample/me",
+                  "checked": true,
+                  "on": {
+                    "toggle": {
+                      "emit": "toggleAccount"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "dock-box",
+          "use": "Stack",
+          "axis": "horizontal",
+          "width": 361,
+          "x": 16,
+          "bottom": 36,
+          "children": [
+            {
+              "id": "remove",
+              "use": "Button",
+              "type": "Primary",
+              "intent": "Critical",
+              "size": "XL",
+              "label": "Remove Account",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "removeAccounts"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

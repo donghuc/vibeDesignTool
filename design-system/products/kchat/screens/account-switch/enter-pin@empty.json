@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "screen": "account-switch/enter-pin",
+  "state": "empty",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "appearance": "dark",
+  "source": {
+    "figma": "52842:327283",
+    "note": "Account Switch, PIN Creation frame 'Enter PIN' (2026-12-09), in dark mode: log in to a saved account. Figma's top bar keeps an empty grey button on the right (left out). Forgot PIN? is a Link button; Figma draws it in the primary colour here, the component draws Link in brand."
+  },
+  "background": {
+    "top": "sem.surface.base-alt"
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "default",
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            }
+          }
+        },
+        {
+          "id": "gap",
+          "use": "Spacer",
+          "size": 3
+        },
+        {
+          "id": "wrap",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 32,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "info",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 12,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "title",
+                  "use": "RawText",
+                  "text": "Enter PIN",
+                  "style": "typography.heading-l",
+                  "weight": "semibold",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "desc",
+                  "use": "RawText",
+                  "text": "Enter your PIN to log in to your account",
+                  "style": "typography.body-m",
+                  "weight": "regular",
+                  "color": "sem.text.secondary",
+                  "wrap": true
+                }
+              ]
+            },
+            {
+              "id": "pin-box",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 8,
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "pin",
+                  "use": "InputPin",
+                  "count": "6",
+                  "filled": "0"
+                },
+                {
+                  "id": "forgot",
+                  "use": "Button",
+                  "type": "Link",
+                  "size": "M",
+                  "label": "Forgot PIN?",
+                  "on": {
+                    "tap": {
+                      "emit": "forgotPIN"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pad",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "keys",
+          "use": "PinPad",
+          "x": 16,
+          "y": 515,
+          "on": {
+            "key": {
+              "emit": "digit"
+            },
+            "delete": {
+              "emit": "deleteDigit"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

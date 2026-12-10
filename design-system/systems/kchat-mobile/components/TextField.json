@@ -1,0 +1,28 @@
+{
+  "name": "TextField",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "field-basic",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "A one-line text box (field-basic, input): placeholder until there is a value. 54 high, full width. Used where the user types a word to confirm (Remove Account) and for short entries.",
+  "props": {
+    "placeholder": {
+      "type": "text"
+    },
+    "value": {
+      "type": "text"
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "field"
+  ]
+}

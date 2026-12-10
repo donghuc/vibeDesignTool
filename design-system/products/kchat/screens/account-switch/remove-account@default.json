@@ -1,0 +1,277 @@
+{
+  "schema": 1,
+  "screen": "account-switch/remove-account",
+  "state": "default",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "appearance": "dark",
+  "source": {
+    "figma": "52842:327204",
+    "note": "Account Switch, 'Remove Account' (2026-12-09), in dark mode: type Remove to confirm. Figma's frame has a white fill under dark variables (drawn as the dark base-alt surface here). The two item icons have no bound colour in the dump: primary used."
+  },
+  "background": {
+    "top": "sem.surface.base-alt"
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "default",
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            }
+          }
+        },
+        {
+          "id": "gap",
+          "use": "Spacer",
+          "size": 3
+        },
+        {
+          "id": "wrap",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 24,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "info",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 12,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "title",
+                  "use": "RawText",
+                  "text": "Remove [[Account]]",
+                  "style": "typography.heading-l",
+                  "weight": "semibold",
+                  "color": "sem.text.primary",
+                  "linkColor": "sem.text.brand"
+                },
+                {
+                  "id": "effects",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": 20,
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "will",
+                      "use": "RawText",
+                      "text": "This action will:",
+                      "style": "typography.body-m",
+                      "weight": "regular",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "items",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": 12,
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "erase",
+                          "use": "Stack",
+                          "axis": "horizontal",
+                          "gap": 16,
+                          "align": "start",
+                          "stretch": true,
+                          "children": [
+                            {
+                              "id": "erase-icon",
+                              "use": "Icon",
+                              "name": "ic-line-eraser",
+                              "size": 20,
+                              "color": "sem.icon.primary"
+                            },
+                            {
+                              "id": "erase-text",
+                              "use": "Stack",
+                              "axis": "vertical",
+                              "gap": 4,
+                              "stretch": true,
+                              "children": [
+                                {
+                                  "id": "erase-title",
+                                  "use": "RawText",
+                                  "text": "Erase Data",
+                                  "style": "typography.body-m",
+                                  "weight": "semibold",
+                                  "color": "sem.text.primary"
+                                },
+                                {
+                                  "id": "erase-desc",
+                                  "use": "RawText",
+                                  "text": "Remove personal data from this device",
+                                  "style": "typography.body-m",
+                                  "weight": "regular",
+                                  "color": "sem.text.secondary",
+                                  "wrap": true
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "unlink",
+                          "use": "Stack",
+                          "axis": "horizontal",
+                          "gap": 16,
+                          "align": "start",
+                          "stretch": true,
+                          "children": [
+                            {
+                              "id": "unlink-icon",
+                              "use": "Icon",
+                              "name": "ic-solid-link-broken",
+                              "size": 20,
+                              "color": "sem.icon.primary"
+                            },
+                            {
+                              "id": "unlink-text",
+                              "use": "Stack",
+                              "axis": "vertical",
+                              "gap": 4,
+                              "stretch": true,
+                              "children": [
+                                {
+                                  "id": "unlink-title",
+                                  "use": "RawText",
+                                  "text": "Unlink Device",
+                                  "style": "typography.body-m",
+                                  "weight": "semibold",
+                                  "color": "sem.text.primary"
+                                },
+                                {
+                                  "id": "unlink-desc",
+                                  "use": "RawText",
+                                  "text": "Remove traces from this device",
+                                  "style": "typography.body-m",
+                                  "weight": "regular",
+                                  "color": "sem.text.secondary",
+                                  "wrap": true
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "confirm",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 12,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "type",
+                  "use": "RawText",
+                  "text": "Type **Remove** to proceed:",
+                  "style": "typography.body-m",
+                  "weight": "regular",
+                  "color": "sem.text.primary",
+                  "boldColor": "sem.text.brand"
+                },
+                {
+                  "id": "field",
+                  "use": "TextField",
+                  "placeholder": "Type your sentence",
+                  "on": {
+                    "field": {
+                      "emit": "startTyping"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "dock-box",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 16,
+          "width": 361,
+          "x": 16,
+          "bottom": 36,
+          "children": [
+            {
+              "id": "warning",
+              "use": "Stack",
+              "axis": "horizontal",
+              "gap": 10,
+              "align": "center",
+              "paddingTop": 12,
+              "paddingBottom": 12,
+              "paddingLeading": "spacing.12",
+              "paddingTrailing": "spacing.12",
+              "background": "sem.surface.critical",
+              "radius": 14,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "warning-icon",
+                  "use": "Icon",
+                  "name": "ic-solid-alert-circle",
+                  "size": 18,
+                  "color": "sem.icon.critical"
+                },
+                {
+                  "id": "warning-text",
+                  "use": "RawText",
+                  "text": "This action cannot be undone",
+                  "style": "typography.caption-m",
+                  "weight": "regular",
+                  "color": "sem.text.critical"
+                },
+                {
+                  "id": "warning-rest",
+                  "use": "Spacer"
+                }
+              ]
+            },
+            {
+              "id": "remove",
+              "use": "Button",
+              "type": "Primary",
+              "intent": "Critical",
+              "size": "XL",
+              "label": "Remove Account",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "removeAccount"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

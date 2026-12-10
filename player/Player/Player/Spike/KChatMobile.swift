@@ -17,7 +17,7 @@ enum KChatMobile {
         "NotificationCard", "SubNotification", "TabBar", "Tag", "ProfileAction", "Input", "ButtonCall",
         "ChatAvatars", "CardFeed", "CardGathering", "InputVerification",
         "InputPin", "PinPad", "EmptyState", "EmojiBar", "ContextMenu", "MenuItem", "Modal", "ThreadItem", "GatheringPost",
-        "RepliesLine", "SnackBar",
+        "RepliesLine", "SnackBar", "TextField",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -109,6 +109,8 @@ struct KChatMobileNode: View {
                 actionLabel: context.string(node.props, "actionLabel") ?? "Accept",
                 direction: context.string(node.props, "direction") ?? "horizontal",
                 disabled: context.bool(node.props, "disabled"),
+                icon: context.string(node.props, "icon"),
+                note: context.string(node.props, "note"),
                 events: node.events
             )
         case "TopNav":
@@ -303,6 +305,12 @@ struct KChatMobileNode: View {
         case "Tag":
             KCTag(label: context.string(node.props, "label") ?? "", selected: context.bool(node.props, "selected"),
                   outlined: context.bool(node.props, "outlined"), icon: context.string(node.props, "icon"))
+        case "TextField":
+            KCTextField(
+                placeholder: context.string(node.props, "placeholder") ?? "",
+                value: context.string(node.props, "value"),
+                event: node.events["field"]
+            )
         case "RepliesLine":
             KCRepliesLine(
                 type: context.string(node.props, "type") ?? "replies",
@@ -1083,10 +1091,75 @@ struct KCListUser: View {
     let actionLabel: String
     var direction: String = "horizontal"
     var disabled: Bool = false
+    /// account: an icon in place of the picture (Add another account).
+    var icon: String? = nil
+    /// account: a word after the handle ("Logged out").
+    var note: String? = nil
     let events: [String: String]
 
     var body: some View {
-        if direction == "vertical" { vertical } else { horizontal }
+        if direction == "vertical" { vertical }
+        else if type == "account" { account }
+        else if type == "card" { card }
+        else { horizontal }
+    }
+
+    /// type-content-sheet (Account Switch, Choose an account 52842:327240): 64 high, 12 inside, a
+    /// 40 round picture (or an icon in brand on sem.surface.active), 16 to the name in body-s
+    /// medium primary over the handle and note in caption-m regular secondary at 70%. Event tap.
+    private var account: some View {
+        HStack(spacing: 16) {
+            Group {
+                if let icon, !icon.isEmpty {
+                    IconView(name: icon, size: 20)
+                        .foregroundStyle(KChatMobile.color("sem.icon.brand"))
+                        .frame(width: 40, height: 40)
+                        .background(Circle().fill(KChatMobile.color("sem.surface.active")))
+                } else {
+                    KCPicture(name: image).frame(width: 40, height: 40).clipShape(Circle())
+                }
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                KCLine(text: name, style: TextStyles.bodyS, weight: .medium, color: "sem.text.primary")
+                if let handle, !handle.isEmpty {
+                    KCLine(text: handle + ((note ?? "").isEmpty ? "" : " • " + (note ?? "")), style: TextStyles.captionM, weight: .regular, color: "sem.text.secondary")
+                        .opacity(0.7)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(12)
+        .frame(height: 64)
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        .modifier(TapEmit(event: events["tap"]))
+    }
+
+    /// list-checkbox, Type avatar (Account Switch, Limit Reached 52842:327076): a 64 card, radius
+    /// 14, 12 above and below, 16 at the sides: a 32 picture, 12, the name in body-s medium primary
+    /// over the handle in caption-m tertiary, and a 20 round checkbox. Checked: sem.surface.active
+    /// with a sem.border.brand edge; otherwise sem.surface.primary with sem.border.base. Event toggle.
+    private var card: some View {
+        HStack(spacing: 4) {
+            HStack(spacing: 12) {
+                KCPicture(name: image).frame(width: 32, height: 32).clipShape(Circle())
+                VStack(alignment: .leading, spacing: 0) {
+                    KCLine(text: name, style: TextStyles.bodyS, weight: .medium, color: "sem.text.primary")
+                    if let handle, !handle.isEmpty {
+                        KCLine(text: handle, style: TextStyles.captionM, weight: .regular, color: "sem.text.tertiary")
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            KCCheckbox(checked: checked)
+        }
+        .padding(.vertical, 12)
+        .padding(.horizontal, 16)
+        .frame(height: 64)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color(checked ? "sem.surface.active" : "sem.surface.primary")))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(KChatMobile.color(checked ? "sem.border.brand" : "sem.border.base"), lineWidth: 1))
+        .contentShape(Rectangle())
+        .modifier(TapEmit(event: events["toggle"]))
     }
 
     /// Direction vertical, Size small (the strip of chosen people on Invite, 13022:82924): a 48
@@ -2900,5 +2973,31 @@ struct KCSheet: View {
         // Fills whatever the overlay layer offers: a fixed 852 made the screen taller than the
         // space under the status bar and pushed the page behind it (Invites, 2026-12-09).
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+
+/// field-basic, Type input, State default (Account Switch, Remove Account 52842:327204): 54 high,
+/// radius 14, sem.surface.primary with a 1 sem.border.base edge, 12 at the sides. The placeholder
+/// in body-s regular secondary at 50%; a value in body-s primary. Event field (tap to type).
+struct KCTextField: View {
+    let placeholder: String
+    let value: String?
+    let event: String?
+    var body: some View {
+        Group {
+            if let value, !value.isEmpty {
+                KCLine(text: value, style: TextStyles.bodyS, weight: .regular, color: "sem.text.primary")
+            } else {
+                KCLine(text: placeholder, style: TextStyles.bodyS, weight: .regular, color: "sem.text.secondary").opacity(0.5)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 12)
+        .frame(height: 54)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color("sem.surface.primary")))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(KChatMobile.color("sem.border.base"), lineWidth: 1))
+        .contentShape(Rectangle())
+        .modifier(TapEmit(event: event))
     }
 }

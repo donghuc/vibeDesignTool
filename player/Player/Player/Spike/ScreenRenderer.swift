@@ -727,8 +727,14 @@ func resolveTextStyle(_ value: JSONValue?) -> TokenTextStyle? {
 }
 
 /// "sem.text.primary" -> the generated colour. A literal "#rrggbb" is also read (freestyle and drift).
+/// "sem.surface.primary@80": a token at a percentage (Figma: a variable colour at 80%), so a veil
+/// or tint follows light and dark.
 func resolveColor(_ value: JSONValue?) -> Color? {
     guard let text = value?.stringValue else { return nil }
+    if let at = text.lastIndex(of: "@"), !text.hasPrefix("#"),
+       let percent = Double(text[text.index(after: at)...]), percent >= 0, percent <= 100 {
+        return resolveColor(.string(String(text[..<at])))?.opacity(percent / 100)
+    }
     // "#rrggbbaa": a literal colour with its opacity (Figma: a colour at a percentage).
     if text.hasPrefix("#"), text.count == 9, let rgba = UInt32(text.dropFirst(), radix: 16) {
         return Color(

@@ -233,3 +233,5 @@ SVG export drops Figma's variable bindings, which is why the rules exist: they p
 
 
 A screen file may carry `"appearance": "dark"` at the top level (added 2026-12-09): the screen is drawn with the product's dark tokens (`generated/tokens-dark.json`, made by `python3 tools/token-generator/generate.py <product> --mode dark`), and the status bar and home indicator turn white. Left out, it is `"light"`. A serve request may carry `"appearance"` too, to draw any screen in either mode without editing its file. A product without a dark file draws its light tokens.
+
+A colour token may carry a percentage after `@` (added 2026-12-10): `"sem.surface.primary@80"` is that token at 80%, for a veil or tint that should follow light and dark. Prefer it to a literal `#rrggbbaa`.

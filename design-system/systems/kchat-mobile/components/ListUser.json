@@ -16,7 +16,7 @@
       }
     }
   },
-  "description": "A person in a list: avatar, name and handle, with a trailing part by type: default (an optional label such as Admin), selection (a round checkbox), action (a more button) or 2-actions (an accept button and a close button). Horizontal medium, and vertical small (selection) for a strip of chosen people.",
+  "description": "A person in a list: avatar, name and handle, with a trailing part by type: default (an optional label such as Admin), selection (a round checkbox), action (a more button) or 2-actions (an accept button and a close button). Horizontal medium, and vertical small (selection) for a strip of chosen people. account: a 64 row in an account list (Choose an account), picture 40, the handle and note under the name; event tap. card: a 64 selectable card with a 32 picture and a round checkbox (Limit Reached); checked tints it; event toggle.",
   "props": {
     "type": {
       "type": "enum",
@@ -24,7 +24,9 @@
         "default",
         "selection",
         "action",
-        "2-actions"
+        "2-actions",
+        "account",
+        "card"
       ],
       "default": "default"
     },
@@ -72,6 +74,14 @@
       "type": "boolean",
       "default": false,
       "description": "Selection: the checkbox at 30%, not tappable (e.g. already a member)."
+    },
+    "icon": {
+      "type": "icon",
+      "description": "account: an icon in place of the picture (ic-line-plus for Add another account)."
+    },
+    "note": {
+      "type": "text",
+      "description": "account: a word after the handle ('Logged out')."
     }
   },
   "children": false,
