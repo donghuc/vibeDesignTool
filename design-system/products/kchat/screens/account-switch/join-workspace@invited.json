@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "screen": "account-switch/join-workspace",
+  "state": "invited",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "appearance": "dark",
+  "source": {
+    "figma": "52842:327993",
+    "note": "Account Switch (2026-12-10), dark: joining a work account invited by email, with the email and display name it will use. The two spot pictures are exported from Figma (images/illustration/email-spot, profile-spot). The divider is sem.border.base at 15% in Figma (token used as is)."
+  },
+  "background": {
+    "top": "sem.surface.base"
+  },
+  "body": [
+    {
+      "id": "bg",
+      "use": "Free",
+      "children": [
+        {
+          "id": "bg-picture",
+          "use": "Image",
+          "src": "illustration/welcome-bg",
+          "width": 393,
+          "height": 852,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 16,
+      "paddingTop": 319,
+      "paddingLeading": "spacing.24",
+      "paddingTrailing": "spacing.24",
+      "stretch": true,
+      "children": [
+        {
+          "id": "logo",
+          "use": "Image",
+          "src": "brand/kchat-logo",
+          "width": 50,
+          "height": 60
+        },
+        {
+          "id": "content",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 28,
+          "stretch": true,
+          "children": [
+            {
+              "id": "title",
+              "use": "RawText",
+              "text": "Join Qualgo Workspace\n**on KChat.**",
+              "style": "typography.heading-l",
+              "weight": "regular",
+              "color": "sem.text.primary",
+              "boldColor": "sem.text.brand",
+              "wrap": true
+            },
+            {
+              "id": "main",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 24,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "facts",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "background": "sem.surface.primary",
+                  "radius": 14,
+                  "clip": true,
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "email",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "gap": 8,
+                      "align": "center",
+                      "padding": 12,
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "email-pic",
+                          "use": "Image",
+                          "src": "illustration/email-spot",
+                          "width": 42,
+                          "height": 42
+                        },
+                        {
+                          "id": "email-text",
+                          "use": "Stack",
+                          "axis": "vertical",
+                          "stretch": true,
+                          "children": [
+                            {
+                              "id": "email-title",
+                              "use": "RawText",
+                              "text": "Email",
+                              "style": "typography.body-s",
+                              "weight": "semibold",
+                              "color": "sem.text.primary"
+                            },
+                            {
+                              "id": "email-sub",
+                              "use": "RawText",
+                              "text": "Your email is **john.sm@qualgo.net**",
+                              "style": "typography.body-s",
+                              "weight": "regular",
+                              "color": "sem.text.secondary",
+                              "boldColor": "sem.text.brand"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "divider",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "paddingLeading": 47,
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "line",
+                          "use": "Shape",
+                          "fill": "sem.border.base",
+                          "width": 298,
+                          "height": 1
+                        }
+                      ]
+                    },
+                    {
+                      "id": "name",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "gap": 8,
+                      "align": "center",
+                      "padding": 12,
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "name-pic",
+                          "use": "Image",
+                          "src": "illustration/profile-spot",
+                          "width": 42,
+                          "height": 42
+                        },
+                        {
+                          "id": "name-text",
+                          "use": "Stack",
+                          "axis": "vertical",
+                          "stretch": true,
+                          "children": [
+                            {
+                              "id": "name-title",
+                              "use": "RawText",
+                              "text": "Display name",
+                              "style": "typography.body-s",
+                              "weight": "semibold",
+                              "color": "sem.text.primary"
+                            },
+                            {
+                              "id": "name-sub",
+                              "use": "RawText",
+                              "text": "Your display name is **john.sm**",
+                              "style": "typography.body-s",
+                              "weight": "regular",
+                              "color": "sem.text.secondary",
+                              "boldColor": "sem.text.brand"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "join",
+                  "use": "Button",
+                  "type": "Primary",
+                  "size": "L",
+                  "label": "Join",
+                  "fullWidth": true,
+                  "on": {
+                    "tap": {
+                      "emit": "joinWorkspace"
+                    }
+                  }
+                },
+                {
+                  "id": "terms-box",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "paddingLeading": "spacing.16",
+                  "paddingTrailing": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "terms",
+                      "use": "RawText",
+                      "text": "By continuing, you acknowledge and accept our **Terms & Conditions** and **Privacy Policy**",
+                      "style": "typography.caption-m",
+                      "weight": "regular",
+                      "color": "sem.text.tertiary",
+                      "wrap": true,
+                      "boldColor": "sem.text.brand",
+                      "align": "center"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

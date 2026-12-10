@@ -1,0 +1,382 @@
+{
+  "schema": 1,
+  "screen": "account-switch/choose-account",
+  "state": "grouped",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "53290:437897",
+    "note": "Account Switch (2026-12-10), light: choose an account when there are personal and work accounts, each list scrolling inside its card; '2 left' says how many more personal accounts may be added. The '+ Account' buttons are Ghost-Primary XS in Figma (drawn with primitives: the component has no XS size). Sample pictures."
+  },
+  "background": {
+    "top": "sem.surface.base"
+  },
+  "body": [
+    {
+      "id": "bg",
+      "use": "Free",
+      "children": [
+        {
+          "id": "bg-picture",
+          "use": "Image",
+          "src": "illustration/welcome-bg",
+          "width": 393,
+          "height": 852,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 16,
+      "paddingTop": 101,
+      "paddingLeading": "spacing.24",
+      "paddingTrailing": "spacing.24",
+      "stretch": true,
+      "children": [
+        {
+          "id": "logo",
+          "use": "Image",
+          "src": "brand/kchat-logo",
+          "width": 50,
+          "height": 60
+        },
+        {
+          "id": "content",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 28,
+          "stretch": true,
+          "children": [
+            {
+              "id": "title",
+              "use": "RawText",
+              "text": "Choose an account\n**to log in.**",
+              "style": "typography.heading-l",
+              "weight": "regular",
+              "color": "sem.text.primary",
+              "boldColor": "sem.text.brand",
+              "wrap": true
+            },
+            {
+              "id": "sections",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 20,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "personal",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": 8,
+                  "paddingTop": 16,
+                  "paddingLeading": 4,
+                  "paddingTrailing": 4,
+                  "background": "sem.surface.primary",
+                  "radius": 14,
+                  "clip": true,
+                  "height": 227,
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "personal-top",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "gap": 8,
+                      "align": "center",
+                      "height": 28,
+                      "paddingLeading": 13,
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "personal-title",
+                          "use": "RawText",
+                          "text": "Personal",
+                          "style": "typography.body-s",
+                          "weight": "semibold",
+                          "color": "sem.text.tertiary"
+                        },
+                        {
+                          "id": "personal-badge",
+                          "use": "Stack",
+                          "axis": "horizontal",
+                          "gap": 2,
+                          "align": "center",
+                          "height": 20,
+                          "paddingLeading": 4,
+                          "paddingTrailing": 4,
+                          "background": "sem.surface.active",
+                          "radius": "radius.circle",
+                          "children": [
+                            {
+                              "id": "personal-badge-icon",
+                              "use": "Icon",
+                              "name": "ic-solid-user-circle",
+                              "size": 12,
+                              "color": "sem.icon.brand"
+                            },
+                            {
+                              "id": "personal-badge-text",
+                              "use": "RawText",
+                              "text": "2 left",
+                              "style": "typography.caption-s",
+                              "weight": "medium",
+                              "color": "sem.text.brand"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "personal-rest",
+                          "use": "Spacer"
+                        },
+                        {
+                          "id": "personal-add",
+                          "use": "Stack",
+                          "axis": "horizontal",
+                          "gap": 4,
+                          "align": "center",
+                          "height": 28,
+                          "paddingLeading": 8,
+                          "paddingTrailing": 8,
+                          "on": {
+                            "tap": {
+                              "emit": "addPersonal"
+                            }
+                          },
+                          "children": [
+                            {
+                              "id": "personal-add-icon",
+                              "use": "Icon",
+                              "name": "ic-line-plus",
+                              "size": 16,
+                              "color": "sem.icon.brand"
+                            },
+                            {
+                              "id": "personal-add-label",
+                              "use": "RawText",
+                              "text": "Account",
+                              "style": "typography.caption-m",
+                              "weight": "semibold",
+                              "color": "sem.text.brand"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "personal-list",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "height": 175,
+                      "scroll": true,
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "p1",
+                          "use": "ListUser",
+                          "type": "account",
+                          "name": "John Ackles",
+                          "handle": "johnackles",
+                          "image": "sample/john",
+                          "on": {
+                            "tap": {
+                              "emit": "chooseAccount"
+                            }
+                          }
+                        },
+                        {
+                          "id": "p2",
+                          "use": "ListUser",
+                          "type": "account",
+                          "name": "Lisa Lee",
+                          "handle": "johnackles",
+                          "image": "sample/sonya",
+                          "on": {
+                            "tap": {
+                              "emit": "chooseAccount"
+                            }
+                          }
+                        },
+                        {
+                          "id": "p3",
+                          "use": "ListUser",
+                          "type": "account",
+                          "name": "James Gordon",
+                          "handle": "johnackles",
+                          "image": "sample/adam",
+                          "on": {
+                            "tap": {
+                              "emit": "chooseAccount"
+                            }
+                          },
+                          "note": "Logged out"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "work",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": 8,
+                  "paddingTop": 16,
+                  "paddingLeading": 4,
+                  "paddingTrailing": 4,
+                  "background": "sem.surface.primary",
+                  "radius": 14,
+                  "clip": true,
+                  "height": 227,
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "work-top",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "gap": 8,
+                      "align": "center",
+                      "height": 28,
+                      "paddingLeading": 13,
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "work-title",
+                          "use": "RawText",
+                          "text": "Work",
+                          "style": "typography.body-s",
+                          "weight": "semibold",
+                          "color": "sem.text.tertiary"
+                        },
+                        {
+                          "id": "work-rest",
+                          "use": "Spacer"
+                        },
+                        {
+                          "id": "work-add",
+                          "use": "Stack",
+                          "axis": "horizontal",
+                          "gap": 4,
+                          "align": "center",
+                          "height": 28,
+                          "paddingLeading": 8,
+                          "paddingTrailing": 8,
+                          "on": {
+                            "tap": {
+                              "emit": "addWork"
+                            }
+                          },
+                          "children": [
+                            {
+                              "id": "work-add-icon",
+                              "use": "Icon",
+                              "name": "ic-line-plus",
+                              "size": 16,
+                              "color": "sem.icon.brand"
+                            },
+                            {
+                              "id": "work-add-label",
+                              "use": "RawText",
+                              "text": "Account",
+                              "style": "typography.caption-m",
+                              "weight": "semibold",
+                              "color": "sem.text.brand"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "work-list",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "height": 175,
+                      "scroll": true,
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "w1",
+                          "use": "ListUser",
+                          "type": "account",
+                          "name": "QA Company",
+                          "handle": "johnackles@qateam.com",
+                          "image": "sample/cristian",
+                          "on": {
+                            "tap": {
+                              "emit": "chooseAccount"
+                            }
+                          }
+                        },
+                        {
+                          "id": "w2",
+                          "use": "ListUser",
+                          "type": "account",
+                          "name": "IAO Company",
+                          "handle": "johnackles@iao.com",
+                          "image": "sample/kira",
+                          "on": {
+                            "tap": {
+                              "emit": "chooseAccount"
+                            }
+                          }
+                        },
+                        {
+                          "id": "w3",
+                          "use": "ListUser",
+                          "type": "account",
+                          "name": "ABC Corps",
+                          "handle": "johnackles@abco.com",
+                          "image": "sample/worldcup",
+                          "on": {
+                            "tap": {
+                              "emit": "chooseAccount"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "close-layer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "close",
+          "use": "Stack",
+          "axis": "horizontal",
+          "width": 40,
+          "height": 40,
+          "align": "center",
+          "x": 16,
+          "y": 66,
+          "on": {
+            "tap": {
+              "emit": "close"
+            }
+          },
+          "children": [
+            {
+              "id": "close-icon",
+              "use": "Icon",
+              "name": "ic-line-x-mark",
+              "size": 20,
+              "color": "sem.icon.primary"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -85,11 +85,15 @@
         "scroll": {
           "type": "boolean",
           "default": false,
-          "description": "A horizontal stack that scrolls sideways when its children run past its width (the side padding scrolls with them)."
+          "description": "A horizontal stack that scrolls sideways when its children run past its width (the side padding scrolls with them). A vertical stack with a height scrolls up and down inside that height, starting at the top."
         },
         "shadow": {
           "type": "enum",
-          "values": ["none", "soft", "raised"],
+          "values": [
+            "none",
+            "soft",
+            "raised"
+          ],
           "default": "none",
           "description": "Two soft shadows behind the background: soft (6 and 2) or raised (16 and 8), black at 5%."
         }

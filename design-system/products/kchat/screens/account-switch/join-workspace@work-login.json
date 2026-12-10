@@ -1,0 +1,202 @@
+{
+  "schema": 1,
+  "screen": "account-switch/join-workspace",
+  "state": "work-login",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "appearance": "dark",
+  "source": {
+    "figma": "53555:1251913",
+    "note": "Account Switch (2026-12-10), dark: joining Qualgo Workspace by logging in to a work account. The Work Account card is the welcome page's, with a full-width Login button."
+  },
+  "background": {
+    "top": "sem.surface.base"
+  },
+  "body": [
+    {
+      "id": "bg",
+      "use": "Free",
+      "children": [
+        {
+          "id": "bg-picture",
+          "use": "Image",
+          "src": "illustration/welcome-bg",
+          "width": 393,
+          "height": 852,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 16,
+      "paddingTop": 366,
+      "paddingLeading": "spacing.24",
+      "paddingTrailing": "spacing.24",
+      "stretch": true,
+      "children": [
+        {
+          "id": "logo",
+          "use": "Image",
+          "src": "brand/kchat-logo",
+          "width": 50,
+          "height": 60
+        },
+        {
+          "id": "content",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 28,
+          "stretch": true,
+          "children": [
+            {
+              "id": "title",
+              "use": "RawText",
+              "text": "Join Qualgo Workspace\n**on KChat.**",
+              "style": "typography.heading-l",
+              "weight": "regular",
+              "color": "sem.text.primary",
+              "boldColor": "sem.text.brand",
+              "wrap": true
+            },
+            {
+              "id": "cards",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 16,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "work",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": 16,
+                  "paddingTop": 16,
+                  "paddingBottom": 16,
+                  "paddingLeading": "spacing.20",
+                  "paddingTrailing": "spacing.20",
+                  "background": "sem.surface.primary",
+                  "radius": "radius.14",
+                  "shadow": "soft",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "work-text",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": 8,
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "work-head",
+                          "use": "Stack",
+                          "axis": "horizontal",
+                          "gap": 8,
+                          "align": "center",
+                          "children": [
+                            {
+                              "id": "work-icon",
+                              "use": "Icon",
+                              "name": "ic-solid-briefcase",
+                              "size": 24,
+                              "color": "sem.icon.brand"
+                            },
+                            {
+                              "id": "work-name",
+                              "use": "RawText",
+                              "text": "Work Account",
+                              "style": "typography.body-s",
+                              "weight": "medium",
+                              "color": "sem.text.primary"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "work-desc",
+                          "use": "RawText",
+                          "text": "Connect to KChat Work, designed for enterprise solutions.",
+                          "style": "typography.caption-m",
+                          "color": "sem.text.tertiary",
+                          "wrap": true
+                        }
+                      ]
+                    },
+                    {
+                      "id": "work-login",
+                      "use": "Button",
+                      "type": "Primary",
+                      "size": "M",
+                      "label": "Login",
+                      "fullWidth": true,
+                      "on": {
+                        "tap": {
+                          "emit": "logInWork"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "terms-box",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "paddingLeading": "spacing.16",
+                  "paddingTrailing": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "terms",
+                      "use": "RawText",
+                      "text": "By continuing, you acknowledge and accept our **Terms & Conditions** and **Privacy Policy**",
+                      "style": "typography.caption-m",
+                      "weight": "regular",
+                      "color": "sem.text.tertiary",
+                      "wrap": true,
+                      "boldColor": "sem.text.brand",
+                      "align": "center"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "close-layer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "close",
+          "use": "Stack",
+          "axis": "horizontal",
+          "width": 40,
+          "height": 40,
+          "align": "center",
+          "x": 16,
+          "y": 66,
+          "on": {
+            "tap": {
+              "emit": "close"
+            }
+          },
+          "children": [
+            {
+              "id": "close-icon",
+              "use": "Icon",
+              "name": "ic-line-x-mark",
+              "size": 20,
+              "color": "sem.icon.primary"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

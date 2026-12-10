@@ -804,6 +804,15 @@ struct StackPrimitive: View {
                 HStack(alignment: align == "start" ? .top : (align == "end" ? .bottom : .center), spacing: gap) {
                     NodeList(nodes: node.children, context: context, path: path)
                 }
+            } else if context.bool(node.props, "scroll") && height > 0 {
+                // A vertical stack with "scroll" and a height: a list that scrolls inside a box
+                // (Figma: rows running past a clipped frame), starting at its top.
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(alignment: align == "center" ? .center : (align == "end" ? .trailing : .leading), spacing: gap) {
+                        NodeList(nodes: node.children, context: context, path: path)
+                    }
+                    .frame(maxWidth: .infinity, alignment: stackAlignment(horizontal: false, align: align))
+                }
             } else {
                 VStack(alignment: align == "center" ? .center : (align == "end" ? .trailing : .leading), spacing: gap) {
                     NodeList(nodes: node.children, context: context, path: path)
