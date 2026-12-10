@@ -34,6 +34,10 @@
     },
     "icon": {
       "type": "icon"
+    },
+    "image": {
+      "type": "image",
+      "description": "A 77 spot picture above the title (illustration/company-spot for Limit Reached)."
     }
   },
   "children": false,

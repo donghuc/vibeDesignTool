@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "screen": "account-switch/personal-email",
+  "state": "limit-reached",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "appearance": "dark",
+  "source": {
+    "figma": "52842:327774",
+    "note": "Account Switch, frame 296 (2026-12-10), dark: adding a personal account by email when the device already holds the most accounts, so the Limit Reached dialog shows over the email step. The dark keyboard picture is Figma's render at 1x, enlarged (images/system/keyboard-alphabetic-dark, slightly soft). The spot picture is exported from Figma (images/illustration/company-spot). Figma's top bar is Type Default 3 (a plain close-less back); the back button is drawn."
+  },
+  "background": {
+    "top": "sem.surface.base-alt"
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "default",
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            }
+          }
+        },
+        {
+          "id": "gap",
+          "use": "Spacer",
+          "size": 11
+        },
+        {
+          "id": "wrap",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 24,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "info",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 8,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "title",
+                  "use": "RawText",
+                  "text": "Personal [[Email]]",
+                  "style": "typography.heading-l",
+                  "weight": "semibold",
+                  "color": "sem.text.primary",
+                  "linkColor": "sem.text.brand"
+                },
+                {
+                  "id": "desc",
+                  "use": "RawText",
+                  "text": "Enter your email address to receive a verification code",
+                  "style": "typography.body-m",
+                  "weight": "regular",
+                  "color": "sem.text.primary",
+                  "wrap": true
+                }
+              ]
+            },
+            {
+              "id": "input",
+              "use": "Stack",
+              "axis": "horizontal",
+              "gap": 2,
+              "align": "center",
+              "height": 50,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "cursor",
+                  "use": "Shape",
+                  "fill": "sem.surface.brand",
+                  "width": 2,
+                  "height": 28
+                },
+                {
+                  "id": "placeholder",
+                  "use": "RawText",
+                  "text": "Personal email",
+                  "style": "typography.subheading-m",
+                  "weight": "medium",
+                  "color": "sem.text.tertiary@30"
+                },
+                {
+                  "id": "input-rest",
+                  "use": "Spacer"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cta-layer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "cta",
+          "use": "Stack",
+          "axis": "horizontal",
+          "width": 353,
+          "x": 20,
+          "y": 489,
+          "children": [
+            {
+              "id": "continue",
+              "use": "Button",
+              "type": "Primary",
+              "size": "L",
+              "label": "Continue",
+              "fullWidth": true,
+              "disabled": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "use": "Keyboard",
+      "src": "system/keyboard-alphabetic-dark",
+      "height": 291
+    },
+    {
+      "id": "limit",
+      "use": "Modal",
+      "image": "illustration/company-spot",
+      "title": "Limit Reached",
+      "message": "You have reached the limit of connected accounts for this device. Please upgrade to Premium plan to get more slots",
+      "actions": "vertical",
+      "slots": {
+        "buttons": [
+          {
+            "id": "upgrade",
+            "use": "Button",
+            "type": "Primary",
+            "size": "L",
+            "label": "Upgrade",
+            "fullWidth": true,
+            "on": {
+              "tap": {
+                "emit": "upgrade"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -298,6 +298,7 @@ struct KChatMobileNode: View {
             )
         case "Modal":
             KCModal(title: context.string(node.props, "title") ?? "", message: context.string(node.props, "message"),
+                    image: context.string(node.props, "image"),
                     stacked: context.string(node.props, "actions") == "vertical",
                     buttons: node.slots["buttons"] ?? [], context: context, path: node.id)
         case "ProfileAction":
@@ -2645,6 +2646,9 @@ struct KCMenuItem: View {
 struct KCModal: View {
     let title: String
     let message: String?
+    /// A 77 spot picture above the title (Limit Reached, 52842:327742): it takes 54 of the
+    /// layout and hangs over the 24 gap under it, as in Figma.
+    var image: String? = nil
     let stacked: Bool
     let buttons: [ScreenNode]
     let context: RenderContext
@@ -2653,6 +2657,14 @@ struct KCModal: View {
         ZStack {
             KChatMobile.color("sem.surface.scrim").ignoresSafeArea()
             VStack(spacing: 0) {
+                if let image, !image.isEmpty {
+                    KCPicture(name: image)
+                        .frame(width: 77, height: 77)
+                        .frame(height: 54, alignment: .top)
+                        .offset(y: -1)
+                        .padding(.top, 24)
+                        .padding(.bottom, 0)
+                }
                 VStack(spacing: 8) {
                     Text(title)
                         .font(.token(TextStyles.bodyL.family, size: TextStyles.bodyL.size).weight(.medium))
