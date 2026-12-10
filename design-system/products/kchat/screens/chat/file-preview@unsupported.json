@@ -1,0 +1,156 @@
+{
+  "schema": 1,
+  "screen": "chat/file-preview",
+  "state": "unsupported",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "appearance": "dark",
+  "source": {
+    "figma": "53158:261000",
+    "note": "File Sharing & Preview (2026-12-10), dark: a file that cannot be shown before sending: its name, kind and size in the middle."
+  },
+  "background": {
+    "top": "sem.surface.primary"
+  },
+  "body": [
+    {
+      "id": "content",
+      "use": "Free",
+      "children": [
+        {
+          "id": "info",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 4,
+          "align": "center",
+          "width": 393,
+          "x": 0,
+          "y": 372,
+          "children": [
+            {
+              "id": "name",
+              "use": "RawText",
+              "text": "peakpx.jpg.jpg",
+              "style": "typography.subheading-m",
+              "color": "sem.text.tertiary"
+            },
+            {
+              "id": "kind",
+              "use": "RawText",
+              "text": "JPEG image",
+              "style": "typography.body-s",
+              "color": "sem.text.tertiary"
+            },
+            {
+              "id": "size",
+              "use": "RawText",
+              "text": "121 KB",
+              "style": "typography.body-s",
+              "color": "sem.text.tertiary"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "close",
+          "use": "Stack",
+          "axis": "horizontal",
+          "width": 44,
+          "height": 44,
+          "align": "center",
+          "background": "sem.border.base",
+          "radius": "radius.circle",
+          "x": 13,
+          "y": 56,
+          "on": {
+            "tap": {
+              "emit": "close"
+            }
+          },
+          "children": [
+            {
+              "id": "close-fill",
+              "use": "Stack",
+              "axis": "horizontal",
+              "width": 42,
+              "height": 42,
+              "align": "center",
+              "background": "sem.surface.primary",
+              "radius": "radius.circle",
+              "children": [
+                {
+                  "id": "close-icon",
+                  "use": "Icon",
+                  "name": "ic-line-x-mark",
+                  "size": 24,
+                  "color": "sem.icon.primary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "flip",
+          "use": "Stack",
+          "axis": "horizontal",
+          "width": 44,
+          "height": 44,
+          "align": "center",
+          "background": "sem.border.base",
+          "radius": "radius.circle",
+          "x": 57,
+          "y": 56,
+          "on": {
+            "tap": {
+              "emit": "flipCamera"
+            }
+          },
+          "children": [
+            {
+              "id": "flip-fill",
+              "use": "Stack",
+              "axis": "horizontal",
+              "width": 42,
+              "height": 42,
+              "align": "center",
+              "background": "sem.surface.primary",
+              "radius": "radius.circle",
+              "children": [
+                {
+                  "id": "flip-icon",
+                  "use": "Icon",
+                  "name": "ic-line-camera-rotate",
+                  "size": 24,
+                  "color": "sem.icon.primary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bar",
+          "use": "ChatBar",
+          "type": "media",
+          "placeholder": "Add a caption",
+          "x": 0,
+          "bottom": 0,
+          "on": {
+            "send": {
+              "emit": "send"
+            },
+            "field": {
+              "emit": "startTyping"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

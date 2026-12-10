@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "screen": "chat/file-preview",
+  "state": "pdf",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "appearance": "dark",
+  "source": {
+    "figma": "53158:260993",
+    "note": "File Sharing & Preview (2026-12-10), dark: a PDF picked to send, showing its first page and the page count; a caption may be added. The page picture is Figma's (1x, enlarged)."
+  },
+  "background": {
+    "top": "sem.surface.primary"
+  },
+  "body": [
+    {
+      "id": "content",
+      "use": "Free",
+      "children": [
+        {
+          "id": "page",
+          "use": "Image",
+          "src": "sample/pdf-design-systems",
+          "width": 393,
+          "height": 584,
+          "x": 0,
+          "y": 133
+        },
+        {
+          "id": "count",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": 4,
+          "align": "center",
+          "height": 28,
+          "paddingLeading": 8,
+          "paddingTrailing": 8,
+          "background": "sem.surface.primary-inv@30",
+          "radius": "radius.8",
+          "x": 12,
+          "y": 145,
+          "children": [
+            {
+              "id": "count-icon",
+              "use": "Icon",
+              "name": "ic-line-book-open",
+              "size": 16,
+              "color": "sem.icon.primary"
+            },
+            {
+              "id": "count-text",
+              "use": "RawText",
+              "text": "1 of 289",
+              "style": "typography.caption-m",
+              "weight": "medium",
+              "color": "sem.text.primary"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "close",
+          "use": "Stack",
+          "axis": "horizontal",
+          "width": 44,
+          "height": 44,
+          "align": "center",
+          "background": "sem.border.base",
+          "radius": "radius.circle",
+          "x": 13,
+          "y": 56,
+          "on": {
+            "tap": {
+              "emit": "close"
+            }
+          },
+          "children": [
+            {
+              "id": "close-fill",
+              "use": "Stack",
+              "axis": "horizontal",
+              "width": 42,
+              "height": 42,
+              "align": "center",
+              "background": "sem.surface.primary",
+              "radius": "radius.circle",
+              "children": [
+                {
+                  "id": "close-icon",
+                  "use": "Icon",
+                  "name": "ic-line-x-mark",
+                  "size": 24,
+                  "color": "sem.icon.primary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "flip",
+          "use": "Stack",
+          "axis": "horizontal",
+          "width": 44,
+          "height": 44,
+          "align": "center",
+          "background": "sem.border.base",
+          "radius": "radius.circle",
+          "x": 57,
+          "y": 56,
+          "on": {
+            "tap": {
+              "emit": "flipCamera"
+            }
+          },
+          "children": [
+            {
+              "id": "flip-fill",
+              "use": "Stack",
+              "axis": "horizontal",
+              "width": 42,
+              "height": 42,
+              "align": "center",
+              "background": "sem.surface.primary",
+              "radius": "radius.circle",
+              "children": [
+                {
+                  "id": "flip-icon",
+                  "use": "Icon",
+                  "name": "ic-line-camera-rotate",
+                  "size": 24,
+                  "color": "sem.icon.primary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bar",
+          "use": "ChatBar",
+          "type": "media",
+          "placeholder": "Add a caption",
+          "x": 0,
+          "bottom": 0,
+          "on": {
+            "send": {
+              "emit": "send"
+            },
+            "field": {
+              "emit": "startTyping"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

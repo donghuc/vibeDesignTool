@@ -192,6 +192,9 @@ struct KChatMobileNode: View {
                 photos: [context.string(node.props, "photo2"), context.string(node.props, "photo3"), context.string(node.props, "photo4")].compactMap { $0 },
                 more: context.string(node.props, "more"),
                 video: context.bool(node.props, "video"),
+                file: context.string(node.props, "file"),
+                fileInfo: context.string(node.props, "fileInfo"),
+                fileType: context.string(node.props, "fileType"),
                 reactions: node.slots["reactions"] ?? [],
                 context: context,
                 path: node.id,
@@ -1604,6 +1607,12 @@ struct KCChatMessage: View {
     var more: String? = nil
     /// A video: a 40 dark round play button over the picture (media-loading, Type play).
     var video: Bool = false
+    /// A file (attachment, Type file): a white 12-radius box, 4 inside, a 48 tile with the file
+    /// type's 36 picture (images/file/file-<fileType>), 8, the name in caption-m medium and the
+    /// size and type in caption-s secondary at 50%. With no text the bubble keeps only the time.
+    var file: String? = nil
+    var fileInfo: String? = nil
+    var fileType: String? = nil
     let reactions: [ScreenNode]
     let context: RenderContext
     let path: String
@@ -1671,8 +1680,31 @@ struct KCChatMessage: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .modifier(TapEmit(event: events["openPhoto"]))
             }
+            if let file, !file.isEmpty {
+                HStack(spacing: 8) {
+                    KCPicture(name: "file/file-" + (fileType ?? "pdf"))
+                        .frame(width: 36, height: 36)
+                        .frame(width: 48, height: 48)
+                        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(KChatMobile.color("sem.surface.primary")))
+                    VStack(alignment: .leading, spacing: 0) {
+                        KCLine(text: file, style: TextStyles.captionM, weight: .medium, color: "sem.text.primary")
+                        if let fileInfo, !fileInfo.isEmpty {
+                            KCLine(text: fileInfo, style: TextStyles.captionS, weight: .regular, color: "sem.text.secondary").opacity(0.5)
+                        }
+                    }
+                    .padding(.trailing, 8)
+                    .frame(minWidth: 132, maxWidth: text.isEmpty ? nil : .infinity, alignment: .leading)
+                }
+                .padding(4)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(KChatMobile.color("sem.surface.primary")))
+                .modifier(TapEmit(event: events["openFile"]))
+            }
             VStack(alignment: .leading, spacing: 6) {
-                messageText
+                if text.isEmpty && !(file ?? "").isEmpty {
+                    Color.clear.frame(height: 12)
+                } else {
+                    messageText
+                }
                 if !reactions.isEmpty {
                     KCFlow(across: 2, down: 4) {
                         NodeList(nodes: reactions, context: context, path: path + "/reactions")
@@ -1905,7 +1937,21 @@ struct KCChatBar: View {
         }
     }
 
-    private var mediaField: some View {
+    @ViewBuilder private var mediaField: some View {
+        if (value ?? "").isEmpty && !focus {
+            // State default (file preview): a 40 capsule with the placeholder.
+            KCLine(text: placeholder, style: TextStyles.bodyM, weight: .regular, color: "sem.text.secondary").opacity(0.5)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, 12)
+                .frame(height: 40)
+                .background(Capsule().fill(KChatMobile.color("comp.nav.fill")))
+                .modifier(TapEmit(event: events["field"]))
+        } else {
+            typedMediaField
+        }
+    }
+
+    private var typedMediaField: some View {
         HStack(alignment: .bottom, spacing: 2) {
             if let value, !value.isEmpty {
                 Text(value)

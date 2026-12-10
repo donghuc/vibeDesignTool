@@ -15,7 +15,7 @@
       }
     }
   },
-  "description": "A text message in a chat. received: a white bubble on the left with the sender's picture beside its bottom and, in groups, the sender's name; sent: a pale brand bubble on the right with a read tick. The time sits in the bubble's bottom-right corner. Reactions go in the \"reactions\" slot (Reaction); a thread line (picture stack, reply count, time) can follow the bubble. Full width; stack messages in a vertical Stack. Text only: no replies, media, files, links or voice yet. photo: a picture message with the text as its caption. photo2-photo4 make a 2 x 2 grid (more: '+8'); video puts a play button on the picture.",
+  "description": "A text message in a chat. received: a white bubble on the left with the sender's picture beside its bottom and, in groups, the sender's name; sent: a pale brand bubble on the right with a read tick. The time sits in the bubble's bottom-right corner. Reactions go in the \"reactions\" slot (Reaction); a thread line (picture stack, reply count, time) can follow the bubble. Full width; stack messages in a vertical Stack. Text only: no replies, media, files, links or voice yet. photo: a picture message with the text as its caption. photo2-photo4 make a 2 x 2 grid (more: '+8'); video puts a play button on the picture. file/fileInfo/fileType: a file attachment (text is optional; without it the bubble keeps only the time).",
   "props": {
     "type": {
       "type": "enum",
@@ -103,6 +103,25 @@
       "type": "boolean",
       "default": false,
       "description": "The picture is a video: a play button over it."
+    },
+    "file": {
+      "type": "text",
+      "description": "A file sent in the message: its name ('Sample.pdf')."
+    },
+    "fileInfo": {
+      "type": "text",
+      "description": "The file's size and type ('2.1 MB · PDF')."
+    },
+    "fileType": {
+      "type": "enum",
+      "values": [
+        "pdf",
+        "xls",
+        "doc",
+        "zip"
+      ],
+      "default": "pdf",
+      "description": "Which file picture to show."
     }
   },
   "children": false,
@@ -117,6 +136,7 @@
     "tap",
     "tapSender",
     "openThread",
-    "openPhoto"
+    "openPhoto",
+    "openFile"
   ]
 }
