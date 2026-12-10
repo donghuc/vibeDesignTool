@@ -17,7 +17,7 @@
       "id": "messages",
       "use": "Stack",
       "axis": "vertical",
-      "paddingTop": 127,
+      "paddingTop": 27,
       "paddingBottom": 96,
       "stretch": true,
       "children": [

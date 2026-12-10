@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "screen": "chat/message-menu",
+  "state": "sent",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "33930:90229",
+    "note": "Chat Action, Reply (2026-12-10): the user's own message pressed; the action menu (192 wide) opens above, the quick reactions just over the message, all at the right. Figma blurs the chat behind; the Player has no blur (as on the received menu)."
+  },
+  "background": {
+    "top": "sem.surface.base-chat"
+  },
+  "body": [
+    {
+      "id": "behind",
+      "use": "Free",
+      "children": [
+        {
+          "id": "veil",
+          "use": "Shape",
+          "fill": "sem.surface.primary@80",
+          "width": 393,
+          "height": 852,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "menu-layer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "menu-group",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 8,
+          "children": [
+            {
+              "id": "menu-row",
+              "use": "Stack",
+              "axis": "horizontal",
+              "paddingTrailing": "spacing.12",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "m-rest",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "menu",
+                  "use": "ContextMenu",
+                  "width": 192,
+                  "slots": {
+                    "items": [
+                      {
+                        "id": "thread",
+                        "use": "MenuItem",
+                        "icon": "ic-line-chat-bubbles",
+                        "label": "Create thread",
+                        "on": {
+                          "tap": {
+                            "emit": "createThread"
+                          }
+                        }
+                      },
+                      {
+                        "id": "forward",
+                        "use": "MenuItem",
+                        "icon": "ic-line-share-alt2",
+                        "label": "Forward",
+                        "on": {
+                          "tap": {
+                            "emit": "forward"
+                          }
+                        }
+                      },
+                      {
+                        "id": "copy",
+                        "use": "MenuItem",
+                        "icon": "ic-line-copy",
+                        "label": "Copy text",
+                        "on": {
+                          "tap": {
+                            "emit": "copy"
+                          }
+                        }
+                      },
+                      {
+                        "id": "translate",
+                        "use": "MenuItem",
+                        "icon": "ic-line-translate",
+                        "label": "Translate",
+                        "on": {
+                          "tap": {
+                            "emit": "translate"
+                          }
+                        }
+                      },
+                      {
+                        "id": "edit",
+                        "use": "MenuItem",
+                        "icon": "ic-line-edit-square",
+                        "label": "Edit",
+                        "on": {
+                          "tap": {
+                            "emit": "edit"
+                          }
+                        }
+                      },
+                      {
+                        "id": "pin",
+                        "use": "MenuItem",
+                        "icon": "ic-line-pin",
+                        "label": "Pin message",
+                        "on": {
+                          "tap": {
+                            "emit": "pin"
+                          }
+                        }
+                      },
+                      {
+                        "id": "delete",
+                        "use": "MenuItem",
+                        "icon": "ic-line-trash",
+                        "label": "Delete",
+                        "on": {
+                          "tap": {
+                            "emit": "delete"
+                          }
+                        },
+                        "critical": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "reactions-row",
+              "use": "Stack",
+              "axis": "horizontal",
+              "paddingTrailing": "spacing.12",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "r-rest",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "reactions",
+                  "use": "EmojiBar",
+                  "on": {
+                    "react": {
+                      "emit": "react"
+                    },
+                    "more": {
+                      "emit": "moreReactions"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "message",
+              "use": "ChatMessage",
+              "type": "sent",
+              "text": "Hi, how are your doing today? We will have a match today! Looking foward to it!",
+              "time": "10:41 AM",
+              "receipt": "seen"
+            }
+          ],
+          "width": 393,
+          "x": 0,
+          "y": 28
+        }
+      ]
+    }
+  ]
+}

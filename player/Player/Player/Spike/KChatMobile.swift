@@ -197,6 +197,8 @@ struct KChatMobileNode: View {
                 fileType: context.string(node.props, "fileType"),
                 highlight: context.bool(node.props, "highlight"),
                 highlightWord: context.string(node.props, "highlightWord"),
+                deleted: context.bool(node.props, "deleted"),
+                edited: context.bool(node.props, "edited"),
                 reactions: node.slots["reactions"] ?? [],
                 context: context,
                 path: node.id,
@@ -1621,6 +1623,11 @@ struct KCChatMessage: View {
     /// (radius 14) and the searched word is drawn in sem.text.brand.
     var highlight: Bool = false
     var highlightWord: String? = nil
+    /// Subtype Deleted (Chat Action, Delete): a slim bubble, 10 above and below, 14 at the sides,
+    /// a 16 trash in secondary and "Deleted message" in body-s regular primary at 60%.
+    var deleted: Bool = false
+    /// Edited: "Edited · " before the time.
+    var edited: Bool = false
     let reactions: [ScreenNode]
     let context: RenderContext
     let path: String
@@ -1655,7 +1662,18 @@ struct KCChatMessage: View {
     private var mediaOnly: Bool { hasPhoto && text.isEmpty && (file ?? "").isEmpty }
 
     @ViewBuilder private var bubble: some View {
-        if mediaOnly { mediaBubble } else { textBubble }
+        if deleted { deletedBubble } else if mediaOnly { mediaBubble } else { textBubble }
+    }
+
+    private var deletedBubble: some View {
+        HStack(spacing: 8) {
+            IconView(name: "ic-line-trash", size: 16).foregroundStyle(KChatMobile.color("sem.icon.secondary"))
+            KCLine(text: text.isEmpty ? "Deleted message" : text, style: TextStyles.bodyS, weight: .regular, color: "sem.text.primary").opacity(0.6)
+        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, 14)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color(sent ? "comp.chat.bubble-sent" : "comp.chat.bubble-received")))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(KChatMobile.color(sent ? "comp.chat.bubble-sent-border" : "sem.border.base"), lineWidth: 0.75))
     }
 
     private var mediaBubble: some View {
@@ -1804,7 +1822,9 @@ struct KCChatMessage: View {
         }
         if let word = highlightWord, !word.isEmpty, let range = text.range(of: word) {
             line = line + Text(String(text[..<range.lowerBound])).foregroundColor(KChatMobile.color("sem.text.primary"))
-                + Text(String(text[range])).foregroundColor(KChatMobile.color("sem.text.brand"))
+                // On the user's own (sent) bubble the brand would vanish in dark mode, where the
+                // bubble itself is brand: the mention colour is brand in light and stays visible in dark.
+                + Text(String(text[range])).foregroundColor(KChatMobile.color(sent ? "comp.chat.mention" : "sem.text.brand"))
                 + Text(String(text[range.upperBound...])).foregroundColor(KChatMobile.color("sem.text.primary"))
         } else {
             line = line + Text(text).foregroundColor(KChatMobile.color("sem.text.primary"))
@@ -1812,7 +1832,7 @@ struct KCChatMessage: View {
         // Room for the time on the last line (Figma: "Avoidance", 56 received, 72 sent). Not
         // needed when reactions follow: the time then sits beside the last row of reactions.
         if reactions.isEmpty {
-            line = line + Text("  ").font(font) + Text(time + (sent ? "\u{2003}\u{2002}" : "")).font(small).foregroundColor(.clear)
+            line = line + Text("  ").font(font) + Text((edited ? "Edited · " : "") + time + (sent ? "\u{2003}\u{2002}" : "")).font(small).foregroundColor(.clear)
         }
         // Each line is the style's line height (24 for body-m): the spacing goes between lines,
         // half of it above the first and below the last.
@@ -1826,7 +1846,7 @@ struct KCChatMessage: View {
 
     private var timeView: some View {
         HStack(spacing: 4) {
-            Text(time)
+            Text(edited ? "Edited · " + time : time)
                 .font(.token(TextStyles.hintM.family, size: TextStyles.hintM.size))
                 .foregroundStyle(KChatMobile.color("sem.text.primary"))
                 .lineLimit(1)

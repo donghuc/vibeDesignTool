@@ -131,6 +131,16 @@
     "highlightWord": {
       "type": "text",
       "description": "The searched word, drawn in brand."
+    },
+    "deleted": {
+      "type": "boolean",
+      "default": false,
+      "description": "A deleted message: a slim bubble with a trash icon and 'Deleted message' (text is ignored unless given)."
+    },
+    "edited": {
+      "type": "boolean",
+      "default": false,
+      "description": "Shows 'Edited · ' before the time."
     }
   },
   "children": false,
