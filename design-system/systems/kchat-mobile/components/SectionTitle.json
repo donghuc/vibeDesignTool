@@ -54,10 +54,15 @@
       "type": "boolean",
       "default": false,
       "description": "sub with arrow: the section is open, so the chevron points up (tertiary at 50%)."
+    },
+    "action": {
+      "type": "text",
+      "description": "A text button on the right (Ghost S), e.g. \"Clear all\" over Recent search; event tapAction."
     }
   },
   "children": false,
   "events": [
-    "tap"
+    "tap",
+    "tapAction"
   ]
 }

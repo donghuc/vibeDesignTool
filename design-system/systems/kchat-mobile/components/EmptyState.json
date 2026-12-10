@@ -23,6 +23,10 @@
     "image": {
       "type": "image",
       "default": "illustration/empty-chat"
+    },
+    "messageWidth": {
+      "type": "length",
+      "description": "Narrow the message to this width (No result found: 259)."
     }
   },
   "children": false,

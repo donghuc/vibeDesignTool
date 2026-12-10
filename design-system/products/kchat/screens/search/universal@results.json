@@ -1,0 +1,172 @@
+{
+  "schema": 1,
+  "screen": "search/universal",
+  "state": "results",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "39074:221020",
+    "note": "Starting a new chat, Search (2026-12-10): results for \"He\": chats and contacts, then messages with the found text in brand. Figma's thread rows carry the place's picture as the small badge; here the badge is the group icon. Figma's keyboard has a blue Go key; the shared keyboard picture is used. No dark frames in Figma."
+  },
+  "background": {
+    "top": "sem.surface.primary"
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "children": [
+        {
+          "id": "g0",
+          "use": "Spacer",
+          "size": 6
+        },
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "search",
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            },
+            "clear": {
+              "emit": "clearSearch"
+            }
+          },
+          "value": "He"
+        },
+        {
+          "id": "g1",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "results",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 8,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "chats",
+              "use": "Stack",
+              "axis": "vertical",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "chats-title",
+                  "use": "SectionTitle",
+                  "type": "sub",
+                  "text": "CHATS & CONTACTS"
+                },
+                {
+                  "id": "u1",
+                  "use": "ListUser",
+                  "type": "default",
+                  "name": "Hello World",
+                  "handle": "@hello.world",
+                  "image": "sample/me",
+                  "on": {
+                    "tap": {
+                      "emit": "openChat"
+                    }
+                  }
+                },
+                {
+                  "id": "t1",
+                  "use": "ListChat",
+                  "type": "community-general",
+                  "name": "Thread: He will be there tomorrow!",
+                  "time": "",
+                  "message": "From [[Development Group]]",
+                  "on": {
+                    "tap": {
+                      "emit": "openThread"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "messages",
+              "use": "Stack",
+              "axis": "vertical",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "messages-title",
+                  "use": "SectionTitle",
+                  "type": "sub",
+                  "text": "MESSAGES"
+                },
+                {
+                  "id": "m1",
+                  "use": "ListChat",
+                  "type": "group",
+                  "name": "Henry, Cao, and Lily",
+                  "time": "02:20 PM",
+                  "sender": "Henry: ",
+                  "message": "[[He]] brings the equipment, everyone...",
+                  "image": "sample/adam",
+                  "image2": "sample/kira",
+                  "image3": "sample/sonya",
+                  "on": {
+                    "tap": {
+                      "emit": "openMessage"
+                    }
+                  },
+                  "messageIcon": "ic-solid-camera"
+                },
+                {
+                  "id": "m2",
+                  "use": "ListChat",
+                  "type": "group",
+                  "name": "Healthy Workshop",
+                  "time": "02:20 PM",
+                  "sender": "You: ",
+                  "message": "[[Hey]], chúng ta sẽ tổ chức một buổi...",
+                  "image": "sample/john",
+                  "image2": "sample/helen-smith",
+                  "image3": "sample/cristian",
+                  "on": {
+                    "tap": {
+                      "emit": "openMessage"
+                    }
+                  }
+                },
+                {
+                  "id": "m3",
+                  "use": "ListChat",
+                  "type": "group",
+                  "name": "Hiking Trip",
+                  "time": "02:20 PM",
+                  "sender": "Thảo Vy: ",
+                  "message": "[[He]]hehehe",
+                  "image": "sample/friends-1",
+                  "image2": "sample/friends-2",
+                  "image3": "sample/friends-3",
+                  "on": {
+                    "tap": {
+                      "emit": "openMessage"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "use": "Keyboard",
+      "src": "system/keyboard-alphabetic-light",
+      "height": 291
+    }
+  ]
+}

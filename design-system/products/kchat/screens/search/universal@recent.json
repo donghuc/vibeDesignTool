@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "screen": "search/universal",
+  "state": "recent",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "39074:221199",
+    "note": "Starting a new chat, Search (2026-12-10): recent searches as chips under the empty field, with Clear all. Figma's keyboard has a blue Go key; the shared keyboard picture is used. No dark frames in Figma."
+  },
+  "background": {
+    "top": "sem.surface.primary"
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "search",
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            },
+            "clear": {
+              "emit": "clearSearch"
+            }
+          }
+        },
+        {
+          "id": "g1",
+          "use": "Spacer",
+          "size": 6
+        },
+        {
+          "id": "recent",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 8,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "recent-title",
+              "use": "SectionTitle",
+              "type": "sub",
+              "text": "RECENT SEARCH",
+              "action": "Clear all",
+              "on": {
+                "tapAction": {
+                  "emit": "clearRecent"
+                }
+              }
+            },
+            {
+              "id": "tags",
+              "use": "Stack",
+              "axis": "horizontal",
+              "gap": 8,
+              "wrap": true,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "tag0",
+                  "use": "Tag",
+                  "label": "John Ackles",
+                  "filled": true,
+                  "on": {
+                    "tap": {
+                      "emit": "searchAgain"
+                    }
+                  }
+                },
+                {
+                  "id": "tag1",
+                  "use": "Tag",
+                  "label": "Sport SG",
+                  "filled": true,
+                  "on": {
+                    "tap": {
+                      "emit": "searchAgain"
+                    }
+                  }
+                },
+                {
+                  "id": "tag2",
+                  "use": "Tag",
+                  "label": "Reading",
+                  "filled": true,
+                  "on": {
+                    "tap": {
+                      "emit": "searchAgain"
+                    }
+                  }
+                },
+                {
+                  "id": "tag3",
+                  "use": "Tag",
+                  "label": "Book",
+                  "filled": true,
+                  "on": {
+                    "tap": {
+                      "emit": "searchAgain"
+                    }
+                  }
+                },
+                {
+                  "id": "tag4",
+                  "use": "Tag",
+                  "label": "Liliane Lee",
+                  "filled": true,
+                  "on": {
+                    "tap": {
+                      "emit": "searchAgain"
+                    }
+                  }
+                },
+                {
+                  "id": "tag5",
+                  "use": "Tag",
+                  "label": "Allen Hackles",
+                  "filled": true,
+                  "on": {
+                    "tap": {
+                      "emit": "searchAgain"
+                    }
+                  }
+                },
+                {
+                  "id": "tag6",
+                  "use": "Tag",
+                  "label": "Music",
+                  "filled": true,
+                  "on": {
+                    "tap": {
+                      "emit": "searchAgain"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "use": "Keyboard",
+      "src": "system/keyboard-alphabetic-light",
+      "height": 291
+    }
+  ]
+}

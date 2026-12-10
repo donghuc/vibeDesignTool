@@ -122,6 +122,7 @@ struct KChatMobileNode: View {
                 subtitle: context.string(node.props, "subtitle"),
                 rightIcon: context.string(node.props, "rightIcon"),
                 leadIcon: context.string(node.props, "leadIcon"),
+                value: context.string(node.props, "value"),
                 leadEvent: node.events["tapLead"],
                 trailEvent: node.events["tapTrail"],
                 events: node.events
@@ -172,7 +173,9 @@ struct KChatMobileNode: View {
                 arrow: context.bool(node.props, "arrow"),
                 centered: context.bool(node.props, "centered"),
                 spread: context.bool(node.props, "spread"),
-                expanded: context.bool(node.props, "expanded")
+                expanded: context.bool(node.props, "expanded"),
+                action: context.string(node.props, "action"),
+                actionEvent: node.events["tapAction"]
             )
         case "ChatMessage":
             KCChatMessage(
@@ -288,7 +291,8 @@ struct KChatMobileNode: View {
         case "EmptyState":
             KCEmptyState(image: context.string(node.props, "image") ?? "illustration/empty-chat",
                          title: context.string(node.props, "title") ?? "",
-                         message: context.string(node.props, "message"))
+                         message: context.string(node.props, "message"),
+                         messageWidth: resolveLength(node.props["messageWidth"]))
         case "EmojiBar":
             KCEmojiBar(emojis: (context.string(node.props, "emojis") ?? "😄 😐 🤓 👌 👹").split(separator: " ").map(String.init), events: node.events)
         case "ContextMenu":
@@ -317,7 +321,8 @@ struct KChatMobileNode: View {
             KCProfileAction(icon: context.string(node.props, "icon") ?? "ic-line-call", label: context.string(node.props, "label") ?? "")
         case "Tag":
             KCTag(label: context.string(node.props, "label") ?? "", selected: context.bool(node.props, "selected"),
-                  outlined: context.bool(node.props, "outlined"), icon: context.string(node.props, "icon"))
+                  outlined: context.bool(node.props, "outlined"), icon: context.string(node.props, "icon"),
+                  filled: context.bool(node.props, "filled"))
         case "JumpButton":
             KCJumpButton(count: context.string(node.props, "count"), event: node.events["tap"])
         case "TextField":
@@ -413,6 +418,8 @@ struct KCTopNav: View {
     let subtitle: String?
     let rightIcon: String?
     let leadIcon: String?
+    /// search: the typed text (empty or left out: just the caret).
+    var value: String? = nil
     let leadEvent: String?
     let trailEvent: String?
     let events: [String: String]
@@ -424,6 +431,7 @@ struct KCTopNav: View {
         case "call": callBar
         case "topic": topicBar
         case "thread": threadBar
+        case "search": searchBar
         default: chatsTab
         }
     }
@@ -594,6 +602,45 @@ struct KCTopNav: View {
         .frame(height: 56)
         .frame(maxWidth: .infinity)
         .background(KChatMobile.color("sem.surface.primary"))
+    }
+
+    /// Type Search Focus (Universal search, 39074:221020), 2026-12-10: 56 high, 16 at the sides,
+    /// 8 between the 44 back button and the field. The field: 40 high, fully round,
+    /// sem.surface.alpha-bold at 5%, 12 in on the left and 8 on the right; a 20 brand search icon,
+    /// 8, the typed text in body-s regular primary followed by a 1 x 24 brand caret; a 20 clear icon
+    /// (secondary, at 80%) in a 24 box on the right. Events tapLead, clear.
+    private var searchBar: some View {
+        HStack(spacing: 8) {
+            IconView(name: "ic-line-arrow-left", size: 20)
+                .foregroundStyle(KChatMobile.color("sem.icon.primary"))
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(KChatMobile.color("comp.nav.fill")))
+                .kcSoftShadow(6, 2)
+                .modifier(TapEmit(event: leadEvent))
+            HStack(spacing: 8) {
+                IconView(name: "ic-line-search", size: 20).foregroundStyle(KChatMobile.color("sem.icon.brand"))
+                HStack(spacing: 0) {
+                    if let value, !value.isEmpty {
+                        KCLine(text: value, style: TextStyles.bodyS, weight: .regular, color: "sem.text.primary")
+                    }
+                    Rectangle().fill(KChatMobile.color("sem.icon.brand")).frame(width: 1, height: 24)
+                }
+                Spacer(minLength: 0)
+                IconView(name: "ic-solid-x-mark-circle", size: 20)
+                    .foregroundStyle(KChatMobile.color("sem.icon.secondary"))
+                    .frame(width: 24, height: 24)
+                    .opacity(0.8)
+                    .modifier(TapEmit(event: events["clear"]))
+            }
+            .padding(.leading, 12)
+            .padding(.trailing, 8)
+            .frame(height: 40)
+            .frame(maxWidth: .infinity)
+            .background(Capsule().fill(KChatMobile.color("sem.surface.alpha-bold")).opacity(0.05))
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 56)
+        .frame(maxWidth: .infinity)
     }
 
     private var backBar: some View {
@@ -831,6 +878,10 @@ struct KCListChat: View {
                 HStack(spacing: 12) {
                     HStack(spacing: 4) {
                         // Figma: the tertiary icon colour at 70% opacity, set on the instance.
+                        // A rich message (search results): the sender first, then the icon.
+                        if message.contains("[["), let sender, !sender.isEmpty {
+                            KCLine(text: sender, style: TextStyles.bodyS, weight: .regular, color: "sem.text.secondary").fixedSize()
+                        }
                         if let messageIcon, !messageIcon.isEmpty { icon(messageIcon, color: "sem.icon.tertiary").opacity(0.7) }
                         // Community rows (announcement, general): primary when unread, secondary
                         // otherwise, both at 80%.
@@ -1490,6 +1541,10 @@ struct KCSectionTitle: View {
     var spread: Bool = false
     /// An open collapsible section (Communities chat): chevron-up in tertiary at 50%.
     var expanded: Bool = false
+    /// heading-section with a Ghost S button on the right (Recent search's "Clear all"):
+    /// caption-m semibold primary, 32 high, event tapAction.
+    var action: String? = nil
+    var actionEvent: String? = nil
 
     var body: some View {
         HStack(spacing: 4) {
@@ -1515,6 +1570,13 @@ struct KCSectionTitle: View {
                 KCLine(text: text, style: TextStyles.bodyS, weight: .semibold, color: "sem.text.primary")
             }
             if !(spread && type == "sub") { Spacer(minLength: 0) }
+            if let action, !action.isEmpty {
+                KCLine(text: action, style: TextStyles.captionM, weight: .semibold, color: "sem.text.primary")
+                    .frame(height: 32)
+                    .fixedSize()
+                    .contentShape(Rectangle())
+                    .modifier(TapEmit(event: actionEvent))
+            }
         }
         .padding(type == "alphabet" ? 0 : 2)
         .frame(height: type == "alphabet" ? 18 : 30)
@@ -2423,19 +2485,24 @@ struct KCTag: View {
     /// with a 16 icon (sort).
     var outlined: Bool = false
     var icon: String? = nil
+    /// filled (tag Size sm, Recent search 39074:221199): sem.surface.secondary, radius 14, 12 at
+    /// the sides, the label in caption-m medium primary.
+    var filled: Bool = false
     var body: some View {
         Group {
             if let icon, !icon.isEmpty, label.isEmpty {
                 IconView(name: icon, size: 16).foregroundStyle(KChatMobile.color("sem.icon.primary")).frame(width: 32, height: 32)
             } else {
                 KCLine(text: label, style: TextStyles.captionM, weight: selected ? .semibold : .medium,
-                       color: selected ? "sem.text.brand" : (outlined ? "sem.text.primary" : "sem.text.tertiary"))
+                       color: selected ? "sem.text.brand" : (outlined || filled ? "sem.text.primary" : "sem.text.tertiary"))
                     .padding(.horizontal, 12)
                     .frame(height: 32)
             }
         }
         .background {
-            if outlined {
+            if filled {
+                RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color("sem.surface.secondary"))
+            } else if outlined {
                 RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color("sem.surface.primary"))
                     .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(KChatMobile.color("sem.border.base"), lineWidth: 1))
             } else if selected {
@@ -2817,6 +2884,8 @@ struct KCEmptyState: View {
     let image: String
     let title: String
     let message: String?
+    /// The message's width where Figma narrows it (No result found: 259); 0 = the full width.
+    var messageWidth: CGFloat = 0
     var body: some View {
         VStack(spacing: 16) {
             KCPicture(name: image).frame(width: 120, height: 120)
@@ -2832,6 +2901,7 @@ struct KCEmptyState: View {
                     .multilineTextAlignment(.center)
                     .lineSpacing(4)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: messageWidth > 0 ? messageWidth : .infinity)
             }
         }
         .padding(.horizontal, 32)

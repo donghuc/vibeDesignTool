@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "screen": "search/universal",
+  "state": "empty",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "39074:221239",
+    "note": "Starting a new chat, Search (2026-12-10): the search page just opened: an empty field and a hint. Figma's keyboard has a blue Go key; the shared keyboard picture is used. No dark frames in Figma."
+  },
+  "background": {
+    "top": "sem.surface.primary"
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "search",
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            },
+            "clear": {
+              "emit": "clearSearch"
+            }
+          }
+        },
+        {
+          "id": "g1",
+          "use": "Spacer",
+          "size": 30
+        },
+        {
+          "id": "hint-box",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "hint",
+              "use": "RawText",
+              "text": "Search for **users, contacts and messages**",
+              "style": "typography.body-s",
+              "weight": "regular",
+              "color": "sem.text.secondary",
+              "boldColor": "sem.text.brand",
+              "align": "center",
+              "wrap": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "use": "Keyboard",
+      "src": "system/keyboard-alphabetic-light",
+      "height": 291
+    }
+  ]
+}

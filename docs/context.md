@@ -1571,3 +1571,22 @@ Figma page 25680:123902, one section "Member profile", 11 frames. Two are copies
 - Chat Action batch (2026-12-10): chat/group@search-received, @search-sent (Jump to Searched Text: highlight ring sem.border.active 2, searched word in brand) and @jump-newest (JumpButton: round chevron with a count badge; a photo with no text drawn on its own with the sender pill, time on the picture, reactions under it). Figma has light and dark copies of these frames; ours switch with the app's dark button. File preview page pill now sem.surface.primary@40 (white text was unreadable on the light pill).
 - Search fix (2026-12-10): the searched word on a sent bubble uses comp.chat.mention (brand in light; in dark the brand matched the bubble and vanished). Search and jump lists moved up to Figma's positions.
 - Chat Action batch 2 (2026-12-10): chat/direct@deleted (Deleted message bubble), @edited ("Edited ·" before the time), chat/message-menu@sent (the user's own message pressed: menu of 7 above, reactions, the message; 192 wide). ChatMessage gained deleted and edited.
+
+## 2026-12-10 — KChat Universal search (Starting a new chat, Search section 21785:91479)
+
+Five screens under `screens/search/`: `universal@empty` (39074:221239), `universal@recent` (39074:221199), `universal@results` ("He", 39074:221020), `universal@global` ("Hello", 39074:221044), `universal@no-result` ("Padel", 39074:220979).
+
+Components:
+- TopNav `search` (Search Focus): back button, a round field (sem.surface.alpha-bold at 5%) with the brand search icon, `value` and a 1×24 brand caret, and a clear button (ic-solid-x-mark-circle, secondary at 80%). Events tapLead, clear.
+- SectionTitle `action`: a Ghost S text button on the right ("Clear all"), event tapAction.
+- Tag `filled`: the grey recent-search chip (sem.surface.secondary, radius 14, caption-m medium primary).
+- EmptyState `messageWidth` (No result found: 259).
+- ListChat: a rich message (`[[word]]` in brand) now shows `sender` first, then the message icon, then the message (search hits).
+- New picture `illustration/search-no-result.png` (rebuilt from Figma's SVG; the dashed card edges are approximated).
+
+Drift:
+- Figma's keyboard has a blue Go key; the shared keyboard picture is used.
+- Thread rows: Figma's small badge is the place's picture; here it is the group icon (community-general).
+- Figma frames differ in where the bar sits: empty and recent at y50 with content at 112; result frames at y56 with content at 124. Both followed.
+- `universal@global`: only the rows above the keyboard are built.
+- No dark frames in Figma; in dark the illustration stays light.

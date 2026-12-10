@@ -36,6 +36,11 @@
     "icon": {
       "type": "icon",
       "description": "With no label: a 32 square icon tag (e.g. sort)."
+    },
+    "filled": {
+      "type": "boolean",
+      "default": false,
+      "description": "A grey chip (sem.surface.secondary) with the label in primary: a recent search. Put several in a wrapping Stack, 8 apart."
     }
   },
   "children": false,
