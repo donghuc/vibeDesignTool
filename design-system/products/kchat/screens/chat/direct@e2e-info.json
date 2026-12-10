@@ -264,7 +264,7 @@
                 {
                   "id": "title",
                   "use": "RawText",
-                  "text": "Your conversation is [[end-to-end encrypted]]",
+                  "text": "Your conversation is [[end‑to‑end encrypted]]",
                   "style": "typography.heading-m",
                   "weight": "semibold",
                   "color": "sem.text.primary",

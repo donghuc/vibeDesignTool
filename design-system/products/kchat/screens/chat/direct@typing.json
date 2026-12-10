@@ -7,7 +7,7 @@
   "mode": "system",
   "source": {
     "figma": "34792:357976",
-    "note": "1-1 chat states (Starting a new chat, 2026-12-10; Figma marks the section Not Ready): typing a short message: the keyboard is up, the text and caret in the field, send in place of the microphone. The list is scrolled; it starts at 'It will be so fun!'."
+    "note": "1-1 chat states (Starting a new chat, 2026-12-10; Figma marks the section Not Ready): typing a short message: the keyboard is up, the text and caret in the field, send in place of the microphone. The list is scrolled; it starts at 'Today, 1:50 AM'."
   },
   "data": {
     "name": "John Ackles"
@@ -20,23 +20,10 @@
       "id": "messages",
       "use": "Stack",
       "axis": "vertical",
-      "paddingTop": 2,
+      "paddingTop": 54,
       "paddingBottom": 58,
       "stretch": true,
       "children": [
-        {
-          "id": "m1",
-          "use": "ChatMessage",
-          "type": "received",
-          "text": "It will be so fun!",
-          "time": "10:41 AM",
-          "avatarSpace": false
-        },
-        {
-          "id": "s3",
-          "use": "Spacer",
-          "size": 12
-        },
         {
           "id": "day",
           "use": "Timestamp",

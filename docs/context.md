@@ -1631,3 +1631,6 @@ Drift:
 - The caret in a typed field is a brand "|" character.
 - The e2e sheet scrim is sem.surface.primary-inv at 10%.
 - The request bar sits at y 114, under our 118-high direct bar. Figma has no 6 gap there.
+- Checked live, 2026-12-10, on Xcode 27.2: all 1-1 states match Figma.
+- Fixed `direct@typing`: it now starts at "Today, 1:50 AM", because the first bubble showed through the gap in the top bar.
+- Fixed the e2e sheet title: it uses non-breaking hyphens, so "end-to-end" no longer splits across lines.
