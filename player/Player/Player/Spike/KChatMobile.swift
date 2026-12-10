@@ -83,6 +83,7 @@ struct KChatMobileNode: View {
                 checked: context.bool(node.props, "checked"),
                 avatarIcon: context.string(node.props, "avatarIcon"),
                 more: context.string(node.props, "more"),
+                pressed: context.bool(node.props, "pressed"),
                 events: node.events
             )
         case "Button":
@@ -849,6 +850,9 @@ struct KCListChat: View {
     /// caption-m medium brand with a 16 brand chevron-right (26 high, 4 above and below); the
     /// avatar is the 40 grid (44 with its ring) at the top. Event more.
     var more: String? = nil
+    /// Pressed (Homepage, Case 2, 35871:55851): a sem.surface.secondary band behind the row, 68
+    /// high, running to the screen's edges (16 past the list's inset on each side).
+    var pressed: Bool = false
     var events: [String: String] = [:]
 
     var body: some View {
@@ -872,6 +876,13 @@ struct KCListChat: View {
             .contentShape(Rectangle())
         } else {
             plainBody
+                .background {
+                    if pressed {
+                        KChatMobile.color("sem.surface.secondary")
+                            .padding(.vertical, 4)
+                            .padding(.horizontal, -16)
+                    }
+                }
         }
     }
 

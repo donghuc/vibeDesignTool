@@ -1,0 +1,261 @@
+{
+  "schema": 1,
+  "screen": "home/chats",
+  "state": "pressed",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "35871:55851",
+    "note": "Homepage, Case 2, Pressed state (2026-12-10): the World Cup 2026 row is pressed (grey band edge to edge). Otherwise as chats@default. Figma marks the section Not Ready."
+  },
+  "background": {
+    "top": "sem.surface.primary"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "list",
+      "use": "Stack",
+      "axis": "vertical",
+      "paddingTop": 0,
+      "paddingLeading": "spacing.16",
+      "paddingTrailing": "spacing.16",
+      "stretch": true,
+      "children": [
+        {
+          "id": "row1",
+          "use": "ListChat",
+          "type": "single",
+          "unread": true,
+          "name": "John Ackles",
+          "time": "3h",
+          "message": "I'll see you tomorrow!",
+          "pinned": true,
+          "muted": true,
+          "count": "5",
+          "image": "sample/john",
+          "on": {
+            "tap": {
+              "emit": "openChat"
+            }
+          }
+        },
+        {
+          "id": "row2",
+          "use": "ListChat",
+          "type": "single",
+          "unread": true,
+          "name": "Sonya Blade",
+          "time": "1h",
+          "message": "I'm on my way!",
+          "pinned": false,
+          "muted": false,
+          "messageIcon": "ic-solid-camera",
+          "count": "2",
+          "image": "sample/sonya",
+          "on": {
+            "tap": {
+              "emit": "openChat"
+            }
+          }
+        },
+        {
+          "id": "row3",
+          "use": "ListChat",
+          "type": "community",
+          "unread": true,
+          "name": "World Cup 2026",
+          "time": "3h",
+          "message": "General, Announcement, Match Discussion",
+          "pinned": true,
+          "muted": true,
+          "count": "2",
+          "image": "sample/worldcup",
+          "on": {
+            "tap": {
+              "emit": "openChat"
+            }
+          },
+          "pressed": true
+        },
+        {
+          "id": "row4",
+          "use": "ListChat",
+          "type": "single",
+          "unread": false,
+          "name": "Kira Banks",
+          "time": "1h",
+          "message": "Okay, sounds good!",
+          "pinned": false,
+          "muted": false,
+          "messageIcon": "ic-solid-camera",
+          "image": "sample/kira",
+          "on": {
+            "tap": {
+              "emit": "openChat"
+            }
+          }
+        },
+        {
+          "id": "row5",
+          "use": "ListChat",
+          "type": "group",
+          "unread": false,
+          "name": "Tan, Cao, and Lily",
+          "time": "1h",
+          "message": "Where can I buy this racket?",
+          "pinned": false,
+          "muted": false,
+          "sender": "Lily: ",
+          "image": "sample/tan-1",
+          "image2": "sample/tan-2",
+          "image3": "sample/tan-3",
+          "on": {
+            "tap": {
+              "emit": "openChat"
+            }
+          }
+        },
+        {
+          "id": "row6",
+          "use": "ListChat",
+          "type": "community",
+          "unread": true,
+          "name": "Movie Night",
+          "time": "3h",
+          "message": "General, Announcement, Match Discussion",
+          "pinned": true,
+          "muted": true,
+          "count": "2",
+          "image": "sample/movie-night",
+          "on": {
+            "tap": {
+              "emit": "openChat"
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "use": "ListChat",
+          "type": "group",
+          "unread": false,
+          "name": "Friendship Group",
+          "time": "1h",
+          "message": "Where can I buy this racket?",
+          "pinned": false,
+          "muted": false,
+          "sender": "Lily: ",
+          "image": "sample/friends-1",
+          "image2": "sample/friends-2",
+          "image3": "sample/friends-3",
+          "on": {
+            "tap": {
+              "emit": "openChat"
+            }
+          }
+        },
+        {
+          "id": "row8",
+          "use": "ListChat",
+          "type": "single",
+          "unread": true,
+          "name": "Sonya Blade",
+          "time": "1h",
+          "message": "I'm on my way!",
+          "pinned": false,
+          "muted": false,
+          "messageIcon": "ic-solid-camera",
+          "count": "2",
+          "image": "sample/sonya",
+          "on": {
+            "tap": {
+              "emit": "openChat"
+            }
+          }
+        },
+        {
+          "id": "row9",
+          "use": "ListChat",
+          "type": "single",
+          "unread": true,
+          "name": "Cristian Tello",
+          "time": "1h",
+          "message": "OK Got it",
+          "pinned": false,
+          "muted": false,
+          "image": "sample/cristian",
+          "on": {
+            "tap": {
+              "emit": "openChat"
+            }
+          }
+        },
+        {
+          "id": "row10",
+          "use": "ListChat",
+          "type": "single",
+          "unread": true,
+          "name": "Adam Shelvey",
+          "time": "1h",
+          "message": "I dont know...",
+          "pinned": false,
+          "muted": false,
+          "image": "sample/adam",
+          "on": {
+            "tap": {
+              "emit": "openChat"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bars",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "title": "Chats",
+          "image": "sample/me",
+          "x": 0,
+          "y": 0,
+          "on": {
+            "tapTrail": {
+              "emit": "newChat"
+            },
+            "tapLead": {
+              "emit": "openProfile"
+            }
+          }
+        },
+        {
+          "id": "tabs",
+          "use": "BottomNavigation",
+          "active": "activities",
+          "image": "sample/me",
+          "activitiesCount": "5",
+          "youDot": true,
+          "x": 0,
+          "bottom": 0,
+          "on": {
+            "tapActivities": {
+              "emit": "openActivities"
+            },
+            "tapCommunities": {
+              "emit": "openCommunities"
+            },
+            "tapChats": {
+              "emit": "openChats"
+            },
+            "tapYou": {
+              "emit": "openYou"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

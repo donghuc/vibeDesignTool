@@ -1634,3 +1634,10 @@ Drift:
 - Checked live, 2026-12-10, on Xcode 27.2: all 1-1 states match Figma.
 - Fixed `direct@typing`: it now starts at "Today, 1:50 AM", because the first bubble showed through the gap in the top bar.
 - Fixed the e2e sheet title: it uses non-breaking hyphens, so "end-to-end" no longer splits across lines.
+
+## 2026-12-10: Homepage pressed row, and the Contact list (Starting a new chat page; Figma marks both Not Ready)
+
+- `home/chats@pressed` (35871:55851): the World Cup row pressed. New ListChat prop `pressed`: a sem.surface.secondary band, 68 high, edge to edge.
+- `new-chat/new-message@contacts` (35561:291515): the newer New message page. It has no contacts button, and "Share my profile" replaces "Invite by link". Contacts are grouped A and B under alphabet titles, with an A–Z index on the right (hint-l medium brand, built from primitives; the letters cannot be tapped yet).
+- `new-chat/new-message@empty` (35561:291539): the same page with the index and the empty state. The older `new-message@no-contacts` (12156:94108) is kept.
+- Not built: the Homepage scrolled state. It only shows the title fading behind the list.

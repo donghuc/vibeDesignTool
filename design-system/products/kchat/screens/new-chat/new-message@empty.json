@@ -1,0 +1,366 @@
+{
+  "schema": 1,
+  "screen": "new-chat/new-message",
+  "state": "empty",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "35561:291539",
+    "note": "Contact list, Case 1, no contacts found (2026-12-10): the newer New message page (no contacts button, Share my profile) with the A–Z index and the empty state. The older new-message@no-contacts (12156:94108) is kept."
+  },
+  "background": {
+    "top": "sem.surface.primary"
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "default",
+          "title": "New message",
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            }
+          }
+        },
+        {
+          "id": "g1",
+          "use": "Spacer",
+          "size": 3
+        },
+        {
+          "id": "search-box",
+          "use": "Stack",
+          "axis": "vertical",
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "search",
+              "use": "Input",
+              "type": "search",
+              "placeholder": "Search",
+              "on": {
+                "tap": {
+                  "emit": "search"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "g2",
+          "use": "Spacer",
+          "size": 6
+        },
+        {
+          "id": "funcs",
+          "use": "Stack",
+          "axis": "vertical",
+          "stretch": true,
+          "children": [
+            {
+              "id": "group",
+              "use": "ItemList",
+              "list": true,
+              "icon": "ic-line-user-group",
+              "iconColor": "sem.icon.primary",
+              "label": "Create group",
+              "chevron": true,
+              "on": {
+                "tap": {
+                  "emit": "createGroup"
+                }
+              }
+            },
+            {
+              "id": "community",
+              "use": "ItemList",
+              "list": true,
+              "icon": "ic-line-user-group-alt2",
+              "iconColor": "sem.icon.primary",
+              "label": "Create community",
+              "chevron": true,
+              "on": {
+                "tap": {
+                  "emit": "createCommunity"
+                }
+              }
+            },
+            {
+              "id": "share",
+              "use": "ItemList",
+              "list": true,
+              "icon": "ic-line-link-03",
+              "iconColor": "sem.icon.primary",
+              "label": "Share my profile",
+              "chevron": true,
+              "on": {
+                "tap": {
+                  "emit": "shareProfile"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "g3",
+          "use": "Spacer",
+          "size": 86
+        },
+        {
+          "id": "empty",
+          "use": "EmptyState",
+          "title": "Empty contact list",
+          "message": "Please search for your friends to start\na new conversation"
+        }
+      ]
+    },
+    {
+      "id": "index-layer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "index",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 2,
+          "align": "center",
+          "width": 19,
+          "x": 374,
+          "y": 373,
+          "paddingLeading": 4,
+          "paddingTrailing": 4,
+          "background": "sem.surface.primary",
+          "children": [
+            {
+              "id": "idx-A",
+              "use": "RawText",
+              "text": "A",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-B",
+              "use": "RawText",
+              "text": "B",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-C",
+              "use": "RawText",
+              "text": "C",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-D",
+              "use": "RawText",
+              "text": "D",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-E",
+              "use": "RawText",
+              "text": "E",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-F",
+              "use": "RawText",
+              "text": "F",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-G",
+              "use": "RawText",
+              "text": "G",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-H",
+              "use": "RawText",
+              "text": "H",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-I",
+              "use": "RawText",
+              "text": "I",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-J",
+              "use": "RawText",
+              "text": "J",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-K",
+              "use": "RawText",
+              "text": "K",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-L",
+              "use": "RawText",
+              "text": "L",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-M",
+              "use": "RawText",
+              "text": "M",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-N",
+              "use": "RawText",
+              "text": "N",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-O",
+              "use": "RawText",
+              "text": "O",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-P",
+              "use": "RawText",
+              "text": "P",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-Q",
+              "use": "RawText",
+              "text": "Q",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-R",
+              "use": "RawText",
+              "text": "R",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-S",
+              "use": "RawText",
+              "text": "S",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-T",
+              "use": "RawText",
+              "text": "T",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-U",
+              "use": "RawText",
+              "text": "U",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-V",
+              "use": "RawText",
+              "text": "V",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-W",
+              "use": "RawText",
+              "text": "W",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-X",
+              "use": "RawText",
+              "text": "X",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-Y",
+              "use": "RawText",
+              "text": "Y",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-Z",
+              "use": "RawText",
+              "text": "Z",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            },
+            {
+              "id": "idx-hash",
+              "use": "RawText",
+              "text": "#",
+              "style": "typography.hint-l",
+              "weight": "medium",
+              "color": "sem.text.brand"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

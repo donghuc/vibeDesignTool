@@ -108,6 +108,11 @@
     "more": {
       "type": "text",
       "description": "similar-result (search): a brand line under the message, e.g. \"View 3 matching results\"; the group avatar shrinks to 40 at the top. Event more."
+    },
+    "pressed": {
+      "type": "boolean",
+      "default": false,
+      "description": "The row being pressed: a grey band (sem.surface.secondary) behind it, edge to edge."
     }
   },
   "children": false,
