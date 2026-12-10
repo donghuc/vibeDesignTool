@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "screen": "search/universal",
+  "state": "handle",
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "39074:220975",
+    "note": "Starting a new chat, Search (2026-12-10): a search starting with @ looks up a username: only GLOBAL SEARCH. Figma's keyboard has a blue Go key; the shared keyboard picture is used. No dark frames in Figma."
+  },
+  "background": {
+    "top": "sem.surface.primary"
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "children": [
+        {
+          "id": "g0",
+          "use": "Spacer",
+          "size": 6
+        },
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "search",
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            },
+            "clear": {
+              "emit": "clearSearch"
+            }
+          },
+          "value": "@Hello"
+        },
+        {
+          "id": "g1",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "results",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 8,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "global",
+              "use": "Stack",
+              "axis": "vertical",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "global-title",
+                  "use": "SectionTitle",
+                  "type": "sub",
+                  "text": "GLOBAL SEARCH"
+                },
+                {
+                  "id": "u0",
+                  "use": "ListUser",
+                  "type": "default",
+                  "name": "Carlos Gomez",
+                  "handle": "@hello",
+                  "image": "sample/cristian",
+                  "on": {
+                    "tap": {
+                      "emit": "openChat"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "use": "Keyboard",
+      "src": "system/keyboard-alphabetic-light",
+      "height": 291
+    }
+  ]
+}

@@ -82,6 +82,7 @@ struct KChatMobileNode: View {
                 selectable: context.bool(node.props, "selectable"),
                 checked: context.bool(node.props, "checked"),
                 avatarIcon: context.string(node.props, "avatarIcon"),
+                more: context.string(node.props, "more"),
                 events: node.events
             )
         case "Button":
@@ -606,7 +607,7 @@ struct KCTopNav: View {
 
     /// Type Search Focus (Universal search, 39074:221020), 2026-12-10: 56 high, 16 at the sides,
     /// 8 between the 44 back button and the field. The field: 40 high, fully round,
-    /// sem.surface.alpha-bold at 5%, 12 in on the left and 8 on the right; a 20 brand search icon,
+    /// sem.surface.alpha-bold (black at 5%; Figma shows the token's own alpha), 12 in on the left and 8 on the right; a 20 brand search icon,
     /// 8, the typed text in body-s regular primary followed by a 1 x 24 brand caret; a 20 clear icon
     /// (secondary, at 80%) in a 24 box on the right. Events tapLead, clear.
     private var searchBar: some View {
@@ -636,7 +637,7 @@ struct KCTopNav: View {
             .padding(.trailing, 8)
             .frame(height: 40)
             .frame(maxWidth: .infinity)
-            .background(Capsule().fill(KChatMobile.color("sem.surface.alpha-bold")).opacity(0.05))
+            .background(Capsule().fill(KChatMobile.color("sem.surface.alpha-bold")))
         }
         .padding(.horizontal, 16)
         .frame(height: 56)
@@ -841,12 +842,46 @@ struct KCListChat: View {
     /// community-general: the icon in the brand circle (Figma: the announcement megaphone or the
     /// group icon); the small badge always shows the group icon.
     var avatarIcon: String? = nil
+    /// similar-result (Search result, 39074:221044): a third line "View 3 matching results" in
+    /// caption-m medium brand with a 16 brand chevron-right (26 high, 4 above and below); the
+    /// avatar is the 40 grid (44 with its ring) at the top. Event more.
+    var more: String? = nil
     var events: [String: String] = [:]
 
     var body: some View {
+        if type != "text-only", let more, !more.isEmpty {
+            HStack(alignment: .top, spacing: 12) {
+                KCRing { KCGroupAvatar(images: images) }
+                    .scaleEffect(44.0 / 52.0)
+                    .frame(width: 44, height: 44)
+                VStack(alignment: .leading, spacing: 0) {
+                    row.padding(.vertical, -12)
+                    HStack(spacing: 4) {
+                        KCLine(text: more, style: TextStyles.captionM, weight: .medium, color: "sem.text.brand").fixedSize()
+                        IconView(name: "ic-line-chevron-right", size: 16).foregroundStyle(KChatMobile.color("sem.icon.brand"))
+                    }
+                    .frame(height: 26)
+                    .modifier(TapEmit(event: events["more"]))
+                }
+            }
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        } else {
+            plainBody
+        }
+    }
+
+    /// The text column of a row with no avatar, for similar-result.
+    private var row: some View {
+        KCListChat(type: "text-only", unread: unread, name: name, time: time, message: message, sender: sender,
+                   messageIcon: messageIcon, pinned: pinned, muted: muted, count: count, images: images)
+    }
+
+    @ViewBuilder private var plainBody: some View {
         let community = type == "announcement" || type == "general" || type == "community-general"
         HStack(alignment: .center, spacing: type == "community" ? 8 : 12) {
-            avatar.frame(width: 52, height: 52)
+            if type != "text-only" { avatar.frame(width: 52, height: 52) }
             if type == "not-joined" {
                 // group-community-not-joined (Communities chat 50412:485156): the name and, under
                 // it, the member count in caption-m regular secondary at 80%; no time.
@@ -880,7 +915,7 @@ struct KCListChat: View {
                         // Figma: the tertiary icon colour at 70% opacity, set on the instance.
                         // A rich message (search results): the sender first, then the icon.
                         if message.contains("[["), let sender, !sender.isEmpty {
-                            KCLine(text: sender, style: TextStyles.bodyS, weight: .regular, color: "sem.text.secondary").fixedSize()
+                            KCLine(text: sender.trimmingCharacters(in: .whitespaces), style: TextStyles.bodyS, weight: .regular, color: "sem.text.secondary").fixedSize()
                         }
                         if let messageIcon, !messageIcon.isEmpty { icon(messageIcon, color: "sem.icon.tertiary").opacity(0.7) }
                         // Community rows (announcement, general): primary when unread, secondary
@@ -3210,8 +3245,38 @@ struct KCRepliesLine: View {
     let images: [String]
     let event: String?
     var body: some View {
+        if type == "more" { moreLine } else { repliesLine }
+    }
+
+    /// list/header with a stacked avatarGroup (Search result, 39074:221044): up to three 24
+    /// pictures (white 1.5 edge, 8 overlap), 8, the label in caption-m medium brand and a 16 brand
+    /// chevron-down. 30 high, no inset. "View more chats & contacts".
+    private var moreLine: some View {
+        HStack(spacing: 8) {
+            if !images.isEmpty {
+                HStack(spacing: -8) {
+                    ForEach(Array(images.enumerated()), id: \.offset) { _, name in
+                        KCAvatarImage(name: name, size: 24)
+                            .overlay(Circle().strokeBorder(KChatMobile.color("sem.border.white"), lineWidth: 1.5))
+                    }
+                }
+            }
+            HStack(spacing: 4) {
+                KCLine(text: label, style: TextStyles.captionM, weight: .medium, color: "sem.text.brand").fixedSize()
+                IconView(name: "ic-line-chevron-down", size: 16).foregroundStyle(KChatMobile.color("sem.icon.brand"))
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 2)
+        .frame(height: 30)
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        .modifier(TapEmit(event: event))
+    }
+
+    private var repliesLine: some View {
         let isNew = type == "new"
-        HStack(spacing: 12) {
+        return HStack(spacing: 12) {
             if isNew {
                 IconView(name: "ic-line-arrow-down", size: 16).foregroundStyle(KChatMobile.color("sem.icon.brand"))
             } else {

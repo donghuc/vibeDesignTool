@@ -1577,7 +1577,7 @@ Figma page 25680:123902, one section "Member profile", 11 frames. Two are copies
 Five screens under `screens/search/`: `universal@empty` (39074:221239), `universal@recent` (39074:221199), `universal@results` ("He", 39074:221020), `universal@global` ("Hello", 39074:221044), `universal@no-result` ("Padel", 39074:220979).
 
 Components:
-- TopNav `search` (Search Focus): back button, a round field (sem.surface.alpha-bold at 5%) with the brand search icon, `value` and a 1×24 brand caret, and a clear button (ic-solid-x-mark-circle, secondary at 80%). Events tapLead, clear.
+- TopNav `search` (Search Focus): back button, a round field (sem.surface.alpha-bold, which is black at 5%) with the brand search icon, `value` and a 1×24 brand caret, and a clear button (ic-solid-x-mark-circle, secondary at 80%). Events tapLead, clear.
 - SectionTitle `action`: a Ghost S text button on the right ("Clear all"), event tapAction.
 - Tag `filled`: the grey recent-search chip (sem.surface.secondary, radius 14, caption-m medium primary).
 - EmptyState `messageWidth` (No result found: 259).
@@ -1590,3 +1590,12 @@ Drift:
 - Figma frames differ in where the bar sits: empty and recent at y50 with content at 112; result frames at y56 with content at 124. Both followed.
 - `universal@global`: only the rows above the keyboard are built.
 - No dark frames in Figma; in dark the illustration stays light.
+
+Fix and more search states (same day):
+- Fixed the search field fill: sem.surface.alpha-bold is already black at 5%, so Figma's "5%" is the token's own alpha. The extra opacity is removed.
+- Fixed a double gap between the sender and the camera icon.
+- Added `universal@expanded`: keyboard put away, the full "Hello" list scrolling under the bar. CHATS & CONTACTS ends with a "View more chats & contacts" line, and MESSAGES ends with a similar-result row.
+- Added `universal@recent-picked` (John Ackles), `universal@handle` and `universal@handle-no-result` (search by "@").
+- RepliesLine `more`: stacked 24 pictures, brand label, brand chevron-down.
+- ListChat `more` (similar-result): a brand "View 3 matching results" line, and a 40 grid avatar at the top. The time stays tertiary; Figma has primary at 60%.
+- Both Figma sections (Universal search, Search result) are labelled "Not Ready".

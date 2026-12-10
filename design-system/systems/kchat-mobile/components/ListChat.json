@@ -104,11 +104,16 @@
     "avatarIcon": {
       "type": "icon",
       "description": "community-general only: the icon in the brand circle (default the group icon; the announcement row uses ic-solid-announcement-02). The small badge always shows the group icon."
+    },
+    "more": {
+      "type": "text",
+      "description": "similar-result (search): a brand line under the message, e.g. \"View 3 matching results\"; the group avatar shrinks to 40 at the top. Event more."
     }
   },
   "children": false,
   "events": [
     "tap",
-    "toggle"
+    "toggle",
+    "more"
   ]
 }
