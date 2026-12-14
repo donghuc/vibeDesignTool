@@ -1,0 +1,41 @@
+{
+  "name": "SetupCard",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "test-component/finish-community-2 (local test component)",
+    "library": "KChat Community - Mobile C",
+    "props": {}
+  },
+  "description": "A prompt to finish setting up a new community: the step, what to do, 'Try out', and a progress ring. From a designers' test component.",
+  "props": {
+    "step": {
+      "type": "text",
+      "default": "Step 1 of 3:"
+    },
+    "title": {
+      "type": "text"
+    },
+    "message": {
+      "type": "text"
+    },
+    "action": {
+      "type": "text",
+      "default": "Try out"
+    },
+    "progress": {
+      "type": "number",
+      "default": 0.25
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "tap",
+    "action"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "name": "CommunityAvatar",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "community-avatar (local)",
+    "library": "KChat Community - Mobile C",
+    "props": {
+      "category": {
+        "property": "Categories"
+      }
+    }
+  },
+  "description": "The default picture of a new community, by category: a 72 coloured square with the category's illustration.",
+  "props": {
+    "category": {
+      "type": "enum",
+      "values": [
+        "padel",
+        "soccer",
+        "badminton",
+        "running",
+        "tennis",
+        "general",
+        "education",
+        "finance",
+        "gaming",
+        "entertainment",
+        "lifestyle",
+        "people"
+      ],
+      "default": "general"
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "tap"
+  ]
+}

@@ -18,7 +18,7 @@ enum KChatMobile {
         "ChatAvatars", "CardFeed", "CardGathering", "InputVerification",
         "InputPin", "PinPad", "EmptyState", "EmojiBar", "ContextMenu", "MenuItem", "Modal", "ThreadItem", "GatheringPost",
         "RepliesLine", "SnackBar", "TextField", "JumpButton",
-        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus", "Sheet", "Hint", "Badge", "Checkbox", "Radio", "VerifiedBadge", "Tabs", "Tooltip", "Skeleton", "LabeledField", "VideoControls", "StandardNavigation", "InviteRow", "CommunityCard", "SearchBox", "DateElement", "BottomDock", "ProgressBar", "FloatingField", "CheckRow", "Stepper", "TimeTabs",
+        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus", "Sheet", "Hint", "Badge", "Checkbox", "Radio", "VerifiedBadge", "Tabs", "Tooltip", "Skeleton", "LabeledField", "VideoControls", "StandardNavigation", "InviteRow", "CommunityCard", "SearchBox", "DateElement", "BottomDock", "ProgressBar", "FloatingField", "CheckRow", "Stepper", "TimeTabs", "TagIcon", "CommunityAvatar", "NameField", "DayChip", "SetupCard", "AnnouncementCard",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -98,7 +98,8 @@ struct KChatMobileNode: View {
                 fullWidth: context.bool(node.props, "fullWidth"),
                 disabled: context.bool(node.props, "disabled"),
                 floating: context.bool(node.props, "floating"),
-                iconColor: context.string(node.props, "iconColor")
+                iconColor: context.string(node.props, "iconColor"),
+                iconRight: context.bool(node.props, "iconRight")
             )
         case "ListUser":
             KCListUser(
@@ -496,6 +497,28 @@ struct KChatMobileNode: View {
         case "TimeTabs":
             KCTimeTabs(start: context.string(node.props, "start") ?? "", end: context.string(node.props, "end") ?? "",
                        selected: context.string(node.props, "selected") ?? "end", events: node.events)
+        case "TagIcon":
+            KCTagIcon(label: context.string(node.props, "label") ?? "", icon: context.string(node.props, "icon") ?? "ic-cat-generic",
+                      active: context.bool(node.props, "active"), event: node.events["tap"])
+        case "CommunityAvatar":
+            KCPicture(name: "community/" + (context.string(node.props, "category") ?? "general"))
+                .frame(width: 72, height: 72)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .modifier(TapEmit(event: node.events["tap"]))
+        case "NameField":
+            KCNameField(placeholder: context.string(node.props, "placeholder") ?? "Add a community name", value: context.string(node.props, "value"),
+                        focus: context.bool(node.props, "focus"), event: node.events["field"])
+        case "DayChip":
+            KCDayChip(label: context.string(node.props, "label") ?? "", state: context.string(node.props, "state") ?? "default", event: node.events["tap"])
+        case "SetupCard":
+            KCSetupCard(step: context.string(node.props, "step") ?? "Step 1 of 3:", title: context.string(node.props, "title") ?? "",
+                        message: context.string(node.props, "message") ?? "", action: context.string(node.props, "action") ?? "Try out",
+                        progress: context.number(node.props, "progress") ?? 0.25, events: node.events)
+        case "AnnouncementCard":
+            KCAnnouncementCard(type: context.string(node.props, "type") ?? "post", image: context.string(node.props, "image"),
+                               text: context.string(node.props, "text") ?? "", time: context.string(node.props, "time") ?? "",
+                               views: context.string(node.props, "views"), likes: context.string(node.props, "likes"),
+                               reactions: node.slots["reactions"] ?? [], context: context, path: node.id, events: node.events)
         case "PipCall":
             KCPipCall(image: context.string(node.props, "image"), video: context.bool(node.props, "video"), event: node.events["tap"])
         default:
@@ -1188,6 +1211,8 @@ struct KCButton: View {
     var floating: Bool = false
     /// The icon's own colour (Community home: a brand sparkle and a red calendar on Gray S).
     var iconColor: String? = nil
+    /// Icon Right (button-animation "1 of 2 ›", Community file): the icon after the label.
+    var iconRight: Bool = false
 
     private var height: CGFloat { size == "XL" ? 56 : size == "L" ? 48 : size == "S" ? 32 : 40 }
     private var side: CGFloat { size == "S" ? 12 : 16 }
@@ -1211,7 +1236,7 @@ struct KCButton: View {
     var body: some View {
         let color = KChatMobile.color(contentColor)
         HStack(spacing: size == "S" ? 4 : 8) {
-            if let icon, !icon.isEmpty {
+            if !iconRight, let icon, !icon.isEmpty {
                 IconView(name: icon, size: iconSize).foregroundStyle(iconColor.map { KChatMobile.color($0) } ?? color)
             }
             if !iconOnly, let label, !label.isEmpty {
@@ -1220,6 +1245,9 @@ struct KCButton: View {
                     .font(.token(style.family, size: style.size).weight(.semibold))
                     .foregroundStyle(color)
                     .lineLimit(1)
+            }
+            if iconRight, let icon, !icon.isEmpty {
+                IconView(name: icon, size: iconSize).foregroundStyle(iconColor.map { KChatMobile.color($0) } ?? color)
             }
         }
         .padding(.horizontal, iconOnly || type == "Link" ? 0 : side)
@@ -4884,5 +4912,220 @@ struct KCTimeTabs: View {
         .padding(4)
         .frame(height: 60)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(KChatMobile.color("sem.surface.secondary")))
+    }
+}
+
+/// tag-icon (local, Community file: choosing a community's category): 112 x 68, radius 12, white
+/// with a 1 sem.border.base edge, 12 / 12 / 8 / 12 inside, 6 apart: the 24 category icon
+/// (icon-categories, primary) over the label in caption-m medium primary. Active: a 1.5
+/// sem.border.brand edge and the label semibold (Figma's active icon is a filled glyph; the
+/// outline icon is drawn). Event tap.
+struct KCTagIcon: View {
+    let label: String
+    let icon: String
+    let active: Bool
+    let event: String?
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            IconView(name: icon, size: 24).foregroundStyle(KChatMobile.color("sem.icon.primary"))
+            KCLine(text: label, style: TextStyles.captionM, weight: active ? .semibold : .medium, color: "sem.text.primary")
+        }
+        .padding(.top, 12).padding(.horizontal, 12).padding(.bottom, 8)
+        .frame(width: 112, height: 68, alignment: .topLeading)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(KChatMobile.color("sem.surface.primary")))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .strokeBorder(KChatMobile.color(active ? "sem.border.brand" : "sem.border.base"), lineWidth: active ? 1.5 : 1))
+        .modifier(TapEmit(event: event))
+    }
+}
+
+/// Title (local, Community file: the community or gathering name at the top of a creation form):
+/// a white 56 field, 12 inside: a 24 edit-alt icon in a 32 box, 12, the name in 16 semibold
+/// secondary (the placeholder too, as in Figma). Typing: a 1.5 x 28 brand caret after the value.
+/// Event field.
+struct KCNameField: View {
+    let placeholder: String
+    let value: String?
+    let focus: Bool
+    let event: String?
+    var body: some View {
+        HStack(spacing: 12) {
+            IconView(name: "ic-line-edit-alt", size: 24).foregroundStyle(KChatMobile.color("sem.icon.primary")).frame(width: 32, height: 32)
+            HStack(spacing: 0) {
+                Text((value ?? "").isEmpty ? placeholder : value!)
+                    .font(.token(TextStyles.bodyM.family, size: 16).weight(.semibold))
+                    .foregroundStyle(KChatMobile.color("sem.text.secondary"))
+                    .lineLimit(1)
+                if focus { Rectangle().fill(KChatMobile.color("sem.icon.brand")).frame(width: 1.5, height: 28) }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .frame(height: 56)
+        .background(KChatMobile.color("sem.surface.primary"))
+        .modifier(TapEmit(event: event))
+    }
+}
+
+/// item (local, Community file: the weekday of a repeating gathering, Create Gathering / 1.1.3
+/// Repeats): a 40 circle with the day ("Mo") in 16 medium. Default: sem.surface.primary,
+/// secondary text; pressed: sem.surface.secondary; active: sem.surface.primary-inv with
+/// sem.text.primary-inv. Event tap.
+struct KCDayChip: View {
+    let label: String
+    let state: String
+    let event: String?
+    var body: some View {
+        Text(label)
+            .font(.token(TextStyles.bodyM.family, size: 16).weight(.medium))
+            .foregroundStyle(KChatMobile.color(state == "active" ? "sem.text.primary-inv" : "sem.text.secondary"))
+            .frame(width: 40, height: 40)
+            .background(Circle().fill(KChatMobile.color(state == "active" ? "sem.surface.primary-inv" : (state == "pressed" ? "sem.surface.secondary" : "sem.surface.primary"))))
+            .modifier(TapEmit(event: event))
+    }
+}
+
+/// test-component/finish-community-2 (local test component, Community file; Communities/chat
+/// 23835:93722): a 361 card, radius 14, sem.surface.base-alt with a 0.5 sem.surface.tertiary
+/// edge and soft shadows, 12 / 14 / 10 / 14 inside. A 20 user-group-edit icon, the step ("Step 1
+/// of 3:") in 14 semibold primary and the title in 14 regular primary; the message in 14 regular
+/// tertiary; the action ("Try out ›") in caption-m medium brand; at the right a 36 progress ring
+/// (sem.surface.active, the done part in brand as the frame shows it). Events tap, action.
+struct KCSetupCard: View {
+    let step: String
+    let title: String
+    let message: String
+    let action: String
+    let progress: Double
+    let events: [String: String]
+    var body: some View {
+        HStack(alignment: .top, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 4) {
+                    IconView(name: "ic-solid-user-group-edit", size: 20).foregroundStyle(KChatMobile.color("sem.icon.brand"))
+                    Text(step).font(.token(TextStyles.bodyS.family, size: 14).weight(.semibold)).foregroundStyle(KChatMobile.color("sem.text.primary")).lineLimit(1).fixedSize()
+                    Text(title).font(.token(TextStyles.bodyS.family, size: 14)).foregroundStyle(KChatMobile.color("sem.text.primary")).lineLimit(1)
+                }
+                .frame(height: 20)
+                Text(message).font(.token(TextStyles.bodyS.family, size: 14)).foregroundStyle(KChatMobile.color("sem.text.tertiary")).lineLimit(1).frame(height: 20)
+                HStack(spacing: 2) {
+                    KCLine(text: action, style: TextStyles.captionM, weight: .medium, color: "sem.text.brand")
+                    IconView(name: "ic-line-chevron-right", size: 14).foregroundStyle(KChatMobile.color("sem.icon.brand"))
+                }
+                .padding(.top, 8)
+                .modifier(TapEmit(event: events["action"]))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            ZStack {
+                Circle().stroke(KChatMobile.color("sem.surface.active"), lineWidth: 3)
+                Circle().trim(from: 0, to: min(max(progress, 0), 1))
+                    .stroke(KChatMobile.color("sem.surface.brand"), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            }
+            .frame(width: 33, height: 33)
+            .frame(width: 36, height: 36)
+            .padding(.top, 4)
+        }
+        .padding(.top, 12).padding(.horizontal, 14).padding(.bottom, 10)
+        .frame(width: 361)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color("sem.surface.base-alt")))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(KChatMobile.color("sem.surface.tertiary"), lineWidth: 0.5))
+        .shadow(color: .black.opacity(0.05), radius: 4, y: 6)
+        .shadow(color: .black.opacity(0.05), radius: 1)
+        .modifier(TapEmit(event: events["tap"]))
+    }
+}
+
+/// test-component/anouncemen-* (local test components, Community file; the Announcement strip of
+/// a community's chat). post (anouncemen-2, 280 x 272): radius 14 on sem.surface.secondary-alt,
+/// soft raised shadows; the picture 276 x 136 (radius 12, 2 inside) over a blurred copy of
+/// itself; under it 8 / 10 / 12 inside: the time (10, secondary), the text (15 regular secondary,
+/// up to four lines) and the reactions slot (Reaction), 12 apart. cover (anouncemen-1.1, 240 x
+/// 180): the picture filling the card, a dark fade over the lower 98 with the text in 15 regular
+/// white (two lines), a white 30% hairline, then views (eye) and likes (thumb) in 12 regular
+/// white and the time at the right. more (anouncemen-3, 180 x 280): sem.surface.active, a 48
+/// brand round megaphone, "Explore more from Announcement" in 12 tertiary and a White XS "See
+/// all" button. Events tap, seeAll.
+struct KCAnnouncementCard: View {
+    let type: String
+    let image: String?
+    let text: String
+    let time: String
+    let views: String?
+    let likes: String?
+    let reactions: [ScreenNode]
+    let context: RenderContext
+    let path: String
+    let events: [String: String]
+
+    private func white(_ t: String) -> some View {
+        Text(t).font(.token(TextStyles.bodyS.family, size: 12)).foregroundStyle(KChatMobile.color("sem.text.primary-ist")).lineLimit(1)
+    }
+
+    var body: some View {
+        switch type {
+        case "cover":
+            ZStack(alignment: .bottomLeading) {
+                KCPicture(name: image).frame(width: 240, height: 180).clipped()
+                LinearGradient(colors: [.black.opacity(0), .black.opacity(0.7)], startPoint: .top, endPoint: .bottom).frame(height: 98)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(text).font(.token(TextStyles.bodyS.family, size: 15)).foregroundStyle(KChatMobile.color("sem.text.primary-ist")).lineLimit(2)
+                    Rectangle().fill(Color.white.opacity(0.3)).frame(height: 1)
+                    HStack(spacing: 8) {
+                        if let views { HStack(spacing: 4) { IconView(name: "ic-solid-eye", size: 16).foregroundStyle(KChatMobile.color("sem.icon.primary-ist")); white(views) } }
+                        if let likes { HStack(spacing: 4) { IconView(name: "ic-solid-hand-thumb-up", size: 16).foregroundStyle(KChatMobile.color("sem.icon.primary-ist")); white(likes) } }
+                        Spacer(minLength: 0)
+                        white(time)
+                    }
+                }
+                .padding(12)
+            }
+            .frame(width: 240, height: 180)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .shadow(color: .black.opacity(0.05), radius: 6, y: 8)
+            .modifier(TapEmit(event: events["tap"]))
+        case "more":
+            VStack(spacing: 16) {
+                IconView(name: "ic-solid-megaphone", size: 24).foregroundStyle(KChatMobile.color("sem.icon.primary-ist"))
+                    .frame(width: 48, height: 48).background(Circle().fill(KChatMobile.color("sem.surface.brand")))
+                VStack(spacing: 8) {
+                    Text(text.isEmpty ? "Explore more from\nAnnouncement" : text)
+                        .font(.token(TextStyles.bodyS.family, size: 12)).foregroundStyle(KChatMobile.color("sem.text.tertiary")).multilineTextAlignment(.center)
+                    Text("See all").font(.token(TextStyles.bodyS.family, size: 12).weight(.medium)).foregroundStyle(KChatMobile.color("sem.text.primary"))
+                        .padding(.horizontal, 8).frame(height: 28)
+                        .background(Capsule().fill(KChatMobile.color("comp.button.white.fill")))
+                        .modifier(TapEmit(event: events["seeAll"]))
+                }
+            }
+            .frame(width: 180, height: 280)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color("sem.surface.active")))
+        default:
+            VStack(alignment: .leading, spacing: 0) {
+                ZStack {
+                    KCPicture(name: image).frame(width: 276, height: 136).blur(radius: 15, opaque: true).clipped()
+                    KCPicture(name: image).scaledToFit().frame(height: 136)
+                }
+                .frame(width: 276, height: 136)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .padding(2)
+                VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(time).font(.token(TextStyles.bodyS.family, size: 10)).foregroundStyle(KChatMobile.color("sem.text.secondary"))
+                        Text(text).font(.token(TextStyles.bodyS.family, size: 15)).foregroundStyle(KChatMobile.color("sem.text.secondary"))
+                            .lineLimit(4).fixedSize(horizontal: false, vertical: true)
+                    }
+                    if !reactions.isEmpty {
+                        HStack(spacing: 2) { NodeList(nodes: reactions, context: context, path: path + "/reactions") }
+                    }
+                }
+                .padding(.top, 8).padding(.horizontal, 10).padding(.bottom, 12)
+                .frame(width: 280, alignment: .leading)
+            }
+            .frame(width: 280)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color("sem.surface.secondary-alt")))
+            .shadow(color: .black.opacity(0.05), radius: 6, y: 8)
+            .shadow(color: .black.opacity(0.05), radius: 1)
+            .modifier(TapEmit(event: events["tap"]))
+        }
     }
 }

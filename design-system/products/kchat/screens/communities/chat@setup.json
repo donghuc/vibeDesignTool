@@ -1,0 +1,350 @@
+{
+  "schema": 1,
+  "screen": "communities/chat",
+  "state": "setup",
+  "title": "Communities chat: finish setting up",
+  "flow": "Communities",
+  "tags": [
+    "setup",
+    "owner"
+  ],
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "23835:93722",
+    "file": "d3IVNdmQACIFzdJCxdvIdv",
+    "note": "KChat Community - Mobile C, Exploration/Community Homepage, Communities/chat (2026-12-14): a new community's chat with the setup prompt (test-component/finish-community-2) above the Announcement and General chats. Leeds crest from the Notification frame."
+  },
+  "background": {
+    "top": "sem.surface.base",
+    "bottom": "sem.surface.primary",
+    "end": 0.12
+  },
+  "data": {
+    "community": "Leeds United",
+    "members": "**9.124** members"
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "children": [
+        {
+          "id": "nav",
+          "use": "Stack",
+          "axis": "horizontal",
+          "align": "center",
+          "height": 48,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "title",
+              "use": "RawText",
+              "text": "Communities",
+              "style": "typography.subheading-m",
+              "weight": "semibold",
+              "color": "sem.text.primary"
+            },
+            {
+              "id": "gap",
+              "use": "Spacer"
+            },
+            {
+              "id": "tabs",
+              "use": "TabBar",
+              "tab1": "Chat",
+              "tab2": "Explore",
+              "selected": "1",
+              "on": {
+                "select2": {
+                  "emit": "openExplore"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "heading",
+          "use": "Stack",
+          "axis": "horizontal",
+          "align": "start",
+          "gap": 8,
+          "paddingTop": 12,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.12",
+          "height": 82,
+          "stretch": true,
+          "children": [
+            {
+              "id": "avatar-wrap",
+              "use": "Stack",
+              "axis": "vertical",
+              "paddingTop": 3,
+              "children": [
+                {
+                  "id": "avatar",
+                  "use": "Image",
+                  "src": "sample/leeds",
+                  "width": 48,
+                  "height": 48,
+                  "radius": 12
+                }
+              ]
+            },
+            {
+              "id": "titles",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 0,
+              "children": [
+                {
+                  "id": "title-row",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "height": 26,
+                  "on": {
+                    "tap": {
+                      "emit": "openCommunityInfo"
+                    }
+                  },
+                  "children": [
+                    {
+                      "id": "title-box",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "width": 136,
+                      "children": [
+                        {
+                          "id": "name",
+                          "use": "RawText",
+                          "text": "{community}",
+                          "style": "typography.body-l",
+                          "weight": "semibold",
+                          "color": "sem.text.primary",
+                          "maxLines": 1
+                        }
+                      ]
+                    },
+                    {
+                      "id": "chevron",
+                      "use": "Icon",
+                      "name": "ic-line-chevron-right",
+                      "size": 20,
+                      "color": "sem.icon.tertiary"
+                    }
+                  ]
+                },
+                {
+                  "id": "meta",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "height": 24,
+                  "paddingTop": 4,
+                  "children": [
+                    {
+                      "id": "sport",
+                      "use": "Icon",
+                      "name": "ic-solid-category-soccer",
+                      "size": 24,
+                      "color": "sem.icon.primary"
+                    },
+                    {
+                      "id": "sport-gap",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "width": 4,
+                      "children": []
+                    },
+                    {
+                      "id": "sport-name",
+                      "use": "RawText",
+                      "text": "Football",
+                      "style": "typography.caption-m",
+                      "weight": "regular",
+                      "color": "sem.text.secondary"
+                    },
+                    {
+                      "id": "dot-gap",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "width": 8,
+                      "children": []
+                    },
+                    {
+                      "id": "dot",
+                      "use": "Shape",
+                      "kind": "ellipse",
+                      "fill": "sem.icon.primary",
+                      "width": 3,
+                      "height": 3
+                    },
+                    {
+                      "id": "dot-gap2",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "width": 8,
+                      "children": []
+                    },
+                    {
+                      "id": "members",
+                      "use": "RawText",
+                      "text": "{members}",
+                      "style": "typography.caption-m",
+                      "weight": "regular",
+                      "color": "sem.text.secondary",
+                      "boldColor": "sem.text.secondary"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "heading-rest",
+              "use": "Spacer"
+            },
+            {
+              "id": "actions",
+              "use": "Stack",
+              "axis": "horizontal",
+              "gap": 4,
+              "children": [
+                {
+                  "id": "link",
+                  "use": "Button",
+                  "type": "White",
+                  "size": "S",
+                  "iconOnly": true,
+                  "icon": "ic-line-link-03",
+                  "on": {
+                    "tap": {
+                      "emit": "shareCommunity"
+                    }
+                  }
+                },
+                {
+                  "id": "add",
+                  "use": "Button",
+                  "type": "White",
+                  "size": "S",
+                  "iconOnly": true,
+                  "icon": "ic-line-plus",
+                  "on": {
+                    "tap": {
+                      "emit": "newGroup"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sheet",
+          "use": "Stack",
+          "axis": "vertical",
+          "stretch": true,
+          "background": "sem.surface.primary",
+          "radius": 14,
+          "corners": "top",
+          "shadow": "soft",
+          "paddingTop": 4,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "paddingBottom": 96,
+          "children": [
+            {
+              "id": "setup-wrap",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "paddingTop": 8,
+              "paddingBottom": 8,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "setup",
+                  "use": "SetupCard",
+                  "title": "Update community details",
+                  "message": "Add a description and other details so",
+                  "progress": 0.25,
+                  "on": {
+                    "action": {
+                      "emit": "openSetup"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "announcement",
+              "use": "ListChat",
+              "type": "community-general",
+              "avatarIcon": "ic-solid-announcement-02",
+              "name": "Announcement",
+              "time": "02:20 PM",
+              "message": "Welcome to Qualgo Technologies",
+              "on": {
+                "tap": {
+                  "emit": "openAnnouncement"
+                }
+              }
+            },
+            {
+              "id": "joined-title",
+              "use": "SectionTitle",
+              "type": "sub",
+              "text": "Joined groups (4)",
+              "arrow": true,
+              "expanded": true,
+              "spread": true
+            },
+            {
+              "id": "general",
+              "use": "ListChat",
+              "type": "community-general",
+              "name": "General",
+              "time": "02:20 PM",
+              "message": "Alex: Hello everyone.",
+              "on": {
+                "tap": {
+                  "emit": "openGeneral"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bars",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "tabsbar",
+          "use": "BottomNavigation",
+          "active": "activities",
+          "image": "sample/me",
+          "youDot": true,
+          "x": 0,
+          "bottom": 0,
+          "on": {
+            "tapActivities": {
+              "emit": "openActivities"
+            },
+            "tapChats": {
+              "emit": "openChats"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

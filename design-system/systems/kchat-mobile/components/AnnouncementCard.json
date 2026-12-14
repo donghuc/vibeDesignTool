@@ -1,0 +1,57 @@
+{
+  "name": "AnnouncementCard",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "test-component/anouncemen-2, -1.1, -3 (local test components)",
+    "library": "KChat Community - Mobile C",
+    "props": {
+      "type": {
+        "property": "component"
+      }
+    }
+  },
+  "description": "A card in a community's Announcement strip: post (picture, time, text, reactions), cover (text over the picture with views and likes) or more (the 'See all' tile at the end). From designers' test components.",
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "post",
+        "cover",
+        "more"
+      ],
+      "default": "post"
+    },
+    "image": {
+      "type": "image"
+    },
+    "text": {
+      "type": "text"
+    },
+    "time": {
+      "type": "text"
+    },
+    "views": {
+      "type": "text"
+    },
+    "likes": {
+      "type": "text"
+    }
+  },
+  "children": false,
+  "slots": {
+    "reactions": {
+      "accepts": [
+        "Reaction"
+      ]
+    }
+  },
+  "events": [
+    "tap",
+    "seeAll"
+  ]
+}

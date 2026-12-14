@@ -89,6 +89,11 @@
     "iconColor": {
       "type": "token",
       "description": "The icon's own colour (e.g. sem.icon.brand), instead of the label colour."
+    },
+    "iconRight": {
+      "type": "boolean",
+      "default": false,
+      "description": "The icon after the label (Figma Icon Right; the '1 of 2 ›' step button)."
     }
   },
   "children": false,

@@ -124,7 +124,7 @@ Proof screens to build with them:
 | community-card-op1 sm | `CommunityCard` sm, checked on Explore Community |
 | community-card-op1 md and lg, op3 | `CommunityCard` md and lg, built from the set, not compared with a screen |
 | search-box (community) | `SearchBox` |
-| icon-categories | 6 of 15 exported as `ic-cat-*` |
+| icon-categories | all 15 exported as `ic-cat-*` (outline glyphs; the active filled glyphs not exported) |
 | field Input Title | `LabeledField strong` |
 | field-large | `FloatingField` |
 | skeleton-display-text | `Skeleton type display` |
@@ -133,6 +133,11 @@ Proof screens to build with them:
 | progress-bar | `ProgressBar` |
 | sheet/create-event | `CheckRow`, `Stepper`, `TimeTabs` inside `Sheet` (it binds old token names; drawn with KChat tokens). Not drawn: the iOS wheel picker, the location search sheet |
 | channel-msg | the picture in CommunityCard; not a separate component |
-| community-avatar, tag-icon | not built yet |
-| test-component/anouncemen-*, finish-community-2 | not built: designers' test components; waiting for a decision |
-| Title, wrap, button-animation, item (local form pieces) | not built yet |
+| community-avatar | `CommunityAvatar` (12 category pictures in `images/community/`) |
+| tag-icon | `TagIcon` |
+| test-component/anouncemen-2, -1.1, -3 | `AnnouncementCard` post, cover, more (built from the test components, decided 2026-12-14) |
+| test-component/finish-community-2 | `SetupCard`, checked on Communities/chat 23835:93722 |
+| Title | `NameField` |
+| item | `DayChip` |
+| button-animation | Button `iconRight` |
+| wrap | not a component: a card made of rows (ItemList, RawText) |

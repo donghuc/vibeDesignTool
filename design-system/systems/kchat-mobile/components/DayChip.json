@@ -1,0 +1,38 @@
+{
+  "name": "DayChip",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "item (local)",
+    "library": "KChat Community - Mobile C",
+    "props": {
+      "state": {
+        "property": "State"
+      }
+    }
+  },
+  "description": "A weekday in a round chip, for repeating gatherings ('Mo', 'Tu').",
+  "props": {
+    "label": {
+      "type": "text"
+    },
+    "state": {
+      "type": "enum",
+      "values": [
+        "default",
+        "pressed",
+        "active"
+      ],
+      "default": "default"
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "tap"
+  ]
+}

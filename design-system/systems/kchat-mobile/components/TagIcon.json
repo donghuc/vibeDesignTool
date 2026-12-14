@@ -1,0 +1,38 @@
+{
+  "name": "TagIcon",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "tag-icon (local)",
+    "library": "KChat Community - Mobile C",
+    "props": {
+      "active": {
+        "property": "State"
+      }
+    }
+  },
+  "description": "A category tile to pick from (community creation): a category icon over its name; the chosen one has a brand edge.",
+  "props": {
+    "label": {
+      "type": "text"
+    },
+    "icon": {
+      "type": "icon",
+      "default": "ic-cat-generic",
+      "description": "ic-cat-tennis, ic-cat-running, ic-cat-padel, ic-cat-badminton, ic-cat-basketball, ic-cat-soccer, ic-cat-yoga, ic-cat-swimming, ic-cat-generic, ic-cat-education, ic-cat-gaming, ic-cat-lifestyle, ic-cat-finance, ic-cat-entertainment, ic-cat-people."
+    },
+    "active": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "tap"
+  ]
+}

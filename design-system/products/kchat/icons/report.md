@@ -1,6 +1,6 @@
 # Icon pack report: design-system/products/kchat/icons
 
-- Icons built: 23
+- Icons built: 32
 - Files that could not be built: 0
 - Icons needing attention: 0
 
@@ -8,12 +8,21 @@
 
 | Icon | Size | Layers | Colours |
 |---|---|---|---|
+| `ic-cat-badminton` | 24 x 24 | 1 | container x1 |
 | `ic-cat-basketball` | 24 x 24 | 1 | container x1 |
+| `ic-cat-education` | 24 x 24 | 1 | container x1 |
+| `ic-cat-entertainment` | 24 x 24 | 5 | container x5 |
+| `ic-cat-finance` | 24 x 24 | 2 | container x2 |
+| `ic-cat-gaming` | 24 x 24 | 4 | container x4 |
 | `ic-cat-generic` | 24 x 24 | 1 | container x1 |
+| `ic-cat-lifestyle` | 24 x 24 | 1 | container x1 |
 | `ic-cat-padel` | 24 x 24 | 2 | container x2 |
+| `ic-cat-people` | 24 x 24 | 3 | container x3 |
 | `ic-cat-running` | 24 x 24 | 1 | container x1 |
+| `ic-cat-soccer` | 24 x 24 | 1 | container x1 |
 | `ic-cat-swimming` | 24 x 24 | 1 | container x1 |
 | `ic-cat-tennis` | 24 x 24 | 1 | container x1 |
+| `ic-cat-yoga` | 24 x 24 | 1 | container x1 |
 | `ic-line-chat-bubble-out` | 24 x 24 | 1 | container x1 |
 | `ic-line-chat-bubbles` | 20 x 20 | 1 | container x1 |
 | `ic-line-link-03` | 20 x 20 | 1 | container x1 |

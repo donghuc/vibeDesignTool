@@ -1856,3 +1856,26 @@ All read from the Community file's component sets and shown in `specimen/forms@d
 - Drift for the KChat designers: sheet/create-event binds the older token names (surface/action, which is the orange tick; text/heading, surface/surface1 and surface2, border/checkbox, border/darkest), like item-list's link type. These are drawn with KChat's current tokens, so the tick is brand, not orange.
 - Not drawn: the iOS wheel date picker (a system control; export it as a picture when a screen needs it), the location search sheet, and the "Level details" field's grey style (TextField used).
 - The status of every row in the Community file list is in `docs/notes/kchat-component-inventory.md`.
+
+## 2026-12-14: Community file, local pieces done; Claude's decisions on the two open questions
+
+- Hien asked Claude to decide.
+  - The announcement test components are built: the community chats use them about 260 times. Each manifest names the test component it comes from.
+  - Old-token components (sheet/create-event, item-list's link type) are drawn with KChat's current tokens, so the tick is brand, not orange, and this is listed as drift for the designers. Reason: those token names no longer exist in KChat's tokens, and the library's own checkbox is brand.
+- New:
+  - `TagIcon` (tag-icon, a 112 × 68 category tile, active with a brand edge)
+  - `CommunityAvatar` (community-avatar, the 12 category pictures at 3x in `images/community/`)
+  - `NameField` (Title: an edit icon and the name in 16 semibold, with a brand caret when typing)
+  - `DayChip` (item: a 40 weekday circle, default, pressed or active)
+  - Button `iconRight` (button-animation, "1 of 2 ›")
+  - `SetupCard` (finish-community-2: step, title, message, Try out, progress ring)
+  - `AnnouncementCard` (anouncemen-2 post, -1.1 cover, -3 more)
+- The nine remaining category icons are added as `ic-cat-*`. They were exported with download_assets as SVG and cleaned: kept only the #0F131E paths, because the export also carried the component set's background rectangles.
+- Screens:
+  - `communities/chat@setup` (23835:93722, checked against Figma)
+  - `specimen/community-parts@default` (the pieces, checked against their component sets)
+- Not built:
+  - The active category glyphs (filled); the outline ones are drawn in both states.
+  - `wrap` (a composed card, not a component).
+  - The iOS wheel picker.
+  - The full Create Gathering screen (all its parts now exist).

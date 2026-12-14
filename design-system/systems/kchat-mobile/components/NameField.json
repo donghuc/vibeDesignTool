@@ -1,0 +1,37 @@
+{
+  "name": "NameField",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "Title (local)",
+    "library": "KChat Community - Mobile C",
+    "props": {
+      "focus": {
+        "property": "type"
+      }
+    }
+  },
+  "description": "The name field at the top of a creation form: an edit icon and a large name or placeholder.",
+  "props": {
+    "placeholder": {
+      "type": "text",
+      "default": "Add a community name"
+    },
+    "value": {
+      "type": "text"
+    },
+    "focus": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "field"
+  ]
+}
