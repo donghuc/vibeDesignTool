@@ -75,6 +75,11 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
   - Screens `subscription/paywall@monthly` (7863:155851) and `@annual` (7863:159287). Every frame checked matches Figma to the point.
   - Not drawn: the underline under the legal links. Not built: the Targeted paywalls (7493:74521 and others, with a hero picture) and the two-plan state (Premium, 7863:157794).
 
+- Settings (owner):
+  - New: PromoCard (sub_banner_card), SingleCard `paddingTop`, Headless SectionTitle size S.
+  - ListItem product overrides `trailGap` 16 and `trailSpacing` 8 (KinShield only; KinSense unchanged). The trail also takes a Shape (the red dot).
+  - Screen `settings/settings@owner` (4562:123924). Every frame matches Figma to the point except the last card: Figma's four one-line rows there are 24, 32, 32 and 24 high, which looks like a slip in the file, so the Player draws them all alike, 16 shorter in total.
+
 ## Next (for a resumed session)
 
 1. Scam Check's other sections: upgrade (paywall sheet), no internet, T&C.

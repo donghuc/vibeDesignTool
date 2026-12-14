@@ -30,7 +30,8 @@
       "values": [
         "S"
       ],
-      "default": "S"
+      "default": "S",
+      "description": "S: caption-m semibold tertiary with 8 above and below (KinShield settings). Without it, the large title."
     }
   },
   "children": false

@@ -55,12 +55,23 @@ struct DSText: View {
 /// Measured on Family details, 2026-12-04. Size M, the subtitle and the trail are not built yet.
 struct DSSectionTitle: View {
     let title: String
+    /// "S" (ds-section-title Size=S, KinShield's settings cards): caption-m semibold in the
+    /// tertiary colour, 8 above and below. Without it, the large title KinSense's screens use.
+    var size: String? = nil
 
     var body: some View {
-        Text(title)
-            .tokenText(TextStyles.subheadingM, weight: .semibold)
-            .foregroundStyle(SemColor.textPrimary)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        if size == "S" {
+            Text(title)
+                .tokenText(TextStyles.captionM, weight: .semibold)
+                .foregroundStyle(SemColor.textTertiary)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            Text(title)
+                .tokenText(TextStyles.subheadingM, weight: .semibold)
+                .foregroundStyle(SemColor.textPrimary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }
 
@@ -1286,7 +1297,12 @@ struct DSListItem<Lead: View, Trail: View>: View {
                     }
                 }
             }
-            HStack(spacing: Spacing.s16) {
+            // A product may keep the library's 16 between the text and the trail ("trailGap") and
+            // its 8 between trail items ("trailSpacing"); KinShield does. Without them: 0 and 16.
+            if let gap = overrides.length("ListItem", "trailGap", node: nodeOverrides), gap > 0 {
+                Color.clear.frame(width: gap, height: 1)
+            }
+            HStack(spacing: overrides.length("ListItem", "trailSpacing", node: nodeOverrides) ?? Spacing.s16) {
                 trail()
             }
             }

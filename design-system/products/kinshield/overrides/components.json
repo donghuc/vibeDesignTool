@@ -1,5 +1,5 @@
 {
-  "note": "KinShield's own values for Headless components, applied to every instance in KinShield unless a node overrides the same key. Measured on Home OWNER (Figma Pyffe 8367:150866, 10519:202534) on 2026-12-14. Button: fills and label colours are Pyffe's comp.button tokens (the Player's Button otherwise draws KinSense's values); small sizes as the library measures them (Manage S 82 x 32, Enable now XS 90 x 24); White buttons have no edge or shadow.",
+  "note": "KinShield's own values for Headless components, applied to every instance in KinShield unless a node overrides the same key. Measured on Home OWNER (Figma Pyffe 8367:150866, 10519:202534) on 2026-12-14. Button: fills and label colours are Pyffe's comp.button tokens (the Player's Button otherwise draws KinSense's values); small sizes as the library measures them (Manage S 82 x 32, Enable now XS 90 x 24); White buttons have no edge or shadow. ListItem: the library's 16 between the text and the trail and 8 between trail items (Settings 4562:123924).",
   "component": {
     "Button": {
       "fillPrimary": "comp.button.primary.fill",
@@ -9,6 +9,10 @@
       "fillWhitePrimary": "comp.button.white.fill",
       "smallSizes": "library",
       "whiteEdge": false
+    },
+    "ListItem": {
+      "trailGap": 16,
+      "trailSpacing": 8
     }
   }
 }

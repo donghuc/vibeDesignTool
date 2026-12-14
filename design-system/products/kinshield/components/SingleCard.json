@@ -35,6 +35,10 @@
       "type": "number",
       "default": 0.8,
       "description": "White's opacity (0.7 on the Call Protection card)."
+    },
+    "paddingTop": {
+      "type": "length",
+      "description": "The top alone (16 on the settings cards)."
     }
   },
   "events": [],

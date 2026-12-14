@@ -532,7 +532,7 @@ struct NodeView: View {
                 nodeOverrides: node.overrides
             )
         case "SectionTitle":
-            DSSectionTitle(title: context.string(node.props, "title") ?? "")
+            DSSectionTitle(title: context.string(node.props, "title") ?? "", size: context.string(node.props, "size"))
         case "Button":
             DSButton(
                 type: context.string(node.props, "type") ?? "Primary",

@@ -81,7 +81,8 @@
         "Icon",
         "Button",
         "Badge",
-        "Switch"
+        "Switch",
+        "Shape"
       ]
     }
   },
@@ -120,6 +121,14 @@
     },
     "leadOpacity": {
       "type": "number"
+    },
+    "trailGap": {
+      "type": "length",
+      "description": "Space between the text and the trail (the library's 16; KinShield). Without it 0."
+    },
+    "trailSpacing": {
+      "type": "length",
+      "description": "Space between trail items (the library's 8; KinShield). Without it 16."
     }
   }
 }

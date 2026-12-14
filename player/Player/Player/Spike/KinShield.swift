@@ -12,7 +12,7 @@ enum KinShield {
         "TopBar", "MascotBubble", "HeaderCard", "SingleCard", "DeviceAvatar", "DeviceAvatars",
         "IconBox", "Stat", "BarChart", "AlertItem", "AskBar",
         "PageSheet", "MascotTitle", "ChatBubble", "ScanResult", "RiskGauge", "StatusGlow",
-        "FilterChip", "PlanPrice",
+        "FilterChip", "PlanPrice", "PromoCard",
     ]
     /// Components that put "tap" on one part themselves.
     static let ownsTap: Set<String> = ["TopBar", "AskBar"]
@@ -108,10 +108,15 @@ struct KinShieldNode: View {
             ) {
                 NodeList(nodes: node.children, context: context, path: path)
             }
+        case "PromoCard":
+            KSPromoCard(eyebrow: context.string(node.props, "eyebrow"), icon: context.string(node.props, "icon") ?? "ic-solid-discount", title: context.string(node.props, "title") ?? "") {
+                NodeList(nodes: node.slots["action"] ?? [], context: context, path: path + "/action")
+            }
         case "SingleCard":
             KSSingleCard(
                 padding: node.props["padding"].map { resolveLength(context.resolved($0)) } ?? 24,
                 paddingVertical: node.props["paddingVertical"].map { resolveLength(context.resolved($0)) },
+                paddingTop: node.props["paddingTop"].map { resolveLength(context.resolved($0)) },
                 gap: node.props["gap"].map { resolveLength(context.resolved($0)) } ?? 16,
                 shadow: context.string(node.props, "shadow") ?? "raised",
                 opacity: context.number(node.props, "opacity") ?? 0.8,
@@ -400,6 +405,8 @@ struct KSHeaderCard<Content: View>: View {
 struct KSSingleCard<Content: View, Action: View>: View {
     let padding: CGFloat
     let paddingVertical: CGFloat?
+    /// The top alone, when it differs (16 on the settings cards, under their section title).
+    var paddingTop: CGFloat? = nil
     let gap: CGFloat
     let shadow: String
     let opacity: Double
@@ -415,7 +422,8 @@ struct KSSingleCard<Content: View, Action: View>: View {
             if hasAction { action.frame(maxWidth: .infinity) }
         }
         .padding(.horizontal, padding)
-        .padding(.vertical, paddingVertical ?? padding)
+        .padding(.top, paddingTop ?? paddingVertical ?? padding)
+        .padding(.bottom, paddingVertical ?? padding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(shape.fill(Color.white.opacity(opacity)))
         .overlay(shape.stroke(KinShield.color("sem.border.base"), lineWidth: 1))
@@ -1267,6 +1275,45 @@ struct KSPlanPrice: View {
                     .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(KinShield.color("sem.surface.brand")))
             }
         }
+    }
+}
+
+/// sub_banner_card (settings): sem.surface.primary with a 0.5 sem.border.active edge, radius 16,
+/// 16 / 20 inside, 8 apart; a teal glow (#14b8a6 at 10%, 425 x 307 at (80, -121), blurred 204)
+/// cut to the card. The eyebrow (a 16 icon, secondary, and the text in caption-s secondary, 4
+/// apart), then the title in body-m semibold, 4 under it; the action slot (Button Primary XS).
+struct KSPromoCard<Action: View>: View {
+    let eyebrow: String?
+    let icon: String
+    let title: String
+    @ViewBuilder let action: Action
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        let teal = Color(.sRGB, red: 0x14 / 255, green: 0xb8 / 255, blue: 0xa6 / 255, opacity: 1)
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 4) {
+                if let eyebrow, !eyebrow.isEmpty {
+                    HStack(spacing: 4) {
+                        IconView(name: icon, size: 16).foregroundStyle(KinShield.color("sem.icon.secondary"))
+                        KSLine(text: eyebrow, style: "caption-s", color: "sem.text.secondary")
+                    }
+                }
+                KSLine(text: title, style: "body-m", weight: .semibold)
+            }
+            action
+        }
+        .padding(.vertical, 16)
+        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(alignment: .topLeading) {
+            ZStack(alignment: .topLeading) {
+                shape.fill(KinShield.color("sem.surface.primary"))
+                Ellipse().fill(teal.opacity(0.1)).frame(width: 425, height: 307).blur(radius: 60).offset(x: 80, y: -121)
+            }
+            .clipShape(shape)
+        }
+        .overlay(shape.strokeBorder(KinShield.color("sem.border.active"), lineWidth: 0.5))
     }
 }
 

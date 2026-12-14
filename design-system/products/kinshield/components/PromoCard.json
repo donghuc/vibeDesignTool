@@ -1,0 +1,34 @@
+{
+  "name": "PromoCard",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "sub_banner_card"
+  },
+  "description": "A small upgrade banner inside a card: a line with an icon, a bold title and a button, on white with a thin cyan edge and a teal glow.",
+  "props": {
+    "eyebrow": {
+      "type": "text"
+    },
+    "icon": {
+      "type": "icon",
+      "default": "ic-solid-discount"
+    },
+    "title": {
+      "type": "text"
+    }
+  },
+  "events": [],
+  "children": false,
+  "slots": {
+    "action": {
+      "accepts": [
+        "Button"
+      ],
+      "description": "Button Primary XS (Upgrade)."
+    }
+  }
+}
