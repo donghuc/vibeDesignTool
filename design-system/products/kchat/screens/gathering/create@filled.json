@@ -1,0 +1,748 @@
+{
+  "schema": 1,
+  "screen": "gathering/create",
+  "state": "filled",
+  "title": "Create a gathering: form filled",
+  "flow": "Gathering",
+  "tags": [
+    "form",
+    "create",
+    "gathering"
+  ],
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "15028:33682",
+    "file": "d3IVNdmQACIFzdJCxdvIdv",
+    "note": "KChat Community - Mobile C, Gathering Creation, Create Gathering / 1.1 Fullfill (2026-12-14): the filled form, 1131 tall (scrolls). Title field (field Input Title), Start and End with date chips and the duration badge, Location, Skill level with three removable levels, Participants, type, and Gathering images, then the Save button. The dashed line between the Start and End icons is not drawn. Timeline icons and pictures from Figma."
+  },
+  "background": {
+    "top": "sem.surface.secondary"
+  },
+  "body": [
+    {
+      "id": "form",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 20,
+      "paddingTop": 77,
+      "paddingLeading": 20,
+      "paddingTrailing": 20,
+      "paddingBottom": 120,
+      "stretch": true,
+      "children": [
+        {
+          "id": "title",
+          "use": "LabeledField",
+          "label": "Title",
+          "counter": "36/80",
+          "value": "🔥 Join the Padel this afternoon",
+          "state": "filled",
+          "strong": true
+        },
+        {
+          "id": "times",
+          "use": "Stack",
+          "axis": "vertical",
+          "background": "sem.surface.primary",
+          "radius": 12,
+          "clip": true,
+          "stretch": true,
+          "children": [
+            {
+              "id": "start",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "center",
+              "gap": 12,
+              "height": 56,
+              "paddingLeading": 12,
+              "paddingTrailing": 12,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "start-ic",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "width": 32,
+                  "height": 32,
+                  "children": [
+                    {
+                      "id": "start-ic-i",
+                      "use": "Icon",
+                      "name": "ic-line-timeline-start",
+                      "size": 24,
+                      "color": "sem.icon.primary"
+                    }
+                  ]
+                },
+                {
+                  "id": "start-l",
+                  "use": "RawText",
+                  "text": "Start",
+                  "style": "typography.body-m",
+                  "weight": "medium",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "start-d",
+                  "use": "DateElement",
+                  "text": "24/09/2025 10:00"
+                },
+                {
+                  "id": "start-sp",
+                  "use": "Spacer"
+                }
+              ]
+            },
+            {
+              "id": "times-line",
+              "use": "Stack",
+              "axis": "horizontal",
+              "paddingLeading": 48,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "times-line-s",
+                  "use": "Shape",
+                  "kind": "rectangle",
+                  "fill": "sem.border.base",
+                  "width": 305,
+                  "height": 1
+                }
+              ]
+            },
+            {
+              "id": "end",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "center",
+              "gap": 12,
+              "height": 56,
+              "paddingLeading": 12,
+              "paddingTrailing": 12,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "end-ic",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "width": 32,
+                  "height": 32,
+                  "children": [
+                    {
+                      "id": "end-ic-i",
+                      "use": "Icon",
+                      "name": "ic-line-timeline-end",
+                      "size": 24,
+                      "color": "sem.icon.primary"
+                    }
+                  ]
+                },
+                {
+                  "id": "end-l",
+                  "use": "RawText",
+                  "text": "End",
+                  "style": "typography.body-m",
+                  "weight": "medium",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "end-d",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "gap": 6,
+                  "height": 30,
+                  "paddingLeading": 8,
+                  "paddingTrailing": 4,
+                  "background": "sem.surface.secondary",
+                  "radius": "radius.circle",
+                  "children": [
+                    {
+                      "id": "end-t",
+                      "use": "RawText",
+                      "text": "13:00",
+                      "style": "typography.body-s",
+                      "weight": "medium",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "end-b",
+                      "use": "Badge",
+                      "type": "label",
+                      "size": "XS",
+                      "tone": "brand",
+                      "fill": "subtle",
+                      "text": "Duration 3 hours"
+                    }
+                  ]
+                },
+                {
+                  "id": "end-sp",
+                  "use": "Spacer"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "location",
+          "use": "Stack",
+          "axis": "vertical",
+          "background": "sem.surface.primary",
+          "radius": 12,
+          "clip": true,
+          "stretch": true,
+          "children": [
+            {
+              "id": "loc",
+              "use": "Field",
+              "type": "menu",
+              "icon": "ic-line-location",
+              "label": "Location",
+              "value": "123 Tran Xuan Soan,Saigon Ward",
+              "on": {
+                "tap": {
+                  "emit": "chooseLocation"
+                }
+              },
+              "strong": true,
+              "medium": true
+            }
+          ]
+        },
+        {
+          "id": "skills",
+          "use": "Stack",
+          "axis": "vertical",
+          "background": "sem.surface.primary",
+          "radius": 12,
+          "clip": true,
+          "stretch": true,
+          "children": [
+            {
+              "id": "skill",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "center",
+              "gap": 12,
+              "height": 56,
+              "paddingLeading": 12,
+              "paddingTrailing": 12,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "skill-ic",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "width": 32,
+                  "height": 32,
+                  "children": [
+                    {
+                      "id": "skill-ic-i",
+                      "use": "Icon",
+                      "name": "ic-line-crown",
+                      "size": 24,
+                      "color": "sem.icon.primary"
+                    }
+                  ]
+                },
+                {
+                  "id": "skill-l",
+                  "use": "RawText",
+                  "text": "Skill level",
+                  "style": "typography.body-m",
+                  "weight": "medium",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "skill-sp",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "skill-e",
+                  "use": "RawText",
+                  "text": "Edit",
+                  "style": "typography.body-s",
+                  "weight": "medium",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "skill-c",
+                  "use": "Icon",
+                  "name": "ic-line-chevron-right",
+                  "size": 24,
+                  "color": "sem.icon.primary"
+                }
+              ]
+            },
+            {
+              "id": "chips",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": 12,
+              "paddingLeading": 52,
+              "paddingTrailing": 12,
+              "paddingBottom": 12,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "c1",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "gap": 4,
+                  "height": 38,
+                  "paddingLeading": 12,
+                  "paddingTrailing": 12,
+                  "background": "sem.surface.secondary",
+                  "radius": "radius.circle",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "c1-a",
+                      "use": "RawText",
+                      "text": "Beginner",
+                      "style": "typography.body-s",
+                      "weight": "medium",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "c1-b",
+                      "use": "RawText",
+                      "text": "1.0 - 2.5",
+                      "style": "typography.caption-m",
+                      "weight": "regular",
+                      "color": "sem.text.secondary"
+                    },
+                    {
+                      "id": "c1-sp",
+                      "use": "Spacer"
+                    },
+                    {
+                      "id": "c1-x",
+                      "use": "Icon",
+                      "name": "ic-solid-x-mark-circle",
+                      "size": 20,
+                      "color": "sem.icon.tertiary"
+                    }
+                  ]
+                },
+                {
+                  "id": "c2",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "gap": 4,
+                  "height": 38,
+                  "paddingLeading": 12,
+                  "paddingTrailing": 12,
+                  "background": "sem.surface.secondary",
+                  "radius": "radius.circle",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "c2-a",
+                      "use": "RawText",
+                      "text": "Intermediate",
+                      "style": "typography.body-s",
+                      "weight": "medium",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "c2-b",
+                      "use": "RawText",
+                      "text": "2.5-4",
+                      "style": "typography.caption-m",
+                      "weight": "regular",
+                      "color": "sem.text.secondary"
+                    },
+                    {
+                      "id": "c2-sp",
+                      "use": "Spacer"
+                    },
+                    {
+                      "id": "c2-x",
+                      "use": "Icon",
+                      "name": "ic-solid-x-mark-circle",
+                      "size": 20,
+                      "color": "sem.icon.tertiary"
+                    }
+                  ]
+                },
+                {
+                  "id": "c3",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "gap": 4,
+                  "height": 38,
+                  "paddingLeading": 12,
+                  "paddingTrailing": 12,
+                  "background": "sem.surface.secondary",
+                  "radius": "radius.circle",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "c3-a",
+                      "use": "RawText",
+                      "text": "Advanced",
+                      "style": "typography.body-s",
+                      "weight": "medium",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "c3-b",
+                      "use": "RawText",
+                      "text": "4-8",
+                      "style": "typography.caption-m",
+                      "weight": "regular",
+                      "color": "sem.text.secondary"
+                    },
+                    {
+                      "id": "c3-sp",
+                      "use": "Spacer"
+                    },
+                    {
+                      "id": "c3-x",
+                      "use": "Icon",
+                      "name": "ic-solid-x-mark-circle",
+                      "size": 20,
+                      "color": "sem.icon.tertiary"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "skills-line",
+              "use": "Stack",
+              "axis": "horizontal",
+              "paddingLeading": 48,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "skills-line-s",
+                  "use": "Shape",
+                  "kind": "rectangle",
+                  "fill": "sem.border.base",
+                  "width": 305,
+                  "height": 1
+                }
+              ]
+            },
+            {
+              "id": "part",
+              "use": "Field",
+              "type": "menu",
+              "icon": "ic-line-user-group",
+              "label": "Participants",
+              "value": "10",
+              "strong": true,
+              "on": {
+                "tap": {
+                  "emit": "chooseParticipants"
+                }
+              }
+            },
+            {
+              "id": "part-line",
+              "use": "Stack",
+              "axis": "horizontal",
+              "paddingLeading": 48,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "part-line-s",
+                  "use": "Shape",
+                  "kind": "rectangle",
+                  "fill": "sem.border.base",
+                  "width": 305,
+                  "height": 1
+                }
+              ]
+            },
+            {
+              "id": "kind",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "center",
+              "gap": 12,
+              "height": 56,
+              "paddingLeading": 12,
+              "paddingTrailing": 12,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "kind-ic",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "width": 32,
+                  "height": 32,
+                  "children": [
+                    {
+                      "id": "kind-ic-i",
+                      "use": "Icon",
+                      "name": "ic-line-flag",
+                      "size": 24,
+                      "color": "sem.icon.primary"
+                    }
+                  ]
+                },
+                {
+                  "id": "kind-l",
+                  "use": "RawText",
+                  "text": "Social, Round robin",
+                  "style": "typography.body-m",
+                  "weight": "medium",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "kind-sp",
+                  "use": "Spacer"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "images",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": 6,
+          "stretch": true,
+          "children": [
+            {
+              "id": "img-title",
+              "use": "SectionTitle",
+              "text": "Gathering images"
+            },
+            {
+              "id": "img-card",
+              "use": "Stack",
+              "axis": "vertical",
+              "background": "sem.surface.primary",
+              "radius": 12,
+              "clip": true,
+              "stretch": true,
+              "children": [
+                {
+                  "id": "img-in",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": 16,
+                  "padding": 16,
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "img-desc",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": 2,
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "img-max",
+                          "use": "RawText",
+                          "text": "Maximum 10 images",
+                          "style": "typography.body-s",
+                          "weight": "semibold",
+                          "color": "sem.text.primary"
+                        },
+                        {
+                          "id": "img-size",
+                          "use": "RawText",
+                          "text": "Max size is 16 MB per image",
+                          "style": "typography.caption-m",
+                          "weight": "regular",
+                          "color": "sem.text.secondary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "img-list",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "gap": 16,
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "img-add",
+                          "use": "Stack",
+                          "axis": "horizontal",
+                          "align": "center",
+                          "width": 93,
+                          "height": 93,
+                          "background": "sem.surface.secondary",
+                          "radius": 8,
+                          "children": [
+                            {
+                              "id": "img-add-i",
+                              "use": "Icon",
+                              "name": "ic-line-plus",
+                              "size": 20,
+                              "color": "sem.icon.tertiary"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "img1",
+                          "use": "Free",
+                          "width": 93,
+                          "height": 93,
+                          "children": [
+                            {
+                              "id": "img1-clip",
+                              "use": "Stack",
+                              "axis": "vertical",
+                              "width": 93,
+                              "height": 93,
+                              "radius": 8,
+                              "clip": true,
+                              "x": 0,
+                              "y": 0,
+                              "children": [
+                                {
+                                  "id": "img1-p",
+                                  "use": "Image",
+                                  "src": "sample/gathering-1",
+                                  "width": 93,
+                                  "height": 93
+                                }
+                              ]
+                            },
+                            {
+                              "id": "img1-x",
+                              "use": "Button",
+                              "type": "White",
+                              "size": "S",
+                              "iconOnly": true,
+                              "icon": "ic-line-x-mark",
+                              "x": 57,
+                              "y": 4,
+                              "on": {
+                                "tap": {
+                                  "emit": "removeImage"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "img2",
+                          "use": "Free",
+                          "width": 93,
+                          "height": 93,
+                          "children": [
+                            {
+                              "id": "img2-clip",
+                              "use": "Stack",
+                              "axis": "vertical",
+                              "width": 93,
+                              "height": 93,
+                              "radius": 8,
+                              "clip": true,
+                              "x": 0,
+                              "y": 0,
+                              "children": [
+                                {
+                                  "id": "img2-p",
+                                  "use": "Image",
+                                  "src": "sample/gathering-2",
+                                  "width": 93,
+                                  "height": 93
+                                }
+                              ]
+                            },
+                            {
+                              "id": "img2-x",
+                              "use": "Button",
+                              "type": "White",
+                              "size": "S",
+                              "iconOnly": true,
+                              "icon": "ic-line-x-mark",
+                              "x": 57,
+                              "y": 4,
+                              "on": {
+                                "tap": {
+                                  "emit": "removeImage"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "img-sp",
+                          "use": "Spacer"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bars",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "head-bg",
+          "use": "Shape",
+          "kind": "rectangle",
+          "fill": "sem.surface.primary",
+          "width": 393,
+          "height": 106,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "nav",
+          "use": "CustomNavigation",
+          "title": "Create new gathering",
+          "leftIcon": "ic-line-arrow-left",
+          "x": 0,
+          "y": 50,
+          "on": {
+            "back": {
+              "emit": "back"
+            }
+          }
+        },
+        {
+          "id": "save",
+          "use": "Stack",
+          "axis": "horizontal",
+          "width": 361,
+          "x": 16,
+          "bottom": 36,
+          "children": [
+            {
+              "id": "save-b",
+              "use": "Button",
+              "type": "Primary",
+              "size": "L",
+              "label": "Save",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "save"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

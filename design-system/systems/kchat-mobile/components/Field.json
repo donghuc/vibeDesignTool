@@ -59,6 +59,16 @@
       "type": "boolean",
       "default": false,
       "description": "Where the toggle stands (type switch)."
+    },
+    "strong": {
+      "type": "boolean",
+      "default": false,
+      "description": "State Filled (Create Gathering): icon, value and chevron in primary."
+    },
+    "medium": {
+      "type": "boolean",
+      "default": false,
+      "description": "Label and value in medium weight."
     }
   },
   "children": false,

@@ -1879,3 +1879,20 @@ All read from the Community file's component sets and shown in `specimen/forms@d
   - `wrap` (a composed card, not a component).
   - The iOS wheel picker.
   - The full Create Gathering screen (all its parts now exist).
+
+## 2026-12-14: Create Gathering screen assembled
+
+- Screen `gathering/create@filled` (15028:33682 in the Community file): the filled Create Gathering form, 1131 tall, so it scrolls. Checked against Figma: the live picture covers the top, and the off-screen still shows the whole form.
+  - A white header (CustomNavigation, "Create new gathering").
+  - The title field (LabeledField strong).
+  - The Start and End card with timeline icons, date chips and a brand "Duration 3 hours" label.
+  - Location and Participants (Field menu strong).
+  - Skill level with three removable level chips.
+  - The type row.
+  - Gathering images (an add tile and two pictures with White S remove buttons).
+  - A fixed Save button.
+- Field gained `strong` (Figma's State Filled: icon, value and chevron in primary; the label keeps its width and the value takes the rest) and `medium` (label and value in medium).
+- New KChat icons `ic-line-timeline-start` and `ic-line-timeline-end`, taken from Figma's SVG export with the frame's background shapes removed. Pictures: `images/sample/gathering-1.jpg`, `gathering-2.jpg`.
+- Not drawn: the dashed line between the Start and End icons, and the add tile's dashed edge. Shape has no dash.
+- Found while building: a RawText that does not wrap keeps its full width and can push a screen wider than the phone. A long one-line value needs a component that cuts it (Field, KCLine-based parts).
+- Checked: all 99 earlier KChat screens re-rendered, identical except the home indicator band (y 2517 to 2532 at 3x), which the simulator draws differently between runs.

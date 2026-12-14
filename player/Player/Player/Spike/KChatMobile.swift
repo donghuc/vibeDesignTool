@@ -168,6 +168,8 @@ struct KChatMobileNode: View {
                 value: context.string(node.props, "value"),
                 on: context.bool(node.props, "checked"),
                 tone: context.string(node.props, "tone") ?? "default",
+                strong: context.bool(node.props, "strong"),
+                medium: context.bool(node.props, "medium"),
                 events: node.events
             )
         case "SectionTitle":
@@ -1630,6 +1632,11 @@ struct KCField: View {
     let value: String?
     let on: Bool
     let tone: String
+    /// State Filled (Create Gathering, Community file): the icon, the value and the chevron in
+    /// primary instead of brand, tertiary and secondary.
+    var strong: Bool = false
+    /// The label and the value in medium (Create Gathering's Location row).
+    var medium: Bool = false
     let events: [String: String]
 
     private var labelColor: String {
@@ -1645,11 +1652,19 @@ struct KCField: View {
         HStack(spacing: 12) {
             if type != "plain", let icon, !icon.isEmpty {
                 IconView(name: icon, size: 24)
-                    .foregroundStyle(KChatMobile.color(type == "switch" ? "sem.icon.brand-active" : "sem.icon.brand"))
+                    .foregroundStyle(KChatMobile.color(strong ? "sem.icon.primary" : (type == "switch" ? "sem.icon.brand-active" : "sem.icon.brand")))
                     .frame(width: 32, height: 32)
             }
-            KCLine(text: label, style: TextStyles.bodyM, weight: .regular, color: labelColor)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if strong {
+                // Figma's filled rows: the value follows the label and takes the room left.
+                KCLine(text: label, style: TextStyles.bodyM, weight: medium ? .medium : .regular, color: labelColor)
+                    .fixedSize()
+                Spacer(minLength: 8)
+            } else {
+                KCLine(text: label, style: TextStyles.bodyM, weight: medium ? .medium : .regular, color: labelColor)
+                    .layoutPriority(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             trailing
         }
         .padding(12)
@@ -1668,10 +1683,10 @@ struct KCField: View {
         default:
             HStack(spacing: 2) {
                 if type == "menu", let value, !value.isEmpty {
-                    KCLine(text: value, style: TextStyles.bodyS, weight: .regular, color: "sem.text.tertiary")
+                    KCLine(text: value, style: TextStyles.bodyS, weight: medium ? .medium : .regular, color: strong ? "sem.text.primary" : "sem.text.tertiary")
                 }
                 IconView(name: "ic-line-chevron-right", size: 24)
-                    .foregroundStyle(KChatMobile.color("sem.icon.secondary"))
+                    .foregroundStyle(KChatMobile.color(strong ? "sem.icon.primary" : "sem.icon.secondary"))
             }
         }
     }
