@@ -1773,3 +1773,9 @@ Drift:
   - States: default; focus (a 1.5 × 28 caret before the placeholder); filled; typing (the caret after the value); disabled (quaternary); error (red counter).
   - Event field.
 - Specimen `specimen/fields@default`: every field state, the thumbnail sizes and three loading rows. The Figma screens that use these (Create Gathering, Add to contact, the Group Message loading list) are greyed out, so it was checked against the component sets.
+
+## 2026-12-14: KChat VideoControls; type-content-sheet checked
+
+- `VideoControls` (play-pause, timeline, sound-element): the player bar under a video, 393 × 60, white on dark. A 48 play or pause box, an 8-high timeline (white at 40%, the played part in sem.surface.primary-sta), and a 48 speaker box (crossed when `muted`). `progress` runs 0 to 1. Events playPause, mute.
+- Screen `chat/video-preview@default` (48109:449091, dark): the video picked to send, 312 × 556, radius 12, with a pause in the middle, then the player bar and the caption bar ("Add a caption"). Checked against Figma. The video picture is Figma's (`images/sample/video-pattern.jpg`, 2x). Figma's caption field is white, a light fill under dark variables as on other dark frames; ours follows the dark tokens.
+- `type-content-sheet` (a local component, 130 uses) is the account row of the account pickers. `ListUser` type account already draws it (`account-switch/choose-account@*`). Nothing new to build.

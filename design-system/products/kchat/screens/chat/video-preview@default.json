@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "screen": "chat/video-preview",
+  "state": "default",
+  "title": "Video preview before sending",
+  "flow": "File and media sharing",
+  "tags": [
+    "video",
+    "preview",
+    "dark"
+  ],
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "appearance": "dark",
+  "source": {
+    "figma": "48109:449091",
+    "note": "File and Media Sharing, a video picked to send (2026-12-14), dark: the video (312 x 556, radius 12) with a pause in the middle, the player bar under it (play-pause, timeline, sound-element) and the caption bar. The video picture is Figma's, exported at 2x."
+  },
+  "background": {
+    "top": "sem.surface.primary"
+  },
+  "body": [
+    {
+      "id": "layer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "close",
+          "use": "Stack",
+          "axis": "horizontal",
+          "width": 44,
+          "height": 44,
+          "align": "center",
+          "background": "sem.border.base",
+          "radius": "radius.circle",
+          "x": 13,
+          "y": 56,
+          "on": {
+            "tap": {
+              "emit": "close"
+            }
+          },
+          "children": [
+            {
+              "id": "close-fill",
+              "use": "Stack",
+              "axis": "horizontal",
+              "width": 42,
+              "height": 42,
+              "align": "center",
+              "background": "sem.surface.primary",
+              "radius": "radius.circle",
+              "children": [
+                {
+                  "id": "close-icon",
+                  "use": "Icon",
+                  "name": "ic-line-x-mark",
+                  "size": 24,
+                  "color": "sem.icon.primary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "flip",
+          "use": "Stack",
+          "axis": "horizontal",
+          "width": 44,
+          "height": 44,
+          "align": "center",
+          "background": "sem.border.base",
+          "radius": "radius.circle",
+          "x": 57,
+          "y": 56,
+          "on": {
+            "tap": {
+              "emit": "flipCamera"
+            }
+          },
+          "children": [
+            {
+              "id": "flip-fill",
+              "use": "Stack",
+              "axis": "horizontal",
+              "width": 42,
+              "height": 42,
+              "align": "center",
+              "background": "sem.surface.primary",
+              "radius": "radius.circle",
+              "children": [
+                {
+                  "id": "flip-icon",
+                  "use": "Icon",
+                  "name": "ic-line-camera-rotate",
+                  "size": 24,
+                  "color": "sem.icon.primary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 312,
+          "height": 556,
+          "radius": 12,
+          "clip": true,
+          "x": 41,
+          "y": 122,
+          "children": [
+            {
+              "id": "video-pic",
+              "use": "Image",
+              "src": "sample/video-pattern",
+              "width": 312,
+              "height": 556
+            }
+          ]
+        },
+        {
+          "id": "pause",
+          "use": "Stack",
+          "axis": "horizontal",
+          "width": 48,
+          "height": 48,
+          "align": "center",
+          "x": 173,
+          "y": 364,
+          "children": [
+            {
+              "id": "pause-icon",
+              "use": "Icon",
+              "name": "ic-solid-pause",
+              "size": 18,
+              "color": "sem.icon.primary-ist"
+            }
+          ]
+        },
+        {
+          "id": "controls",
+          "use": "VideoControls",
+          "progress": 0.56,
+          "x": 0,
+          "y": 698,
+          "on": {
+            "playPause": {
+              "emit": "pause"
+            }
+          }
+        },
+        {
+          "id": "bar",
+          "use": "ChatBar",
+          "type": "media",
+        "placeholder": "Add a caption",
+          "x": 0,
+          "bottom": 0
+        }
+      ]
+    }
+  ]
+}

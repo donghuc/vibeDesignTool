@@ -1,0 +1,37 @@
+{
+  "name": "VideoControls",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "play-pause / timeline / sound-element",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "The player bar under a video (preview before sending, viewing a video): play or pause, the timeline and the speaker. 393 x 60; white on dark.",
+  "props": {
+    "playing": {
+      "type": "boolean",
+      "default": true,
+      "description": "Shows the pause icon."
+    },
+    "progress": {
+      "type": "number",
+      "default": 0.55,
+      "description": "How much has played, 0 to 1."
+    },
+    "muted": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "playPause",
+    "mute"
+  ]
+}

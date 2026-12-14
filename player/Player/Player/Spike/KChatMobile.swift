@@ -18,7 +18,7 @@ enum KChatMobile {
         "ChatAvatars", "CardFeed", "CardGathering", "InputVerification",
         "InputPin", "PinPad", "EmptyState", "EmojiBar", "ContextMenu", "MenuItem", "Modal", "ThreadItem", "GatheringPost",
         "RepliesLine", "SnackBar", "TextField", "JumpButton",
-        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus", "Sheet", "Hint", "Badge", "Checkbox", "Radio", "VerifiedBadge", "Tabs", "Tooltip", "Skeleton", "LabeledField",
+        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus", "Sheet", "Hint", "Badge", "Checkbox", "Radio", "VerifiedBadge", "Tabs", "Tooltip", "Skeleton", "LabeledField", "VideoControls",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -442,6 +442,9 @@ struct KChatMobileNode: View {
             KCLabeledField(label: context.string(node.props, "label") ?? "", placeholder: context.string(node.props, "placeholder") ?? "",
                            value: context.string(node.props, "value"), counter: context.string(node.props, "counter"),
                            state: context.string(node.props, "state") ?? "default", event: node.events["field"])
+        case "VideoControls":
+            KCVideoControls(playing: context.bool(node.props, "playing", default: true), progress: context.number(node.props, "progress") ?? 0.55,
+                            muted: context.bool(node.props, "muted"), events: node.events)
         case "PipCall":
             KCPipCall(image: context.string(node.props, "image"), video: context.bool(node.props, "video"), event: node.events["tap"])
         default:
@@ -4262,5 +4265,43 @@ struct KCLabeledField: View {
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(KChatMobile.color("sem.surface.primary")))
         .modifier(TapEmit(event: event))
+    }
+}
+
+/// The video player bar (File and Media Sharing, video preview 48109:449091): 393 x 60 with the
+/// row at its bottom 40, 6 at the sides, 6 apart. play-pause: an 18 white pause (playing) or
+/// play icon in a 48 box; the timeline, 8 high, radius 8, white at 40% with the played part in
+/// sem.surface.primary-sta; sound-element: an 18 white speaker in a 48 box (crossed when muted).
+/// Events playPause, mute.
+struct KCVideoControls: View {
+    let playing: Bool
+    let progress: Double
+    let muted: Bool
+    let events: [String: String]
+
+    private func button(_ icon: String, _ event: String?) -> some View {
+        IconView(name: icon, size: 18)
+            .foregroundStyle(KChatMobile.color("sem.icon.primary-ist"))
+            .frame(width: 48, height: 48)
+            .modifier(TapEmit(event: event))
+    }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            button(playing ? "ic-solid-pause" : "ic-solid-play", events["playPause"])
+            GeometryReader { g in
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(0.4))
+                    RoundedRectangle(cornerRadius: 8).fill(KChatMobile.color("sem.surface.primary-sta"))
+                        .frame(width: g.size.width * min(max(progress, 0), 1))
+                }
+            }
+            .frame(height: 8)
+            button(muted ? "ic-solid-volume-slash" : "ic-solid-volume-high", events["mute"])
+        }
+        .padding(.horizontal, 6)
+        .frame(height: 40)
+        .padding(.top, 20)
+        .frame(width: KChatMobile.screenWidth, height: 60)
     }
 }
