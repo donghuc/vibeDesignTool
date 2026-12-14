@@ -42,7 +42,8 @@
   "slots": {
     "action": {
       "accepts": [
-        "Button"
+        "Button",
+        "Stack"
       ],
       "description": "Optional full-width button 32 under the content."
     }

@@ -1,0 +1,33 @@
+{
+  "name": "PageSheet",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "KS-sheet (Fill, Hug)"
+  },
+  "description": "A sheet over the whole screen: the AI chat, the paywall and other sheets. Children stack 24 apart; when they are taller than the room, their end shows, as a chat scrolled to the latest message. Place it in a top-level Free node at x 0, y 0. (Called ChatSheet until 2026-12-14.)",
+  "props": {
+    "top": {
+      "type": "length",
+      "default": 80,
+      "description": "Where the sheet starts (113 on the paywall)."
+    },
+    "mascot": {
+      "type": "image",
+      "description": "A 120 mascot at (40, 20), its lower part behind the sheet (general paywall)."
+    }
+  },
+  "events": [],
+  "children": true,
+  "slots": {
+    "bottom": {
+      "accepts": [
+        "AskBar"
+      ],
+      "description": "The AI field at the bottom."
+    }
+  }
+}

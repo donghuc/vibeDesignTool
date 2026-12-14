@@ -49,7 +49,7 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
   - Checks: KChat 100 screens unchanged (only the simulator's Dynamic Island differs on one); smoke test 25 of 25; core tests pass; 377 screens validate.
 
 - Scam Check (the AI chat):
-  - New components: ChatSheet, MascotTitle, ChatBubble (app, user, typing), ScanResult (risk, loading). AskBar gained the idle and focus states and the keyboard.
+  - New components: PageSheet, MascotTitle, ChatBubble (app, user, typing), ScanResult (risk, loading). AskBar gained the idle and focus states and the keyboard.
   - Screens `check/scam-check@ask`, `@typing` (keyboard, 200/200 and Upgrade), `@sent`, `@scanning`, `@high-risk`. The bubbles, header and field match Figma's frames to the point.
   - Mascot pictures: investigating, high-risk. Keyboard picture: `images/system/keyboard-alphabetic.png`, the 336-high one from KinSense.
 
@@ -68,6 +68,12 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
 - Home MEMBER (4147:198640):
   - `home/home@member-expired` (4147:198734): the logo in the top bar, HeaderCard tone critical, the unpaid badge, the Not protected mascot. Every frame checked matches Figma to the point.
   - Pictures: `brand/lockup` (the KinShield logo), `badge/subscription-unpaid`, `mascot/not-protected`.
+
+- Paywall (Paywall OWNER, General paywall):
+  - The chat's sheet is now `PageSheet` (renamed from ChatSheet), with `top` and an optional `mascot` above it.
+  - Headless Tabs size S and a Headless `Link` (XS). New KinShield component PlanPrice.
+  - Screens `subscription/paywall@monthly` (7863:155851) and `@annual` (7863:159287). Every frame checked matches Figma to the point.
+  - Not drawn: the underline under the legal links. Not built: the Targeted paywalls (7493:74521 and others, with a hero picture) and the two-plan state (Premium, 7863:157794).
 
 ## Next (for a resumed session)
 
@@ -93,5 +99,5 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
 - Figma shows placeholders on home (`%s`, `{device_name}`, "Demo content for alert"). The screen files fill them with made-up sample data (Tien Tran, 6 devices, 7 days). Replace it with real copy if the product team has it.
 - The mascot's picture box: Figma places Protected at 90 × 90 (5, 8) and Medium risk at 93 × 93 (4, 6) inside the 100 box. The Player uses 90 at (5, 8) for every pose.
 - `bottom-AI` has a background blur of 20 in Figma; the Player draws only its gradients.
-- Scam Check frames in Figma are scrolled part-way through a longer chat (a second check under the first). The screen files show one check from the start; ChatSheet shows the end of a conversation that does not fit, as a chat does.
+- Scam Check frames in Figma are scrolled part-way through a longer chat (a second check under the first). The screen files show one check from the start; PageSheet shows the end of a conversation that does not fit, as a chat does.
 - chatbot-header-mascot: Figma's gap says the pill overlaps the mascot by 24, but the frames measure 19; the Player uses 19.

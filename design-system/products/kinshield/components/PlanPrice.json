@@ -1,0 +1,30 @@
+{
+  "name": "PlanPrice",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "price (plan card .header)"
+  },
+  "description": "A plan's price on the paywall: the price, then the price a month and the old price struck through, and a SAVE chip at the top right.",
+  "props": {
+    "price": {
+      "type": "text"
+    },
+    "perMonth": {
+      "type": "text"
+    },
+    "was": {
+      "type": "text",
+      "description": "The old price, struck through."
+    },
+    "save": {
+      "type": "text",
+      "description": "The chip, such as SAVE 40%."
+    }
+  },
+  "events": [],
+  "children": false
+}

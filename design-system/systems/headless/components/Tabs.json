@@ -26,6 +26,15 @@
     "width": {
       "type": "length",
       "description": "Total width; the items share it equally. Without it each item hugs its label."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "M",
+        "S"
+      ],
+      "default": "M",
+      "description": "S: items 30 high with radius 8, labels body-s semibold (the paywall)."
     }
   },
   "events": [

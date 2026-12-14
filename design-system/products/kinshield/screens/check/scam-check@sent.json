@@ -27,7 +27,7 @@
       "children": [
         {
           "id": "sheet",
-          "use": "ChatSheet",
+          "use": "PageSheet",
           "x": 0,
           "y": 0,
           "children": [

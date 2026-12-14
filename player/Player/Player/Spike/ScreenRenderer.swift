@@ -489,10 +489,13 @@ struct NodeView: View {
                 selected: Int(context.number(node.props, "selected") ?? 1),
                 dots: Set((context.string(node.props, "dots") ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }),
                 width: node.props["width"].map { resolveLength(context.resolved($0)) },
-                events: node.events
+                events: node.events,
+                size: context.string(node.props, "size") ?? "M"
             )
         case "Divider":
             DSDivider()
+        case "Link":
+            DSLink(label: context.string(node.props, "label") ?? "", event: node.events["tap"])
         case "Callout":
             DSCallout(text: context.string(node.props, "text") ?? "", icon: context.string(node.props, "icon") ?? "ic-line-info-circle")
         case "MapPin":

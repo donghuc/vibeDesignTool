@@ -11,8 +11,8 @@ enum KinShield {
     static let names: Set<String> = [
         "TopBar", "MascotBubble", "HeaderCard", "SingleCard", "DeviceAvatar", "DeviceAvatars",
         "IconBox", "Stat", "BarChart", "AlertItem", "AskBar",
-        "ChatSheet", "MascotTitle", "ChatBubble", "ScanResult", "RiskGauge", "StatusGlow",
-        "FilterChip",
+        "PageSheet", "MascotTitle", "ChatBubble", "ScanResult", "RiskGauge", "StatusGlow",
+        "FilterChip", "PlanPrice",
     ]
     /// Components that put "tap" on one part themselves.
     static let ownsTap: Set<String> = ["TopBar", "AskBar"]
@@ -164,6 +164,13 @@ struct KinShieldNode: View {
                 message: context.string(node.props, "message") ?? "",
                 chevron: context.bool(node.props, "chevron", default: true)
             )
+        case "PlanPrice":
+            KSPlanPrice(
+                price: context.string(node.props, "price") ?? "",
+                perMonth: context.string(node.props, "perMonth"),
+                was: context.string(node.props, "was"),
+                save: context.string(node.props, "save")
+            )
         case "FilterChip":
             KSFilterChip(
                 label: context.string(node.props, "label") ?? "",
@@ -182,8 +189,11 @@ struct KinShieldNode: View {
                 sendEvent: node.events["send"],
                 linkEvent: node.events["link"]
             )
-        case "ChatSheet":
-            KSChatSheet {
+        case "PageSheet":
+            KSPageSheet(
+                top: node.props["top"].map { resolveLength(context.resolved($0)) } ?? 80,
+                mascot: context.string(node.props, "mascot")
+            ) {
                 NodeList(nodes: node.children, context: context, path: path)
             } bottom: {
                 NodeList(nodes: node.slots["bottom"] ?? [], context: context, path: path + "/bottom")
@@ -776,14 +786,18 @@ struct KSAskBar: View {
     }
 }
 
-/// KS-sheet, Fill: the chat over the screen. The whole 393 x 852 frame is the scrim
-/// (sem.surface.scrim over black, as Figma's frames show it); from 80 down the sheet:
+/// KS-sheet: the chat, the paywall and other sheets over the screen. The whole 393 x 852 frame
+/// is the scrim (sem.surface.scrim over black, as Figma's frames show it); from "top" down (80;
+/// the paywall's Hug sheet 113) the sheet. "mascot": a 120 picture at (40, 20), behind the sheet's
+/// top edge (the general paywall). The sheet:
 /// sem.surface.base, radius 32 at the top, shadows 6 (up 4) and 2; a mint glow (#b6f7ee at 20%,
 /// 509 x 367 at -58, -234, blurred 100) behind its content; the 20 handle (52 x 4,
 /// sem.surface.alpha-bolder). Children stack 24 apart with 20 / 20 / 32 around them; when they
 /// are taller than the room, the newest (the bottom) shows, as a chat scrolled to its end. The
 /// bottom slot (an AskBar) sits at the bottom of the sheet.
-struct KSChatSheet<Content: View, Bottom: View>: View {
+struct KSPageSheet<Content: View, Bottom: View>: View {
+    var top: CGFloat = 80
+    var mascot: String? = nil
     @ViewBuilder let content: Content
     @ViewBuilder let bottom: Bottom
 
@@ -793,6 +807,13 @@ struct KSChatSheet<Content: View, Bottom: View>: View {
         ZStack(alignment: .top) {
             Color.black
             KinShield.color("sem.surface.scrim")
+            if let mascot, !mascot.isEmpty {
+                // Pyffe-illus "sheet": the picture is about 95 wide inside the 120 box.
+                KSPicture(name: mascot, size: 120, inset: EdgeInsets(top: 22, leading: 15, bottom: 3, trailing: 10))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 40)
+                    .padding(.top, 20)
+            }
             VStack(spacing: 0) {
                 Capsule().fill(KinShield.color("sem.surface.alpha-bolder")).frame(width: 52, height: 4).padding(.vertical, 8)
                 let column = VStack(alignment: .leading, spacing: 24) { content }
@@ -816,7 +837,7 @@ struct KSChatSheet<Content: View, Bottom: View>: View {
                 .shadow(color: .black.opacity(0.05), radius: 3, x: 0, y: -4)
                 .shadow(color: .black.opacity(0.05), radius: 1)
             }
-            .padding(.top, 80)
+            .padding(.top, top)
         }
         .frame(width: 393, height: 852)
     }
@@ -1216,6 +1237,39 @@ struct KSFilterChip: View {
     }
 }
 
+/// The price on a plan card (paywall): the price in subheading-m medium; under it, 4 apart, the
+/// price a month and the old price struck through, both caption-m tertiary, 4 apart. "save": a
+/// chip at the top right (sem.surface.brand, radius 6, 4 / 8 inside, hint-l semibold
+/// sem.text.primary-ist).
+struct KSPlanPrice: View {
+    let price: String
+    let perMonth: String?
+    let was: String?
+    let save: String?
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                KSLine(text: price, style: "subheading-m", weight: .medium)
+                if perMonth != nil || was != nil {
+                    HStack(spacing: 4) {
+                        if let perMonth { KSLine(text: perMonth, style: "caption-m", color: "sem.text.tertiary").fixedSize() }
+                        if let was { KSLine(text: was, style: "caption-m", color: "sem.text.tertiary").strikethrough().fixedSize() }
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+            if let save, !save.isEmpty {
+                KSLine(text: save, style: "hint-l", weight: .semibold, color: "sem.text.primary-ist")
+                    .fixedSize()
+                    .padding(.vertical, 4)
+                    .padding(.horizontal, 8)
+                    .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(KinShield.color("sem.surface.brand")))
+            }
+        }
+    }
+}
+
 // MARK: - Headless components first needed by KinShield
 
 /// ds-tabs, Type Pills: sem.surface.alpha, radius full, 4 inside; each item 32 high, 12 at the
@@ -1229,23 +1283,27 @@ struct DSTabs: View {
     let dots: Set<String>
     let width: CGFloat?
     let events: [String: String]
+    /// "S" (the paywall's Monthly / Annual): items 30 high, radius 12 around and 8 on the
+    /// selected item, labels body-s semibold in primary or secondary.
+    var size = "M"
 
     var body: some View {
         let itemWidth = width.map { ($0 - 8) / CGFloat(max(items.count, 1)) }
+        let small = size == "S"
         HStack(spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 let active = index + 1 == selected
                 HStack(spacing: 6) {
-                    KSLine(text: item, style: "caption-l", weight: active ? .semibold : .regular, color: active ? "sem.text.primary" : "sem.text.secondary").fixedSize()
+                    KSLine(text: item, style: small ? "body-s" : "caption-l", weight: active || small ? .semibold : .regular, color: active ? "sem.text.primary" : "sem.text.secondary").fixedSize()
                     if dots.contains(item) {
                         Circle().fill(KinShield.color("sem.surface.critical-alt")).frame(width: 8, height: 8)
                     }
                 }
                 .padding(.horizontal, 12)
-                .frame(width: itemWidth, height: 32)
+                .frame(width: itemWidth, height: small ? 30 : 32)
                 .background {
                     if active {
-                        Capsule().fill(KinShield.color("sem.surface.cont"))
+                        RoundedRectangle(cornerRadius: small ? 8 : 16, style: .continuous).fill(KinShield.color("sem.surface.cont"))
                             .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 2)
                             .shadow(color: .black.opacity(0.05), radius: 1)
                     }
@@ -1254,7 +1312,7 @@ struct DSTabs: View {
             }
         }
         .padding(4)
-        .background(Capsule().fill(KinShield.color("sem.surface.alpha")))
+        .background(RoundedRectangle(cornerRadius: small ? 12 : 20, style: .continuous).fill(KinShield.color("sem.surface.alpha")))
     }
 }
 
@@ -1286,5 +1344,20 @@ struct DSCallout: View {
         .padding(.horizontal, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(KinShield.color("sem.surface.alpha")))
+    }
+}
+
+/// ds-link, Size XS (as KinShield's "Restore your plan"): the label in caption-l semibold,
+/// sem.text.secondary as measured on the paywall (Type Brand in Figma), with its tap.
+struct DSLink: View {
+    let label: String
+    let event: String?
+
+    var body: some View {
+        KSLine(text: label, style: "caption-l", weight: .semibold, color: "sem.text.secondary")
+            .fixedSize()
+            .padding(4)
+            .modifier(TapEmit(event: event))
+            .padding(-4)
     }
 }

@@ -1,0 +1,21 @@
+{
+  "name": "Link",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "ds-link (Size=XS)"
+  },
+  "description": "A text link, such as Restore your plan. Built 2026-12-14 for KinShield; only size XS in the secondary colour so far.",
+  "props": {
+    "label": {
+      "type": "text"
+    }
+  },
+  "events": [
+    "tap"
+  ],
+  "children": false
+}

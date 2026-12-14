@@ -8,7 +8,7 @@
   "figma": {
     "name": "bottom-AI (Property 1=Input field)"
   },
-  "description": "The AI field docked at the bottom, on a fade to white. On home: place it in a Free node with \"over\": true and \"bottom\": 0. In the chat: the ChatSheet's bottom slot.",
+  "description": "The AI field docked at the bottom, on a fade to white. On home: place it in a Free node with \"over\": true and \"bottom\": 0. In the chat: the PageSheet's bottom slot.",
   "props": {
     "placeholder": {
       "type": "text",
