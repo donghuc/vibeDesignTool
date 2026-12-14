@@ -1,7 +1,7 @@
 // Desktop shell. A designer works in a project: a folder outside the design system holding
 // copies of screens pulled from the product's library and whatever is made from them. The
-// canvas shows the project's screen files as frames, rendered by the Player. Frames are
-// rendered again whenever a file changes, whoever changed it.
+// canvas shows the project's screen files as frames, rendered by the Player. A frame is
+// rendered again when its file changes, whoever changed it; a reload draws only what is missing.
 
 const { app, BrowserWindow, ipcMain, dialog, shell, clipboard, nativeImage } = require('electron');
 const fs = require('node:fs');
@@ -36,6 +36,11 @@ const pending = new Map();      // screen files waiting to be rendered in the pr
 const pendingOther = new Set(); // screen files waiting to be rendered in the other mode (dark or light), in the background
 const drawn = { light: new Set(), dark: new Set() }; // screen files whose picture in that mode is up to date
 const undoStack = [];           // one entry per edit or agent turn: { files: [{ file, text }] }; text null = the file did not exist
+const UNDO_LIMIT = 200;
+function pushUndo(files) {
+  undoStack.push({ files });
+  if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+}
 const sessions = new Map();     // project slug -> the agent's session id
 
 const send = (channel, payload) => { if (win) win.webContents.send(channel, payload); };
@@ -307,6 +312,7 @@ ipcMain.handle('library:thumbs', (_event, files) => {
   }
   (async () => {
     fs.mkdirSync(thumbsDir(), { recursive: true });
+    let names = missing.length ? fs.readdirSync(thumbsDir()) : []; // read once per run, kept up to date below
     for (const { file, target } of missing) {
       if (run !== thumbRun) return; // the picker closed, or opened again with a new list
       const picture = await player.snapshot(file).catch(() => null);
@@ -317,7 +323,9 @@ ipcMain.handle('library:thumbs', (_event, files) => {
         fs.writeFileSync(target, image.resize({ width: 120, quality: 'best' }).toPNG());
         // Older pictures of the same screen are no longer needed.
         const stem = path.basename(target).replace(/-\d+\.png$/, '-');
-        for (const old of fs.readdirSync(thumbsDir())) if (old.startsWith(stem) && path.join(thumbsDir(), old) !== target) fs.rmSync(path.join(thumbsDir(), old), { force: true });
+        const own = path.basename(target);
+        for (const old of names) if (old.startsWith(stem) && old !== own) fs.rmSync(path.join(thumbsDir(), old), { force: true });
+        names = names.filter(old => !old.startsWith(stem)).concat(own);
         send('library:thumb', { file, picture: target });
       } catch { /* no thumbnail: the picker keeps its grey box */ }
     }
@@ -377,7 +385,7 @@ ipcMain.handle('library:pull', (_event, file, at) => {
       const placed = projects.setPosition(current, target, at.x, at.y);
       if (placed.before !== null) files.push({ file: placed.file, text: placed.before });
     }
-    undoStack.push({ files });
+    pushUndo(files);
     return { ok: true, undoCount: undoStack.length };
   } catch (error) {
     return { ok: false, problem: error.message };
@@ -395,7 +403,7 @@ ipcMain.handle('screen:remove', (_event, file) => {
     const gone = [target].concat(target.variantOf ? [] : list.filter(s => s.variantOf === key));
     const files = gone.map(s => ({ file: s.file, text: fs.readFileSync(s.file, 'utf8') }));
     for (const entry of files) fs.rmSync(entry.file);
-    undoStack.push({ files });
+    pushUndo(files);
     return { ok: true, undoCount: undoStack.length, removed: files.length };
   } catch (error) {
     return { ok: false, problem: error.message };
@@ -422,7 +430,7 @@ ipcMain.handle('screen:place', (_event, { file, x, y }) => {
   if (!current) return { ok: false, problem: 'Open a project first.' };
   try {
     const { file: target, before } = projects.setPosition(current, file, x, y);
-    undoStack.push({ files: [{ file: target, text: before }] });
+    pushUndo([{ file: target, text: before }]);
     return { ok: true, undoCount: undoStack.length };
   } catch (error) {
     return { ok: false, problem: error.message };
@@ -434,12 +442,8 @@ ipcMain.handle('screen:place-many', (_event, places) => {
   if (!current) return { ok: false, problem: 'Open a project first.' };
   if (!Array.isArray(places) || !places.length) return { ok: false, problem: 'Nothing to move.' };
   try {
-    let first = null;
-    for (const { file, x, y } of places) {
-      const step = projects.setPosition(current, file, x, y);
-      if (!first) first = step;
-    }
-    undoStack.push({ files: [{ file: first.file, text: first.before }] });
+    const step = projects.setPositions(current, places);
+    pushUndo([{ file: step.file, text: step.before }]);
     return { ok: true, undoCount: undoStack.length };
   } catch (error) {
     return { ok: false, problem: error.message };
@@ -461,28 +465,40 @@ ipcMain.handle('screen:move', (_event, { file, target, after }) => {
 // Where an event of a screen leads (to: null removes the link), and which screen a flow starts on.
 ipcMain.handle('flow:link', (_event, { from, on, to }) => {
   if (!current) return { ok: false, problem: 'Open a project first.' };
-  const { file, before } = flows.setLink(current, from, on, to);
-  undoStack.push({ files: [{ file, text: before }] });
-  return { ok: true, undoCount: undoStack.length };
+  try {
+    const { file, before } = flows.setLink(current, from, on, to);
+    pushUndo([{ file, text: before }]);
+    return { ok: true, undoCount: undoStack.length };
+  } catch (error) {
+    return { ok: false, problem: error.message };
+  }
 });
 ipcMain.handle('flow:timed', (_event, { from, seconds, to }) => {
   if (!current) return { ok: false, problem: 'Open a project first.' };
-  const { file, before } = flows.setTimed(current, from, seconds, to);
-  undoStack.push({ files: [{ file, text: before }] });
-  return { ok: true, undoCount: undoStack.length };
+  try {
+    const { file, before } = flows.setTimed(current, from, seconds, to);
+    pushUndo([{ file, text: before }]);
+    return { ok: true, undoCount: undoStack.length };
+  } catch (error) {
+    return { ok: false, problem: error.message };
+  }
 });
 ipcMain.handle('flow:start', (_event, key) => {
   if (!current) return { ok: false, problem: 'Open a project first.' };
-  const { file, before } = flows.setStart(current, key);
-  undoStack.push({ files: [{ file, text: before }] });
-  return { ok: true, undoCount: undoStack.length };
+  try {
+    const { file, before } = flows.setStart(current, key);
+    pushUndo([{ file, text: before }]);
+    return { ok: true, undoCount: undoStack.length };
+  } catch (error) {
+    return { ok: false, problem: error.message };
+  }
 });
 
 // Options: keep one (it replaces the original and the options go) or discard them all.
 ipcMain.handle('options:keep', (_event, file) => {
   if (!current) return { ok: false, problem: 'Open a project first.' };
   try {
-    undoStack.push({ files: projects.keepOption(current, file) });
+    pushUndo(projects.keepOption(current, file));
     return { ok: true, undoCount: undoStack.length };
   } catch (error) {
     return { ok: false, problem: error.message };
@@ -490,9 +506,13 @@ ipcMain.handle('options:keep', (_event, file) => {
 });
 ipcMain.handle('options:discard', (_event, originKey) => {
   if (!current) return { ok: false, problem: 'Open a project first.' };
-  const undo = projects.discardOptions(current, originKey);
-  if (undo.length) undoStack.push({ files: undo });
-  return { ok: true, undoCount: undoStack.length };
+  try {
+    const undo = projects.discardOptions(current, originKey);
+    if (undo.length) pushUndo(undo);
+    return { ok: true, undoCount: undoStack.length };
+  } catch (error) {
+    return { ok: false, problem: error.message };
+  }
 });
 
 ipcMain.handle('node:edit', (_event, { file, idPath, prop, value }) => {
@@ -502,8 +522,7 @@ ipcMain.handle('node:edit', (_event, { file, idPath, prop, value }) => {
     const before = editFile(file, idPath, prop, value);
     // States that take their layout from this one follow it, in the same undo step.
     const followers = syncLayouts(screens().map(s => s.file), from => from === file);
-    undoStack.push({ files: [{ file, text: before }, ...followers] });
-    if (undoStack.length > 200) undoStack.shift();
+    pushUndo([{ file, text: before }, ...followers]);
     return { ok: true, undoCount: undoStack.length };
   } catch (error) {
     return { ok: false, problem: error.message };
@@ -513,9 +532,14 @@ ipcMain.handle('node:edit', (_event, { file, idPath, prop, value }) => {
 ipcMain.handle('edit:undo', () => {
   const last = undoStack.pop();
   if (!last) return { ok: false, undoCount: 0 };
-  for (const { file, text } of last.files) {
-    if (text === null) fs.rmSync(file, { force: true }); // a file that step created
-    else fs.writeFileSync(file, text);
+  try {
+    for (const { file, text } of last.files) {
+      if (text === null) fs.rmSync(file, { force: true }); // a file that step created
+      else fs.writeFileSync(file, text);
+    }
+  } catch (error) {
+    send('canvas:changed');
+    return { ok: false, problem: error.message, undoCount: undoStack.length };
   }
   // A step that only moved a screen changes no watched file, so the window is told here.
   send('canvas:changed');
@@ -914,7 +938,7 @@ async function sendTurn({ text, file, selection, agentName, references, at }) {
   // Pulled screens were given a place; undo puts the places back too.
   const positionsNow = fs.existsSync(positionsPath) ? fs.readFileSync(positionsPath, 'utf8') : null;
   if (pulled.length && positionsNow !== positionsBefore) undo.push({ file: positionsPath, text: positionsBefore });
-  if (undo.length && current === project) undoStack.push({ files: undo });
+  if (undo.length && current === project) pushUndo(undo);
   return { ok: outcome.ok, text: outcome.text, problem: outcome.problem, denied: outcome.denied, changed, undoCount: undoStack.length };
 }
 
@@ -927,10 +951,15 @@ ipcMain.handle('agent:send', async (_event, args) => {
   if (turnRunning || agentBusy) return { ok: false, problem: 'The agent is still working on the previous message.' };
   turnRunning = true;
   stopRequested = false;
+  const project = current;
   try {
     return await sendTurn(args);
   } finally {
     turnRunning = false;
+    agentBusy = false;
+    // A turn that threw before it closed must not leave its pull record behind, or the
+    // library command would keep pulling under it. After a normal turn this file is gone already.
+    if (project) fs.rmSync(pull.turnFile(project), { force: true });
   }
 });
 

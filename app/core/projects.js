@@ -184,12 +184,19 @@ function placeScreens(project) {
 }
 /** Moves one screen to a place on the canvas. Returns { file, before } for undo. */
 function setPosition(project, file, x, y) {
+  return setPositions(project, [{ file, x, y }]);
+}
+
+/** Several screens moved together: the project is listed and positions.json written once. */
+function setPositions(project, places) {
   placeScreens(project); // every screen has a position before one is changed
-  const name = path.relative(path.join(project.dir, 'screens'), file);
   const target = positionsFile(project);
   const before = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : null;
   const all = readPositions(project);
-  all[name] = { x: Math.round(Number(x)), y: Math.round(Number(y)) };
+  for (const { file, x, y } of places) {
+    const name = path.relative(path.join(project.dir, 'screens'), file);
+    all[name] = { x: Math.round(Number(x)), y: Math.round(Number(y)) };
+  }
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, JSON.stringify(all, null, 2) + '\n');
   return { file: target, before };
@@ -267,4 +274,4 @@ function pullScreen(project, libraryRoot, libraryFile) {
   return target;
 }
 
-module.exports = { projectsDir, slugify, listProjects, createProject, renameProject, listProjectScreens, moveScreen, placeScreens, setPosition, SLOT, pullScreen, readProject, keepOption, discardOptions };
+module.exports = { projectsDir, slugify, listProjects, createProject, renameProject, listProjectScreens, moveScreen, placeScreens, setPosition, setPositions, SLOT, pullScreen, readProject, keepOption, discardOptions };

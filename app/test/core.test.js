@@ -142,6 +142,11 @@ assert.strictEqual(projects.listProjectScreens(made).length, 2);
   assert.ok(step.before.includes('"x": 453'));
   assert.deepStrictEqual(projects.placeScreens(made)[again], { x: 120, y: 900 });
   assert.deepStrictEqual(projects.placeScreens(made)[pulled], other);
+  // A group move is one write; its "before" is the file as it was before the whole move.
+  const group = projects.setPositions(made, [{ file: pulled, x: 10, y: 20 }, { file: again, x: 30.6, y: 40 }]);
+  assert.ok(group.before.includes('"x": 120'));
+  assert.deepStrictEqual(projects.placeScreens(made)[pulled], { x: 10, y: 20 });
+  assert.deepStrictEqual(projects.placeScreens(made)[again], { x: 31, y: 40 });
 }
 assert.strictEqual(projects.readProject(made.dir).pulled.length, 2);
 {

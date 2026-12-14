@@ -107,7 +107,7 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 ### File formats (the contract)
 - File types, all JSON: product file, component manifest entry, screen file, flow file, and (since 2026-12-02) icon pack. Reference: `docs/formats.md`.
 - Product file: what it extends, platforms, Figma files, ordered token stack.
-- Manifest entry per component: name, product, platforms, status, owner, Figma node and name, token key, description, props, slots, events. Prop types are limited to text, number, boolean, enum, icon, image, token.
+- Manifest entry per component: name, system (or product), platforms, status, Figma node and name, token key, description, props, slots (`children`), events. Prop types are limited to text, number, boolean, enum, icon, image, token, length. Full format: docs/formats.md.
 - The manifest generates the validator rules, the agent's component list, the Player registry check, the inspector controls and the Figma variant mapping.
 - Screen file: schema version, screen, state, product, platform, mode, source, sample `data`, and a `body` tree of nodes with `id`, `use`, props, children. Primitives (stack, text, image, icon, shape, spacer, scroll) use the same node shape.
 - Token or literal is visible in the value: `"spacing.12"` is a token, `13` is a literal (warning in system mode, allowed in freestyle).
@@ -127,7 +127,7 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Changes outside the selection are kept but flagged, with one click to revert that part.
 - Claude and Codex are both supported from the first version, to test context management and tool calls against two CLIs early (Hien's experience from Troupe: adding the second agent later is hard). Both must pass the same conformance tests, run against fake CLIs.
 - The app owns continuity, so a project can switch agents between turns.
-- The agent reaches tools through the app's own command (for example `vdt validate`, `vdt image`, `vdt reference`), not through MCP. Both CLIs use it the same way; the app does the real work behind the command under its own permissions.
+- The agent reaches tools through the app's own command (today `vdt validate` and `app/agent/library.js`; `vdt image` and `vdt reference` were planned and are not built), not through MCP. Both CLIs use it the same way; the app does the real work behind the command under its own permissions.
 - Local tools (validate, image generation) go through the app's command. External services (Figma, Mobbin) go through the MCP servers each designer has configured in their own agent; see Figma below. This reverses an earlier idea that the app would fetch from Figma itself.
 
 ### Design principle for the app's own interface
@@ -2016,3 +2016,42 @@ Docs, script headers and the validator were checked against the code and the fil
 - **Kept on purpose.**
   - `tools/token-generator/out` stays, because the validator falls back to it.
   - `spikes/` (38 files, about 26 MB of screenshots) stays until Hien decides.
+
+## 2026-12-14: Review, part 4 (leftovers from the four reviews)
+
+The four review reports (app, Player, KChat, docs) were checked again against the code after parts 1 to 3. Fixed:
+- **App** (app/main.js, app/core/projects.js).
+  - A group move lists the project and writes positions.json once (`setPositions`), not once per screen.
+  - One undo helper (`pushUndo`) holds every step to 200; before, only node edits did.
+  - The flow, discard-options and undo handlers return a problem instead of throwing.
+  - Thumbnail clean-up reads the thumbs folder once per run.
+  - A turn that throws no longer leaves pull-turn.json behind; the send wrapper removes it and clears `agentBusy`.
+  - The header comment says a reload draws only what is missing.
+  - Test added for the group move.
+- **Player.**
+  - The freeze watchdog of the play log stops when the play ends (a generation number, so a quick restart does not leave two running).
+  - product.json's `extends` is read again on each request (`ComponentSystems.reset`); before, a change needed a Player restart.
+  - An icon outline is parsed the first time it is drawn and then kept (`ParsedOutline`). Before, it was parsed on every draw.
+  - The `scrollY` comment now says the off-screen .png always shows the top.
+- **Docs.**
+  - The kchat-mobile README now says KChat uses the Headless icon pack and then its own; part 3 wrongly said "not from Headless".
+  - The context.md manifest line now lists `length` and `children`.
+  - The `vdt image` and `vdt reference` commands are marked as not built.
+- **Checked.**
+  - The Player builds with no warnings in the changed files.
+  - All 100 KChat screens match the run before these changes outside the home-indicator band, at most 1 level out of 255 (rounding).
+  - Smoke test: 25 of 25.
+  - Core tests pass.
+  - Live play was not run after the watchdog change.
+- **Found already fixed or not a problem.**
+  - An old project's screen queued after a project switch was already guarded.
+  - The serve folder does not grow without end, because the client prunes it to the newest pictures. Polling it every 10 ms is still a cost; left as is.
+- **Still open** (not changed, larger work).
+  - Token state is global in the Player (TokenStore).
+  - Free, placed-sheet and overlay children ignore `each`.
+  - A product without tokens-dark.json draws light pictures on a dark screen.
+  - PlaySession reads tokens once per screen at start.
+  - The hairline on CardGathering and GatheringPost is not a token.
+  - Thumbnails are light only.
+  - Codex's sandbox does not limit commands (S3-4).
+- **Git.** From 2026-12-14 on, Hien allows pushing to origin (github.com/donghuc/vibeDesignTool) once a piece of work is finished and tested. Before that, commits stayed local.

@@ -23,6 +23,8 @@ struct IconLayer {
     let color: String
     let paint: Paint
     let opacity: Double
+    /// The outline, read from `d` the first time the layer is drawn and kept.
+    private let parsed = ParsedOutline()
 
     init?(json: JSONValue) {
         guard let object = json.objectValue else { return nil }
@@ -67,6 +69,10 @@ struct IconLayer {
 
     /// The layer's outline, scaled and moved by `transform`.
     func path(_ transform: CGAffineTransform) -> Path {
+        parsed.outline(of: d).applying(transform)
+    }
+
+    nonisolated fileprivate static func read(_ d: String) -> Path {
         var path = Path()
         let parts = d.split(separator: " ")
         var index = 0
@@ -92,7 +98,22 @@ struct IconLayer {
                 index = parts.count
             }
         }
-        return path.applying(transform)
+        return path
+    }
+}
+
+/// Holds a layer's outline once read. A class, so a copy of the layer shares what was read.
+nonisolated final class ParsedOutline: @unchecked Sendable {
+    private let lock = NSLock()
+    private var path: Path?
+
+    func outline(of d: String) -> Path {
+        lock.lock()
+        defer { lock.unlock() }
+        if let path { return path }
+        let read = IconLayer.read(d)
+        path = read
+        return read
     }
 }
 

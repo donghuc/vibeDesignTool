@@ -40,6 +40,13 @@ enum ComponentSystems {
     nonisolated(unsafe) private static var cache: [String: [String]] = [:]
     private static let lock = NSLock()
 
+    /// Forgets what was read, so the next screen reads product.json again (once per request).
+    static func reset() {
+        lock.lock()
+        cache.removeAll()
+        lock.unlock()
+    }
+
     static func of(_ productFolder: URL?) -> [String] {
         guard let productFolder else { return [] }
         lock.lock()

@@ -36,7 +36,7 @@ struct ShownScreen {
 
 /// A trace of a played flow, for finding a fault afterwards: <serve folder>/play.log, started
 /// afresh with every play. One line per event a component sent and per screen that appeared,
-/// with the seconds since the play started. A second thread asks the main thread for an answer
+/// with the seconds since the play started. While a play runs, a second thread asks the main thread for an answer
 /// twice a second and notes when none comes for 2 seconds: that is a frozen Player.
 nonisolated final class PlayLog: @unchecked Sendable {
     static let shared = PlayLog()
@@ -44,6 +44,7 @@ nonisolated final class PlayLog: @unchecked Sendable {
     private var url: URL?
     private var started = Date()
     private var watching = false
+    private var watchGeneration = 0   // a watchdog thread runs only while its generation is current
 
     func start(in folder: URL) {
         lock.lock()
@@ -53,11 +54,13 @@ nonisolated final class PlayLog: @unchecked Sendable {
         try? Data().write(to: file)
         let startWatch = !watching
         watching = true
+        if startWatch { watchGeneration += 1 }
+        let generation = watchGeneration
         lock.unlock()
         note("play started")
         guard startWatch else { return }
         Thread.detachNewThread {
-            while true {
+            while PlayLog.shared.isWatching(generation) {
                 let answer = DispatchSemaphore(value: 0)
                 DispatchQueue.main.async { answer.signal() }
                 if answer.wait(timeout: .now() + 2) == .timedOut {
@@ -68,6 +71,19 @@ nonisolated final class PlayLog: @unchecked Sendable {
                 Thread.sleep(forTimeInterval: 0.5)
             }
         }
+    }
+
+    func isWatching(_ generation: Int) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return watching && generation == watchGeneration
+    }
+
+    /// The play ended: the watchdog thread finishes its round and stops. The log stays for reading.
+    func stop() {
+        lock.lock()
+        watching = false
+        lock.unlock()
     }
 
     func note(_ text: String) {
@@ -274,6 +290,7 @@ final class ServeModel: ObservableObject {
                     answer = "ok id=\(playID) play screens=\(session.screens.count) start=\(session.stack.last ?? "none")"
                 } else if case .bool(true)? = request.value(at: ["stopPlay"]) {
                     play = nil
+                    PlayLog.shared.stop()
                     answer = "ok id=\(playID) play stopped"
                 } else if let mode = request.value(at: ["playAppearance"])?.stringValue {
                     // "playAppearance": "dark" or "light" switches the play in place.
@@ -296,6 +313,7 @@ final class ServeModel: ObservableObject {
                 throw NSError(domain: "Serve", code: 1, userInfo: [NSLocalizedDescriptionKey: "The request needs id, screenFile and outPrefix."])
             }
             outPrefix = prefix
+            ComponentSystems.reset()   // product.json may have changed since the last request
             var file = try ScreenFile(data: Data(contentsOf: URL(fileURLWithPath: screenPath)))
             let productFolder: URL?
             if let designSystem = request.value(at: ["designSystem"])?.stringValue, !file.product.isEmpty {
@@ -323,8 +341,9 @@ final class ServeModel: ObservableObject {
             // "show": false asks for the off-screen image only; the screen on display is left alone.
             var showOnScreen = true
             if case .bool(false)? = request.value(at: ["show"]) { showOnScreen = false }
-            // "scrollY": the content is drawn moved up by that many points, with sheets and overlays
-            // left out; the caller joins such pictures into one tall one. "snapshot": false skips
+            // "scrollY": the screen on display is drawn moved up by that many points, with sheets
+            // and overlays left out; the caller joins the simulator screenshots of such slices into
+            // one tall picture. The off-screen .png always shows the top. "snapshot": false skips
             // the off-screen image.
             var scrollY: CGFloat = 0
             if case .number(let value)? = request.value(at: ["scrollY"]) { scrollY = CGFloat(value) }
@@ -337,7 +356,7 @@ final class ServeModel: ObservableObject {
             if showOnScreen {
                 box.appeared = nil
                 box.frames = [:]
-                play = nil
+                if play != nil { play = nil; PlayLog.shared.stop() }
                 shown = ShownScreen(id: id, file: file, scrollY: scrollY)
                 var waits = 0
                 while box.appeared != id && waits < 400 {
