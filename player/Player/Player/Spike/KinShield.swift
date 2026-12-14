@@ -12,6 +12,7 @@ enum KinShield {
         "TopBar", "MascotBubble", "HeaderCard", "SingleCard", "DeviceAvatar", "DeviceAvatars",
         "IconBox", "Stat", "BarChart", "AlertItem", "AskBar",
         "ChatSheet", "MascotTitle", "ChatBubble", "ScanResult", "RiskGauge", "StatusGlow",
+        "FilterChip",
     ]
     /// Components that put "tap" on one part themselves.
     static let ownsTap: Set<String> = ["TopBar", "AskBar"]
@@ -85,7 +86,7 @@ struct KinShieldNode: View {
     var body: some View {
         switch node.use {
         case "TopBar":
-            KSTopBar(trailDot: context.bool(node.props, "trailDot")) {
+            KSTopBar(trailDot: context.bool(node.props, "trailDot"), title: context.string(node.props, "title")) {
                 NodeList(nodes: node.slots["lead"] ?? [], context: context, path: path + "/lead")
             } trail: {
                 NodeList(nodes: node.slots["trail"] ?? [], context: context, path: path + "/trail")
@@ -160,7 +161,14 @@ struct KinShieldNode: View {
                 title: context.string(node.props, "title") ?? "",
                 time: context.string(node.props, "time") ?? "",
                 device: context.string(node.props, "device") ?? "",
-                message: context.string(node.props, "message") ?? ""
+                message: context.string(node.props, "message") ?? "",
+                chevron: context.bool(node.props, "chevron", default: true)
+            )
+        case "FilterChip":
+            KSFilterChip(
+                label: context.string(node.props, "label") ?? "",
+                initials: context.string(node.props, "initials"),
+                selected: context.bool(node.props, "selected")
             )
         case "AskBar":
             KSAskBar(
@@ -230,6 +238,8 @@ struct KinShieldNode: View {
 /// critical 8 dot over the trail's top-right corner, 6 in.
 struct KSTopBar<Lead: View, Trail: View>: View {
     let trailDot: Bool
+    /// kinshield-header-title, S, left: after the lead, in body-m semibold (the Alert screen).
+    var title: String? = nil
     @ViewBuilder let lead: Lead
     @ViewBuilder let trail: Trail
 
@@ -238,6 +248,7 @@ struct KSTopBar<Lead: View, Trail: View>: View {
             Color.clear.frame(height: 40)
             HStack(spacing: 16) {
                 lead
+                if let title, !title.isEmpty { KSLine(text: title, style: "body-m", weight: .semibold) }
                 Spacer(minLength: 0)
                 trail
                     .overlay(alignment: .topTrailing) {
@@ -416,6 +427,8 @@ struct KSDeviceAvatar: View {
                             KSLine(text: initials, style: "body-m", weight: .bold, color: "sem.text.secondary")
                         } else if big {
                             KSLine(text: initials, style: "body-l", weight: .semibold, color: "sem.text.link-active")
+                        } else if size <= 24 {
+                            KSLine(text: initials, style: "hint-m", weight: .semibold, color: "sem.text.link-active")
                         } else {
                             KSLine(text: initials, style: "caption-l", weight: .medium, color: "sem.text.link-active")
                         }
@@ -631,7 +644,8 @@ private struct KSArrowDown: Shape {
 
 /// An alert on home (Pyffe-home-alert-card row): a 48 device avatar with its badge; the device
 /// name in body-m; under it the time, "•" and the device in caption-s tertiary, 8 apart; a 16
-/// chevron at the end. The message under the row, 8 apart, in body-m secondary.
+/// chevron at the end ("chevron": false leaves it out; an empty "device" leaves out the dot and the
+/// device). The message under the row, 8 apart, in body-m secondary.
 struct KSAlertItem: View {
     let initials: String
     let badge: String
@@ -639,6 +653,7 @@ struct KSAlertItem: View {
     let time: String
     let device: String
     let message: String
+    var chevron = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -648,12 +663,16 @@ struct KSAlertItem: View {
                     KSLine(text: title, style: "body-m")
                     HStack(spacing: 8) {
                         KSLine(text: time, style: "caption-s", color: "sem.text.tertiary").fixedSize()
-                        KSLine(text: "•", style: "caption-s", color: "sem.text.tertiary").fixedSize()
-                        KSLine(text: device, style: "caption-s", color: "sem.text.tertiary")
+                        if !device.isEmpty {
+                            KSLine(text: "•", style: "caption-s", color: "sem.text.tertiary").fixedSize()
+                            KSLine(text: device, style: "caption-s", color: "sem.text.tertiary")
+                        }
                     }
                 }
                 Spacer(minLength: 0)
-                IconView(name: "ic-line-chevron-right", size: 16).foregroundStyle(KinShield.color("sem.icon.secondary"))
+                if chevron {
+                    IconView(name: "ic-line-chevron-right", size: 16).foregroundStyle(KinShield.color("sem.icon.secondary"))
+                }
             }
             .frame(height: 48)
             if !message.isEmpty {
@@ -1160,6 +1179,32 @@ struct KSSpinner: View {
             .stroke(AngularGradient(colors: [KinShield.color("comp.progressing.fill-start").opacity(0), KinShield.color("comp.progressing.fill-start")], center: .center, startAngle: .degrees(54), endAngle: .degrees(360)), style: StrokeStyle(lineWidth: 2, lineCap: .round))
             .rotationEffect(.degrees(-90))
             .frame(width: 16, height: 16)
+    }
+}
+
+/// ds-chip, Size M, as KinShield's device filter: 40 high, at least 60 wide ("All"), fully
+/// round, 8 / 12 inside, 8 apart.
+/// Selected (Selected-Strong): sem.surface.brand with the label in sem.text.primary-ist. Not
+/// selected (Valid): sem.surface.primary with the label in primary. The label in caption-l
+/// medium, after a 24 device avatar when "initials" is set. (The Headless Chip component draws
+/// KinSense's chip; this one is measured on Alert OWNER 4147:56305.)
+struct KSFilterChip: View {
+    let label: String
+    let initials: String?
+    let selected: Bool
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if let initials, !initials.isEmpty {
+                KSDeviceAvatar(initials: initials, size: 24, state: "safe", badge: nil)
+            }
+            KSLine(text: label, style: "caption-l", weight: .medium, color: selected ? "sem.text.primary-ist" : "sem.text.primary").fixedSize()
+        }
+        .padding(.vertical, 8)
+        .padding(.horizontal, 12)
+        .frame(minWidth: 60)
+        .frame(height: 40)
+        .background(Capsule().fill(KinShield.color(selected ? "sem.surface.brand" : "sem.surface.primary")))
     }
 }
 

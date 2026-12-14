@@ -60,11 +60,15 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
   - Screens `check/result@high-risk` (4545:113293), `@medium` and `@safe` (the gauge variants 1989:227332, 1989:227315), sharing one layout. Every frame checked matches Figma to the point.
   - The pointer on the ring is placed by a straight mapping of the score (0 at the start, 100 at the end). Figma's three variants place it by hand and do not follow one mapping exactly.
 
+- Alerts (Alert OWNER, 4147:52291):
+  - FilterChip (the device chips). TopBar takes a title. AlertItem can leave out the chevron and the device. DeviceAvatar has a 24 size.
+  - Screens `alerts/alerts@all` (4147:56305) and `@device` (4147:56400, one device chosen). The chips, titles and cards match Figma to the point.
+  - Not built: the Upgrade section of that page (7493:148672 and others), the alert detail.
+
 ## Next (for a resumed session)
 
-1. Alert OWNER (4147:52291).
-2. Home MEMBER (4147:198640).
-3. Scam Check's other sections: upgrade (paywall sheet), no internet, T&C.
+1. Home MEMBER (4147:198640).
+2. Scam Check's other sections: upgrade (paywall sheet), no internet, T&C.
 
 ## Decided without Hien
 

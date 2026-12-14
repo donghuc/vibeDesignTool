@@ -24,10 +24,15 @@
       "type": "text"
     },
     "device": {
-      "type": "text"
+      "type": "text",
+      "description": "Where it happened, after the time and a dot; leave it empty for the time alone."
     },
     "message": {
       "type": "text"
+    },
+    "chevron": {
+      "type": "boolean",
+      "default": true
     }
   },
   "events": [

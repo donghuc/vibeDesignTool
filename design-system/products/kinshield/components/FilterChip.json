@@ -1,0 +1,29 @@
+{
+  "name": "FilterChip",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "ds-chip (Size=M, State=Selected-Strong / Valid)"
+  },
+  "description": "A filter chip for the alert list: a device name with its small avatar, filled cyan when selected. Put them in a horizontal Stack with \"scroll\": true and gap 8.",
+  "props": {
+    "label": {
+      "type": "text"
+    },
+    "initials": {
+      "type": "text",
+      "description": "The device's initials, shown in a 24 avatar before the label."
+    },
+    "selected": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "events": [
+    "tap"
+  ],
+  "children": false
+}

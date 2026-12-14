@@ -14,6 +14,10 @@
       "type": "boolean",
       "default": false,
       "description": "A red 8 dot on the trail button's top-right corner."
+    },
+    "title": {
+      "type": "text",
+      "description": "A title after the lead button, in body-m semibold (the Alert screen)."
     }
   },
   "events": [],
