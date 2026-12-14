@@ -1,0 +1,33 @@
+{
+  "product": "kinshield",
+  "name": "KinShield",
+  "extends": [
+    "foundation",
+    "headless"
+  ],
+  "platforms": [
+    "ios"
+  ],
+  "figma": {
+    "designSystem": "HopREkS8bhWTD5FZ9OH0cj",
+    "assets": "nZ1yLRrn017WvCj56nrwy4",
+    "screens": "PBk4F1PFus8LNKwIQgOMdf"
+  },
+  "tokens": [
+    "primitive.json",
+    "brand/pyffe-brand-tokens.json",
+    "color-mode.json",
+    "component.json"
+  ],
+  "tokenSource": {
+    "repo": "headless",
+    "brand": "brand/pyffe-brand-tokens.json",
+    "overrides": [],
+    "mode": "light"
+  },
+  "overrides": [],
+  "icons": [
+    "systems/headless/icons",
+    "products/kinshield/icons"
+  ]
+}
