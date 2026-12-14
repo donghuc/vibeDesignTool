@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "account-switch/enter-pin",
   "state": "empty",
+  "title": "Enter PIN to log in",
+  "flow": "Account switch",
+  "tags": [
+    "pin",
+    "dark"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

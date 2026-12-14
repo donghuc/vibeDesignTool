@@ -217,6 +217,24 @@ assert.throws(() => projects.pullScreen(made, libraryRoot, path.join(repo, 'READ
 const screens = listScreens(path.join(repo, 'design-system'));
 assert.ok(screens.some(s => s.product === 'kinsense' && s.screen === 'home/map-view' && s.state === 'caregiver.default'));
 
+// The screen picker: titles, flows and tags from the screen files, search by words or by a Figma link.
+{
+  const picker = require('../core/picker');
+  assert.strictEqual(picker.figmaNode('https://www.figma.com/design/J67A4Sznwbqe9Kjk4A6uzO/KChat?node-id=34798-304433&t=x'), '34798:304433');
+  assert.strictEqual(picker.figmaNode('34798:304433'), '34798:304433');
+  assert.strictEqual(picker.figmaNode('offline toast'), null);
+  const entries = screens.filter(s => s.product === 'kchat').map(picker.pickerEntry);
+  const offline = entries.find(e => e.screen === 'chat/direct' && e.state === 'offline');
+  assert.ok(offline && offline.title && offline.flow === '1-1 chat states' && offline.status === 'not-ready');
+  assert.deepStrictEqual(picker.matches(entries, 'https://www.figma.com/design/x/y?node-id=34798-304433').map(e => e.state), ['offline']);
+  assert.ok(picker.matches(entries, 'sticker').some(e => e.state === 'update-app'));        // found by its title or notes
+  assert.ok(picker.matches(entries, 'not ready').length > 10);
+  // A screen with no title still gets one from its name.
+  const plain = picker.pickerEntry({ file: 'x', screen: 'home/map-view', state: 'default', tags: [] });
+  assert.strictEqual(plain.title, 'Home / Map View · default');
+  assert.strictEqual(plain.flow, 'Home');
+}
+
 validate(repo, screenFile).then(result => {
   assert.strictEqual(result.ran, true);
   assert.strictEqual(result.errors, 0);

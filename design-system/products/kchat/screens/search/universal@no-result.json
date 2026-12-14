@@ -2,12 +2,19 @@
   "schema": 1,
   "screen": "search/universal",
   "state": "no-result",
+  "title": "Search: no result found",
+  "flow": "Search",
+  "tags": [
+    "search",
+    "empty state"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",
   "source": {
     "figma": "39074:220979",
-    "note": "Starting a new chat, Search (2026-12-10): nothing found for \"Padel\". Figma's keyboard has a blue Go key; the shared keyboard picture is used. No dark frames in Figma."
+    "note": "Starting a new chat, Search (2026-12-10): nothing found for \"Padel\". Figma's keyboard has a blue Go key; the shared keyboard picture is used. No dark frames in Figma.",
+    "status": "not-ready"
   },
   "background": {
     "top": "sem.surface.primary"

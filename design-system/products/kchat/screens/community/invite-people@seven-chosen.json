@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "community/invite-people",
   "state": "seven-chosen",
+  "title": "Invite people to a community",
+  "flow": "Communities",
+  "tags": [
+    "invite",
+    "selection"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

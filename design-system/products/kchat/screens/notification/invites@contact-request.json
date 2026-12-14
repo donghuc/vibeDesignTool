@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "notification/invites",
   "state": "contact-request",
+  "title": "Invites: contact request card",
+  "flow": "Notifications",
+  "tags": [
+    "invite",
+    "contact request"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

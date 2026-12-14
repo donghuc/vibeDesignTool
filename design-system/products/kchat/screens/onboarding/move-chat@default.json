@@ -2,6 +2,11 @@
   "schema": 1,
   "screen": "onboarding/move-chat",
   "state": "default",
+  "title": "Move chat to this device?",
+  "flow": "Onboarding",
+  "tags": [
+    "transfer"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

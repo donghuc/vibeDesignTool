@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "chat/direct",
   "state": "photo-grid",
+  "title": "Twelve photos sent: grid with +8",
+  "flow": "File and media sharing",
+  "tags": [
+    "photo",
+    "media"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

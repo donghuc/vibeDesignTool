@@ -3,11 +3,12 @@
 // canvas shows the project's screen files as frames, rendered by the Player. Frames are
 // rendered again whenever a file changes, whoever changed it.
 
-const { app, BrowserWindow, ipcMain, dialog, shell, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, clipboard, nativeImage } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { PlayerClient } = require('./core/player');
 const { listScreens } = require('./core/screens');
+const { pickerEntry } = require('./core/picker');
 const { loadComponents } = require('./core/manifest');
 const { validate } = require('./core/validate');
 const { syncLayouts } = require('./core/layouts');
@@ -154,7 +155,7 @@ ipcMain.handle('canvas:load', () => {
     project: { slug: current.slug, name: current.name, product: current.product, productName: productName(current.product) },
     screens: list,
     components: { [current.product]: loadComponents(designSystemDir, current.product) },
-    library: library(current.product).map(s => ({ file: s.file, screen: s.screen, state: s.state })),
+    library: library(current.product).map(pickerEntry),
     flow: flows.readFlow(current),
     positions: projects.placeScreens(current),
     undoCount: undoStack.length,
@@ -191,6 +192,48 @@ ipcMain.handle('project:create', (_event, { name, product }) => {
     return { ok: false, problem: error.message };
   }
 });
+
+// Thumbnails for the screen picker: each library screen drawn off screen by the Player, shrunk to
+// 120 px wide and kept in the app's own folder, named by the file and its last change, so a
+// changed screen gets a new picture. Made only while the picker is open, one at a time, so a
+// render for the canvas never waits behind more than one of them.
+const thumbsDir = () => path.join(app.getPath('userData'), 'thumbs');
+function thumbFile(file) {
+  let stamp = 0;
+  try { stamp = Math.round(fs.statSync(file).mtimeMs); } catch { return null; }
+  const name = path.relative(designSystemDir, file).replace(/[^A-Za-z0-9@._-]+/g, '_');
+  return path.join(thumbsDir(), `${name}-${stamp}.png`);
+}
+let thumbRun = 0;
+ipcMain.handle('library:thumbs', (_event, files) => {
+  const run = ++thumbRun;
+  const known = {};
+  const missing = [];
+  for (const file of files || []) {
+    const target = thumbFile(file);
+    if (!target) continue;
+    if (fs.existsSync(target)) known[file] = target; else missing.push({ file, target });
+  }
+  (async () => {
+    fs.mkdirSync(thumbsDir(), { recursive: true });
+    for (const { file, target } of missing) {
+      if (run !== thumbRun) return; // the picker closed, or opened again with a new list
+      const picture = await player.snapshot(file).catch(() => null);
+      if (!picture) continue;
+      try {
+        const image = nativeImage.createFromPath(picture);
+        if (image.isEmpty()) continue;
+        fs.writeFileSync(target, image.resize({ width: 120, quality: 'best' }).toPNG());
+        // Older pictures of the same screen are no longer needed.
+        const stem = path.basename(target).replace(/-\d+\.png$/, '-');
+        for (const old of fs.readdirSync(thumbsDir())) if (old.startsWith(stem) && path.join(thumbsDir(), old) !== target) fs.rmSync(path.join(thumbsDir(), old), { force: true });
+        send('library:thumb', { file, picture: target });
+      } catch { /* no thumbnail: the picker keeps its grey box */ }
+    }
+  })();
+  return known;
+});
+ipcMain.handle('library:thumbs:stop', () => { thumbRun++; });
 
 // Copies a screen from the product's library into the project. The library is never edited.
 ipcMain.handle('clipboard:write', (_event, text) => { clipboard.writeText(String(text)); return { ok: true }; });

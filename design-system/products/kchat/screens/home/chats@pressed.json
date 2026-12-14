@@ -2,12 +2,19 @@
   "schema": 1,
   "screen": "home/chats",
   "state": "pressed",
+  "title": "Chat list: row pressed",
+  "flow": "Homepage",
+  "tags": [
+    "chat list",
+    "pressed"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",
   "source": {
     "figma": "35871:55851",
-    "note": "Homepage, Case 2, Pressed state (2026-12-10): the World Cup 2026 row is pressed (grey band edge to edge). Otherwise as chats@default. Figma marks the section Not Ready."
+    "note": "Homepage, Case 2, Pressed state (2026-12-10): the World Cup 2026 row is pressed (grey band edge to edge). Otherwise as chats@default. Figma marks the section Not Ready.",
+    "status": "not-ready"
   },
   "background": {
     "top": "sem.surface.primary"

@@ -2,6 +2,13 @@
   "schema": 1,
   "screen": "chat/direct",
   "state": "reply-video",
+  "title": "Replying to a photo while typing",
+  "flow": "File and media sharing",
+  "tags": [
+    "reply",
+    "keyboard",
+    "video"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "forward/choose-chat",
   "state": "one-chosen",
+  "title": "Forward a message: choose chats",
+  "flow": "Chat actions",
+  "tags": [
+    "forward",
+    "selection"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

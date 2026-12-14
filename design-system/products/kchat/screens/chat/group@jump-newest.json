@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "chat/group",
   "state": "jump-newest",
+  "title": "Jump to newest messages",
+  "flow": "Chat actions",
+  "tags": [
+    "scroll",
+    "unread"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

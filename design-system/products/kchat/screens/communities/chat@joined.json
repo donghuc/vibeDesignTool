@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "communities/chat",
   "state": "joined",
+  "title": "Communities chat: just joined",
+  "flow": "Communities",
+  "tags": [
+    "snack bar",
+    "joined"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

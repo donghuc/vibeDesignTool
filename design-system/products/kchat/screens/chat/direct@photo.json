@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "chat/direct",
   "state": "photo",
+  "title": "Photo sent with a caption",
+  "flow": "File and media sharing",
+  "tags": [
+    "photo",
+    "media"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

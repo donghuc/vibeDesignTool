@@ -2,6 +2,11 @@
   "schema": 1,
   "screen": "onboarding/welcome",
   "state": "default",
+  "title": "Welcome",
+  "flow": "Onboarding",
+  "tags": [
+    "welcome"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

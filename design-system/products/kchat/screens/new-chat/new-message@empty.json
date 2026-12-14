@@ -2,12 +2,19 @@
   "schema": 1,
   "screen": "new-chat/new-message",
   "state": "empty",
+  "title": "New message: no contacts (with index)",
+  "flow": "New message",
+  "tags": [
+    "empty state",
+    "contacts"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",
   "source": {
     "figma": "35561:291539",
-    "note": "Contact list, Case 1, no contacts found (2026-12-10): the newer New message page (no contacts button, Share my profile) with the A–Z index and the empty state. The older new-message@no-contacts (12156:94108) is kept."
+    "note": "Contact list, Case 1, no contacts found (2026-12-10): the newer New message page (no contacts button, Share my profile) with the A–Z index and the empty state. The older new-message@no-contacts (12156:94108) is kept.",
+    "status": "not-ready"
   },
   "background": {
     "top": "sem.surface.primary"

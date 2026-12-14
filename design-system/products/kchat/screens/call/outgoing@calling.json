@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "call/outgoing",
   "state": "calling",
+  "title": "Outgoing call: calling",
+  "flow": "Calls",
+  "tags": [
+    "voice call",
+    "video call"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

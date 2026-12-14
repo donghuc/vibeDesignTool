@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "onboarding/link-device",
   "state": "account-switch",
+  "title": "Link this device (adding an account)",
+  "flow": "Account switch",
+  "tags": [
+    "qr code",
+    "dark"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

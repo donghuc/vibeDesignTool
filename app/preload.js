@@ -8,6 +8,8 @@ contextBridge.exposeInMainWorld('vdt', {
   renameProject: name => ipcRenderer.invoke('project:rename', name),
   deleteProject: () => ipcRenderer.invoke('project:delete'),
   pullScreen: (file, at) => ipcRenderer.invoke('library:pull', file, at),
+  getThumbs: files => ipcRenderer.invoke('library:thumbs', files),
+  stopThumbs: () => ipcRenderer.invoke('library:thumbs:stop'),
   moveScreen: move => ipcRenderer.invoke('screen:move', move),
   placeScreen: place => ipcRenderer.invoke('screen:place', place),
   placeScreens: places => ipcRenderer.invoke('screen:place-many', places),
@@ -35,6 +37,7 @@ contextBridge.exposeInMainWorld('vdt', {
   onFrameRendered: handler => ipcRenderer.on('frame:rendered', (_event, payload) => handler(payload)),
   onCanvasChanged: handler => ipcRenderer.on('canvas:changed', () => handler()),
   onLibraryChanged: handler => ipcRenderer.on('library:changed', () => handler()),
+  onThumb: handler => ipcRenderer.on('library:thumb', (_event, payload) => handler(payload)),
   onCanvasZoom: handler => ipcRenderer.on('canvas:zoom', (_event, action) => handler(action)),
   onAgentEvent: handler => ipcRenderer.on('agent:event', (_event, payload) => handler(payload)),
 });

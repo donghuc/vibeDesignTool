@@ -2,6 +2,11 @@
   "schema": 1,
   "screen": "home/messages",
   "state": "empty",
+  "title": "Inbox is empty (earlier home layout)",
+  "flow": "Homepage",
+  "tags": [
+    "empty state"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-/** All screen files of all products: [{ product, screen, state, file }], sorted. */
+/** All screen files of all products: [{ product, screen, state, mode, title, flow, tags, note, figma, status, file }], sorted. */
 function listScreens(designSystemDir) {
   const out = [];
   const products = path.join(designSystemDir, 'products');
@@ -24,6 +24,12 @@ function listScreens(designSystemDir) {
             screen: header.screen || path.relative(root, full).replace(/\.json$/, ''),
             state: header.state || '',
             mode: header.mode || '',
+            title: typeof header.title === 'string' ? header.title : '',
+            flow: typeof header.flow === 'string' ? header.flow : '',
+            tags: Array.isArray(header.tags) ? header.tags.filter(t => typeof t === 'string') : [],
+            note: (header.source && typeof header.source.note === 'string') ? header.source.note : '',
+            figma: (header.source && typeof header.source.figma === 'string') ? header.source.figma : '',
+            status: (header.source && typeof header.source.status === 'string') ? header.source.status : '',
             file: full,
           });
         }

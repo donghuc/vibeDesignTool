@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "chat/group",
   "state": "unpin-all",
+  "title": "Unpin all messages? dialog",
+  "flow": "Chat actions",
+  "tags": [
+    "dialog",
+    "pin"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

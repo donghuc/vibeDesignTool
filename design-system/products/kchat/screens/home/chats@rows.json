@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "home/chats",
   "state": "rows",
+  "title": "Chat list rows only (first proof)",
+  "flow": "Homepage",
+  "tags": [
+    "chat list",
+    "proof"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

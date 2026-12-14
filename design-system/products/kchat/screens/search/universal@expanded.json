@@ -2,12 +2,20 @@
   "schema": 1,
   "screen": "search/universal",
   "state": "expanded",
+  "title": "Search results: full list",
+  "flow": "Search",
+  "tags": [
+    "search",
+    "results",
+    "view more"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",
   "source": {
     "figma": "39074:221083",
-    "note": "Starting a new chat, Search (2026-12-10): \"Hello\" with the keyboard put away: the whole list, CHATS & CONTACTS collapsed after 10 rows with a View more line, and a message row with more matches in the same chat. The list scrolls under the bar. No dark frames in Figma."
+    "note": "Starting a new chat, Search (2026-12-10): \"Hello\" with the keyboard put away: the whole list, CHATS & CONTACTS collapsed after 10 rows with a View more line, and a message row with more matches in the same chat. The list scrolls under the bar. No dark frames in Figma.",
+    "status": "not-ready"
   },
   "background": {
     "top": "sem.surface.primary"

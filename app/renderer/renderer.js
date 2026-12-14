@@ -474,53 +474,109 @@ function openPicker() {
   el('picker-search').value = '';
   drawPicker();
   el('picker-search').focus();
+  loadThumbs();
 }
-function closePicker() { el('picker').hidden = true; }
-/** Areas folded in the picker. */
+function closePicker() { el('picker').hidden = true; window.vdt.stopThumbs(); }
+
+// Thumbnails: the ones already made come back at once, the others one by one while the picker is open.
+const thumbs = new Map();
+async function loadThumbs() {
+  const known = await window.vdt.getThumbs(state.library.map(item => item.file));
+  for (const [file, picture] of Object.entries(known || {})) thumbs.set(file, picture);
+  if (!el('picker').hidden) drawPicker();
+}
+window.vdt.onThumb(({ file, picture }) => {
+  thumbs.set(file, picture);
+  const img = el('picker-list').querySelector(`img[data-file="${CSS.escape(file)}"]`);
+  if (img) { img.src = pictureURL(picture); img.classList.add('ready'); }
+});
+const pictureURL = file => 'file://' + encodeURI(file).replace(/#/g, '%23');
+
+// Matching, as in app/core/picker.js (tested there; keep the two in step). A Figma link or node id
+// finds the screens built from that frame; otherwise every word typed must appear in the title,
+// flow, tags, notes or file name.
+function figmaNode(text) {
+  const s = String(text || '');
+  const link = s.match(/node-id=(\d+)(?:-|:|%3A)(\d+)/i);
+  if (link) return `${link[1]}:${link[2]}`;
+  const bare = s.trim().match(/^(\d+)[-:](\d+)$/);
+  return bare ? `${bare[1]}:${bare[2]}` : null;
+}
+function pickerMatches(query) {
+  const node = figmaNode(query);
+  if (node) return state.library.filter(e => e.figma === node);
+  const terms = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
+  return state.library.filter(e => terms.every(t => e.search.includes(t)));
+}
+
+/** Flows folded in the picker. */
 const foldedAreas = new Set();
+function pickerChip(text, kind) {
+  return make('span', 'chip' + (kind ? ' ' + kind : ''), text);
+}
+function pickerRow(item) {
+  const row = make('button', 'picker-row');
+  const img = document.createElement('img');
+  img.className = 'thumb';
+  img.alt = '';
+  img.dataset.file = item.file;
+  if (thumbs.has(item.file)) { img.src = pictureURL(thumbs.get(item.file)); img.classList.add('ready'); }
+  const text = make('span', 'text');
+  text.append(make('span', 'title', item.title));
+  const chips = make('span', 'chips');
+  for (const tag of item.tags.slice(0, 4)) chips.append(pickerChip(tag));
+  if (item.status === 'not-ready') chips.append(pickerChip('Not Ready', 'warn'));
+  if (chips.childNodes.length) text.append(chips);
+  row.title = item.note;
+  row.append(img, text, make('span', 'key', `${item.screen}@${item.state}`));
+  row.addEventListener('click', () => pickScreen(item));
+  return row;
+}
 function drawPicker() {
   const list = el('picker-list');
   list.replaceChildren();
-  const terms = el('picker-search').value.toLowerCase().split(/\s+/).filter(Boolean);
-  const label = item => item.screen.split('/').map(words).join(' / ');
-  const matches = state.library.filter(item => {
-    const text = (label(item) + ' ' + item.screen + ' ' + item.state).toLowerCase();
-    return terms.every(term => text.includes(term));
-  });
+  const query = el('picker-search').value;
+  const searching = query.trim().length > 0;
+  const byFigma = figmaNode(query);
+  const matches = pickerMatches(query);
   el('picker-count').textContent = matches.length === state.library.length
     ? `${matches.length} screens`
     : `${matches.length} of ${state.library.length} screens`;
-  if (!matches.length) { list.append(make('p', 'quiet', state.library.length ? 'No screen matches.' : 'The library has no screens yet.')); return; }
-  // Grouped by area, the first part of a screen's name.
-  const areas = new Map();
-  for (const item of matches) {
-    const area = item.screen.split('/')[0];
-    if (!areas.has(area)) areas.set(area, []);
-    areas.get(area).push(item);
+  if (!matches.length) {
+    list.append(make('p', 'quiet', !state.library.length ? 'The library has no screens yet.'
+      : byFigma ? 'No screen is built from that Figma frame yet.' : 'No screen matches.'));
+    return;
   }
-  // A group can be folded by a click on its heading; folded groups are remembered while the app
-  // is open. While searching every group with a match is shown open.
   let first = true;
-  for (const [area, items] of areas) {
-    const folded = !terms.length && foldedAreas.has(area);
+  const mark = row => { if (first) { row.classList.add('first'); first = false; } return row; };
+  if (byFigma) {
+    list.append(make('h4', '', 'Built from this Figma frame'));
+    for (const item of matches) list.append(mark(pickerRow(item)));
+    return;
+  }
+  // Grouped by flow (usually the Figma page or section). A group can be folded by a click on its
+  // heading; folded groups are remembered while the app is open. While searching every group with
+  // a match is shown open.
+  const flows = new Map();
+  for (const item of matches) {
+    if (!flows.has(item.flow)) flows.set(item.flow, []);
+    flows.get(item.flow).push(item);
+  }
+  for (const [flow, items] of [...flows].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const folded = !searching && foldedAreas.has(flow);
     const heading = make('button', 'picker-group');
     heading.setAttribute('aria-expanded', String(!folded));
-    heading.append(make('span', 'chevron', folded ? '▸' : '▾'), make('span', 'name', words(area)), make('span', 'count', String(items.length)));
+    heading.append(make('span', 'chevron', folded ? '▸' : '▾'), make('span', 'name', flow));
+    if (items.every(i => i.status === 'not-ready')) heading.append(pickerChip('Not Ready', 'warn'));
+    heading.append(make('span', 'count', String(items.length)));
     heading.addEventListener('click', () => {
-      if (terms.length) return;
-      if (foldedAreas.has(area)) foldedAreas.delete(area); else foldedAreas.add(area);
+      if (searching) return;
+      if (foldedAreas.has(flow)) foldedAreas.delete(flow); else foldedAreas.add(flow);
       drawPicker();
     });
     list.append(heading);
     if (folded) continue;
-    for (const item of items) {
-      const row = make('button', 'picker-row');
-      const name = item.screen.split('/').slice(1).map(words).join(' / ') || words(item.screen);
-      row.append(make('span', 'title', name), make('span', 'state', item.state));
-      if (first) { row.classList.add('first'); first = false; }
-      row.addEventListener('click', () => pickScreen(item));
-      list.append(row);
-    }
+    for (const item of items) list.append(mark(pickerRow(item)));
   }
 }
 async function pickScreen(item) {

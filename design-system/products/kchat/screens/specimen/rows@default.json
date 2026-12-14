@@ -2,6 +2,11 @@
   "schema": 1,
   "screen": "specimen/rows",
   "state": "default",
+  "title": "Specimen: rows and fields",
+  "flow": "Specimens",
+  "tags": [
+    "specimen"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

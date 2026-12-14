@@ -2,6 +2,14 @@
   "schema": 1,
   "screen": "account-switch/personal-email",
   "state": "limit-reached",
+  "title": "Add a personal email: limit reached dialog",
+  "flow": "Account switch",
+  "tags": [
+    "dialog",
+    "limit",
+    "keyboard",
+    "dark"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

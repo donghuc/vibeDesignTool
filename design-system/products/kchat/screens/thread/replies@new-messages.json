@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "thread/replies",
   "state": "new-messages",
+  "title": "Thread with new replies",
+  "flow": "Notifications",
+  "tags": [
+    "thread",
+    "unread"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

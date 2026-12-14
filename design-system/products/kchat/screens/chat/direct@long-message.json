@@ -2,12 +2,19 @@
   "schema": 1,
   "screen": "chat/direct",
   "state": "long-message",
+  "title": "Long message: 6-line field",
+  "flow": "1-1 chat states",
+  "tags": [
+    "keyboard",
+    "typing"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",
   "source": {
     "figma": "34798:307203",
-    "note": "1-1 chat states (Starting a new chat, 2026-12-10; Figma marks the section Not Ready): Case 5, Long message: the field grows to 6 lines and then scrolls. The list is scrolled; it starts at 'Cool!'."
+    "note": "1-1 chat states (Starting a new chat, 2026-12-10; Figma marks the section Not Ready): Case 5, Long message: the field grows to 6 lines and then scrolls. The list is scrolled; it starts at 'Cool!'.",
+    "status": "not-ready"
   },
   "data": {
     "name": "John Ackles"

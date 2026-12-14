@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "chat/group",
   "state": "search-sent",
+  "title": "Searched text found (own message)",
+  "flow": "Chat actions",
+  "tags": [
+    "search",
+    "highlight"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

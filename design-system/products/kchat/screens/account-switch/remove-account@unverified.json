@@ -2,6 +2,13 @@
   "schema": 1,
   "screen": "account-switch/remove-account",
   "state": "unverified",
+  "title": "Remove an account with no recovery method",
+  "flow": "Account switch",
+  "tags": [
+    "dialog",
+    "destructive",
+    "dark"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

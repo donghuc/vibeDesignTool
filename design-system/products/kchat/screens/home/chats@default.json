@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "home/chats",
   "state": "default",
+  "title": "Chat list",
+  "flow": "Homepage",
+  "tags": [
+    "chat list",
+    "tab bar"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

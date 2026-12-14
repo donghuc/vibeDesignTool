@@ -2,6 +2,11 @@
   "schema": 1,
   "screen": "onboarding/link-device",
   "state": "default",
+  "title": "Link this device",
+  "flow": "Onboarding",
+  "tags": [
+    "qr code"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

@@ -2,12 +2,19 @@
   "schema": 1,
   "screen": "chat/direct",
   "state": "typing",
+  "title": "Typing a message",
+  "flow": "1-1 chat states",
+  "tags": [
+    "keyboard",
+    "typing"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",
   "source": {
     "figma": "34792:357976",
-    "note": "1-1 chat states (Starting a new chat, 2026-12-10; Figma marks the section Not Ready): typing a short message: the keyboard is up, the text and caret in the field, send in place of the microphone. The list is scrolled; it starts at 'Today, 1:50 AM'."
+    "note": "1-1 chat states (Starting a new chat, 2026-12-10; Figma marks the section Not Ready): typing a short message: the keyboard is up, the text and caret in the field, send in place of the microphone. The list is scrolled; it starts at 'Today, 1:50 AM'.",
+    "status": "not-ready"
   },
   "data": {
     "name": "John Ackles"

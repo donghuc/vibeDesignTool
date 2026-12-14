@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "chat/direct",
   "state": "attach-menu",
+  "title": "Attach menu open",
+  "flow": "File and media sharing",
+  "tags": [
+    "menu",
+    "attach"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

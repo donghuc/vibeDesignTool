@@ -2,6 +2,13 @@
   "schema": 1,
   "screen": "account-switch/delete-account",
   "state": "default",
+  "title": "Delete account: type the username",
+  "flow": "Account switch",
+  "tags": [
+    "confirm",
+    "destructive",
+    "dark"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

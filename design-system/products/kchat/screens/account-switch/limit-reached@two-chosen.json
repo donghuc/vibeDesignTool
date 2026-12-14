@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "account-switch/limit-reached",
   "state": "two-chosen",
+  "title": "Account limit reached: choose accounts",
+  "flow": "Account switch",
+  "tags": [
+    "limit",
+    "dark"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

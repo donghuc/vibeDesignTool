@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "chat/group",
   "state": "search-received",
+  "title": "Searched text found (received)",
+  "flow": "Chat actions",
+  "tags": [
+    "search",
+    "highlight"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

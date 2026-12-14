@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "specimen/tokens",
   "state": "default",
+  "title": "Specimen: tokens check",
+  "flow": "Specimens",
+  "tags": [
+    "specimen",
+    "tokens"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

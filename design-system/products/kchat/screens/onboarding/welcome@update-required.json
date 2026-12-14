@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "onboarding/welcome",
   "state": "update-required",
+  "title": "Welcome: time to update dialog",
+  "flow": "Onboarding",
+  "tags": [
+    "dialog",
+    "update"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

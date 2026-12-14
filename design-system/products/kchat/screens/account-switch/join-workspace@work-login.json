@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "account-switch/join-workspace",
   "state": "work-login",
+  "title": "Join a workspace with a work login",
+  "flow": "Account switch",
+  "tags": [
+    "work account",
+    "dark"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "new-chat/new-message",
   "state": "no-contacts",
+  "title": "New message: no contacts (earlier layout)",
+  "flow": "New message",
+  "tags": [
+    "empty state",
+    "contacts"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

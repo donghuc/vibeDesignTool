@@ -103,6 +103,24 @@ Prop types: text, number, boolean, enum, icon, image, token.
 - In-screen actions: `present`, `dismiss`, `set`, `toggle`, `emit`.
 - Each state of a screen is a complete file.
 
+### Finding a screen: title, flow, tags (added 2026-12-14)
+
+The app's screen picker shows and searches these. All are optional:
+
+```json
+"title": "No internet: Offline toast",
+"flow": "1-1 chat states",
+"tags": ["network", "toast", "offline"],
+"source": { "figma": "34798:304433", "status": "not-ready", "note": "…" }
+```
+
+- `title`: what a designer would call the screen, in plain words. Without it the picker shows the file name (`Chat / Direct · offline`).
+- `flow`: the group it is listed under, usually the Figma page or section ("Search", "Account switch"). Without it the picker groups by the first part of `screen`.
+- `tags`: a few words to search by (what is on the screen, the kind of state).
+- `source.status`: `"not-ready"` when Figma marks the frame or section Not Ready; the picker shows a red Not Ready chip. `"ready"` or no status otherwise.
+- Search matches every word typed against the title, flow, tags, `source.note` and the file name. A pasted Figma link (or node id) finds the screens whose `source.figma` is that frame.
+- Every new library screen gets a title, a flow and tags.
+
 ### States that share a layout (added 2026-12-04)
 
 Many frames in Figma are one screen with other content: Feedback with five different headings, a family with 4 or 6 members, a list with another row chosen. Those states share a layout:

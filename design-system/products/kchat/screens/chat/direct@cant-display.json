@@ -2,12 +2,19 @@
   "schema": 1,
   "screen": "chat/direct",
   "state": "cant-display",
+  "title": "Message can't be displayed",
+  "flow": "1-1 chat states",
+  "tags": [
+    "notice",
+    "error"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",
   "source": {
     "figma": "34798:304228",
-    "note": "1-1 chat states (Starting a new chat, 2026-12-10; Figma marks the section Not Ready): Case 2, a message that cannot be displayed: a slim notice bubble with a brand info icon."
+    "note": "1-1 chat states (Starting a new chat, 2026-12-10; Figma marks the section Not Ready): Case 2, a message that cannot be displayed: a slim notice bubble with a brand info icon.",
+    "status": "not-ready"
   },
   "data": {
     "name": "John Ackles"

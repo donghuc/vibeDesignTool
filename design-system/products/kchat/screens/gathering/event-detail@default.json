@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "gathering/event-detail",
   "state": "default",
+  "title": "Gathering detail",
+  "flow": "Gathering",
+  "tags": [
+    "event",
+    "padel"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

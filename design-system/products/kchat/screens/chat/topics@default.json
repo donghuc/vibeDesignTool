@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "chat/topics",
   "state": "default",
+  "title": "Topic list of a group",
+  "flow": "Chat actions",
+  "tags": [
+    "topic",
+    "thread"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

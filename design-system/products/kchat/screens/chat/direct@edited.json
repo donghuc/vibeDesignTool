@@ -2,6 +2,11 @@
   "schema": 1,
   "screen": "chat/direct",
   "state": "edited",
+  "title": "Edited message",
+  "flow": "Chat actions",
+  "tags": [
+    "edit"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

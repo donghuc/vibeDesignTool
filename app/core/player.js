@@ -167,6 +167,29 @@ class PlayerClient {
   }
 
   /**
+   * Draws a screen file off screen, for a thumbnail: the Player's snapshot (393 x 852 at 3x),
+   * with nothing changed on the simulator's display and no screenshot. Queued like render(), one
+   * at a time. Returns the path of the picture (in the serve folder, removed at the next prune),
+   * or null when it could not be drawn. The screen file's own appearance is used.
+   */
+  snapshot(screenFile) {
+    const job = this.queue.then(async () => {
+      if (this.playGate) await this.playGate;
+      if (!this.started) await this.start();
+      const id = `t${String(++this.counter).padStart(5, '0')}`;
+      const p = path.join(this.serveDir, id);
+      const request = { id, screenFile, outPrefix: p, show: false, snapshot: true, designSystem: this.designSystemDir };
+      fs.writeFileSync(p + '.tmp', JSON.stringify(request) + '\n');
+      fs.renameSync(p + '.tmp', p + '.request.json');
+      if (!await waitForFile(p + '.done', 10)) return null;
+      const message = fs.readFileSync(p + '.done', 'utf8').trim();
+      return message.startsWith('ok') && fs.existsSync(p + '.png') ? p + '.png' : null;
+    });
+    this.queue = job.catch(() => {});
+    return job;
+  }
+
+  /**
    * Plays a project's flow in the simulator: the Player shows the screens itself, follows the
    * flow's links on taps, and the Simulator window comes to the front. Drawing for the canvas
    * waits until stopPlay().

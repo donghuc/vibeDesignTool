@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "contact/chat-info",
   "state": "default",
+  "title": "Chat info of a contact",
+  "flow": "Chat info",
+  "tags": [
+    "profile",
+    "contact"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

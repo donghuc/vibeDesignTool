@@ -2,6 +2,11 @@
   "schema": 1,
   "screen": "onboarding/create-pin",
   "state": "empty",
+  "title": "Create your PIN",
+  "flow": "Onboarding",
+  "tags": [
+    "pin"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

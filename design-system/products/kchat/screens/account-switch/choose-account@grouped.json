@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "account-switch/choose-account",
   "state": "grouped",
+  "title": "Choose an account: personal and work",
+  "flow": "Account switch",
+  "tags": [
+    "list",
+    "work account"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

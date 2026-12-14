@@ -2,6 +2,13 @@
   "schema": 1,
   "screen": "notification/invites",
   "state": "unavailable-group",
+  "title": "Invites: group unavailable dialog",
+  "flow": "Notifications",
+  "tags": [
+    "invite",
+    "dialog",
+    "error"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

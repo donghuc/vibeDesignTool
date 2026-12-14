@@ -2,12 +2,20 @@
   "schema": 1,
   "screen": "chat/direct",
   "state": "update-app",
+  "title": "Sticker not supported: Update now",
+  "flow": "1-1 chat states",
+  "tags": [
+    "notice",
+    "error",
+    "update"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",
   "source": {
     "figma": "34798:303586",
-    "note": "1-1 chat states (Starting a new chat, 2026-12-10; Figma marks the section Not Ready): Case 3, User needs to update application: a [Sticker] this version cannot show, with Update now. '[...]' stands for dynamic content."
+    "note": "1-1 chat states (Starting a new chat, 2026-12-10; Figma marks the section Not Ready): Case 3, User needs to update application: a [Sticker] this version cannot show, with Update now. '[...]' stands for dynamic content.",
+    "status": "not-ready"
   },
   "data": {
     "name": "John Ackles"

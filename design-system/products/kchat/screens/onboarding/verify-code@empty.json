@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "onboarding/verify-code",
   "state": "empty",
+  "title": "Verify the email code",
+  "flow": "Onboarding",
+  "tags": [
+    "otp",
+    "code"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

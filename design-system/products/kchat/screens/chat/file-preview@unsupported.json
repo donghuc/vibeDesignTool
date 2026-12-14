@@ -2,6 +2,13 @@
   "schema": 1,
   "screen": "chat/file-preview",
   "state": "unsupported",
+  "title": "File preview not available",
+  "flow": "File and media sharing",
+  "tags": [
+    "file",
+    "preview",
+    "dark"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

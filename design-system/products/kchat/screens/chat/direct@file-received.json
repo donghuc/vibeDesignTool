@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "chat/direct",
   "state": "file-received",
+  "title": "File received (spreadsheet)",
+  "flow": "File and media sharing",
+  "tags": [
+    "file",
+    "attachment"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

@@ -2,12 +2,20 @@
   "schema": 1,
   "screen": "search/universal",
   "state": "global",
+  "title": "Search results with global search",
+  "flow": "Search",
+  "tags": [
+    "search",
+    "results",
+    "keyboard"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",
   "source": {
     "figma": "39074:221044",
-    "note": "Starting a new chat, Search (2026-12-10): results for \"Hello\" with a GLOBAL SEARCH section (someone not yet in contacts) over chats and contacts. Figma's list goes on under the keyboard (more rows and a MESSAGES section); only what shows is built. Figma's keyboard has a blue Go key; the shared keyboard picture is used. No dark frames in Figma."
+    "note": "Starting a new chat, Search (2026-12-10): results for \"Hello\" with a GLOBAL SEARCH section (someone not yet in contacts) over chats and contacts. Figma's list goes on under the keyboard (more rows and a MESSAGES section); only what shows is built. Figma's keyboard has a blue Go key; the shared keyboard picture is used. No dark frames in Figma.",
+    "status": "not-ready"
   },
   "background": {
     "top": "sem.surface.primary"

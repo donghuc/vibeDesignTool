@@ -2,12 +2,20 @@
   "schema": 1,
   "screen": "chat/direct",
   "state": "offline",
+  "title": "No internet: Offline toast",
+  "flow": "1-1 chat states",
+  "tags": [
+    "network",
+    "toast",
+    "offline"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",
   "source": {
     "figma": "34798:304433",
-    "note": "1-1 chat states (Starting a new chat, 2026-12-10; Figma marks the section Not Ready): Case 4, No internet connection: a dark toast 'Offline' over the chat."
+    "note": "1-1 chat states (Starting a new chat, 2026-12-10; Figma marks the section Not Ready): Case 4, No internet connection: a dark toast 'Offline' over the chat.",
+    "status": "not-ready"
   },
   "data": {
     "name": "John Ackles"

@@ -2,12 +2,20 @@
   "schema": 1,
   "screen": "search/universal",
   "state": "results",
+  "title": "Search results: chats and messages",
+  "flow": "Search",
+  "tags": [
+    "search",
+    "results",
+    "keyboard"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",
   "source": {
     "figma": "39074:221020",
-    "note": "Starting a new chat, Search (2026-12-10): results for \"He\": chats and contacts, then messages with the found text in brand. Figma's thread rows carry the place's picture as the small badge; here the badge is the group icon. Figma's keyboard has a blue Go key; the shared keyboard picture is used. No dark frames in Figma."
+    "note": "Starting a new chat, Search (2026-12-10): results for \"He\": chats and contacts, then messages with the found text in brand. Figma's thread rows carry the place's picture as the small badge; here the badge is the group icon. Figma's keyboard has a blue Go key; the shared keyboard picture is used. No dark frames in Figma.",
+    "status": "not-ready"
   },
   "background": {
     "top": "sem.surface.primary"

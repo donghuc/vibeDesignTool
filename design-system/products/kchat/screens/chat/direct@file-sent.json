@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "chat/direct",
   "state": "file-sent",
+  "title": "File sent (PDF) with a message",
+  "flow": "File and media sharing",
+  "tags": [
+    "file",
+    "attachment"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

@@ -1641,3 +1641,29 @@ Drift:
 - `new-chat/new-message@contacts` (35561:291515): the newer New message page. It has no contacts button, and "Share my profile" replaces "Invite by link". Contacts are grouped A and B under alphabet titles, with an A–Z index on the right (hint-l medium brand, built from primitives; the letters cannot be tapped yet).
 - `new-chat/new-message@empty` (35561:291539): the same page with the index and the empty state. The older `new-message@no-contacts` (12156:94108) is kept.
 - Not built: the Homepage scrolled state. It only shows the title fading behind the list.
+
+## 2026-12-14: screen picker with titles, flows, tags, Figma links and thumbnails
+
+- Screen files gain optional `title`, `flow`, `tags` and `source.status` (`not-ready`), documented in docs/formats.md section 3. The validator checks their types.
+- All 81 KChat screens now have a title, a flow and tags. The 23 screens Figma labels Not Ready (1-1 chat states, Search, Homepage pressed, the two new contact-list screens) have `source.status: "not-ready"`.
+- Flows:
+  - Account switch
+  - Calls
+  - 1-1 chat states
+  - Chat actions
+  - File and media sharing
+  - Group chat
+  - Chat info
+  - Communities
+  - Gathering
+  - Homepage
+  - New message
+  - Notifications
+  - Onboarding
+  - Search
+  - Specimens
+- App:
+  - `app/core/picker.js` (pickerEntry, figmaNode, matches; tested in core.test.js). The window keeps a copy of the matching code.
+  - The picker groups by flow, and its rows show a thumbnail, the title, tags, Not Ready and the file name. A pasted Figma link lists the screens built from that frame.
+  - Thumbnails come from the Player's off-screen snapshot (`player.snapshot`, show false), shrunk to 120 px. They are kept in the app's userData/thumbs folder and named by file and last change. They are made one at a time, only while the picker is open.
+- KinSense screens have no titles yet. They show their file names and group by area, as before.

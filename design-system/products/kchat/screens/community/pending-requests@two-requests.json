@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "community/pending-requests",
   "state": "two-requests",
+  "title": "Pending join requests",
+  "flow": "Communities",
+  "tags": [
+    "requests",
+    "manage members"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

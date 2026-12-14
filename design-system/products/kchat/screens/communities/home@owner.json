@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "communities/home",
   "state": "owner",
+  "title": "Community home (owner)",
+  "flow": "Communities",
+  "tags": [
+    "community",
+    "owner"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

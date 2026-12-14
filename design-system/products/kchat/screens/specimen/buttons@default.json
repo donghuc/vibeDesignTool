@@ -2,6 +2,11 @@
   "schema": 1,
   "screen": "specimen/buttons",
   "state": "default",
+  "title": "Specimen: buttons and user rows",
+  "flow": "Specimens",
+  "tags": [
+    "specimen"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

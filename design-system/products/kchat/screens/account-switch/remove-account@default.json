@@ -2,6 +2,13 @@
   "schema": 1,
   "screen": "account-switch/remove-account",
   "state": "default",
+  "title": "Remove account: type Remove",
+  "flow": "Account switch",
+  "tags": [
+    "confirm",
+    "destructive",
+    "dark"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

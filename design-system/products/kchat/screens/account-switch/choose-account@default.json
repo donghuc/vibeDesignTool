@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "account-switch/choose-account",
   "state": "default",
+  "title": "Choose an account to log in",
+  "flow": "Account switch",
+  "tags": [
+    "list",
+    "dark"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

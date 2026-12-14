@@ -2,6 +2,11 @@
   "schema": 1,
   "screen": "chat/direct",
   "state": "deleted",
+  "title": "Deleted message",
+  "flow": "Chat actions",
+  "tags": [
+    "delete"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",

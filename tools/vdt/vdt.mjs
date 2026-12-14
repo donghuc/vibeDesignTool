@@ -131,6 +131,13 @@ function validateScreen(file, dsDir) {
   }
   if (screen.mode !== undefined && !['system', 'freestyle'].includes(screen.mode)) error('mode', `must be "system" or "freestyle", found "${screen.mode}"`);
   if (screen.body !== undefined && !Array.isArray(screen.body)) error('body', 'must be a list of nodes');
+  // How people find the screen in the app's picker (added 2026-12-14): a readable title, the
+  // flow it belongs to (usually the Figma page or section), a few tags, and Figma's own status.
+  for (const key of ['title', 'flow']) {
+    if (screen[key] !== undefined && (typeof screen[key] !== 'string' || !screen[key].trim())) error(key, 'must be a non-empty text');
+  }
+  if (screen.tags !== undefined && (!Array.isArray(screen.tags) || screen.tags.some(t => typeof t !== 'string' || !t.trim()))) error('tags', 'must be a list of texts');
+  if (screen.source && screen.source.status !== undefined && !['ready', 'not-ready'].includes(screen.source.status)) error('source.status', 'must be "ready" or "not-ready"');
   if (issues.some(i => i.level === 'error')) return issues;
   const tokens = loadTokens(screen.product);
 

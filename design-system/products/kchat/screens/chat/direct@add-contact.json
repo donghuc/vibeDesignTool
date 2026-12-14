@@ -2,12 +2,19 @@
   "schema": 1,
   "screen": "chat/direct",
   "state": "add-contact",
+  "title": "Not a contact: Add to contacts",
+  "flow": "1-1 chat states",
+  "tags": [
+    "contact request",
+    "blocked"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",
   "source": {
     "figma": "34962:224924",
-    "note": "1-1 chat states (Starting a new chat, 2026-12-10; Figma marks the section Not Ready): Receiving side, the sender is not a contact (Case 1: added as a contact, then removed): a bar to add them under the top bar, a card in the middle, and no replying."
+    "note": "1-1 chat states (Starting a new chat, 2026-12-10; Figma marks the section Not Ready): Receiving side, the sender is not a contact (Case 1: added as a contact, then removed): a bar to add them under the top bar, a card in the middle, and no replying.",
+    "status": "not-ready"
   },
   "data": {
     "name": "John Ackles"

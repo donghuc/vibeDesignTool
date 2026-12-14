@@ -2,6 +2,12 @@
   "schema": 1,
   "screen": "onboarding/welcome",
   "state": "account-switch",
+  "title": "Welcome (adding an account)",
+  "flow": "Account switch",
+  "tags": [
+    "welcome",
+    "dark"
+  ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",
