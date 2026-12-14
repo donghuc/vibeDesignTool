@@ -1,5 +1,5 @@
 import json,os,glob,collections,re,sys
-R=os.path.expanduser('~/mnt/vibeDesignTool/repo'); P=os.path.expanduser('~/mnt/vibeDesignTool/projects/'+sys.argv[1])
+R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..')); P=os.path.join(os.path.dirname(R),'projects',sys.argv[1])
 LIB=R+'/design-system/products/kinsense/screens'
 C=collections.Counter
 headless=set(f[:-5] for f in os.listdir(R+'/design-system/systems/headless/components'))|set(f[:-5] for f in os.listdir(R+'/design-system/products/kinsense/components'))

@@ -1,5 +1,5 @@
-// Spike S1: reads a screen file (JSON) into a tree of nodes.
-// Throwaway. The real schema is written in task F-1.
+// Reads a screen file (JSON) into a tree of nodes. Format: docs/formats.md; the validator is
+// tools/vdt/vdt.mjs. (Started as spike S1; the folder name Spike/ is historical.)
 
 import Foundation
 

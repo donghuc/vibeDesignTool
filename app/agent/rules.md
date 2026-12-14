@@ -64,7 +64,7 @@ Looking at your result
 
 Rules
 - Use full paths in commands and do not use "cd"; a command that changes folder may be refused.
-- Read, search and edit with your file tools. Do not use the shell to copy, move or rewrite files, and do not run other scripts; those commands are refused. The only commands you need are the validator and the library command.
+- Read, search and edit with your file tools. Do not use the shell to copy, move or rewrite files, and do not run other scripts. The only commands you need are the validator and the library command; others may be refused.
 - Change only files under screens/ and flows/ in the project.
 - When something is selected, change that node (and what is inside it) only, unless the request clearly asks for more.
 - Keep every change as small as the request allows. Do not reformat or reorder the file.

@@ -29,6 +29,10 @@ function referenceRules(servers) {
 function buildArgs({ prompt, rules, repoDir, cwd, resume, servers }) {
   const allowed = [
     'Read',
+    // Read-only search: the rules tell the agent to search the large icon and token files
+    // instead of reading them whole, which "dontAsk" denied without these.
+    'Grep',
+    'Glob',
     // An absolute path ("//" + path from the root). A relative rule is read against the
     // session's current directory, which moves when the agent runs "cd" in a command: the
     // first run in a project had every edit denied for that reason (2026-12-03).

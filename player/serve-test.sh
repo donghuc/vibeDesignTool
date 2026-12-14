@@ -1,5 +1,5 @@
 #!/bin/bash
-# Spike S1: time a Player that stays running.
+# Run the Player in serve mode and time it (started as spike S1).
 #
 #   bash player/serve-test.sh screen1.json [screen2.json ...]
 #

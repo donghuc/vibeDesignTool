@@ -6,7 +6,7 @@
 #   bash player/smoke-test.sh a.json ...      the smoke set plus these screen files
 #
 # Use it when the Player changed while working on another product: about 25 screens instead
-# of 251. Run player/sheet-test.sh now and then (and before a change that touches how every
+# of the whole library (375). Run player/sheet-test.sh now and then (and before a change that touches how every
 # screen is laid out) to catch what the smoke set cannot.
 # Results: player/out/serve-smoke/ and player/out/serve-smoke.txt.
 

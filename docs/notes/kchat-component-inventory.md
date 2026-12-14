@@ -8,7 +8,10 @@ Left out:
 - System parts: status bar, home indicator, keyboards, Safari, iOS alerts, notifications, home screen.
 - Single icons and avatars. These are drawn inside our components.
 
-## Built (39)
+## Built before the 2026-12-14 build (39)
+
+71 components in all now; the tables below list what was added.
+
 
 ListChat, Button, ListUser, TopNav, ItemList, Field, ChatMessage (also message-received, attachment, image-inside-bubble), ButtonCall, ProfileAction, NotificationCard, SubNotification, SectionTitle (also section-title-alphabet), BottomNavigation, SystemMessage, ChatBar, Timestamp, CustomNavigation, Toggle, Input, InputVerification, InputPin, PinPad (custom-keyboard), Modal (also bottom-modal), SnackBar, Tag, Reaction (also emoji-received and emoji-send), EmojiBar, ContextMenu (also context-menu-chat-stack), MenuItem (context-menu-item), CardGathering, CardFeed, ChatAvatars, RepliesLine (also avatarGroup stacked), TabBar, ThreadItem, GatheringPost, TextField (field-basic), JumpButton, EmptyState.
 

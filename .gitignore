@@ -7,3 +7,5 @@ player/out/
 node_modules/
 player/simulator-udid.txt
 _to_delete/
+__pycache__/
+*.pyc

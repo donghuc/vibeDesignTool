@@ -139,6 +139,13 @@ function validateScreen(file, dsDir) {
   if (screen.tags !== undefined && (!Array.isArray(screen.tags) || screen.tags.some(t => typeof t !== 'string' || !t.trim()))) error('tags', 'must be a list of texts');
   if (screen.source && screen.source.file !== undefined && (typeof screen.source.file !== 'string' || !/^[0-9A-Za-z]{22,128}$/.test(screen.source.file))) error('source.file', 'must be a Figma file key');
   if (screen.source && screen.source.status !== undefined && !['ready', 'not-ready'].includes(screen.source.status)) error('source.status', 'must be "ready" or "not-ready"');
+  // Light / dark and the system bars: a misspelt value (or key) used to pass and draw light.
+  for (const key of ['appearance', 'systemBars']) {
+    if (screen[key] !== undefined && !['light', 'dark'].includes(screen[key])) error(key, `must be "light" or "dark", found "${screen[key]}"`);
+  }
+  const knownKeys = new Set(['schema', 'screen', 'state', 'product', 'platform', 'mode', 'body', 'source', 'data', 'background',
+    'layoutFrom', 'adds', 'title', 'flow', 'tags', 'appearance', 'systemBars', 'variantOf', 'note']);
+  for (const key of Object.keys(screen)) if (!knownKeys.has(key)) warn(key, 'unknown top-level key (see docs/formats.md, section 3)');
   if (issues.some(i => i.level === 'error')) return issues;
   const tokens = loadTokens(screen.product);
 

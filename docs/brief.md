@@ -66,8 +66,7 @@ Designers can prototype pixel-perfect screens and flows for KinSense. Building t
 
 ### Later
 
-- KChat, including a web renderer for its Electron desktop app.
-- Dark mode.
+- KChat's Electron desktop app, with a web renderer (KChat mobile and dark mode were brought forward and are built; see `context.md`).
 - Viewing prototypes on a phone, and review links.
 - Shared environment with the dev team: hosted previews, shared comments and sign-in, developer handoff mapping.
 - Android.
@@ -106,7 +105,7 @@ Renderer (first: SwiftUI Player in the iOS Simulator)
 
 - Writes inside the current project only; reads the library.
 - Shell network access is blocked.
-- Allowed: the app's own `vdt` commands (validate, image, reference) and the MCP servers configured in the designer's own agent (Figma, Mobbin). Nothing else can be run.
+- Allowed: the validator (`vdt validate`), the library command (`app/agent/library.js`) and the MCP servers configured in the designer's own agent (Figma, Mobbin). Nothing else can be run with Claude (an allow list); Codex's sandbox does not limit commands yet (tasks.md S3-4). `vdt image` and `vdt reference` are not built.
 
 ## 9. The contract: four file types
 
@@ -147,26 +146,28 @@ vibeDesignTool/                 (github.com/donghuc/vibeDesignTool)
   player/                       SwiftUI app that renders screen files
   design-system/
     foundation/                 token schema, primitives, theme, generated tokens
-    systems/headless/           shared components and icons
-    products/kinsense/          tokens, fonts, icons, specimens, components, screens, flows
-  schema/                       the four file formats
+    systems/headless/           shared components and icons (KinSense, KinShield)
+    systems/kchat-mobile/       KChat Mobile components
+    products/kinsense/          tokens, icons, images, components, screens (the library)
+    products/kchat/             the same for KChat
+  schema/                       index of the file formats (rules in docs/formats.md)
   tools/                        token generator, validator, icon build, vdt command
 ```
 
-Designers' projects live in a separate location. The app reaches the design system only through `schema/`.
+Designers' projects live in a separate location (`../projects`), each with its screens and its flow (`flows/main.json`). The app and the validator read `design-system/` directly.
 
 ## 12. Implementation defaults
 
-Proposed; Hien can veto any of them.
+Proposed 2026-12-02; what was actually built is in brackets (2026-12-14). Hien can veto any of them.
 
 | Choice | Default | Reason |
 |---|---|---|
-| Shell | Electron, React, TypeScript | Proven in Troupe |
-| App data (chat, settings) | Local SQLite | Proven in Troupe; keeps project folders clean |
-| Validator and `vdt` | TypeScript, schema generated from the manifest | Same language as the app; one source for rules |
-| Token generator | TypeScript, writes Swift source | Runs in the same toolchain |
+| Shell | Electron, React, TypeScript [built: Electron with plain HTML/JS; React is open, context.md Open 7] | Proven in Troupe |
+| App data (chat, settings) | Local SQLite [built: JSON files in each project's `.vdt/`] | Proven in Troupe; keeps project folders clean |
+| Validator and `vdt` | TypeScript, schema generated from the manifest [built: JavaScript, `tools/vdt/vdt.mjs`, rules read from the manifests] | Same language as the app; one source for rules |
+| Token generator | TypeScript, writes Swift source [built: Python, `tools/token-generator/generate.py`, writes JSON the Player reads at run time] | Runs in the same toolchain |
 | Player | SwiftUI app, prebuilt, installed into the Simulator | No signing needed |
-| App to Player link | Local connection on the same Mac | To be settled in the phase 0 spike |
+| App to Player link | Local connection on the same Mac [built: request and answer files in a shared folder, `app/core/player.js` and `ServeMode.swift`] | To be settled in the phase 0 spike |
 | Canvas | An existing canvas library, chosen in phase 2 | Not worth building from scratch |
 | Tests | Unit tests plus conformance tests against fake CLIs | Borrowed from Troupe |
 

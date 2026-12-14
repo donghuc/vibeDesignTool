@@ -4,7 +4,7 @@ Version 1, 2026-12-02; statuses brought up to date 2026-12-14 from `context.md` 
 
 Sizes are relative: S (hours), M (a day or two), L (several days). They are guesses, not commitments.
 
-Status: `[ ]` not started, `[~]` in progress, `[x]` done.
+Status: `[ ]` not started, `[~]` in progress, `[x]` done, `[-]` decided not to build.
 
 ## Next for the tool (agreed with Hien, 2026-12-14)
 
@@ -122,14 +122,14 @@ Done when: generated Swift compiles and the spot-check passes.
 | F-4b | [~] Token drift check (`tools/drift/`; KinSense drift report 2026-12-08): compare Figma variable values against the token repo and report differences. The repo wins | M |
 | F-5 | [x] Theme switching for product and colour mode: tokens read per product at run time; dark mode per screen or per project (2026-12-09); instant switch in the app (2026-12-14) | M |
 | F-6 | [~] Bundle fonts (done: Brygada 1918, Hanken Grotesk; KChat uses the system font); confirm text metrics against Figma for each text style | M |
-| F-7 | [~] Icon export and build. Done: pack format `vdt-icons/1`, converter and checker in `tools/icon-pack/`, colour rules per source, Player drawing code, validator check, all 3,144 system icons (0 differ from their SVG), the five KinSense icons on the map sheet, icon specimen screen. Built and viewed on the simulator. KChat icon pack added (34 icons). To do: KinSense's other icons and the 12 weather icons | L |
+| F-7 | [~] Icon export and build. Done: pack format `vdt-icons/1`, converter and checker in `tools/icon-pack/`, colour rules per source, Player drawing code, validator check, all 3,145 system icons (0 differ from their SVG), the KinSense pack (69 icons, 2 of them weather), icon specimen screen. Built and viewed on the simulator. KChat icon pack added (34 icons). To do: the other KinSense weather icons (13 in Figma, P-4) | L |
 | F-8 | [x] Layout primitives in SwiftUI: stack, text, image, icon, shape, spacer, scroll | L |
 | F-9 | [x] Player proper: reads a screen file, resolves components from a registry, renders, returns snapshots, answers hit-tests | L |
 | F-10 | [~] Validator (system mode done; freestyle mode not built): schema generated from the manifest; system and freestyle modes; errors and warnings | L |
 | F-11 | [~] Specimen screen files (KinSense icons and nav; KChat tokens, buttons, rows, controls, sheets, forms and more): colour, type, spacing, radius, shadow, icons | M |
 | F-12 | [~] Comparison tool: render versus Figma image, difference score and overlay image | M |
 | F-13 | [x] Token generator: resolve the component layer (comp.* colours written and read since 2026-12-09) (`component.json`, `comp.*` colours) so components read their own tokens; Avatar colour prop replaces the fill/text override | M |
-| F-13 | [ ] Compare specimens against the Figma Foundation pages; fix until they match | M |
+| F-14 | [ ] Compare specimens against the Figma Foundation pages; fix until they match | M |
 
 Done when: every specimen matches its Figma page within the agreed difference.
 
@@ -233,5 +233,5 @@ Live play today is a click-through with native behaviour: links, transitions, sc
 | L-1 | [~] List every KinSense 2.0 screen by area, screen and state. Counted per page and section on 2026-12-03 (`reviews/figma/2026-12-03-kinsense-inventory.md`); proper names for the frames still called "Map view - caregiver" are DesignOps' | DesignOps |
 | L-2 | [x] Rank components by how many screens use them; build in that order. Done from Figma on 2026-12-03, same note; order starts with `ds-nav-top` | Hien |
 | L-3 | [ ] Register local components and weather icons as KinSense product assets | DesignOps |
-| L-4 | [~] Pre-built screens, verified against Figma, area by area: KinSense 275 screens (all Figma pages looked at), KChat 101 screens | Hien, DesignOps |
+| L-4 | [~] Pre-built screens, verified against Figma, area by area: KinSense 275 screens (all Figma pages looked at), KChat 100 screens | Hien, DesignOps |
 | L-5 | [ ] Run the token check after every token export | DesignOps |

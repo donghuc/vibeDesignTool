@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spike S4: resolve a product's token stack and generate Swift.
+"""Resolve a product's token stack into the token files the Player and the validator read.
 
 Usage (from the repo root):
     python3 tools/token-generator/generate.py [product] [token folder] [--mode dark]
@@ -9,10 +9,10 @@ the folder under "../DS Token repo", the brand file, and override files delivere
 mode unless --mode names another mode of color-mode.json (dark). Colours, spacing, radius, text
 styles. The Swift fallback is written for KinSense light only.
 Writes:
-    design-system/products/<product>/generated/tokens-light.json   (what the Player reads per product)
-    tools/token-generator/out/resolved-<product>-light.json
-    tools/token-generator/out/report-<product>.md
-    player/Player/Player/Generated/Tokens.swift   (the Player's fallback values; KinSense only)
+    design-system/products/<product>/generated/tokens-<mode>.json   (what the Player reads per product)
+    tools/token-generator/out/resolved-<product>-<mode>.json   (the validator's fallback)
+    tools/token-generator/out/report[-<product>][-<mode>].md   (KinSense light: report.md)
+    player/Player/Player/Generated/Tokens.swift   (the Player's fallback values; KinSense light only)
 """
 import json, os, re, sys
 

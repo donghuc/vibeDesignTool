@@ -1,6 +1,8 @@
 // One agent turn through the Codex CLI, non-interactive ("codex exec").
 // Flags and stream shape follow the Codex non-interactive mode documentation
-// (learn.chatgpt.com/docs/non-interactive-mode, read 2026-12-03). Not yet run against the real CLI.
+// (learn.chatgpt.com/docs/non-interactive-mode, read 2026-12-03). First run against the real CLI on
+// 2026-12-03 (context.md). Its sandbox does not limit commands the way Claude's allow list does
+// (tasks.md S3-4, open).
 //
 // Differences from the Claude adapter, which the rest of the app does not see:
 // - Limits come from Codex's sandbox, not from an allow list: "workspace-write" lets it write

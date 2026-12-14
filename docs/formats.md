@@ -1,19 +1,22 @@
 # vibeDesignTool: file formats
 
-Draft examples of the four file types that form the contract. Component names and props are illustrative; the real schemas are written in task F-1.
+The file formats that form the contract: product, component manifest, screen, flow and icon pack. This is the reference the validator (`tools/vdt/vdt.mjs`), the Player (`ScreenFile.swift`) and the agents' rules follow; `schema/README.md` points here. Component names in the examples are illustrative.
 
 ## 1. Product file
 
 ```json
 {
   "product": "kinsense",
+  "name": "KinSense",
   "extends": ["foundation", "headless"],
   "platforms": ["ios"],
   "figma": {
     "designSystem": "HopREkS8bhWTD5FZ9OH0cj",
+    "componentLibrary": "Headless Design System",
     "assets": "nZ1yLRrn017WvCj56nrwy4",
     "screens": "9bZr7WmE3EjEGAye9R6ZdU"
   },
+  "tokenSource": { "repo": "headless", "brand": "brand/strazee-brand-tokens.json", "overrides": ["strazee-override.json"], "mode": "light" },
   "tokens": [
     "primitive.json",
     "brand/strazee-brand-tokens.json",
@@ -22,13 +25,14 @@ Draft examples of the four file types that form the contract. Component names an
   ],
   "overrides": [
     "products/kinsense/overrides/strazee-override.json",
-    "products/kinsense/overrides/components.json"
+    "products/kinsense/overrides/components.json",
+    "products/kinsense/overrides/tokens.json"
   ],
   "icons": ["systems/headless/icons", "products/kinsense/icons"]
 }
 ```
 
-Later files in `tokens` win. Later entries in `icons` win. `tokens` lists design system files, which are locked. `overrides` lists the product's own files, kept in the product's folder and applied on top. `strazee-override.json` is delivered in the token repo but belongs to KinSense, so sync places it here.
+`tokenSource` tells the token generator (`tools/token-generator/generate.py <product>`) where the product's tokens are in the token repo; it writes `generated/tokens-light.json` (and `tokens-dark.json` with `--mode dark`). Later files in `tokens` win. Later entries in `icons` win. `tokens` lists design system files, which are locked. `overrides` lists the product's own files, kept in the product's folder and applied on top. `strazee-override.json` is delivered in the token repo but belongs to KinSense, so sync places it here.
 
 Example of a product override (same component, different values):
 
@@ -45,7 +49,7 @@ Example of a product override (same component, different values):
 ```json
 {
   "name": "MemberCard",
-  "product": "kinsense",
+  "system": "headless",
   "platforms": ["ios"],
   "status": "verified",
   "owner": "designops",
@@ -59,12 +63,17 @@ Example of a product override (same component, different values):
     "badge":       { "type": "enum", "values": ["none", "safe", "alert"], "default": "none" },
     "dismissible": { "type": "boolean", "default": false }
   },
+  "children": false,
   "slots": { "trailing": { "accepts": ["IconButton"] } },
+  "overridable": ["radius"],
+  "note": "Measured on Family details, 2026-12-04.",
   "events": ["tap", "dismiss"]
 }
 ```
 
-Prop types: text, number, boolean, enum, icon, image, token.
+`system` names the component system the entry belongs to (`headless`, `kchat-mobile`); a product's own components (KinSense's MapPin) name the product instead. `children`: whether the component takes child nodes. `overridable`: what a screen may change on one instance (see overrides below). `tokens` (optional): the component's token group. Layout primitives (foundation) carry `primitive` and `layout`.
+
+Prop types: text, number, boolean, enum, icon, image, token, length.
 
 ## 3. Screen file
 
@@ -76,7 +85,7 @@ Prop types: text, number, boolean, enum, icon, image, token.
   "product": "kinsense",
   "platform": "ios",
   "mode": "system",
-  "source": { "figma": "27673:113341", "pulledFrom": "library@2026-12-02" },
+  "source": { "figma": "27673:113341", "note": "Measured on the Figma frame, 2026-12-02." },
 
   "data": {
     "family": "The Samarins",
@@ -99,6 +108,9 @@ Prop types: text, number, boolean, enum, icon, image, token.
 ```
 
 - `mode` is `system` or `freestyle`.
+- `source.figma`: the Figma frame's node id. `source.note`: what the screen was built from and what differs, in plain words (searched by the picker). A pull from the library is recorded in the project's `project.json`, not in the screen.
+- `appearance`: `"dark"` draws the screen with the product's dark tokens (see below); `"light"` or left out, light.
+- `variantOf` and `note` (top level): an option the agent made beside another state (`variantOf` names that state's file; `note` says what differs). Options are not part of a flow.
 - A value such as `"spacing.12"` is a token; a value such as `13` is a literal.
 - In-screen actions: `present`, `dismiss`, `set`, `toggle`, `emit`.
 - Each state of a screen is a complete file.
@@ -120,7 +132,7 @@ The app's screen picker shows and searches these. All are optional:
 - `source.file`: the key of the Figma file the frame is in, when it is not the product's screens file (`product.json` figma.screens). Example: KChat's Community file `d3IVNdmQACIFzdJCxdvIdv`. Added 2026-12-14. The picker still matches a pasted link by node id only.
 - `source.status`: `"not-ready"` when Figma marks the frame or section Not Ready; the picker shows a red Not Ready chip. `"ready"` or no status otherwise.
 - Search matches every word typed against the title, flow, tags, `source.note` and the file name. A pasted Figma link (or node id) finds the screens whose `source.figma` is that frame.
-- Every new library screen gets a title, a flow and tags.
+- KChat screens all have a title, a flow and tags; KinSense screens do not yet (they show their file names). New library screens should have them.
 
 ### States that share a layout (added 2026-12-04)
 
@@ -140,7 +152,7 @@ Many frames in Figma are one screen with other content: Feedback with five diffe
 
 Three keys sit beside `id` and `use` on a node and are not props:
 
-- `x`, `y`: where a child of a `Free` node sits, in points from the `Free` node's top-left corner. `Free` is the layout primitive for screens that have no auto layout in Figma. At the top level of a screen a `Free` node fills the whole screen from the very top (under the status bar) and is drawn behind everything else.
+- `x`, `y`: where a child of a `Free` (or `Overlay`) node sits, in points from the `Free` node's top-left corner. `Free` is the layout primitive for screens that have no auto layout in Figma. At the top level of a screen a `Free` node fills the whole screen from the very top (under the status bar) and is drawn behind everything else.
 - `bottom` (added 2026-12-04): instead of `y`, a child of a `Free` node can be placed from the bottom edge: its bottom sits that many points above the `Free` node's bottom, whatever its height. For a panel that grows upwards when its text takes more lines.
 - `y` on a top-level `Sheet`: where the sheet's top sits, in points from the top of the screen. Without it the sheet sits at the bottom at its own height.
 - `overrides`: values the design changes on this one instance, as Figma's instance overrides do. A component's manifest entry lists what can be overridden under `overridable`. The validator accepts them and lists each one as a warning in system mode, because an override is drift from the component.
@@ -159,7 +171,7 @@ Three keys sit beside `id` and `use` on a node and are not props:
 A screen file may carry `background` at the top level: `{ "top": "color.brand.50", "bottom": "sem.surface.base-alt", "end": 0.5 }`. It is a top-to-bottom fade behind everything, reaching the bottom colour at `end` of the screen's height (1 when left out). `bottom` defaults to `sem.surface.base-alt`. Without `background` the screen sits on `sem.surface.base`.
 
 ### Layers of a screen (added 2026-12-04)
-Top-level nodes are drawn in layers, back to front: `background`; `Free` nodes; everything else, stacked from the top and scrolling; `Sheet` nodes; then `Scrim`, `Modal`, `Snackbar` and `Keyboard`, in file order, each over the whole screen.
+Top-level nodes are drawn in layers, back to front: `background`; `Free` nodes; everything else, stacked from the top and scrolling; `Sheet` nodes; then `Scrim`, `Modal`, `Snackbar`, `Keyboard`, `Overlay` and `SystemAlert`, in file order, each over the whole screen. Children of an `Overlay` are placed with `x` / `y` / `bottom`, as in `Free`.
 
 A screen file may carry `"systemBars": "light"` at the top level (added 2026-12-07): a dark screen asks for the white status bar and home indicator. Left out, the bars are dark.
 
@@ -169,8 +181,11 @@ A top-level `Free` node with `"over": true` is drawn over the flowing content in
 
 ## 4. Flow file
 
+A project has one flow, at `<project>/flows/main.json` (a screen's own `"flow"` key, above, is only the picker's group name).
+
 ```json
 {
+  "schema": 1,
   "flow": "enable-location",
   "product": "kinsense",
   "start": "home/map-view@caregiver.location-off",

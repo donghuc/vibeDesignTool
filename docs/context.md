@@ -6,7 +6,7 @@ Running record of what has been decided, what is still open, and what was found 
 - Work to do, including tasks waiting on DesignOps: `tasks.md`.
 - Open questions and provisional decisions: only here, under "Open".
 
-Last updated: 2026-12-02
+Last updated: 2026-12-14 (the "Decided" and "Open" sections were checked against the code that day; dated entries below are a log and are not rewritten).
 
 ## Goal
 
@@ -67,8 +67,8 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 ### Structure
 - One code repo: `donghuc/vibeDesignTool` (private). Folders: app, player, design-system, schema, tools.
 - Designers' projects live in a separate location.
-- Inside a product: `library/` (DesignOps, read-only for designers) and `projects/` (designers' explorations). Pulling a screen copies it into a project and records its source.
-- Design system layers: `foundation` (primitives and token structure) → `systems/headless` (shared components) → `products/<name>`.
+- Inside a product: `screens/` is the library (DesignOps, read-only for designers). Designers' projects live outside the repo in `../projects`. Pulling a screen copies it into a project and records it in the project's `project.json`. (Superseded 2026-12-03: the first plan had `library/` and `projects/` inside the product.)
+- Design system layers: `foundation` (primitives and token structure) → component systems (`systems/headless`; `systems/kchat-mobile` since 2026-12-09) → `products/<name>`.
 - Components start in the product folder and are promoted only when a second product needs them.
 - A product declares what it extends, its platforms, its Figma files and its token stack.
 
@@ -105,7 +105,7 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - 112 empty values in `component.json` remain; treated as "not set".
 
 ### File formats (the contract)
-- Four file types, all JSON: product file, component manifest entry, screen file, flow file.
+- File types, all JSON: product file, component manifest entry, screen file, flow file, and (since 2026-12-02) icon pack. Reference: `docs/formats.md`.
 - Product file: what it extends, platforms, Figma files, ordered token stack.
 - Manifest entry per component: name, product, platforms, status, owner, Figma node and name, token key, description, props, slots, events. Prop types are limited to text, number, boolean, enum, icon, image, token.
 - The manifest generates the validator rules, the agent's component list, the Player registry check, the inspector controls and the Figma variant mapping.
@@ -151,8 +151,8 @@ Why not Claude Design or Figma Make: output is not precise or repeatable enough 
 - Foundation (1a) contains: generated Swift tokens, theme switching, bundled fonts, icons with a build step, layout primitives, and specimen screens compared against the Figma Foundation pages.
 - Phase 2 core loop; 3 point and inspect; 4 library and Figma import; 5 flows and hand-off; 6 extras (freestyle, Mobbin, image tool, Build); 7 team rollout.
 - Component and screen build-out for KinSense runs alongside from phase 1.
-- After rollout: KChat with a web renderer, phone viewing, review links, shared environment.
-- Dark mode is left for later. Tokens for dark exist with matching keys.
+- After rollout: KChat's desktop app with a web renderer, phone viewing, review links, shared environment. (KChat mobile was brought forward and built from 2026-12-09.)
+- Dark mode: first left for later; built from 2026-12-09 (KChat), with an instant switch in the app since 2026-12-14.
 - Designer-facing import stays in phase 4. A rough import with no interface is built in phase 1 as a helper for drafting screen files.
 - The brief is `docs/brief.md`; the task breakdown is `docs/tasks.md`.
 
@@ -688,7 +688,7 @@ The only list of open questions and provisional decisions. Pending work is in `t
 1. Image comparison as the gate for "verified": provisional until seen in the real app.
 2. Figma through MCP, remaining question for spike S2: do the read and the write work from the Claude and Codex CLIs in their restricted modes (S2-4). Smaller: can bound fields be resolved to variable names; a sharper Figma image than 1x.
 3. Simulator or Mac build of the Player for the canvas: decided after the first slice (task M-6).
-4. The generator's rule for `font.family.subheading`, which the token repo leaves undefined. Proposed: a rule in the token generator treats it as the heading family. No override file.
+4. (Closed 2026-12-14: built as a generator rule, `GENERATOR_RULES` in `tools/token-generator/generate.py`; `font.family.subheading` is the heading family. Task S4-3.)
 5. How production turns tokens into code beyond pulling the JSON.
 6. Viewing prototypes on a phone, and review links: deferred.
 7. App window: stay with plain HTML/JS or move to React and TypeScript (the brief's default). Decide when the chat pane is built.
@@ -1994,3 +1994,25 @@ Each finding was checked against the code; then the fixes were tried in the runn
   - Thumbnail clean-up reads the folder once per thumbnail.
   - Some flow and undo handlers have no try/catch.
   - A failed turn can leave pull-turn.json behind.
+
+## 2026-12-14: Docs and validator review, part 3
+
+Docs, script headers and the validator were checked against the code and the files on disk.
+- **Validator** (tools/vdt/vdt.mjs). It now reports an error when `appearance` or `systemBars` is anything other than "light" or "dark", and a warning for unknown top-level keys. All 375 library screens still pass.
+- **docs/formats.md.**
+  - Product and manifest examples now match the real files.
+  - Added `source.note`, `appearance`, `variantOf`, `note`, the Overlay and SystemAlert layers, and the flow file (`flows/main.json`).
+  - Notes that `title`, `flow` and `tags` are used only by KChat so far.
+- **schema/README.md** is now an index of live examples.
+- **Agent.** The Claude agent may also use Grep and Glob (app/core/agent-claude.js; the test was updated). Fixed the wording of rules.md and the Codex header.
+- **README.md, app/README.md, docs/brief.md, docs/tasks.md** now match what is built: status, module list, the Later list, the folder tree, KChat's 100 screens.
+- **Scripts.**
+  - player/sheet-test.sh draws every library screen it finds (375 now). It used to draw a fixed list of 251 KinSense screens, so it skipped KChat and newer KinSense screens.
+  - Fixed the header counts of the smoke and serve tests.
+- **Headers.** generate.py, ScreenFile.swift and serve-test.sh no longer call themselves throwaway spikes. generate.py lists the files it really writes, per mode.
+- **kchat-mobile README and the inventory note** now say 71 components.
+- **tools/drift.** The scripts find the repo from their own location; aggregate.py reads `DRIFT_DIR`. Before, they used the hard-coded path `~/mnt/vibeDesignTool`.
+- **Git.** The committed `.pyc` file was removed from git, and `__pycache__/` and `*.pyc` are now ignored.
+- **Kept on purpose.**
+  - `tools/token-generator/out` stays, because the validator falls back to it.
+  - `spikes/` (38 files, about 26 MB of screenshots) stays until Hien decides.

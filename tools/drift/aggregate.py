@@ -1,5 +1,7 @@
 import json,re,os,collections,sys
-R=os.path.expanduser('~/mnt/vibeDesignTool/repo')
+R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'))
+# Inputs and output live in DRIFT_DIR (default ~/scratch/drift): files.txt, val.txt -> out.json
+D=os.environ.get('DRIFT_DIR',os.path.expanduser('~/scratch/drift'))
 S=R+'/design-system/products/kinsense/screens'
 C=collections.Counter
 tok=json.load(open(R+'/tools/token-generator/out/resolved-kinsense-light.json'))
@@ -15,7 +17,7 @@ def cls(u):
     if u in local: return 'local'
     if u in prim: return 'layout' if prim[u] else 'primitive'
     return '?'
-files=[l.strip() for l in open(os.path.expanduser('~/scratch/drift/files.txt')) if '/specimen/' not in l]
+files=[l.strip() for l in open(os.path.join(D,'files.txt')) if '/specimen/' not in l]
 # node walk
 pathuse={}  # (file,path)->node
 allnodes=[]; seen=set(); uniq=[]
@@ -65,7 +67,7 @@ for sc,p,n in uniq:
 out['spread']=sorted([(len(s),)+k for k,s in spread.items()],reverse=True)[:45]
 # validator literals
 cur=None; lit=set(); 
-for line in open(os.path.expanduser('~/scratch/drift/val.txt')):
+for line in open(os.path.join(D,'val.txt')):
     m=re.match(r'^ok\s+(\S+)',line)
     if m: cur=m.group(1); continue
     m=re.match(r'^\s+warning (.+?): (literal colour (#\w+)|literal (-?[\d.]+)); use',line)
@@ -147,5 +149,5 @@ for sc,p,n in uniq:
 for l in cols: ar[l[0].split('/')[0]]['litcol']+=1
 for l in nums: ar[l[0].split('/')[0]]['litnum']+=1
 out['area']={a:dict(c) for a,c in ar.items()}
-json.dump(out,open(os.path.expanduser('~/scratch/drift/out.json'),'w'),indent=1,default=lambda o: dict(o) if isinstance(o,(C,dict)) else list(o))
+json.dump(out,open(os.path.join(D,'out.json'),'w'),indent=1,default=lambda o: dict(o) if isinstance(o,(C,dict)) else list(o))
 print('unmatched paths', sum(1 for l in lit if l[2]=='?'))

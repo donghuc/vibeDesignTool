@@ -64,7 +64,7 @@ assert.strictEqual(editTarget(copy, 'sheet/nope', 'label').kind, 'none');
 const agent = require('../core/agent-claude');
 const args = agent.buildArgs({ prompt: 'hi', rules: 'R', repoDir: '/r', cwd: '/p/x', resume: 'abc' });
 assert.deepStrictEqual(args.slice(0, 2), ['-p', 'hi']);
-assert.strictEqual(args[args.indexOf('--allowedTools') + 1], 'Read,Edit(//p/x/screens/**),Edit(//p/x/flows/**),Bash(node /r/tools/vdt/vdt.mjs validate *),Bash(node /r/app/agent/library.js list /p/x *),Bash(node /r/app/agent/library.js list /p/x),Bash(node /r/app/agent/library.js pull /p/x *),mcp__claude_ai_Figma__get_*,mcp__claude_ai_Figma__create_session,mcp__figma__get_*,mcp__figma__create_session,mcp__Figma__get_*,mcp__Figma__create_session,mcp__mobbin__*,mcp__Mobbin__*');
+assert.strictEqual(args[args.indexOf('--allowedTools') + 1], 'Read,Grep,Glob,Edit(//p/x/screens/**),Edit(//p/x/flows/**),Bash(node /r/tools/vdt/vdt.mjs validate *),Bash(node /r/app/agent/library.js list /p/x *),Bash(node /r/app/agent/library.js list /p/x),Bash(node /r/app/agent/library.js pull /p/x *),mcp__claude_ai_Figma__get_*,mcp__claude_ai_Figma__create_session,mcp__figma__get_*,mcp__figma__create_session,mcp__Figma__get_*,mcp__Figma__create_session,mcp__mobbin__*,mcp__Mobbin__*');
 assert.strictEqual(args[args.indexOf('--add-dir') + 1], '/r');
 assert.strictEqual(args[args.indexOf('--permission-mode') + 1], 'dontAsk');
 assert.deepStrictEqual(args.slice(-2), ['--resume', 'abc']);
