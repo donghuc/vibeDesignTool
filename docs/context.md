@@ -1834,3 +1834,14 @@ Drift:
 - New KChat icons `icons/svg/ic-cat-tennis`, `-running`, `-padel`, `-basketball`, `-swimming`, `-generic` (the local icon-categories set, exported as SVG strings). Not yet exported: badminton, soccer, yoga, education, gaming, lifestyle, finance, entertainment, people.
 - Screen `community/explore@search` (23747:45811, in the Community file `d3IVNdmQACIFzdJCxdvIdv`): the focused search, "Recommended communities", five sm cards and the dark keyboard, as in Figma. Checked against Figma. The corner icons are Headless solid icons, as in Figma (skipping-rope, run-alt, weight-bench, stopwatch, dumbbell). Pictures: `images/sample/community-*.jpg` from the frame.
 - Screen files from other Figma files carry `source.file` with the file key.
+
+## 2026-12-14: KChat DateElement, BottomDock, ProgressBar, FloatingField; Skeleton display; LabeledField strong
+
+All read from the Community file's component sets and shown in `specimen/forms@default`. Checked against the sets; no full screen yet.
+- `DateElement` (date-element): a 30-high chip, radius 12, sem.surface.secondary, body-s medium.
+- `BottomDock` (bottom-dock): vertical (Primary L, then a Gray L or a hint) or horizontal (Gray and Primary). 20 inside, no background. `disabled` dims the primary to 30%.
+- `ProgressBar` (progress-bar): 4 high. Styles brand, neutral and white; determinate with `value`, otherwise an indeterminate piece (drawn still).
+- `FloatingField` (field-large): a 56 grey field, radius 14. The label moves up (11 tertiary) when there is a value; a caret when focused.
+- `Skeleton` type `display` (skeleton-display-text): one bar, 12 / 16 / 24 high.
+- `LabeledField` `strong`: field Type "Input Title" (Create Gathering) is the same layout with the value in primary.
+- Not made a component: `channel-msg` is the 72 picture inside CommunityCard. The Account Switch docks stay hand-built: they are single XL Critical buttons, not Figma's bottom-dock.

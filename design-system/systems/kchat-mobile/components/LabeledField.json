@@ -42,6 +42,11 @@
         "error"
       ],
       "default": "default"
+    },
+    "strong": {
+      "type": "boolean",
+      "default": false,
+      "description": "field Type Input Title: the value in primary."
     }
   },
   "children": false,

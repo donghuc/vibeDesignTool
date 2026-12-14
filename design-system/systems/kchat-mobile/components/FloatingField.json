@@ -1,0 +1,32 @@
+{
+  "name": "FloatingField",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "field-large",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "A grey 56-high text field whose label moves up when there is a value (display name, profile settings).",
+  "props": {
+    "label": {
+      "type": "text"
+    },
+    "value": {
+      "type": "text"
+    },
+    "focus": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "field"
+  ]
+}

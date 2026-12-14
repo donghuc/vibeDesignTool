@@ -18,7 +18,7 @@ enum KChatMobile {
         "ChatAvatars", "CardFeed", "CardGathering", "InputVerification",
         "InputPin", "PinPad", "EmptyState", "EmojiBar", "ContextMenu", "MenuItem", "Modal", "ThreadItem", "GatheringPost",
         "RepliesLine", "SnackBar", "TextField", "JumpButton",
-        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus", "Sheet", "Hint", "Badge", "Checkbox", "Radio", "VerifiedBadge", "Tabs", "Tooltip", "Skeleton", "LabeledField", "VideoControls", "StandardNavigation", "InviteRow", "CommunityCard", "SearchBox",
+        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus", "Sheet", "Hint", "Badge", "Checkbox", "Radio", "VerifiedBadge", "Tabs", "Tooltip", "Skeleton", "LabeledField", "VideoControls", "StandardNavigation", "InviteRow", "CommunityCard", "SearchBox", "DateElement", "BottomDock", "ProgressBar", "FloatingField",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -444,7 +444,7 @@ struct KChatMobileNode: View {
         case "LabeledField":
             KCLabeledField(label: context.string(node.props, "label") ?? "", placeholder: context.string(node.props, "placeholder") ?? "",
                            value: context.string(node.props, "value"), counter: context.string(node.props, "counter"),
-                           state: context.string(node.props, "state") ?? "default", event: node.events["field"])
+                           state: context.string(node.props, "state") ?? "default", strong: context.bool(node.props, "strong"), event: node.events["field"])
         case "VideoControls":
             KCVideoControls(playing: context.bool(node.props, "playing", default: true), progress: context.number(node.props, "progress") ?? 0.55,
                             muted: context.bool(node.props, "muted"), events: node.events)
@@ -472,6 +472,22 @@ struct KChatMobileNode: View {
                         focus: context.bool(node.props, "focus"), subject: context.string(node.props, "subject"),
                         subjectIcon: context.string(node.props, "subjectIcon") ?? "ic-solid-component", back: context.bool(node.props, "back", default: true),
                         events: node.events)
+        case "DateElement":
+            KCLine(text: context.string(node.props, "text") ?? "", style: TextStyles.bodyS, weight: .medium, color: "sem.text.primary")
+                .padding(.horizontal, 8)
+                .frame(height: 30)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(KChatMobile.color("sem.surface.secondary")))
+                .modifier(TapEmit(event: node.events["tap"]))
+        case "BottomDock":
+            KCBottomDock(primary: context.string(node.props, "primary") ?? "Continue", secondary: context.string(node.props, "secondary"),
+                         horizontal: context.string(node.props, "orientation") == "horizontal", hint: context.string(node.props, "hint"),
+                         disabled: context.bool(node.props, "disabled"), events: node.events)
+        case "ProgressBar":
+            KCProgressBar(style: context.string(node.props, "style") ?? "brand", value: context.number(node.props, "value"),
+                          width: context.number(node.props, "width").map { CGFloat($0) } ?? 350)
+        case "FloatingField":
+            KCFloatingField(label: context.string(node.props, "label") ?? "", value: context.string(node.props, "value"),
+                            focus: context.bool(node.props, "focus"), event: node.events["field"])
         case "PipCall":
             KCPipCall(image: context.string(node.props, "image"), video: context.bool(node.props, "video"), event: node.events["tap"])
         default:
@@ -4230,6 +4246,10 @@ struct KCSkeleton: View {
         if type == "thumbnail" {
             let side: CGFloat = ["extraSmall": 24, "small": 40, "medium": 60, "large": 80][size] ?? 40
             RoundedRectangle(cornerRadius: size == "large" ? 12 : 4).fill(fill).frame(width: side, height: side)
+        } else if type == "display" {
+            // skeleton-display-text: one bar, 12 (small), 16 (medium & large) or 24 (extraLarge) high.
+            let h: CGFloat = ["small": 12, "medium": 16, "large": 16, "extraLarge": 24][size] ?? 16
+            RoundedRectangle(cornerRadius: 4).fill(fill).frame(width: width ?? 120, height: h)
         } else {
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(0..<max(1, min(lines, 6)), id: \.self) { _ in
@@ -4253,6 +4273,8 @@ struct KCLabeledField: View {
     let value: String?
     let counter: String?
     let state: String
+    /// field Type "Input Title" (Create Gathering): the value in primary instead of secondary.
+    var strong: Bool = false
     let event: String?
 
     private var caret: some View {
@@ -4276,7 +4298,7 @@ struct KCLabeledField: View {
                 if state == "focus" && !filled { caret }
                 Text(filled ? value! : placeholder)
                     .font(.token(TextStyles.bodyL.family, size: 18).weight(.semibold))
-                    .foregroundStyle(KChatMobile.color(textColor))
+                    .foregroundStyle(KChatMobile.color(filled && strong && !muted ? "sem.text.primary" : textColor))
                     .opacity(filled ? 1 : 0.5)
                     .lineLimit(1)
                 if (state == "typing" || state == "error") && filled { caret }
@@ -4660,5 +4682,108 @@ struct KCSearchBox: View {
         }
         .padding(.horizontal, 16)
         .frame(width: KChatMobile.screenWidth)
+    }
+}
+
+/// bottom-dock (Mobile Library; Create Gathering, onboarding): the buttons at the bottom of a
+/// screen, 20 inside. Vertical: the Primary L button full width, then an optional Gray L button
+/// (12 apart) or a hint (16 under it). Horizontal: Gray L and Primary L side by side, 12 apart.
+/// No background. Place it in an over layer at the bottom (bottom 34 above the home indicator).
+/// Events primary, secondary.
+struct KCBottomDock: View {
+    let primary: String
+    let secondary: String?
+    let horizontal: Bool
+    let hint: String?
+    let disabled: Bool
+    let events: [String: String]
+
+    private func button(_ label: String, primary isPrimary: Bool) -> some View {
+        KCLine(text: label, style: TextStyles.bodyS, weight: .semibold, color: isPrimary ? "sem.text.primary-ist" : "sem.text.primary")
+            .frame(maxWidth: .infinity)
+            .frame(height: 48)
+            .background(Capsule().fill(KChatMobile.color(isPrimary ? "comp.button.primary.fill" : "comp.button.secondary.fill")))
+            .opacity(isPrimary && disabled ? 0.3 : 1)
+            .modifier(TapEmit(event: isPrimary && disabled ? nil : events[isPrimary ? "primary" : "secondary"]))
+    }
+
+    var body: some View {
+        Group {
+            if horizontal {
+                HStack(spacing: 12) {
+                    button(secondary ?? "Cancel", primary: false)
+                    button(primary, primary: true)
+                }
+            } else {
+                VStack(alignment: .leading, spacing: secondary != nil ? 12 : 16) {
+                    button(primary, primary: true)
+                    if let secondary, !secondary.isEmpty { button(secondary, primary: false) }
+                    else if let hint, !hint.isEmpty { KCHint(state: "normal", text: hint, icon: true) }
+                }
+            }
+        }
+        .padding(20)
+        .frame(width: KChatMobile.screenWidth)
+    }
+}
+
+/// progress-bar (Mobile Library): 4 high, a full pill. Track: sem.surface.alpha-bolder (neutral,
+/// brand) or sem.surface.hover-sta (white). Determinate (`value` 0 to 1): the filled part in
+/// comp.progressing.fill-start (neutral), sem.border.brand or sem.border.white. Indeterminate (no
+/// value): a 120 piece 64 from the start fading from fill-start to fill-end (Figma's gradient;
+/// the Player draws it still).
+struct KCProgressBar: View {
+    let style: String
+    let value: Double?
+    let width: CGFloat
+
+    var body: some View {
+        let track = KChatMobile.color(style == "white" ? "sem.surface.hover-sta" : "sem.surface.alpha-bolder")
+        let fill = KChatMobile.color(style == "white" ? "sem.border.white" : (style == "brand" ? "sem.border.brand" : "comp.progressing.fill-start"))
+        ZStack(alignment: .leading) {
+            Capsule().fill(track)
+            if let value {
+                Capsule().fill(fill).frame(width: width * min(max(value, 0), 1))
+            } else {
+                Capsule()
+                    .fill(LinearGradient(colors: [fill, fill.opacity(0)], startPoint: .leading, endPoint: .trailing))
+                    .frame(width: 120)
+                    .offset(x: 64)
+            }
+        }
+        .frame(width: width, height: 4)
+        .clipShape(Capsule())
+    }
+}
+
+/// field-large (Mobile Library; profile settings, display name): 56 high, radius 14, on
+/// sem.surface.secondary-alt, 12 at the sides. Empty: the label as the placeholder in body-s
+/// regular tertiary. With a value: the label small above (11, regular tertiary) and the value in
+/// body-s medium primary, 2 apart (with a 1.5 primary caret when focused). Event field.
+struct KCFloatingField: View {
+    let label: String
+    let value: String?
+    let focus: Bool
+    let event: String?
+    var body: some View {
+        let filled = !(value ?? "").isEmpty
+        VStack(alignment: .leading, spacing: 2) {
+            if filled || focus {
+                Text(label)
+                    .font(.token(TextStyles.bodyS.family, size: 11))
+                    .foregroundStyle(KChatMobile.color("sem.text.tertiary"))
+                    .frame(height: 14)
+                HStack(spacing: 0) {
+                    KCLine(text: value ?? "", style: TextStyles.bodyS, weight: .medium, color: "sem.text.primary")
+                    if focus { Rectangle().fill(KChatMobile.color("sem.text.primary")).frame(width: 1.5, height: 20) }
+                }
+            } else {
+                KCLine(text: label, style: TextStyles.bodyS, weight: .regular, color: "sem.text.tertiary")
+            }
+        }
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity, minHeight: 56, maxHeight: 56, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color("sem.surface.secondary-alt")))
+        .modifier(TapEmit(event: event))
     }
 }

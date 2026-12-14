@@ -1,0 +1,52 @@
+{
+  "name": "BottomDock",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "bottom-dock",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "orientation": {
+        "property": "Orientation"
+      }
+    }
+  },
+  "description": "The buttons at the bottom of a form or step: a full-width Primary, with an optional Gray button or a hint. Place it in an over layer at the bottom.",
+  "props": {
+    "primary": {
+      "type": "text",
+      "default": "Continue"
+    },
+    "secondary": {
+      "type": "text",
+      "description": "A second, grey button."
+    },
+    "orientation": {
+      "type": "enum",
+      "values": [
+        "vertical",
+        "horizontal"
+      ],
+      "default": "vertical"
+    },
+    "hint": {
+      "type": "text",
+      "description": "vertical, one button: a hint under it."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "The primary button at 30%."
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "primary",
+    "secondary"
+  ]
+}

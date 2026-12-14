@@ -1,0 +1,41 @@
+{
+  "name": "ProgressBar",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "progress-bar",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "style": {
+        "property": "Style"
+      }
+    }
+  },
+  "description": "A thin progress bar (backup, transfer). With a value it fills that much; without one it shows the moving piece.",
+  "props": {
+    "style": {
+      "type": "enum",
+      "values": [
+        "brand",
+        "neutral",
+        "white"
+      ],
+      "default": "brand"
+    },
+    "value": {
+      "type": "number",
+      "description": "0 to 1; leave out for indeterminate."
+    },
+    "width": {
+      "type": "number",
+      "default": 350
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": []
+}

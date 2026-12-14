@@ -1,0 +1,26 @@
+{
+  "name": "DateElement",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "date-element",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "A date or time in a grey chip (Create Gathering start and end).",
+  "props": {
+    "text": {
+      "type": "text",
+      "description": "'24/09/2025 10:00'."
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "tap"
+  ]
+}

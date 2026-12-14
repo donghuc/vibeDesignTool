@@ -24,9 +24,11 @@
       "type": "enum",
       "values": [
         "text",
-        "thumbnail"
+        "thumbnail",
+        "display"
       ],
-      "default": "text"
+      "default": "text",
+      "description": "display: one thicker bar (skeleton-display-text), size small 12, medium/large 16, extraLarge 24."
     },
     "lines": {
       "type": "text",
@@ -43,7 +45,8 @@
         "extraSmall",
         "small",
         "medium",
-        "large"
+        "large",
+        "extraLarge"
       ],
       "default": "small",
       "description": "thumbnail: 24, 40, 60, 80."
