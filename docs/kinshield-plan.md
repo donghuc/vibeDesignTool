@@ -82,7 +82,7 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
 
 ## Next (for a resumed session)
 
-Built so far: 19 screens, 22 KinShield components and 5 new Headless pieces (Tabs, Divider, Callout, Link, SectionTitle S). Not built yet, most useful first:
+Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tabs, Divider, Callout, Link, SectionTitle S). Not built yet, most useful first:
 
 1. **Onboarding** (page 0:1, 104 frames). A chat with the mascot ("Pyffe" header with Skip, bubbles, two buttons at the bottom), then login with email (KS-sheet Hug, 7911:21151). Start with 7582:44004 and 1331:28701. It will need a chat header and the "Phone Call" demo frames.
 2. **Statistic** (1709:52508) and **Device** (1709:134346): family management; BarChart and DeviceAvatar exist.

@@ -2099,7 +2099,7 @@ The four review reports (app, Player, KChat, docs) were checked again against th
   - Settings: 1.
 
   Components and shared changes:
-  - 22 KinShield components.
+  - 20 KinShield components.
   - New Headless pieces: Tabs, Divider, Callout, Link, SectionTitle size S.
   - Headless Button and ListItem take product overrides; only KinShield sets them.
 
