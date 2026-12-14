@@ -1,0 +1,55 @@
+{
+  "name": "CallTopBar",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "top-bar-mixed-calling",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "type": {
+        "property": "Type"
+      }
+    }
+  },
+  "description": "The dark bar of a call still running while the user is in a chat: mute, the call icon, name and status, and leave. 140 high from the top of the screen. Put it in an over layer after the chat's top bar, and that top bar at y 61; the chat surface then shows with rounded top corners under it.",
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "voice",
+        "video"
+      ],
+      "default": "voice"
+    },
+    "name": {
+      "type": "text",
+      "description": "The other person or the group."
+    },
+    "status": {
+      "type": "text",
+      "default": "Calling...",
+      "description": "'Calling...' or the call time ('02:15')."
+    },
+    "muted": {
+      "type": "boolean",
+      "default": false,
+      "description": "The user's microphone is off: the left button shows the microphone instead of the crossed one."
+    },
+    "live": {
+      "type": "boolean",
+      "default": false,
+      "description": "Connected: the icon, name, dot and call time turn green."
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "tap",
+    "tapMute",
+    "tapLeave"
+  ]
+}

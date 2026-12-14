@@ -1674,3 +1674,22 @@ Drift:
 - `home/chats@pressed` (35871:55851) and the new `home/chats@empty` (35561:291598, Inbox is empty) have the same top bar. As in their Figma frames, both have the Activities tab active and no count. Both are Not Ready.
 - `home/chats@rows` (the first proof) and `home/messages@empty` (an earlier layout) are unchanged.
 - First look (2026-12-14, live pictures against 35561:291649, 35871:55851, 35561:291598): all three match. Fixed: the Activities count is gone. Figma has a `badges` instance at (90, 772), but it sits under `bottom-navigation`, so the frame shows no count. The empty state now uses `illustration/empty-chat-brand` (purple dot, exported at 3x from 35561:291609). The older orange-dot `empty-chat` stays the EmptyState default for `home/messages@empty` and the New message screens.
+
+## 2026-12-14: KChat components still to build (the plan from here)
+
+- The list of unbuilt Mobile Library components, counted from the screens file, is `docs/notes/kchat-component-inventory.md`. It is the build order for the rest of KChat, most used first. Hien asked to build them all and check back when done.
+- Each component gets a manifest (`design-system/systems/kchat-mobile/components/<Name>.json`), a view in `player/Player/Player/Spike/KChatMobile.swift` (listed in `KChatMobile.names`, a case in `KChatMobileNode`), one or more proof screens checked against the live picture (`bash player/quick-test.sh <files>`), and a note here. Each one is committed with this file updated. Commits are local only; no push.
+
+## 2026-12-14: KChat CallTopBar and PipCall (Voice & Video calls page)
+
+- `CallTopBar` (top-bar-mixed-calling, Type voice and video): the dark 140-high bar of a call that is still running while the user is in a chat. Mute (white at 30%), the call or video icon, the name, a dot and the status, then the red leave button. `live` turns the icon, name, dot and time green (connected, 38066:271363). The bar keeps the chat surface's 24 top corners black, so it goes in the over layer after the chat's own TopNav, with that TopNav at y 61. Events tap, tapMute, tapLeave.
+- `PipCall` (pip-call, InGroup true, size large; all 281 placed instances are this variant): the floating 160 × 187 call window. It shows the person's picture blurred under black at 50% with their 72 round picture. `video` shows the video picture alone. The blur is SwiftUI's `.blur` inside the component (radius 16 for Figma's 32 background blur). Event tap.
+- Screens:
+  - `chat/direct@calling-voice` (38045:95001)
+  - `chat/direct@calling-video` (38066:271363, connected, with the floating video)
+  - `call/minimised@pip` (11885:41939, over the iPhone home screen)
+  - All three are in flow Calls and checked against Figma (live pictures).
+- Pictures:
+  - `images/system/home-screen-ios.jpg`: Figma's home screen at 2x. Its status bar was painted out with the wallpaper rows below it, so the Player's own status bar shows alone. There is a faint streak at the top where the wallpaper's curve crosses.
+  - `images/sample/video-caller.jpg`: the video sample from Figma.
+- Not drawn: pip-call's name tag and talking ring (hidden on every instance read). The mute button's microphone icon when `muted` is a guess; no muted frame was found.

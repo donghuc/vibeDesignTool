@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "screen": "chat/direct",
+  "state": "calling-video",
+  "title": "Video call running, back in the chat",
+  "flow": "Calls",
+  "tags": [
+    "call",
+    "1-1"
+  ],
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "systemBars": "light",
+  "source": {
+    "figma": "38066:271363",
+    "note": "Voice & Video calls page, 1-1 Chat / 1.1 Default (video), 2026-12-14: connected (green name and time), the other person’s video floats over the chat (pip-call with the video only). Sample video picture from Figma."
+  },
+  "data": {
+    "name": "John Ackles"
+  },
+  "background": {
+    "top": "sem.surface.base-chat"
+  },
+  "body": [
+    {
+      "id": "messages",
+      "use": "Stack",
+      "axis": "vertical",
+      "paddingTop": 205,
+      "paddingBottom": 96,
+      "stretch": true,
+      "children": [
+        {
+          "id": "m1",
+          "use": "ChatMessage",
+          "type": "received",
+          "text": "It will be so fun!",
+          "time": "10:41 AM",
+          "avatarSpace": false
+        },
+        {
+          "id": "s3",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "day",
+          "use": "Timestamp",
+          "text": "Today, 1:50 AM"
+        },
+        {
+          "id": "s4",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m2",
+          "use": "ChatMessage",
+          "type": "received",
+          "text": "Let me know if you will be ready available on sunday!",
+          "time": "10:41 AM",
+          "avatarSpace": false,
+          "slots": {
+            "reactions": [
+              {
+                "id": "r1",
+                "use": "Reaction",
+                "emoji": "😄",
+                "count": "2",
+                "mine": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "s5",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m3",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "Cool!",
+          "time": "10:41 AM",
+          "receipt": "seen"
+        },
+        {
+          "id": "s6",
+          "use": "Spacer",
+          "size": 4
+        },
+        {
+          "id": "m4",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "See you guys",
+          "time": "10:41 AM",
+          "receipt": "seen"
+        },
+        {
+          "id": "s7",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m5",
+          "use": "ChatMessage",
+          "type": "received",
+          "text": "Let me know if you will be ready on sunday!",
+          "time": "10:41 AM",
+          "avatarSpace": false,
+          "slots": {
+            "reactions": [
+              {
+                "id": "r2",
+                "use": "Reaction",
+                "emoji": "😄",
+                "count": "2",
+                "mine": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "s8",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "m6",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "Hi, how are your doing today? We will have a match today! Looking foward to it!",
+          "time": "10:41 AM",
+          "receipt": "seen"
+        }
+      ]
+    },
+    {
+      "id": "bars",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "top",
+          "use": "TopNav",
+          "type": "direct",
+          "title": "{name}",
+          "image": "sample/john",
+          "x": 0,
+          "y": 61,
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            },
+            "tapTitle": {
+              "emit": "openContactInfo"
+            },
+            "tapVideo": {
+              "emit": "videoCall"
+            },
+            "tapCall": {
+              "emit": "call"
+            }
+          }
+        },
+        {
+          "id": "call",
+          "use": "CallTopBar",
+          "type": "video",
+          "name": "{name}",
+          "status": "00:02",
+          "live": true,
+          "x": 0,
+          "y": 0,
+          "on": {
+            "tap": {
+              "emit": "openCall"
+            },
+            "tapLeave": {
+              "emit": "endCall"
+            },
+            "tapMute": {
+              "emit": "mute"
+            }
+          }
+        },
+        {
+          "id": "pip",
+          "use": "PipCall",
+          "image": "sample/video-caller",
+          "video": true,
+          "x": 222,
+          "y": 563,
+          "on": {
+            "tap": {
+              "emit": "openCall"
+            }
+          }
+        },
+        {
+          "id": "bar",
+          "use": "ChatBar",
+          "x": 0,
+          "bottom": 0,
+          "on": {
+            "field": {
+              "emit": "startTyping"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "PipCall",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "pip-call",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "The floating window of a minimised call (160 x 187) over the phone's home screen or another app: the person's picture, blurred and darkened, with their round picture in the middle. Place it in an over layer.",
+  "props": {
+    "image": {
+      "type": "image",
+      "description": "The person's picture."
+    },
+    "video": {
+      "type": "boolean",
+      "default": false,
+      "description": "A video call: the person's video fills the window, no blur and no round picture."
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "tap"
+  ]
+}

@@ -18,6 +18,7 @@ enum KChatMobile {
         "ChatAvatars", "CardFeed", "CardGathering", "InputVerification",
         "InputPin", "PinPad", "EmptyState", "EmojiBar", "ContextMenu", "MenuItem", "Modal", "ThreadItem", "GatheringPost",
         "RepliesLine", "SnackBar", "TextField", "JumpButton",
+        "CallTopBar", "PipCall",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -392,6 +393,13 @@ struct KChatMobileNode: View {
                       events: node.events)
         case "Toggle":
             KCToggle(on: context.bool(node.props, "value"), disabled: context.bool(node.props, "disabled"), event: node.events["change"])
+        case "CallTopBar":
+            KCCallTopBar(type: context.string(node.props, "type") ?? "voice", name: context.string(node.props, "name") ?? "",
+                         status: context.string(node.props, "status") ?? "Calling...", muted: context.bool(node.props, "muted"),
+                         live: context.bool(node.props, "live"),
+                         events: node.events)
+        case "PipCall":
+            KCPipCall(image: context.string(node.props, "image"), video: context.bool(node.props, "video"), event: node.events["tap"])
         default:
             UnknownComponent(name: node.use)
         }
@@ -3548,5 +3556,99 @@ struct KCJumpButton: View {
             }
             .frame(width: 40, height: 40)
             .modifier(TapEmit(event: event))
+    }
+}
+
+/// top-bar-mixed-calling, Type voice and video (1-1 Chat / 1.1 Default, 38045:95001 and
+/// 38066:271363): a call still running while the user is back in a chat. 140 high on
+/// sem.surface.primary-ist; the 56 row from y 50: a 40 mute button (white at 30%, a white 24
+/// mic-slash) at 12, in the middle a white 24 call or video icon, 6, the name in body-m semibold
+/// white, a 3 white dot and the status in caption-m regular sem.text.primary-inv; a 40 red leave
+/// button at 341. The chat surface below starts at y 111 with 24 corners: the bar keeps those
+/// corners black, so put it after the chat's own top bar in the over layer, and the chat top bar
+/// at y 61 (its row then sits at Figma's y 117). Live (connected, 38066:271363): the icon and the
+/// dot are sem.surface.success-alt, the name and the call time sem.text.success. Events tapMute,
+/// tapLeave, tap (the name).
+struct KCCallTopBar: View {
+    let type: String
+    let name: String
+    let status: String
+    let muted: Bool
+    let live: Bool
+    let events: [String: String]
+
+    private func round(_ icon: String, fill: Color, event: String?) -> some View {
+        IconView(name: icon, size: 24)
+            .foregroundStyle(KChatMobile.color("sem.icon.primary-ist"))
+            .frame(width: 40, height: 40)
+            .background(Circle().fill(fill))
+            .modifier(TapEmit(event: event))
+    }
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            Path { p in
+                p.addRect(CGRect(x: 0, y: 0, width: KChatMobile.screenWidth, height: 140))
+                p.addRoundedRect(in: CGRect(x: 0, y: 111, width: KChatMobile.screenWidth, height: 120), cornerSize: CGSize(width: 24, height: 24), style: .continuous)
+            }
+            .fill(KChatMobile.color("sem.surface.primary-ist"), style: FillStyle(eoFill: true))
+            .frame(width: KChatMobile.screenWidth, height: 140)
+            .clipped()
+            .allowsHitTesting(false)
+            HStack(spacing: 0) {
+                round(muted ? "ic-solid-microphone" : "ic-solid-mic-slash", fill: Color.white.opacity(0.3), event: events["tapMute"])
+                Spacer(minLength: 0)
+                HStack(spacing: 6) {
+                    IconView(name: type == "video" ? "ic-solid-video" : "ic-solid-call", size: 24)
+                        .foregroundStyle(KChatMobile.color(live ? "sem.surface.success-alt" : "sem.icon.primary-ist"))
+                    KCLine(text: name, style: TextStyles.bodyM, weight: .semibold, color: live ? "sem.text.success" : "sem.text.primary-ist")
+                    Circle().fill(KChatMobile.color(live ? "sem.surface.success-alt" : "sem.surface.primary")).frame(width: 3, height: 3)
+                    KCLine(text: status, style: TextStyles.captionM, weight: .regular, color: live ? "sem.text.success" : "sem.text.primary-inv")
+                }
+                .modifier(TapEmit(event: events["tap"]))
+                Spacer(minLength: 0)
+                round("ic-solid-call-end", fill: KChatMobile.color("sem.surface.critical-alt"), event: events["tapLeave"])
+            }
+            .padding(.horizontal, 12)
+            .frame(height: 56)
+            .padding(.top, 50)
+        }
+        .frame(width: KChatMobile.screenWidth, height: 140, alignment: .top)
+    }
+}
+
+/// pip-call, InGroup true, size large (Voice call section, 39817:842539; every one of the 281
+/// placed instances is this variant): the floating call window over the phone's home screen
+/// after the call is minimised. 160 x 187, radius 12, the person's picture filling it under
+/// black at 50% with a 32 background blur, their 72 round picture in the middle (on a
+/// lavender-to-white fade, soft shadows), and a raised shadow (12 at y 8 and 2, black at 5%).
+/// Figma's name tag and talking ring are hidden on the instances read; not drawn. Video (over a
+/// chat during a video call, 38066:271692): the person's video only, no blur and no round
+/// picture. Event tap.
+struct KCPipCall: View {
+    let image: String?
+    let video: Bool
+    let event: String?
+    var body: some View {
+        ZStack {
+            if video {
+                KCPicture(name: image).frame(width: 160, height: 187).clipped()
+            } else {
+                KCPicture(name: image)
+                    .frame(width: 160, height: 187)
+                    .blur(radius: 16, opaque: true)
+                    .clipped()
+                Color.black.opacity(0.5)
+                KCAvatarImage(name: image, size: 72)
+                    .background(Circle().fill(LinearGradient(colors: [Color(red: 0.769, green: 0.71, blue: 0.992), .white], startPoint: .top, endPoint: .bottom)))
+                    .shadow(color: .black.opacity(0.05), radius: 6, y: 8)
+                    .shadow(color: .black.opacity(0.05), radius: 1)
+            }
+        }
+        .frame(width: 160, height: 187)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .shadow(color: .black.opacity(0.05), radius: 6, y: 8)
+        .shadow(color: .black.opacity(0.05), radius: 1)
+        .modifier(TapEmit(event: event))
     }
 }

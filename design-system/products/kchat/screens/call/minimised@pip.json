@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "screen": "call/minimised",
+  "state": "pip",
+  "title": "Call minimised over the home screen",
+  "flow": "Calls",
+  "tags": [
+    "call",
+    "pip"
+  ],
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "systemBars": "light",
+  "source": {
+    "figma": "11885:41939",
+    "note": "Voice & Video calls page, Voice call section, iOS - Screen, 2026-12-14: the call minimised to the floating pip-call over the iPhone home screen. The home screen is a picture exported from Figma at 2x (images/system/home-screen-ios.jpg; it carries its own status bar)."
+  },
+  "background": {
+    "top": "sem.surface.primary-ist"
+  },
+  "body": [
+    {
+      "id": "home",
+      "use": "Free",
+      "children": [
+        {
+          "id": "home-screen",
+          "use": "Image",
+          "src": "system/home-screen-ios",
+          "width": 393,
+          "height": 852,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "over",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "pip",
+          "use": "PipCall",
+          "image": "sample/me",
+          "x": 207,
+          "y": 487,
+          "on": {
+            "tap": {
+              "emit": "openCall"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
