@@ -35,7 +35,7 @@ struct ScreenView: View {
     }
 
     private var startsWithNavTop: Bool {
-        file.body.first { ScreenLayer.flow.holds($0) }?.use == "NavTop"
+        ["NavTop", "TopBar"].contains(file.body.first { ScreenLayer.flow.holds($0) }?.use ?? "")   // TopBar: KinShield's, with the 40 status bar in it
     }
 
     var body: some View {
@@ -94,8 +94,14 @@ struct SnapshotScreen: View {
         let _ = TokenStore.use(productFolder: file.productFolder, appearance: file.appearance)
         ZStack(alignment: .bottom) {
             ScreenBody(file: file, layer: .free)
-            ScreenBody(file: file, layer: .flow)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            // Hung from the top of a screen-sized layer: content taller than the screen runs off
+            // the bottom. (A flexible frame grew to the content's height and was centred, so a
+            // long screen's picture showed its middle; found on KinShield home, 2026-12-14.)
+            Color.clear
+                .overlay(alignment: .topLeading) {
+                    ScreenBody(file: file, layer: .flow)
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                }
             ScreenBody(file: file, layer: .freeOver)
             ScreenBody(file: file, layer: .sheets)
             ScreenBody(file: file, layer: .placedSheets)
@@ -430,19 +436,24 @@ struct NodeView: View {
     let context: RenderContext
     let frameID: String
     @Environment(\.componentSystems) private var componentSystems
+    @Environment(\.productFolder) private var productFolder
 
     var body: some View {
+        let kchat = componentSystems.contains(KChatMobile.system)
+        let kinShield = KinShield.applies(productFolder) && KinShield.names.contains(node.use)
         Group {
             // A product's own component system draws its components; a name it does not build
-            // goes to the shared views below.
-            if componentSystems.contains(KChatMobile.system) && KChatMobile.names.contains(node.use) {
+            // goes to the shared views below. KinShield's own components come first for its screens.
+            if kinShield {
+                KinShieldNode(node: node, context: context, path: frameID)
+            } else if kchat && KChatMobile.names.contains(node.use) {
                 KChatMobileNode(node: node, context: context)
             } else {
                 content
             }
         }
             // "tap" on the whole node, unless the component puts it on one part itself.
-            .modifier(TapEmit(event: componentSystems.contains(KChatMobile.system) && KChatMobile.ownsTap.contains(node.use) ? nil : node.events["tap"]))
+            .modifier(TapEmit(event: (kchat && KChatMobile.ownsTap.contains(node.use)) || (kinShield && KinShield.ownsTap.contains(node.use)) ? nil : node.events["tap"]))
             .background(
                 GeometryReader { geometry in
                     Color.clear.preference(key: NodeFrameKey.self, value: [frameID: geometry.frame(in: .global)])
@@ -471,6 +482,19 @@ struct NodeView: View {
                 }
             }
             .frame(width: width > 0 ? width : nil, height: height > 0 ? height : nil)
+        case "Tabs":
+            // Headless ds-tabs, Pills (first built for KinShield, 2026-12-14).
+            DSTabs(
+                items: (context.string(node.props, "items") ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) },
+                selected: Int(context.number(node.props, "selected") ?? 1),
+                dots: Set((context.string(node.props, "dots") ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }),
+                width: node.props["width"].map { resolveLength(context.resolved($0)) },
+                events: node.events
+            )
+        case "Divider":
+            DSDivider()
+        case "Callout":
+            DSCallout(text: context.string(node.props, "text") ?? "", icon: context.string(node.props, "icon") ?? "ic-line-info-circle")
         case "MapPin":
             KSMapPin(
                 initials: context.string(node.props, "initials") ?? "",
@@ -756,7 +780,8 @@ func resolveColor(_ value: JSONValue?) -> Color? {
             opacity: 1
         )
     }
-    return SemColor.all.first { $0.name == text }?.color
+    // Any other token of the product: comp.*, ramps, the primitive palette (color.yellow.500).
+    return SemColor.all.first { $0.name == text }?.color ?? TokenStore.color(text)
 }
 
 func resolveWeight(_ value: JSONValue?) -> Font.Weight {

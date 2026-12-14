@@ -34,6 +34,10 @@ The file formats that form the contract: product, component manifest, screen, fl
 
 `tokenSource` tells the token generator (`tools/token-generator/generate.py <product>`) where the product's tokens are in the token repo; it writes `generated/tokens-light.json` (and `tokens-dark.json` with `--mode dark`). Later files in `tokens` win. Later entries in `icons` win. `tokens` lists design system files, which are locked. `overrides` lists the product's own files, kept in the product's folder and applied on top. `strazee-override.json` is delivered in the token repo but belongs to KinSense, so sync places it here.
 
+The generated token file holds `sem` (semantic colours), `ramps` (the brand's colour ramps), `comp` (component colours), `palette` (every primitive colour the brand ramps do not cover, such as `color.yellow.500` and `color.white.a80`; added 2026-12-14, because Figma layers bind to primitives directly), `spacing`, `radius` and `textStyles`. A colour prop or override may name any of them.
+
+A product's own values for library components go in `overrides/components.json`, under `"component": { "<Component>": { "<key>": value } }`; the keys must be listed under `overridable` in the component's manifest entry. Example: KinShield gives the Headless Button its Pyffe fills (`"fillPrimary": "comp.button.primary.fill"`, `"contentPrimary"`, `"fillSecondary"`, `"fillWhiteSecondary"`), `"smallSizes": "library"` (XS and S as the library measures them) and `"whiteEdge": false`.
+
 Example of a product override (same component, different values):
 
 ```json

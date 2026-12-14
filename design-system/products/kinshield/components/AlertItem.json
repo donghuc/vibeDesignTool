@@ -1,0 +1,37 @@
+{
+  "name": "AlertItem",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "Pyffe-home-alert-card row (ds-list-item with KS-device-ava)"
+  },
+  "description": "One alert in the home alert card: the device avatar with its badge, the device name, when and where, a chevron, and the message under it.",
+  "props": {
+    "initials": {
+      "type": "text"
+    },
+    "badge": {
+      "type": "icon",
+      "default": "ic-solid-call"
+    },
+    "title": {
+      "type": "text"
+    },
+    "time": {
+      "type": "text"
+    },
+    "device": {
+      "type": "text"
+    },
+    "message": {
+      "type": "text"
+    }
+  },
+  "events": [
+    "tap"
+  ],
+  "children": false
+}

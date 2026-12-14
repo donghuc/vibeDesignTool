@@ -1,0 +1,35 @@
+{
+  "name": "TopBar",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": ".top nav/Default"
+  },
+  "description": "The top of a home screen: the status bar space, then the tabs at the start and a round button at the end. Put it first in the screen: like NavTop it is drawn from the very top.",
+  "props": {
+    "trailDot": {
+      "type": "boolean",
+      "default": false,
+      "description": "A red 8 dot on the trail button's top-right corner."
+    }
+  },
+  "events": [],
+  "children": false,
+  "slots": {
+    "lead": {
+      "accepts": [
+        "Tabs"
+      ],
+      "description": "The tabs (Tabs)."
+    },
+    "trail": {
+      "accepts": [
+        "Button"
+      ],
+      "description": "The button at the end (Button White-Secondary M, icon only)."
+    }
+  }
+}

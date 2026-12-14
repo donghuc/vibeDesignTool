@@ -1,0 +1,25 @@
+{
+  "name": "AskBar",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "bottom-AI (Property 1=Input field)"
+  },
+  "description": "The field at the bottom of home that asks the AI to check a link or message, on a fade to white. Place it in a Free node with \"over\": true and \"bottom\": 0 so it stays at the bottom.",
+  "props": {
+    "placeholder": {
+      "type": "text",
+      "default": "Paste a link or message to check"
+    },
+    "value": {
+      "type": "text"
+    }
+  },
+  "events": [
+    "tap"
+  ],
+  "children": false
+}

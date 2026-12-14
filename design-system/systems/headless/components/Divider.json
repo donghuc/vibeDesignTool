@@ -1,0 +1,15 @@
+{
+  "name": "Divider",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "ds-divider (Type=Line, Orientation=Horizontal)"
+  },
+  "description": "A 0.5 line in sem.border.base across its parent. Built 2026-12-14; only the horizontal line so far.",
+  "props": {},
+  "events": [],
+  "children": false
+}

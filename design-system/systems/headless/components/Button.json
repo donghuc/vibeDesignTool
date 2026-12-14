@@ -134,6 +134,37 @@
     },
     "iconSize": {
       "type": "length"
+    },
+    "fillPrimary": {
+      "type": "token",
+      "description": "A product's fill for this button type (KinShield: its comp.button tokens)."
+    },
+    "fillSecondary": {
+      "type": "token",
+      "description": "A product's fill for this button type (KinShield: its comp.button tokens)."
+    },
+    "fillWhitePrimary": {
+      "type": "token",
+      "description": "A product's fill for this button type (KinShield: its comp.button tokens)."
+    },
+    "fillWhiteSecondary": {
+      "type": "token",
+      "description": "A product's fill for this button type (KinShield: its comp.button tokens)."
+    },
+    "contentPrimary": {
+      "type": "token",
+      "description": "A product's label and icon colour on Primary buttons."
+    },
+    "smallSizes": {
+      "type": "enum",
+      "values": [
+        "library"
+      ],
+      "description": "\"library\": XS and S measured as the Headless library has them (KinShield). Without it XS and S share M's sides and label."
+    },
+    "whiteEdge": {
+      "type": "boolean",
+      "description": "false: White buttons without their edge and shadow (KinShield)."
     }
   },
   "note": "Built: Primary, Secondary, Critical, the White, Ghost and Outline families; sizes XS to XL. \"radiusLarge\" is a product-level override for sizes L and XL."

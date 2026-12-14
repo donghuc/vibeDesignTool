@@ -1,0 +1,39 @@
+{
+  "name": "Stat",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "pyfee_family_card_statistic, overall_numbers"
+  },
+  "description": "A protection count: a small label with an info icon and the number. \"row\" is the compact line with a chevron; \"total\" is the big centred number with the label under it.",
+  "props": {
+    "label": {
+      "type": "text"
+    },
+    "value": {
+      "type": "text"
+    },
+    "unit": {
+      "type": "text"
+    },
+    "layout": {
+      "type": "enum",
+      "values": [
+        "row",
+        "total"
+      ],
+      "default": "row"
+    },
+    "chevron": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "events": [
+    "tap"
+  ],
+  "children": false
+}

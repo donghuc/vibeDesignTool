@@ -72,7 +72,8 @@
       "accepts": [
         "Avatar",
         "Icon",
-        "Image"
+        "Image",
+        "IconBox"
       ]
     },
     "trail": {

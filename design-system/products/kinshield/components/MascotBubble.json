@@ -1,0 +1,41 @@
+{
+  "name": "MascotBubble",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "bubble_chat + Pyffe-illus (in Mascot-header-card)"
+  },
+  "description": "The mascot speaking on home: a white bubble whose corner points at the mascot picture beside it. Text between ** ** is semibold. Put the HeaderCard after it in a Stack with gap -20 (or -16 when the bubble has an action) so the card overlaps the bubble row, as in Figma.",
+  "props": {
+    "text": {
+      "type": "text"
+    },
+    "mascot": {
+      "type": "image",
+      "default": "mascot/protected",
+      "description": "A picture under images/mascot/ (Pyffe-illus variant)."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "glow",
+        "plain"
+      ],
+      "default": "glow",
+      "description": "glow: blue edge and mint glow, 20 at the sides (Family tab). plain: soft shadows, 16 at the sides (This device tab)."
+    }
+  },
+  "events": [],
+  "children": false,
+  "slots": {
+    "action": {
+      "accepts": [
+        "Button"
+      ],
+      "description": "Optional button under the text (Button Primary XS)."
+    }
+  }
+}

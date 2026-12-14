@@ -1,0 +1,31 @@
+{
+  "name": "DeviceAvatars",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "KS-device_perview"
+  },
+  "description": "Several device avatars overlapping, then a \"+N\" count.",
+  "props": {
+    "initials": {
+      "type": "text",
+      "description": "Initials, comma-separated."
+    },
+    "more": {
+      "type": "text",
+      "description": "The count after them, such as +2."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "72"
+      ],
+      "default": "72"
+    }
+  },
+  "events": [],
+  "children": false
+}

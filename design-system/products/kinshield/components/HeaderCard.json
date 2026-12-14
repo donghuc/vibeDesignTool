@@ -1,0 +1,37 @@
+{
+  "name": "HeaderCard",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "Pyffe_family_card, home_this_device"
+  },
+  "description": "The big card at the top of home: white at 80% with a soft coloured glow and a large white icon in its top-right corner behind the content. Children stack 32 apart.",
+  "props": {
+    "tone": {
+      "type": "enum",
+      "values": [
+        "info",
+        "warning"
+      ],
+      "default": "info"
+    },
+    "icon": {
+      "type": "icon",
+      "default": "ic-solid-shield-check"
+    },
+    "gap": {
+      "type": "length",
+      "default": 32
+    },
+    "paddingSide": {
+      "type": "length",
+      "default": 24,
+      "description": "Inside at the left and right (20 on the Family card)."
+    }
+  },
+  "events": [],
+  "children": true
+}

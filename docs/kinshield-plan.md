@@ -20,10 +20,10 @@ The working plan for building KinShield in the tool. It is written so a new sess
 Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason).
 
 1. [x] Product setup: `product.json`, tokens (light; dark too if the colour-mode file has it), icons list, a product brief (`context.md` in the product folder), and a specimen screen to check that tokens and fonts are right.
-2. [~] Survey the finished pages in detail: which flows, which screens, and what is inside the whole-screen components. Pick the screens to build first. Output: `docs/notes/kinshield-screens.md`.
-3. [ ] Headless components KinShield uses that the Player lacks (survey: EmptyState, Tabs, Link, Callout, Divider, Indicator). Build the ones the chosen screens need.
-4. [ ] KinShield's own components, most used first (survey: bubble_chat, chatbot-header-mascot, bottom-AI, Pyffe_single_card, KS_single_card, KS-sheet, KS-title, the ".top nav/Default" top bar, illustrations).
-5. [ ] Screens of the chosen flows, compared against Figma.
+2. [x] Survey the finished pages in detail: which flows, which screens, and what is inside the whole-screen components. Pick the screens to build first. Output: `docs/notes/kinshield-screens.md`.
+3. [~] Headless components KinShield uses that the Player lacks (survey: EmptyState, Tabs, Link, Callout, Divider, Indicator). Build the ones the chosen screens need.
+4. [~] KinShield's own components, most used first (survey: bubble_chat, chatbot-header-mascot, bottom-AI, Pyffe_single_card, KS_single_card, KS-sheet, KS-title, the ".top nav/Default" top bar, illustrations).
+5. [~] Screens of the chosen flows, compared against Figma.
 6. [ ] Report to Hien.
 
 ## Progress log
@@ -37,6 +37,22 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
   - Product brief `products/kinshield/context.md`, written from Figma only.
   - Pictures: the screen background, the Protected mascot, the subscription badge.
   - `tools/assets/svg-to-png.sh` turns gradient SVGs into transparent PNGs.
+
+- Steps 2 to 5, Home OWNER (both tabs):
+  - Headless: `Tabs` (Pills), `Divider`, `Callout`, drawn in `KinShield.swift`; `ListItem`'s lead also takes `IconBox`.
+  - Headless `Button` reads product overrides (fill and content per type, `smallSizes`, `whiteEdge`). KinShield sets them in `overrides/components.json`; KinSense is unchanged.
+  - KinShield components (`products/kinshield/components/`, `KinShield.swift`): TopBar, MascotBubble, HeaderCard, SingleCard, DeviceAvatar, DeviceAvatars, IconBox, Stat, BarChart, AlertItem, AskBar.
+  - Tokens: the generator writes a `palette` group (primitive colours); the Player, the validator and `resolveColor` read it, along with `comp`.
+  - Screens `home/home@family` (Figma 8367:150866) and `home/home@device` (10519:202534): every frame checked matches Figma to the point.
+  - Mascot pictures: protected, medium-risk. Script `tools/assets/pick-picture.py`.
+  - Player fix for every product: the off-screen picture of a screen taller than the phone showed its middle (thumbnails); it now shows the top.
+  - Checks: KChat 100 screens unchanged (only the simulator's Dynamic Island differs on one); smoke test 25 of 25; core tests pass; 377 screens validate.
+
+## Next (for a resumed session)
+
+1. Scam Check (page 1399:88262) and Check result (4545:93761). This is the AI chat: `bubble_chat` variants App (white 90%, radius 24/24/24/2, 1.5 white edge, shadows 16 and 8, 16 / 24 inside), User (`sem.surface.info`, 24/24/4/24, shadows 12 and 6) and typing (black 5%, 20 / 24 inside). Plus chatbot-header-mascot and the AI field. Read the page first, then build a `ChatBubble` component.
+2. Alert OWNER (4147:52291).
+3. Home MEMBER (4147:198640).
 
 ## Decided without Hien
 
@@ -52,3 +68,7 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
   - The subscription badge has gradients, so it is a picture too.
 
 ## Open
+
+- Figma shows placeholders on home (`%s`, `{device_name}`, "Demo content for alert"). The screen files fill them with made-up sample data (Tien Tran, 6 devices, 7 days). Replace it with real copy if the product team has it.
+- The mascot's picture box: Figma places Protected at 90 × 90 (5, 8) and Medium risk at 93 × 93 (4, 6) inside the 100 box. The Player uses 90 at (5, 8) for every pose.
+- `bottom-AI` has a background blur of 20 in Figma; the Player draws only its gradients.

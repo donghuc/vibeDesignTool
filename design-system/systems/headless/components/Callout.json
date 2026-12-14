@@ -1,0 +1,23 @@
+{
+  "name": "Callout",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "ds-callout (Style=Neutral, Title=False)"
+  },
+  "description": "A short note on a light grey box (radius 8) with an icon before it. Built 2026-12-14; only Neutral without a title or buttons so far.",
+  "props": {
+    "text": {
+      "type": "text"
+    },
+    "icon": {
+      "type": "icon",
+      "default": "ic-line-info-circle"
+    }
+  },
+  "events": [],
+  "children": false
+}

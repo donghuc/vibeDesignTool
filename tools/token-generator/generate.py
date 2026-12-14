@@ -198,6 +198,15 @@ for key, value in BRAND_T.items():
         if c is not None:
             ramps[key] = c
 
+# The primitive palette (color.yellow.500, color.white.a80, ...): Figma layers bind to these
+# directly too (chart bars, translucent cards). A brand ramp of the same name wins.
+palette = {}
+for key, value in PRIM.items():
+    if key.startswith("color.") and key not in ramps:
+        c = colour(value, key, "primitive")
+        if c is not None:
+            palette[key] = c
+
 spacing = {k.split(".")[-1]: number(v) for k, v in PRIM.items() if k.startswith("unit.spacing.")}
 radius = {k[len("unit.border.radius."):]: number(v) for k, v in PRIM.items() if k.startswith("unit.border.radius.")}
 
@@ -361,6 +370,7 @@ if PRODUCT == "kinsense" and MODE == "light":
 resolved = {
     "sem": {k: hex8(v) for k, v in sorted(sem.items())},
     "ramps": {k: hex8(v) for k, v in sorted(ramps.items())},
+    "palette": {k: hex8(v) for k, v in sorted(palette.items())},
     "comp": {k: hex8(v) for k, v in sorted(comp.items())},
     "spacing": spacing, "radius": radius, "textStyles": styles,
 }

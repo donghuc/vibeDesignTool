@@ -104,6 +104,8 @@ struct DSButton: View {
     private var isOutline: Bool { type.hasPrefix("Outline") }
     private var fill: Color {
         if let fillOverride { return fillOverride }
+        // A product's own fill for this type (KinShield: "fillPrimary": "comp.button.primary.fill").
+        if let own = overrides.color("Button", "fill" + type.replacingOccurrences(of: "-", with: "")) { return own }
         if isWhite { return SemColor.surfaceBaseAlt }
         if isGhost || isOutline { return Color.clear }
         // Figma: comp/button/secondary/fill is #070806 at 10%, comp/button/critical/fill #FF917C.
@@ -117,7 +119,30 @@ struct DSButton: View {
     }
     /// Size M and smaller use the smaller label style and tighter sides (Figma: 12, text action/m).
     private var compact: Bool { size != "L" && size != "XL" }
-    private var content: Color { contentOverride ?? (type == "Primary-Alt" ? SemColor.textPrimaryInv : SemColor.textPrimary) }
+    private var content: Color {
+        contentOverride
+            ?? overrides.color("Button", "content" + type.replacingOccurrences(of: "-", with: ""))
+            ?? (type == "Primary-Alt" ? SemColor.textPrimaryInv : SemColor.textPrimary)
+    }
+    /// A product override "smallSizes": "library" draws XS and S as the Headless library measures
+    /// them (KinShield, 2026-12-14): XS 8 + 4 at the sides with action/xs, S 10 + 6 with action/s.
+    /// Without it XS and S share M's sides and label (KinSense, as measured on its screens).
+    private var librarySmall: Bool { (size == "XS" || size == "S") && overrides.value("Button", "smallSizes")?.stringValue == "library" }
+    private var labelStyle: TokenTextStyle {
+        if librarySmall { return size == "XS" ? TextStyles.actionXs : TextStyles.actionS }
+        return size == "XL" ? TextStyles.actionXl : (compact ? TextStyles.actionM : TextStyles.actionL)
+    }
+    private var labelSide: CGFloat { librarySmall ? (size == "XS" ? 4 : 6) : Spacing.s8 }
+    private var side: CGFloat {
+        if librarySmall { return size == "XS" ? 8 : 10 }
+        return size == "XL" ? Spacing.s20 : (compact ? Spacing.s12 : Spacing.s16)
+    }
+    /// A product override "whiteEdge": false leaves the White buttons without their edge and
+    /// shadow (KinShield's settings and Manage buttons are plain white).
+    private var whiteEdge: Bool {
+        if case .bool(false)? = overrides.value("Button", "whiteEdge") { return false }
+        return isWhite
+    }
     /// The library button is a full pill. A product may give sizes L and XL their own radius.
     private var radius: CGFloat {
         if let radiusOverride { return radiusOverride }
@@ -133,24 +158,24 @@ struct DSButton: View {
             }
             if !iconOnly, let label {
                 Text(label)
-                    .tokenText(size == "XL" ? TextStyles.actionXl : (compact ? TextStyles.actionM : TextStyles.actionL), weight: .semibold)
-                    .padding(.horizontal, Spacing.s8)
+                    .tokenText(labelStyle, weight: .semibold)
+                    .padding(.horizontal, labelSide)
             }
             if let trailIcon {
                 IconView(name: trailIcon, size: iconSize)
             }
         }
         .foregroundStyle(content)
-        .padding(.horizontal, iconOnly ? 0 : (size == "XL" ? Spacing.s20 : (compact ? Spacing.s12 : Spacing.s16)))
+        .padding(.horizontal, iconOnly ? 0 : side)
         .frame(width: iconOnly ? height : nil, height: height)
         .frame(maxWidth: fullWidth && !iconOnly ? .infinity : nil)
         .background(fill)
         .clipShape(RoundedRectangle(cornerRadius: radius))
         .overlay(
             RoundedRectangle(cornerRadius: radius)
-                .stroke(strokeOverride ?? SemColor.borderBase, lineWidth: strokeOverride != nil || isWhite || isOutline ? 1 : 0)
+                .stroke(strokeOverride ?? SemColor.borderBase, lineWidth: strokeOverride != nil || whiteEdge || isOutline ? 1 : 0)
         )
-        .modifier(ShadowIf(active: isWhite))
+        .modifier(ShadowIf(active: whiteEdge))
         .opacity(opacityOverride ?? 1)
     }
 }

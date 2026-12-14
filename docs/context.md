@@ -2060,3 +2060,25 @@ The four review reports (app, Player, KChat, docs) were checked again against th
 
 - Hien: "you can delete the spikes if nothing important". Removed `spikes/compare/` (33 comparison images, about 26 MB) and `spikes/s1-player/` (two early test screens, replaced by the library). The results they showed are written in the dated entries above. To see an image again: `git show 6c48e32ng > x.png`. Kept `spikes/s2-figma/` (12 KB), whose findings tasks.md and this file cite.
 - KinShield work started. The plan, steps and progress are in `docs/kinshield-plan.md`; a new session continues from there.
+
+## 2026-12-14: KinShield, product set up and Home OWNER built
+
+- Plan and progress: `docs/kinshield-plan.md`. Figma measurements: `docs/notes/kinshield-screens.md`. Product brief (written from Figma only): `design-system/products/kinshield/context.md`.
+- **Product.** `products/kinshield/product.json` on Headless with the Pyffe brand.
+  - Tokens generated for light and dark.
+  - Font: Zalando Sans (OFL), bundled in the Player.
+- **Components.**
+  - New Headless components: Tabs (Pills), Divider, Callout.
+  - 11 KinShield components in `products/kinshield/components/`, drawn by `player/Player/Player/Spike/KinShield.swift`. They apply only to screens whose product folder is `kinshield`.
+- **Screens.** `kinshield/screens/home/home@family` and `@device`. Every frame checked matches Figma to the point.
+- **Shared changes.**
+  - The token generator writes `palette`, the primitive colours.
+  - `resolveColor`, the validator and the Player know `comp` and `palette` names.
+  - Headless Button takes product overrides for its fills and its small sizes. KinSense is unchanged: it sets none.
+  - `TopBar` counts as a top bar, like NavTop: the screen is drawn from the very top.
+  - Off-screen pictures of long screens show their top. Before, they showed the middle, which affected thumbnails of every product.
+- **Checked.**
+  - KChat: 100 screens unchanged.
+  - KinSense: smoke test 25 of 25.
+  - Core tests pass.
+- **Next:** Scam Check (the AI chat), then Alerts, then Home MEMBER. See the plan.

@@ -1,0 +1,35 @@
+{
+  "name": "BarChart",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "KinShield_statistic_chart (Week)"
+  },
+  "description": "Protections per day as stacked bars, calls (yellow) over SMS (indigo), with a grid, the dates under it and the scale on the right. 200 high, fills its width.",
+  "props": {
+    "values": {
+      "type": "text",
+      "description": "Per column \"calls/sms\", comma-separated: 25/45, 80/76."
+    },
+    "labels": {
+      "type": "text",
+      "description": "The dates under the columns, comma-separated."
+    },
+    "max": {
+      "type": "number",
+      "default": 300
+    },
+    "tooltip": {
+      "type": "text"
+    },
+    "tooltipAt": {
+      "type": "number",
+      "description": "The column the tooltip points at, 1 for the first."
+    }
+  },
+  "events": [],
+  "children": false
+}

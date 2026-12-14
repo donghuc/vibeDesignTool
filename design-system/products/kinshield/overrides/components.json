@@ -1,0 +1,14 @@
+{
+  "note": "KinShield's own values for Headless components, applied to every instance in KinShield unless a node overrides the same key. Measured on Home OWNER (Figma Pyffe 8367:150866, 10519:202534) on 2026-12-14. Button: fills and label colours are Pyffe's comp.button tokens (the Player's Button otherwise draws KinSense's values); small sizes as the library measures them (Manage S 82 x 32, Enable now XS 90 x 24); White buttons have no edge or shadow.",
+  "component": {
+    "Button": {
+      "fillPrimary": "comp.button.primary.fill",
+      "contentPrimary": "comp.button.content",
+      "fillSecondary": "comp.button.secondary.fill",
+      "fillWhiteSecondary": "comp.button.white.fill",
+      "fillWhitePrimary": "comp.button.white.fill",
+      "smallSizes": "library",
+      "whiteEdge": false
+    }
+  }
+}

@@ -74,6 +74,8 @@ function readTokens(product) {
   for (const k of Object.keys(t.textStyles || {})) known.add('typography.' + k);
   for (const k of Object.keys(t.sem || {})) known.add(k);
   for (const k of Object.keys(t.ramps || {})) known.add(k);
+  for (const k of Object.keys(t.palette || {})) known.add(k);
+  for (const k of Object.keys(t.comp || {})) known.add(k);
   return known;
 }
 

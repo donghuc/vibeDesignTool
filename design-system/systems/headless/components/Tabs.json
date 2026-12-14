@@ -1,0 +1,38 @@
+{
+  "name": "Tabs",
+  "system": "headless",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "ds-tabs (Type=Pills)"
+  },
+  "description": "Tabs drawn as pills in a light grey track; the selected one is white with a soft shadow. Built 2026-12-14 for KinShield home; only Pills so far.",
+  "props": {
+    "items": {
+      "type": "text",
+      "description": "The labels, comma-separated."
+    },
+    "selected": {
+      "type": "number",
+      "default": 1,
+      "description": "The selected item, 1 for the first."
+    },
+    "dots": {
+      "type": "text",
+      "description": "Labels that carry a red 8 dot after them, comma-separated."
+    },
+    "width": {
+      "type": "length",
+      "description": "Total width; the items share it equally. Without it each item hugs its label."
+    }
+  },
+  "events": [
+    "tap1",
+    "tap2",
+    "tap3",
+    "tap4"
+  ],
+  "children": false
+}

@@ -25,7 +25,9 @@
     "overrides": [],
     "mode": "light"
   },
-  "overrides": [],
+  "overrides": [
+    "products/kinshield/overrides/components.json"
+  ],
   "icons": [
     "systems/headless/icons",
     "products/kinshield/icons"

@@ -47,7 +47,7 @@ nonisolated enum TokenStore {
         styleList = nil
         guard let url, let data = try? Data(contentsOf: url),
               let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return }
-        for group in ["sem", "ramps", "comp"] {
+        for group in ["sem", "ramps", "comp", "palette"] {   // palette: primitive colours (color.yellow.500)
             for (name, value) in (root[group] as? [String: Any]) ?? [:] {
                 if let text = value as? String, let color = parse(text) { colorValues[name] = color }
             }

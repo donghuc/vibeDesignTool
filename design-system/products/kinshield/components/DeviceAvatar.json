@@ -1,0 +1,39 @@
+{
+  "name": "DeviceAvatar",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "KS-device-ava (Pyffe-device-ava)"
+  },
+  "description": "A device shown as initials in a circle, with an optional status badge.",
+  "props": {
+    "initials": {
+      "type": "text"
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "72",
+        "48"
+      ],
+      "default": "48"
+    },
+    "state": {
+      "type": "enum",
+      "values": [
+        "safe",
+        "more"
+      ],
+      "default": "safe"
+    },
+    "badge": {
+      "type": "icon",
+      "description": "An icon in a blue circle at the bottom right (KS-status-badge info), such as ic-solid-call."
+    }
+  },
+  "events": [],
+  "children": false
+}

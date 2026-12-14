@@ -1,0 +1,27 @@
+{
+  "name": "IconBox",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "Pyffe-Icon-box (Size=L-48*48)"
+  },
+  "description": "A 48 rounded square holding a 24 icon, as the lead of a feature row.",
+  "props": {
+    "icon": {
+      "type": "icon"
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "brand",
+        "neutral"
+      ],
+      "default": "brand"
+    }
+  },
+  "events": [],
+  "children": false
+}

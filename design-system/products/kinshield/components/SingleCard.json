@@ -1,0 +1,50 @@
+{
+  "name": "SingleCard",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "KS_single_card"
+  },
+  "description": "A card: white at 80%, a faint edge, radius 20, two soft shadows. Children stack \"gap\" apart; the action slot sits 32 under them.",
+  "props": {
+    "padding": {
+      "type": "length",
+      "default": 24
+    },
+    "paddingVertical": {
+      "type": "length",
+      "description": "Top and bottom inside when they differ from the sides (20 on the compact cards)."
+    },
+    "gap": {
+      "type": "length",
+      "default": 16
+    },
+    "shadow": {
+      "type": "enum",
+      "values": [
+        "raised",
+        "soft",
+        "none"
+      ],
+      "default": "raised"
+    },
+    "opacity": {
+      "type": "number",
+      "default": 0.8,
+      "description": "White's opacity (0.7 on the Call Protection card)."
+    }
+  },
+  "events": [],
+  "children": true,
+  "slots": {
+    "action": {
+      "accepts": [
+        "Button"
+      ],
+      "description": "Optional full-width button 32 under the content."
+    }
+  }
+}
