@@ -85,8 +85,9 @@ nonisolated final class PlayLog: @unchecked Sendable {
 /// A flow being played: the project's screens, its links, and the screens gone through so far.
 final class PlaySession: ObservableObject {
     @Published var stack: [String] = []
-    /// How the screen now coming in arrives: from the right (forward) or the left, or by fading
-    /// when it is another state of the same screen (a dialog opening, a message appearing).
+    /// How the screen now coming in arrives: from the right (forward) or the left. States of the
+    /// same screen share an identity, so they change in place; `fade` only shortens the animation
+    /// for them (0.25 s instead of 0.28 s).
     @Published var forward = true
     @Published var fade = false
     private(set) var screens: [String: ScreenFile] = [:]
@@ -115,6 +116,7 @@ final class PlaySession: ObservableObject {
                 guard let data = try? Data(contentsOf: url),
                       let raw = try? JSONDecoder().decode(JSONValue.self, from: data),
                       raw.objectValue?["variantOf"] == nil,          // options are not part of a flow
+                      raw.objectValue?["screen"] != nil, raw.objectValue?["body"] != nil,   // only screen files, not other JSON
                       var file = try? ScreenFile(data: data) else { continue }
                 let productFolder: URL? = designSystem.map {
                     URL(fileURLWithPath: $0).appendingPathComponent("products").appendingPathComponent(file.product)
@@ -127,7 +129,6 @@ final class PlaySession: ObservableObject {
                 // The app's light/dark switch: every screen of the played flow in that mode.
                 let own = file.appearance
                 if let appearance = spec["appearance"]?.stringValue, !appearance.isEmpty { file.appearance = appearance }
-                TokenStore.use(productFolder: productFolder, appearance: file.appearance)   // every screen of a project is one product's; ScreenView switches per screen
                 let key = "\(file.screen)@\(file.state)"
                 screens[key] = file
                 ownAppearance[key] = own
@@ -332,6 +333,7 @@ final class ServeModel: ObservableObject {
 
             var frames: [String: [String: Double]] = [:]
             var didAppear = false
+            var appearedAt: Date?
             if showOnScreen {
                 box.appeared = nil
                 box.frames = [:]
@@ -345,7 +347,7 @@ final class ServeModel: ObservableObject {
                 // Layout reports frames a little after the screen appears. Wait until every top-level
                 // part that scrolls has one (the client measures the content's length from them, and a
                 // missing one cut tall screens short), at most 300 ms; then a short pause as before.
-                let flowing = Set(file.body.filter { !["Free", "Sheet", "Scrim", "Modal", "Snackbar", "Keyboard", "Overlay"].contains($0.use) && $0.when == nil && $0.each == nil }.map(\.id))
+                let flowing = Set(file.body.filter { ScreenLayer.flow.holds($0) && $0.when == nil && $0.each == nil }.map(\.id))
                 var settle = 0
                 while settle < 60 && !flowing.isSubset(of: Set(box.frames.keys)) {
                     try? await Task.sleep(nanoseconds: 5_000_000)
@@ -353,6 +355,7 @@ final class ServeModel: ObservableObject {
                 }
                 try? await Task.sleep(nanoseconds: 30_000_000)
                 didAppear = box.appeared == id
+                appearedAt = Date()
                 for (nodeID, rect) in box.frames {
                     frames[nodeID] = [
                         "x": Double(rect.minX), "y": Double(rect.minY),
@@ -362,7 +365,7 @@ final class ServeModel: ObservableObject {
                 let framesData = try JSONSerialization.data(withJSONObject: frames, options: [.prettyPrinted, .sortedKeys])
                 try framesData.write(to: URL(fileURLWithPath: prefix + ".frames.json"))
             }
-            let appeared = Date()
+            let appeared = appearedAt ?? Date()
             let framesWritten = Date()
 
             var snapshot = "skipped"

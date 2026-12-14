@@ -32,7 +32,9 @@ enum JSONValue: Decodable {
         switch self {
         case .string(let value): return value
         case .number(let value):
-            return value == value.rounded() ? String(Int(value)) : String(value)
+            // Whole numbers print without ".0"; huge or odd values (1e19, nan) as they are: Int(...)
+            // would crash the Player on them.
+            return value.isFinite && value == value.rounded() && abs(value) < 1e15 ? String(Int(value)) : String(value)
         case .bool(let value): return value ? "true" : "false"
         default: return nil
         }
@@ -254,5 +256,14 @@ struct RenderContext {
         guard let raw = props[key]?.stringValue else { return nil }
         let value = text(raw)
         return value.isEmpty ? nil : value
+    }
+}
+
+extension Double {
+    /// A whole number from a screen file's number, never crashing on huge, infinite or NaN values,
+    /// and kept within `range`.
+    func clampedInt(_ range: ClosedRange<Int> = -1_000_000...1_000_000) -> Int {
+        guard isFinite else { return range.lowerBound < 0 && range.upperBound > 0 ? 0 : range.lowerBound }
+        return Int(Swift.max(Double(range.lowerBound), Swift.min(Double(range.upperBound), rounded())))
     }
 }

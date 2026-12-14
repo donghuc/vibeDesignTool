@@ -189,6 +189,7 @@
     "openPhoto",
     "openFile",
     "retry",
-    "action"
+    "action",
+    "openQuote"
   ]
 }

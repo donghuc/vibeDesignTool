@@ -237,24 +237,40 @@ struct DSAvatar: View {
 
 #if canImport(UIKit)
 /// Reads "<product>/images/<name>" with a .jpeg, .jpg or .png ending.
+/// Pictures read from disk, kept by path and checked against the file's modification date, so a
+/// list of avatars is not decoded again on every redraw while a changed picture still reloads.
+private final class ProductImageCache: @unchecked Sendable {
+    static let shared = ProductImageCache()
+    private var entries: [String: (stamp: Date, image: UIImage)] = [:]
+    private let lock = NSLock()
+
+    func image(at path: String) -> UIImage? {
+        guard let stamp = (try? FileManager.default.attributesOfItem(atPath: path))?[.modificationDate] as? Date else { return nil }
+        lock.lock()
+        if let entry = entries[path], entry.stamp == stamp { lock.unlock(); return entry.image }
+        lock.unlock()
+        guard let image = UIImage(contentsOfFile: path) else { return nil }
+        lock.lock()
+        entries[path] = (stamp, image)
+        lock.unlock()
+        return image
+    }
+}
+
 func loadProductImage(_ name: String?, in productFolder: URL?) -> UIImage? {
     guard let name, !name.isEmpty, let productFolder else { return nil }
     let folder = productFolder.appendingPathComponent("images")
-    // In dark mode a picture made for it is used when there is one: "<name>-dark", or for a picture
-    // named "...-light" its "...-dark" pair (system/keyboard-alphabetic-light -> -dark).
-    if TokenStore.appearance == "dark" {
-        var candidates = [name + "-dark"]
-        if name.hasSuffix("-light") { candidates.insert(String(name.dropLast("-light".count)) + "-dark", at: 0) }
-        for candidate in candidates {
-            let dark = folder.appendingPathComponent(candidate)
-            for ending in ["jpeg", "jpg", "png"] {
-                if let image = UIImage(contentsOfFile: dark.appendingPathExtension(ending).path) { return image }
-            }
+    // In dark mode a picture made for it is used when there is one: "<name>-dark"
+    // (system/keyboard-alphabetic -> system/keyboard-alphabetic-dark). A name ending in "-light"
+    // stays light on purpose (a dark screen that shows the light keyboard, as its Figma frame does).
+    var candidates: [String] = []
+    if TokenStore.appearance == "dark" { candidates.append(name + "-dark") }
+    candidates.append(name)
+    for candidate in candidates {
+        let base = folder.appendingPathComponent(candidate)
+        for ending in ["jpeg", "jpg", "png"] {
+            if let image = ProductImageCache.shared.image(at: base.appendingPathExtension(ending).path) { return image }
         }
-    }
-    let base = folder.appendingPathComponent(name)
-    for ending in ["jpeg", "jpg", "png"] {
-        if let image = UIImage(contentsOfFile: base.appendingPathExtension(ending).path) { return image }
     }
     return nil
 }

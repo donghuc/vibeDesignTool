@@ -19,7 +19,8 @@
   "props": {
     "icon": {
       "type": "icon",
-      "required": true
+      "required": true,
+      "default": "ic-line-call"
     },
     "label": {
       "type": "text",

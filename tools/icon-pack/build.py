@@ -467,6 +467,8 @@ def convert(svg_path, icon_id, rules, tokens, notes):
 def main():
     args = sys.argv[1:]
     tokens_path = None
+    force = "--force" in args
+    args = [a for a in args if a != "--force"]
     if "--tokens" in args:
         at = args.index("--tokens")
         if at + 1 >= len(args):
@@ -478,6 +480,18 @@ def main():
         print(__doc__)
         return 2
     source = args[0].rstrip("/")
+    # Up to date: icons.json is newer than every input (the SVGs and their folders, so a deleted
+    # file counts too; the colour rules; the tokens; this script). Then nothing is rebuilt.
+    out_path = os.path.join(source, "icons.json")
+    if not force and os.path.exists(out_path):
+        inputs = [os.path.join(source, "colors.json"), os.path.abspath(__file__)] + ([tokens_path] if tokens_path else [])
+        for dp, _, fs in os.walk(os.path.join(source, "svg")):
+            inputs.append(dp)
+            inputs += [os.path.join(dp, f) for f in fs if f.endswith(".svg")]
+        built = os.path.getmtime(out_path)
+        if all(os.path.getmtime(p) <= built for p in inputs if os.path.exists(p)):
+            print(f"{source}: up to date")
+            return 0
     tokens = None
     if tokens_path:
         resolved = json.load(open(tokens_path))

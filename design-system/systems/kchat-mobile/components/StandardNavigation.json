@@ -18,7 +18,8 @@
     },
     "icons": {
       "type": "text",
-      "description": "Up to three icon names, separated by commas (default: ic-line-search, ic-line-user, ic-line-settings-02)."
+      "description": "Up to three icon names, separated by commas (default: ic-line-search, ic-line-user, ic-line-settings-02).",
+      "default": "ic-line-search, ic-line-user, ic-line-settings-02"
     }
   },
   "children": false,

@@ -21,6 +21,14 @@ enum KChatMobile {
         "CallTopBar", "PipCall", "TopNavPin", "MessageStatus", "Sheet", "Hint", "Badge", "Checkbox", "Radio", "VerifiedBadge", "Tabs", "Tooltip", "Skeleton", "LabeledField", "VideoControls", "StandardNavigation", "InviteRow", "CommunityCard", "SearchBox", "DateElement", "BottomDock", "ProgressBar", "FloatingField", "CheckRow", "Stepper", "TimeTabs", "TagIcon", "CommunityAvatar", "NameField", "DayChip", "SetupCard", "AnnouncementCard",
     ]
 
+    /// Components that place their "tap" event on one part (CallTopBar's name, InviteRow's row) or
+    /// apply it themselves: the renderer does not wrap the whole node in it as well.
+    static let ownsTap: Set<String> = [
+        "CallTopBar", "TopNavPin", "InviteRow", "SetupCard", "AnnouncementCard",
+        "JumpButton", "RepliesLine", "SnackBar", "CommunityCard", "DateElement", "TagIcon",
+        "CommunityAvatar", "DayChip", "PipCall",
+    ]
+
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
     static func color(_ name: String) -> Color {
         TokenStore.color(name) ?? SemColor.all.first { $0.name == name }?.color ?? .clear
@@ -1196,10 +1204,11 @@ private struct KCCommunityAvatar: View {
 /// button (Mobile Library). Measured on the Invite page, 2026-12-09. Fully round. L 48 high,
 /// 16 at the sides, body-s semibold; M 40, 16 at the sides; S 32, 12 at the sides, caption-m
 /// semibold. Icon only: a square of the height with a 20 icon (24 for L). Types: Primary (brand
-/// fill, white text), Secondary (dark fill, light text), Gray (white with a soft shadow, dark
-/// text), White (white with a soft shadow, for icons), Ghost (no fill), Critical (pale red fill,
-/// red text) and Link (text only: brand and underlined, primary when disabled; red with intent Critical). Not built: XS, XL, Outline,
-/// Success, Secondary-Alt, the brand-gradient Primary of the sign-up screens.
+/// fill, white text), Secondary (dark fill, light text), Gray (black at 5%,
+/// comp.button.secondary.fill, no shadow, dark text), White (white with a soft shadow, for icons), Ghost (no fill), Critical (pale red fill,
+/// red text) and Link (text only: brand and underlined, primary when disabled; red with intent Critical). XL (56) and
+/// Secondary-Alt are built too. Not built: XS, Outline, Success, the brand-gradient Primary of
+/// the sign-up screens.
 struct KCButton: View {
     let type: String
     let size: String
@@ -1301,7 +1310,7 @@ private struct KCIconTag: View {
 /// name body-s medium, the handle caption-m regular in the tertiary colour at 80% opacity, 16
 /// to the trailing part. Types: default (an optional label badge such as Admin), selection
 /// (a round checkbox), action (a "more" tag) and 2-actions (a Primary S button and a close tag).
-/// Not built: the vertical and small directions.
+/// Direction vertical (picture over name, the chosen strip) is built. Not built: the small direction.
 struct KCListUser: View {
     let type: String
     let name: String
@@ -1815,7 +1824,8 @@ private struct KCFlow: Layout {
 /// last line keeps room for it. Reactions (the "reactions" slot) wrap under the text, 2 across
 /// and 4 down. The thread line under the bubble: a 16 arrow at 50%, up to three 24 pictures
 /// overlapping by 8, the reply count in caption-m medium, a dot and the time in caption-m
-/// regular secondary at 50%. Not built: replies, media, files, links, voice, the other subtypes.
+/// regular secondary at 50%. Photos, video, files, links, stickers, quoted replies, notices, deleted and edited are built
+/// (see the properties). Not built: voice messages, the call record.
 struct KCChatMessage: View {
     let type: String
     let sender: String?
@@ -2309,7 +2319,8 @@ struct KCSystemMessage: View {
 /// chat background for the home indicator. A 40 round white button with the brand plus, a white
 /// pill field (40 high, 12 on the left, 4 on the right, soft shadows) with the placeholder in
 /// body-m regular secondary at 50% and a 24 brand smile in a 32 box, and a 40 button with the
-/// microphone. Place it in an over layer at the bottom. Typing and the other states are not built.
+/// microphone. Place it in an over layer at the bottom. Also built: open (cross), focus (caret, on a
+/// keyboard), a typed value with send, a reply bar, and type media (caption).
 struct KCChatBar: View {
     let placeholder: String
     /// State action-menu: the attach menu is open, so the plus turns into a close cross.

@@ -11,7 +11,7 @@
     "library": "KChat - Mobile Library",
     "props": {}
   },
-  "description": "The message bar at the bottom of a chat: a plus button, a round field with the placeholder and an emoji button, and a microphone button, over a fade; 84 high with the home indicator's room. Place it in an over layer at the bottom (bottom 0). Empty state only. open: the attach menu is showing. focus: typing, with the keyboard under it. replyName/replyText: answering a message.",
+  "description": "The message bar at the bottom of a chat: a plus button, a round field with the placeholder and an emoji button, and a microphone button, over a fade; 84 high with the home indicator's room. Place it in an over layer at the bottom (bottom 0). type media: the caption bar with send. value: the typed text (send replaces the microphone). open: the attach menu is showing. focus: typing, with the keyboard under it. replyName/replyText: answering a message.",
   "props": {
     "placeholder": {
       "type": "text",

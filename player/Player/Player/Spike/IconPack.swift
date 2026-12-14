@@ -199,6 +199,22 @@ struct ComponentOverrides {
 
     init() {}
 
+    nonisolated(unsafe) private static var cache: [String: (stamp: Date, value: ComponentOverrides)] = [:]
+    private static let cacheLock = NSLock()
+
+    /// The product's overrides, read once and again only when overrides/components.json changes.
+    static func of(_ productFolder: URL?) -> ComponentOverrides {
+        guard let productFolder else { return .none }
+        let path = productFolder.appendingPathComponent("overrides/components.json").path
+        let stamp = ((try? FileManager.default.attributesOfItem(atPath: path))?[.modificationDate] as? Date) ?? .distantPast
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        if let hit = cache[path], hit.stamp == stamp { return hit.value }
+        let value = ComponentOverrides(productFolder: productFolder)
+        cache[path] = (stamp, value)
+        return value
+    }
+
     init(productFolder: URL?) {
         guard let productFolder,
               let data = try? Data(contentsOf: productFolder.appendingPathComponent("overrides/components.json")),

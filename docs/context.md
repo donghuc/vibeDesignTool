@@ -1933,3 +1933,35 @@ All read from the Community file's component sets and shown in `specimen/forms@d
   - The screen's identity in PlayView now includes its mode (`file.screen|file.appearance`). Without that, SwiftUI kept the components' old colours and only the status bar changed.
   - App: `appearance:set` calls `player.setPlayAppearance`.
 - Checked on test-kchat (chat/direct@photo): light, dark, light. Each switch is answered in 23 to 34 ms, and the Simulator shows the same screen in the new mode. The scroll position resets on a switch.
+
+## 2026-12-14: Code and docs review, part 1 (Player, KChat, icon build)
+
+A review of the code base and docs by four read-only reviewers, one each for the app, the Player core, KChat against its manifests, and the docs. Each finding was checked before fixing. The Player and KChat fixes:
+- **Bad input no longer crashes the Player.** Numbers from screen files go through `Double.clampedInt`: InputVerify length and Stepper steps 0 to 64, maxLines 1 to 1000. `JSONValue.stringValue` no longer converts huge, infinite or NaN numbers with `Int(...)`; `"length": -1` or `"id": 1e19` crashed the serve loop before.
+- **Pictures are cached.** `loadProductImage` keeps decoded pictures by path, checked against the file's date (`ProductImageCache`), instead of reading up to 9 paths from disk on every redraw.
+- **Overrides are cached.** `ComponentOverrides.of(productFolder)` reads overrides/components.json once and again only when it changes. ScreenView used to parse it on every body run.
+- **Repeated nodes at the top level.** A top-level `each` node whose `when` names the item is no longer dropped before NodeList expands it.
+- **Live play** loads only real screen files (with `screen` and `body`); any other JSON in the screens folder used to become "untitled@default". PlaySession no longer reads the token file once per screen at start.
+- **The frame wait uses `ScreenLayer.flow`**, so a SystemAlert no longer makes a scrolled slice wait the full 300 ms. `appearMs` is measured before frames.json is written.
+- **Taps.** KChat components that put "tap" on one part, such as CallTopBar's name or InviteRow, were also wrapped whole in "tap", so a tap anywhere fired it. `KChatMobile.ownsTap` lists them, and the renderer leaves them alone.
+- **The keyboard picture, corrected.**
+  - The `-light` to `-dark` swap added earlier today also turned the deliberately light keyboard of chat/photo-preview@caption (a dark screen, light keyboard, as in Figma) dark. It is removed.
+  - The rule now: `system/keyboard-alphabetic` (a new neutral copy of the light picture) follows the mode through the existing `<name>-dark` rule, while a name ending in `-light` stays light.
+  - The 10 light KChat screens with a keyboard use the neutral name, as does test-kchat's direct@long-message.
+  - KinSense has no dark mode and is unchanged.
+- **KChat manifests and comments.**
+  - ChatMessage lists its `openQuote` event.
+  - ProfileAction.icon and StandardNavigation.icons have the defaults Swift uses.
+  - ChatBar's description and the Button, ListUser, ChatMessage and ChatBar comments no longer say built things are "not built".
+  - The `fade` comment says what it does: it only shortens the animation.
+- **Icon packs** are rebuilt only when an SVG, a folder, colors.json, the tokens or build.py is newer than icons.json; `--force` rebuilds. This saves about 2 to 3 s on every quick and smoke test.
+- **Checked.**
+  - All 100 KChat screens were rendered before and after: pixel-identical, outside the home-indicator band.
+  - The KinSense smoke test (25 screens) has no failures. Its two differing pictures were broken in the old run (a Simulator app switcher, a status bar), not in the new one.
+- **Not done, noted.**
+  - TokenStore stays a global switched per screen. It is safe today, because the client holds snapshots behind the play gate. Passing tokens through the environment would be the proper fix.
+  - The serve loop still polls the folder every 10 ms.
+  - Free and overlay children ignore `each`.
+  - The `.png` snapshot ignores scrollY; the client uses Simulator screenshots for slices.
+  - The PlayLog watchdog runs after a play ends.
+  - Icon paths are parsed on every draw.

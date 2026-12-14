@@ -81,7 +81,7 @@ struct ScreenView: View {
         .preferredColorScheme(file.systemBars == "light" || file.appearance == "dark" ? .dark : nil)
         .environment(\.iconPack, file.icons)
         .environment(\.productFolder, file.productFolder)
-        .environment(\.componentOverrides, ComponentOverrides(productFolder: file.productFolder))
+        .environment(\.componentOverrides, ComponentOverrides.of(file.productFolder))
         .environment(\.componentSystems, ComponentSystems.of(file.productFolder))
     }
 }
@@ -105,7 +105,7 @@ struct SnapshotScreen: View {
         .background(ScreenBackground(spec: file.background).ignoresSafeArea())
         .environment(\.iconPack, file.icons)
         .environment(\.productFolder, file.productFolder)
-        .environment(\.componentOverrides, ComponentOverrides(productFolder: file.productFolder))
+        .environment(\.componentOverrides, ComponentOverrides.of(file.productFolder))
         .environment(\.componentSystems, ComponentSystems.of(file.productFolder))
     }
 }
@@ -187,7 +187,8 @@ struct ScreenBody: View {
     var body: some View {
         let context = RenderContext(data: file.data, item: nil)
         // A top-level node with "when" is left out when its value in the data says so.
-        let nodes = file.body.filter { layer.holds($0) && context.shows($0) }
+        // A repeated node ("each") is filtered per item by NodeList, where "when" can name the item.
+        let nodes = file.body.filter { layer.holds($0) && ($0.each != nil || context.shows($0)) }
         switch layer {
         case .free, .freeOver:
             ZStack(alignment: .topLeading) {
@@ -440,7 +441,8 @@ struct NodeView: View {
                 content
             }
         }
-            .modifier(TapEmit(event: node.events["tap"]))
+            // "tap" on the whole node, unless the component puts it on one part itself.
+            .modifier(TapEmit(event: componentSystems.contains(KChatMobile.system) && KChatMobile.ownsTap.contains(node.use) ? nil : node.events["tap"]))
             .background(
                 GeometryReader { geometry in
                     Color.clear.preference(key: NodeFrameKey.self, value: [frameID: geometry.frame(in: .global)])
@@ -526,8 +528,8 @@ struct NodeView: View {
                 text: context.string(node.props, "text"),
                 arrow: context.string(node.props, "arrow") ?? "down",
                 arrowOffset: CGFloat(context.number(node.props, "arrowOffset") ?? 0),
-                steps: { () -> Int in if case .number(let n)? = node.props["steps"] { return Int(n) }; return 0 }(),
-                step: { () -> Int in if case .number(let n)? = node.props["step"] { return Int(n) }; return 1 }(),
+                steps: { () -> Int in if case .number(let n)? = node.props["steps"] { return n.clampedInt(0...64) }; return 0 }(),
+                step: { () -> Int in if case .number(let n)? = node.props["step"] { return n.clampedInt(0...64) }; return 1 }(),
                 hasButtons: !(node.slots["buttons"] ?? []).isEmpty
             ) {
                 NodeList(nodes: node.slots["buttons"] ?? [], context: context, path: frameID + "/buttons")
@@ -537,7 +539,7 @@ struct NodeView: View {
         case "InputVerify":
             DSInputVerify(
                 value: context.string(node.props, "value") ?? "",
-                length: { () -> Int in if case .number(let n)? = node.props["length"] { return Int(n) }; return 6 }(),
+                length: { () -> Int in if case .number(let n)? = node.props["length"] { return n.clampedInt(0...64) }; return 6 }(),
                 state: context.string(node.props, "state") ?? "Empty",
                 focus: context.bool(node.props, "focus"),
                 hint: context.string(node.props, "hint"),
@@ -880,7 +882,7 @@ struct TextPrimitive: View {
             label
                 .tokenParagraph(style, weight: weight)
                 // "maxLines": the text is cut with an ellipsis after that many lines.
-                .lineLimit(context.number(node.props, "maxLines").map { Int($0) })
+                .lineLimit(context.number(node.props, "maxLines").map { $0.clampedInt(1...1000) })
                 .truncationMode(.tail)
                 .multilineTextAlignment(align == "center" ? .center : (align == "end" ? .trailing : .leading))
                 .frame(maxWidth: .infinity, alignment: align == "center" ? .center : (align == "end" ? .trailing : .leading))

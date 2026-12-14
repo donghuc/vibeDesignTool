@@ -124,7 +124,7 @@
     {
       "id": "keyboard",
       "use": "Keyboard",
-      "src": "system/keyboard-alphabetic-light",
+      "src": "system/keyboard-alphabetic",
       "height": 291
     }
   ]
