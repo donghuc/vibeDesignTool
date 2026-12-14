@@ -1,0 +1,271 @@
+{
+  "schema": 1,
+  "screen": "check/result",
+  "state": "safe",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Check result \u00b7 Likely safe",
+  "flow": "Check result",
+  "tags": [
+    "result",
+    "details",
+    "risk score",
+    "gauge",
+    "safe"
+  ],
+  "source": {
+    "figma": "1989:227315",
+    "note": "scam_check_scale_result Likely Safe (component 1989:227315); the rest of the screen as on the High Risk frame. Findings written here. Built 2026-12-14."
+  },
+  "background": {
+    "top": "sem.surface.base",
+    "bottom": "sem.surface.base"
+  },
+  "data": {
+    "verdict": {
+      "state": "safe",
+      "score": 8,
+      "title": "Likely Safe"
+    },
+    "model": "Model: D20260608",
+    "advice": "Looks fine. Stay careful with requests for money",
+    "message": "Nh\u1edd con g\u1edfi cho m\u1eb9 50.000 \u0111\u1ec3 s\u1ed1 \u0111i\u1ec7n tho\u1ea1i 0903456789. D\u00ec ba c\u1ea7n g\u1ea5p \u0111\u1ec3 \u0111\u0103ng k\u00fd tien_tran@email.com cho con.",
+    "findings": [
+      {
+        "title": "No known scam patterns",
+        "detail": "The wording does not match known scams"
+      },
+      {
+        "title": "No suspicious links",
+        "detail": "No links in the message"
+      },
+      {
+        "title": "Sender looks ordinary",
+        "detail": "No signs of impersonation"
+      }
+    ]
+  },
+  "body": [
+    {
+      "id": "glow",
+      "use": "Free",
+      "children": [
+        {
+          "id": "status",
+          "use": "StatusGlow",
+          "verdict": "{verdict.state}",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "slots": {
+        "lead": [
+          {
+            "id": "back",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-arrow-left",
+            "on": {
+              "tap": {
+                "emit": "back"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.32",
+      "paddingLeading": "spacing.20",
+      "paddingTrailing": "spacing.20",
+      "paddingBottom": "spacing.24",
+      "stretch": true,
+      "children": [
+        {
+          "id": "gauge",
+          "use": "RiskGauge",
+          "verdict": "{verdict.state}",
+          "score": "{verdict.score}",
+          "title": "{verdict.title}",
+          "model": "{model}"
+        },
+        {
+          "id": "next",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "nextTitle",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "center",
+              "gap": "spacing.8",
+              "paddingLeading": "spacing.16",
+              "children": [
+                {
+                  "id": "stars",
+                  "use": "Icon",
+                  "name": "ic-solid-stars",
+                  "size": 28
+                },
+                {
+                  "id": "nextLabel",
+                  "use": "RawText",
+                  "text": "What can you do next",
+                  "style": "typography.body-l",
+                  "weight": "medium",
+                  "color": "sem.text.primary"
+                }
+              ]
+            },
+            {
+              "id": "nextCard",
+              "use": "SingleCard",
+              "children": [
+                {
+                  "id": "advice",
+                  "use": "RawText",
+                  "text": "{advice}",
+                  "style": "typography.body-m",
+                  "color": "sem.text.primary",
+                  "wrap": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "found",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "foundTitles",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.4",
+              "paddingLeading": "spacing.16",
+              "children": [
+                {
+                  "id": "foundLabel",
+                  "use": "RawText",
+                  "text": "What KinShield found",
+                  "style": "typography.body-l",
+                  "weight": "medium",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "onDevice",
+                  "use": "RawText",
+                  "text": "All information processed on device",
+                  "style": "typography.caption-s",
+                  "color": "sem.text.tertiary"
+                }
+              ]
+            },
+            {
+              "id": "foundCard",
+              "use": "SingleCard",
+              "children": [
+                {
+                  "id": "finding0",
+                  "use": "ListItem",
+                  "title": "{findings.0.title}",
+                  "subtitle": "{findings.0.detail}",
+                  "padding": false
+                },
+                {
+                  "id": "line1",
+                  "use": "Divider"
+                },
+                {
+                  "id": "finding1",
+                  "use": "ListItem",
+                  "title": "{findings.1.title}",
+                  "subtitle": "{findings.1.detail}",
+                  "padding": false
+                },
+                {
+                  "id": "line2",
+                  "use": "Divider"
+                },
+                {
+                  "id": "finding2",
+                  "use": "ListItem",
+                  "title": "{findings.2.title}",
+                  "subtitle": "{findings.2.detail}",
+                  "padding": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "scanned",
+          "use": "SingleCard",
+          "children": [
+            {
+              "id": "scannedTitle",
+              "use": "ListItem",
+              "title": "Scanned content",
+              "padding": false,
+              "overrides": {
+                "titleStyle": "typography.caption-l"
+              },
+              "slots": {
+                "trail": [
+                  {
+                    "id": "collapse",
+                    "use": "Icon",
+                    "name": "ic-line-chevron-down",
+                    "size": 24
+                  }
+                ]
+              }
+            },
+            {
+              "id": "scannedText",
+              "use": "RawText",
+              "text": "{message}",
+              "style": "typography.caption-l",
+              "color": "sem.text.secondary",
+              "wrap": true
+            }
+          ],
+          "gap": "spacing.8"
+        },
+        {
+          "id": "report",
+          "use": "Button",
+          "type": "Secondary",
+          "size": "XL",
+          "label": "Look wrong? Report this",
+          "fullWidth": true,
+          "overrides": {
+            "content": "sem.text.critical"
+          },
+          "on": {
+            "tap": {
+              "emit": "report"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "layoutFrom": "high-risk"
+}

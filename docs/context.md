@@ -2086,3 +2086,7 @@ The four review reports (app, Player, KChat, docs) were checked again against th
   - Built four components (ChatSheet, MascotTitle, ChatBubble, ScanResult) and two AskBar states.
   - Five screens in `kinshield/screens/check/`. They match Figma's frames to the point.
   - Next: Check result, Alerts, Home MEMBER (`docs/kinshield-plan.md`).
+- **Check results, same day.**
+  - Chat verdicts: medium, safe, unverified.
+  - The result detail screen: RiskGauge, StatusGlow, three verdict states.
+  - All KinShield screens so far: 2 home, 8 chat, 3 result.

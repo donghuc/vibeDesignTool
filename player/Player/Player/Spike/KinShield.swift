@@ -11,7 +11,7 @@ enum KinShield {
     static let names: Set<String> = [
         "TopBar", "MascotBubble", "HeaderCard", "SingleCard", "DeviceAvatar", "DeviceAvatars",
         "IconBox", "Stat", "BarChart", "AlertItem", "AskBar",
-        "ChatSheet", "MascotTitle", "ChatBubble", "ScanResult",
+        "ChatSheet", "MascotTitle", "ChatBubble", "ScanResult", "RiskGauge", "StatusGlow",
     ]
     /// Components that put "tap" on one part themselves.
     static let ownsTap: Set<String> = ["TopBar", "AskBar"]
@@ -204,6 +204,16 @@ struct KinShieldNode: View {
             ) {
                 NodeList(nodes: node.slots["action"] ?? [], context: context, path: path + "/action")
             }
+        case "RiskGauge":
+            KSRiskGauge(
+                verdict: context.string(node.props, "verdict") ?? "risk",
+                score: context.number(node.props, "score"),
+                title: context.string(node.props, "title") ?? "",
+                label: context.string(node.props, "label") ?? "Risk Score",
+                model: context.string(node.props, "model")
+            )
+        case "StatusGlow":
+            KSStatusGlow(verdict: context.string(node.props, "verdict") ?? "risk")
         default:
             EmptyView()
         }
@@ -991,6 +1001,152 @@ struct KSScanResult<Action: View>: View {
         case "unknown": return ("sem.surface.tertiary", "sem.surface.neutral-alt", "ic-solid-help-circle", "sem.text.secondary")
         default: return ("sem.surface.tertiary", nil, "", "sem.text.tertiary")
         }
+    }
+}
+
+/// scam_check_scale_result: the score on a 190 ring (19 thick, round ends) running clockwise
+/// from 153 to 27 degrees, gap at the bottom, coloured by an angular gradient from the bottom
+/// (sem.surface.brand at 20%, #18d6f2 at 30%, #eec33a at 38%, #f59e0b at 63%, #ef4444 from 70%),
+/// with soft shadows 8 (down 6) and 2. A white 24 triangle (a 2 sem.border.bold edge) sits on the
+/// ring at the score (0 at the start, 100 at the end), pointing outwards; no score, no triangle.
+/// In the ring: the label in caption-m secondary with a 12 info icon, 65 down; under it the score
+/// in heading-xl semibold and "/100" in hint-m secondary. Under the ring (it overlaps the ring's
+/// bottom by 32): the title in 24 semibold, coloured by the verdict, and "model" in 10 tertiary,
+/// 4 apart. 24 above, 16 below, 20 at the sides.
+struct KSRiskGauge: View {
+    let verdict: String
+    let score: Double?
+    let title: String
+    let label: String
+    let model: String?
+
+    private static let start = 153.0
+    private static let sweep = 234.0
+
+    var body: some View {
+        VStack(spacing: -32) {
+            ZStack(alignment: .top) {
+                Self.ring
+                    .stroke(
+                        AngularGradient(
+                            stops: [
+                                .init(color: KinShield.color("sem.surface.brand"), location: 0.2),
+                                .init(color: Color(.sRGB, red: 24 / 255, green: 214 / 255, blue: 242 / 255), location: 0.3),
+                                .init(color: Color(.sRGB, red: 238 / 255, green: 195 / 255, blue: 58 / 255), location: 0.38),
+                                .init(color: Color(.sRGB, red: 245 / 255, green: 158 / 255, blue: 11 / 255), location: 0.63),
+                                .init(color: Color(.sRGB, red: 239 / 255, green: 68 / 255, blue: 68 / 255), location: 0.7),
+                                .init(color: Color(.sRGB, red: 239 / 255, green: 68 / 255, blue: 68 / 255), location: 0.8),
+                            ],
+                            center: .center,
+                            startAngle: .degrees(90),
+                            endAngle: .degrees(450)
+                        ),
+                        style: StrokeStyle(lineWidth: 19, lineCap: .round)
+                    )
+                    .frame(width: 190, height: 190)
+                    .shadow(color: .black.opacity(0.05), radius: 4, x: 0, y: 6)
+                    .shadow(color: .black.opacity(0.05), radius: 1)
+                if let score {
+                    let angle = (Self.start + Self.sweep * min(max(score, 0), 100) / 100) * .pi / 180
+                    KSPointer()
+                        .fill(Color.white)
+                        .overlay(KSPointer().stroke(KinShield.color("sem.border.bold"), lineWidth: 2))
+                        .frame(width: 24, height: 24)
+                        .rotationEffect(.radians(angle))
+                        .shadow(color: .black.opacity(0.08), radius: 4, x: 0, y: 3)
+                        .offset(x: 85.5 * cos(angle), y: 95 - 12 + 85.5 * sin(angle))
+                }
+                VStack(spacing: 0) {
+                    HStack(spacing: 4) {
+                        KSLine(text: label, style: "caption-m", color: "sem.text.secondary").fixedSize()
+                        IconView(name: "ic-line-info-circle", size: 12).foregroundStyle(KinShield.color("sem.icon.secondary"))
+                    }
+                    HStack(alignment: .lastTextBaseline, spacing: 2) {
+                        KSLine(text: score.map { String(Int($0.rounded())) } ?? "--", style: "heading-xl", weight: .semibold).fixedSize()
+                        if score != nil { KSLine(text: "/100", style: "hint-m", color: "sem.text.secondary").fixedSize() }
+                    }
+                }
+                .padding(.top, 65)
+            }
+            .frame(width: 190, height: 190)
+            VStack(spacing: 4) {
+                Text(title)
+                    .font(.token(KinShield.style("heading-m").family, size: 24).weight(.semibold))
+                    .foregroundStyle(KinShield.color(Self.titleColor(verdict)))
+                    .frame(height: 32)
+                if let model, !model.isEmpty { KSLine(text: model, style: "hint-m", color: "sem.text.tertiary") }
+            }
+        }
+        .padding(EdgeInsets(top: 24, leading: 20, bottom: 16, trailing: 20))
+        .frame(maxWidth: .infinity)
+    }
+
+    static func titleColor(_ verdict: String) -> String {
+        switch verdict {
+        case "risk": return "sem.text.critical"
+        case "medium": return "sem.text.warning"
+        case "safe": return "sem.text.brand-active"
+        default: return "sem.text.secondary"
+        }
+    }
+
+    /// The arc's centre line: radius 85.5 in the 190 box.
+    static var ring: Path {
+        Path { path in
+            path.addArc(center: CGPoint(x: 95, y: 95), radius: 85.5, startAngle: .degrees(start), endAngle: .degrees(start + sweep), clockwise: false)
+        }
+    }
+}
+
+/// The score pointer: a triangle with soft corners pointing along +x (rotated to the score).
+private struct KSPointer: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.maxX, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.minX + 3, y: rect.minY + 2))
+        path.addLine(to: CGPoint(x: rect.minX + 3, y: rect.maxY - 2))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// status-bg: the glow at the top of a result screen, 393 wide and 300 high, drawn from the very
+/// top. An ellipse 509 x 367 at (-58, -150), blurred 48, fading from 90% to 50% of the verdict's
+/// tint (risk sem.surface.critical, medium #fef5db, safe #b8f7fe, unknown sem.surface.tertiary),
+/// and a 252 white icon at 40% at (220, 24) (alert-circle, alert-triangle, shield-check,
+/// shield-slash).
+struct KSStatusGlow: View {
+    let verdict: String
+
+    var body: some View {
+        let tint: Color = {
+            switch verdict {
+            case "risk": return KinShield.color("sem.surface.critical")
+            case "medium": return Color(.sRGB, red: 254 / 255, green: 245 / 255, blue: 219 / 255, opacity: 1)
+            case "safe": return Color(.sRGB, red: 184 / 255, green: 247 / 255, blue: 254 / 255, opacity: 1)
+            default: return KinShield.color("sem.surface.tertiary")
+            }
+        }()
+        let icon: String = {
+            switch verdict {
+            case "risk": return "ic-solid-alert-circle"
+            case "medium": return "ic-solid-alert-triangle"
+            case "safe": return "ic-solid-shield-check"
+            default: return "ic-solid-shield-slash"
+            }
+        }()
+        ZStack(alignment: .topLeading) {
+            Ellipse()
+                .fill(LinearGradient(colors: [tint.opacity(0.9), tint.opacity(0.5)], startPoint: .top, endPoint: .bottom))
+                .frame(width: 509, height: 367)
+                .blur(radius: 24)
+                .offset(x: -58, y: -150)
+            IconView(name: icon, size: 252)
+                .foregroundStyle(KinShield.color("sem.icon.primary-ist"))
+                .opacity(0.4)
+                .offset(x: 220, y: 24)
+        }
+        .frame(width: 393, height: 300, alignment: .topLeading)
     }
 }
 

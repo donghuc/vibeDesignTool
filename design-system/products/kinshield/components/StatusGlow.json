@@ -1,0 +1,26 @@
+{
+  "name": "StatusGlow",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "status-bg"
+  },
+  "description": "The tinted glow and big faint icon at the top of a result screen. Place it in a top-level Free node at x 0, y 0.",
+  "props": {
+    "verdict": {
+      "type": "enum",
+      "values": [
+        "risk",
+        "medium",
+        "safe",
+        "unknown"
+      ],
+      "default": "risk"
+    }
+  },
+  "events": [],
+  "children": false
+}

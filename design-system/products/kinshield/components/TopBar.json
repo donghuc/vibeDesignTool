@@ -21,9 +21,10 @@
   "slots": {
     "lead": {
       "accepts": [
-        "Tabs"
+        "Tabs",
+        "Button"
       ],
-      "description": "The tabs (Tabs)."
+      "description": "The tabs (home) or a back button (Button White-Secondary M, icon only)."
     },
     "trail": {
       "accepts": [

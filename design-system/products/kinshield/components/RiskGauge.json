@@ -1,0 +1,41 @@
+{
+  "name": "RiskGauge",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "scam_check_scale_result"
+  },
+  "description": "The risk score on a coloured ring (cyan to red) with a pointer at the score, and the verdict under it.",
+  "props": {
+    "verdict": {
+      "type": "enum",
+      "values": [
+        "risk",
+        "medium",
+        "safe",
+        "unknown"
+      ],
+      "default": "risk"
+    },
+    "score": {
+      "type": "number",
+      "description": "0 to 100; leave it out for an unverified result (no pointer, --)."
+    },
+    "title": {
+      "type": "text"
+    },
+    "label": {
+      "type": "text",
+      "default": "Risk Score"
+    },
+    "model": {
+      "type": "text",
+      "description": "The model line under the title, such as Model: D20260608."
+    }
+  },
+  "events": [],
+  "children": false
+}

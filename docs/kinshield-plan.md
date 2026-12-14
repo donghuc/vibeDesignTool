@@ -55,12 +55,16 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
 
 - Verdicts in the chat: ScanResult states medium, safe and unknown (colours from the scan_result variants 3769:130436, 130528, 130595). Screens `scam-check@medium`, `@safe` and `@unverified` share the High risk layout through `layoutFrom`. Their findings and advice are written here; Figma repeats the High-risk copy in every variant. Mascots: all-clear, question.
 
+- Result detail screen (Pyffe-check-result-screen):
+  - New components: RiskGauge (the score ring) and StatusGlow (the tinted glow at the top). TopBar's lead slot also takes a back button.
+  - Screens `check/result@high-risk` (4545:113293), `@medium` and `@safe` (the gauge variants 1989:227332, 1989:227315), sharing one layout. Every frame checked matches Figma to the point.
+  - The pointer on the ring is placed by a straight mapping of the score (0 at the start, 100 at the end). Figma's three variants place it by hand and do not follow one mapping exactly.
+
 ## Next (for a resumed session)
 
-1. The result detail screen (Pyffe-check-result-screen, 4545:113293): the risk gauge, the next-steps card, the findings list with details, the scanned content and "Look wrong? Report this". The verdicts in the chat are done (risk, medium, safe, unverified).
-2. Alert OWNER (4147:52291).
-3. Home MEMBER (4147:198640).
-4. Scam Check's other sections: upgrade (paywall sheet), no internet, T&C.
+1. Alert OWNER (4147:52291).
+2. Home MEMBER (4147:198640).
+3. Scam Check's other sections: upgrade (paywall sheet), no internet, T&C.
 
 ## Decided without Hien
 
