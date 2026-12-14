@@ -2055,3 +2055,8 @@ The four review reports (app, Player, KChat, docs) were checked again against th
   - Thumbnails are light only.
   - Codex's sandbox does not limit commands (S3-4).
 - **Git.** From 2026-12-14 on, Hien allows pushing to origin (github.com/donghuc/vibeDesignTool) once a piece of work is finished and tested. Before that, commits stayed local.
+
+## 2026-12-14: spikes/ trimmed; KinShield started
+
+- Hien: "you can delete the spikes if nothing important". Removed `spikes/compare/` (33 comparison images, about 26 MB) and `spikes/s1-player/` (two early test screens, replaced by the library). The results they showed are written in the dated entries above. To see an image again: `git show 6c48e32ng > x.png`. Kept `spikes/s2-figma/` (12 KB), whose findings tasks.md and this file cite.
+- KinShield work started. The plan, steps and progress are in `docs/kinshield-plan.md`; a new session continues from there.
