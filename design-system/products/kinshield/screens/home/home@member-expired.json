@@ -1,0 +1,316 @@
+{
+  "schema": 1,
+  "screen": "home/home",
+  "state": "member-expired",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Home \u00b7 Member, plan expired",
+  "flow": "Home MEMBER",
+  "tags": [
+    "home",
+    "member",
+    "expired",
+    "not protected",
+    "alerts"
+  ],
+  "source": {
+    "figma": "4147:198734",
+    "note": "Pyffe-home-member (1091 high), home_this_device Not join: the family plan has expired. Built 2026-12-14."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {
+    "bubble": "This device is no **longer protected**",
+    "familyLine": "Family: Tran family",
+    "note": "This device is no longer protected because the family plan has expired.",
+    "alerts": [
+      {
+        "initials": "AR",
+        "badge": "ic-solid-call",
+        "device": "A really long device name will show like this",
+        "time": "2m ago",
+        "where": "This device",
+        "message": "KinShield detected a possible scam message"
+      },
+      {
+        "initials": "AR",
+        "badge": "ic-solid-call",
+        "device": "Anna's iPhone",
+        "time": "1h ago",
+        "where": "This device",
+        "message": "KinShield detected a possible scam message"
+      },
+      {
+        "initials": "AR",
+        "badge": "ic-solid-call",
+        "device": "Anna's iPhone",
+        "time": "3h ago",
+        "where": "This device",
+        "message": "KinShield detected a possible scam message"
+      }
+    ]
+  },
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glow",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "slots": {
+        "lead": [
+          {
+            "id": "logo",
+            "use": "Image",
+            "src": "brand/lockup",
+            "width": 137,
+            "height": 30
+          }
+        ],
+        "trail": [
+          {
+            "id": "settings",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-solid-settings-02",
+            "on": {
+              "tap": {
+                "emit": "openSettings"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "padding": "spacing.20",
+      "gap": "spacing.40",
+      "stretch": true,
+      "children": [
+        {
+          "id": "header",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": -20,
+          "stretch": true,
+          "children": [
+            {
+              "id": "mascot",
+              "use": "MascotBubble",
+              "text": "{bubble}",
+              "mascot": "mascot/not-protected",
+              "tone": "glow"
+            },
+            {
+              "id": "device",
+              "use": "HeaderCard",
+              "tone": "critical",
+              "icon": "ic-solid-alert-circle",
+              "children": [
+                {
+                  "id": "intro",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": "spacing.24",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "titles",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.4",
+                      "children": [
+                        {
+                          "id": "title",
+                          "use": "RawText",
+                          "text": "This device",
+                          "style": "typography.subheading-m",
+                          "weight": "semibold",
+                          "color": "sem.text.primary"
+                        },
+                        {
+                          "id": "familyLine",
+                          "use": "Stack",
+                          "axis": "horizontal",
+                          "align": "center",
+                          "gap": "spacing.8",
+                          "children": [
+                            {
+                              "id": "familyName",
+                              "use": "RawText",
+                              "text": "{familyLine}",
+                              "style": "typography.caption-m",
+                              "color": "sem.text.secondary"
+                            },
+                            {
+                              "id": "plan",
+                              "use": "Image",
+                              "src": "badge/subscription-unpaid",
+                              "width": 18,
+                              "height": 18
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "expired",
+                      "use": "Callout",
+                      "text": "{note}"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "alerts",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "alertsTitle",
+              "use": "RawText",
+              "text": "Alerts",
+              "style": "typography.body-l",
+              "weight": "medium",
+              "color": "sem.text.primary"
+            },
+            {
+              "id": "alertCard",
+              "use": "SingleCard",
+              "shadow": "soft",
+              "children": [
+                {
+                  "id": "alert0",
+                  "use": "AlertItem",
+                  "initials": "{alerts.0.initials}",
+                  "badge": "{alerts.0.badge}",
+                  "title": "{alerts.0.device}",
+                  "time": "{alerts.0.time}",
+                  "device": "{alerts.0.where}",
+                  "message": "{alerts.0.message}",
+                  "on": {
+                    "tap": {
+                      "emit": "openAlert"
+                    }
+                  }
+                },
+                {
+                  "id": "line1",
+                  "use": "Divider"
+                },
+                {
+                  "id": "alert1",
+                  "use": "AlertItem",
+                  "initials": "{alerts.1.initials}",
+                  "badge": "{alerts.1.badge}",
+                  "title": "{alerts.1.device}",
+                  "time": "{alerts.1.time}",
+                  "device": "{alerts.1.where}",
+                  "message": "{alerts.1.message}",
+                  "on": {
+                    "tap": {
+                      "emit": "openAlert"
+                    }
+                  }
+                },
+                {
+                  "id": "line2",
+                  "use": "Divider"
+                },
+                {
+                  "id": "alert2",
+                  "use": "AlertItem",
+                  "initials": "{alerts.2.initials}",
+                  "badge": "{alerts.2.badge}",
+                  "title": "{alerts.2.device}",
+                  "time": "{alerts.2.time}",
+                  "device": "{alerts.2.where}",
+                  "message": "{alerts.2.message}",
+                  "on": {
+                    "tap": {
+                      "emit": "openAlert"
+                    }
+                  }
+                }
+              ],
+              "slots": {
+                "action": [
+                  {
+                    "id": "seeAll",
+                    "use": "Button",
+                    "type": "Secondary",
+                    "size": "L",
+                    "label": "See all",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "openAlerts"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "askRoom",
+          "use": "Spacer",
+          "size": 88
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "askRow",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 393,
+          "x": 0,
+          "bottom": 0,
+          "children": [
+            {
+              "id": "ask",
+              "use": "AskBar",
+              "placeholder": "Paste a link or message to check",
+              "on": {
+                "tap": {
+                  "emit": "openScamCheck"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -338,8 +338,10 @@ struct KSPicture: View {
 /// Pyffe_family_card and home_this_device: the big card at the top of home. White at 80%, a 1
 /// sem.border.base edge, radius 24, 24 above and below and "paddingSide" at the sides (24; the
 /// Family card's content sits 20 in), children 32 apart (gap). Behind the content, cut to the
-/// card: a 509 x 367 ellipse at (-82, -184), blurred 48, in color.info.100 (tone "info") or
-/// #fef5db (tone "warning"), fading from 90% to 50%; and a 168 white icon at 40% at (192, -10).
+/// card: a 509 x 367 ellipse at (-82, -184), blurred 48, in color.info.100 (tone "info"),
+/// #fef5db ("warning") or sem.surface.critical ("critical", the member whose plan has expired),
+/// fading from 90% to 50%; and a 168 white icon at 40% at (192, -10), or (200, -10) for the
+/// warning and critical icons.
 struct KSHeaderCard<Content: View>: View {
     let tone: String
     let side: CGFloat
@@ -349,7 +351,13 @@ struct KSHeaderCard<Content: View>: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
-        let tint = tone == "warning" ? Color(.sRGB, red: 0xfe / 255, green: 0xf5 / 255, blue: 0xdb / 255, opacity: 1) : KinShield.color("color.info.100")
+        let tint: Color = {
+            switch tone {
+            case "warning": return Color(.sRGB, red: 0xfe / 255, green: 0xf5 / 255, blue: 0xdb / 255, opacity: 1)
+            case "critical": return KinShield.color("sem.surface.critical")
+            default: return KinShield.color("color.info.100")
+            }
+        }()
         VStack(alignment: .leading, spacing: gap) {
             content
         }
@@ -367,7 +375,7 @@ struct KSHeaderCard<Content: View>: View {
                 IconView(name: icon, size: 168)
                     .foregroundStyle(KinShield.color("sem.icon.primary-ist"))
                     .opacity(0.4)
-                    .offset(x: tone == "warning" ? 200 : 192, y: -10)
+                    .offset(x: tone == "info" ? 192 : 200, y: -10)
             }
             .clipShape(shape)
         }

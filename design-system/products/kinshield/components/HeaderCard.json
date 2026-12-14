@@ -14,7 +14,8 @@
       "type": "enum",
       "values": [
         "info",
-        "warning"
+        "warning",
+        "critical"
       ],
       "default": "info"
     },

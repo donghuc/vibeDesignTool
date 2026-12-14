@@ -26,9 +26,10 @@
     "lead": {
       "accepts": [
         "Tabs",
-        "Button"
+        "Button",
+        "Image"
       ],
-      "description": "The tabs (home) or a back button (Button White-Secondary M, icon only)."
+      "description": "The tabs (owner home), a back button, or the logo picture (member home: brand/lockup, 137 x 30)."
     },
     "trail": {
       "accepts": [

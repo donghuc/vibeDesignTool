@@ -65,10 +65,13 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
   - Screens `alerts/alerts@all` (4147:56305) and `@device` (4147:56400, one device chosen). The chips, titles and cards match Figma to the point.
   - Not built: the Upgrade section of that page (7493:148672 and others), the alert detail.
 
+- Home MEMBER (4147:198640):
+  - `home/home@member-expired` (4147:198734): the logo in the top bar, HeaderCard tone critical, the unpaid badge, the Not protected mascot. Every frame checked matches Figma to the point.
+  - Pictures: `brand/lockup` (the KinShield logo), `badge/subscription-unpaid`, `mascot/not-protected`.
+
 ## Next (for a resumed session)
 
-1. Home MEMBER (4147:198640).
-2. Scam Check's other sections: upgrade (paywall sheet), no internet, T&C.
+1. Scam Check's other sections: upgrade (paywall sheet), no internet, T&C.
 
 ## Decided without Hien
 
@@ -84,6 +87,8 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
   - The subscription badge has gradients, so it is a picture too.
 
 ## Open
+
+- A wrapped line sometimes breaks one word earlier than in Figma. Seen on "This device is no longer protected" and "KinShield detected a possible scam message". Single-line widths match Figma exactly, so iOS sets wrapped Zalando Sans a hair wider; not chased.
 
 - Figma shows placeholders on home (`%s`, `{device_name}`, "Demo content for alert"). The screen files fill them with made-up sample data (Tien Tran, 6 devices, 7 days). Replace it with real copy if the product team has it.
 - The mascot's picture box: Figma places Protected at 90 × 90 (5, 8) and Medium risk at 93 × 93 (4, 6) inside the 100 box. The Player uses 90 at (5, 8) for every pose.
