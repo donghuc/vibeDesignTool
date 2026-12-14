@@ -1,6 +1,6 @@
 # Icon pack report: design-system/products/kchat/icons
 
-- Icons built: 16
+- Icons built: 17
 - Files that could not be built: 0
 - Icons needing attention: 0
 
@@ -20,6 +20,7 @@
 | `ic-solid-category-soccer` | 24 x 24 | 1 | container x1 |
 | `ic-solid-chat-bubbles` | 24 x 24 | 2 | container x2 |
 | `ic-solid-highlight` | 20 x 20 | 1 | container x1 |
+| `icc-badge-verified` | 24 x 24 | 3 | literal x3 |
 | `icc-trophy` | 12 x 12 | 5 | literal x5 |
 | `nav/activities` | 30 x 30 | 2 | container x2 |
 | `nav/chats` | 30 x 30 | 2 | container x2 |

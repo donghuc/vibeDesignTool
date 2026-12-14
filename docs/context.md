@@ -1736,3 +1736,18 @@ Drift:
 - `chat/direct@e2e-info` now uses Sheet. That fixed it: the old hand-built Stack had a fixed height, so it centred its content and the handle sat at y 310. Figma puts it at y 292, which is where Sheet draws it; the OK button moved up about 10 to Figma's place. The handle is now Figma's lighter alpha-bolder (it was sem.border.handle).
 - Specimen `specimen/sheet@default`: the four sheet tops and every hint state, checked against the component sets.
 - Other screens still hand-build sheets from Stacks (Account Switch dialogs, attach menu). They can move to Sheet when next touched.
+
+## 2026-12-14: KChat Badge, Checkbox, Radio, VerifiedBadge
+
+- `Badge` (badges, 152 variants), read from the component set:
+  - type dot (8 / 10), number (18 / 20, caption-s medium) or label (20 / 24, caption-m)
+  - size XS or S
+  - tone brand, gray, white, warning, critical or success
+  - fill subtle, solid or none (labels only)
+  - shape rounded or square (radius 2 on dots, 4 otherwise)
+  - The token for each tone and fill is in the view's comment (`KCBadge`).
+- `Checkbox` (checkbox): 20 or 16, square (radius 4) or `circle`. Off is white with a 1 sem.border.bold edge; on is brand with Figma's exact tick shape; disabled is 30%. Event change.
+- `Radio` (radio): 20 or 16. On is brand with an 8 white dot. Both are drawn by `KCCheckControl`.
+- `VerifiedBadge` (badges-verified): the green seal, from the new fixed-colour KChat icon `icons/svg/icc-badge-verified.svg` (exported from Figma). `size` defaults to 24.
+- ListChat and ListUser keep their own private checkbox and count badge. They match these, but were not switched over.
+- Specimen `specimen/controls@default`: every tone and type, plus the checkbox, radio and verified states. Checked against the component sets.

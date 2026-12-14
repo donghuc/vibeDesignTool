@@ -18,7 +18,7 @@ enum KChatMobile {
         "ChatAvatars", "CardFeed", "CardGathering", "InputVerification",
         "InputPin", "PinPad", "EmptyState", "EmojiBar", "ContextMenu", "MenuItem", "Modal", "ThreadItem", "GatheringPost",
         "RepliesLine", "SnackBar", "TextField", "JumpButton",
-        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus", "Sheet", "Hint",
+        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus", "Sheet", "Hint", "Badge", "Checkbox", "Radio", "VerifiedBadge",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -414,6 +414,20 @@ struct KChatMobileNode: View {
         case "Hint":
             KCHint(state: context.string(node.props, "state") ?? "normal", text: context.string(node.props, "text") ?? "",
                    icon: context.bool(node.props, "icon", default: true))
+        case "Badge":
+            KCBadge(type: context.string(node.props, "type") ?? "number", size: context.string(node.props, "size") ?? "XS",
+                    tone: context.string(node.props, "tone") ?? "brand", fill: context.string(node.props, "fill") ?? "subtle",
+                    square: context.string(node.props, "shape") == "square", text: context.string(node.props, "text") ?? "")
+        case "Checkbox":
+            KCCheckControl(round: context.bool(node.props, "circle"), radio: false, checked: context.bool(node.props, "checked"),
+                           disabled: context.bool(node.props, "disabled"), size: context.string(node.props, "size") == "16" ? 16 : 20,
+                           event: node.events["change"])
+        case "Radio":
+            KCCheckControl(round: true, radio: true, checked: context.bool(node.props, "checked"),
+                           disabled: context.bool(node.props, "disabled"), size: context.string(node.props, "size") == "16" ? 16 : 20,
+                           event: node.events["change"])
+        case "VerifiedBadge":
+            IconView(name: "icc-badge-verified", size: CGFloat(context.number(node.props, "size") ?? 24))
         case "PipCall":
             KCPipCall(image: context.string(node.props, "image"), video: context.bool(node.props, "video"), event: node.events["tap"])
         default:
@@ -3941,5 +3955,122 @@ struct KCHint: View {
                 .lineSpacing((TextStyles.captionM.lineHeight ?? 18) - TextStyles.captionM.size * 1.2)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+}
+
+/// badges (Mobile Library, 152 variants). Types dot (8 / 10 for XS / S), number (18 / 20 high,
+/// at least as wide, 2 at the sides, caption-s medium) and label (20 / 24 high, 6 at the sides,
+/// caption-m, regular at XS and medium at S). Shape rounded (a pill) or square (radius 2 for a
+/// dot, 4 otherwise). Fill subtle: brand on sem.surface.active, gray on sem.surface.secondary,
+/// white on sem.surface.primary, warning / critical / success on their pale surfaces, text in the
+/// tone (gray and white: primary). Fill solid: sem.surface.brand, primary-inv (gray),
+/// warning-alt, critical-alt, success-alt, with white text (gray: sem.text.primary-inv). Fill
+/// none (labels only): no background.
+struct KCBadge: View {
+    let type: String
+    let size: String
+    let tone: String
+    let fill: String
+    let square: Bool
+    let text: String
+
+    private var small: Bool { size.uppercased() == "XS" }
+    private var background: String? {
+        switch (fill, tone) {
+        case ("none", _): return nil
+        case ("solid", "brand"): return "sem.surface.brand"
+        case ("solid", "gray"): return "sem.surface.primary-inv"
+        case ("solid", "white"): return "sem.surface.primary"
+        case ("solid", let t): return "sem.surface.\(t)-alt"
+        case (_, "brand"): return "sem.surface.active"
+        case (_, "gray"): return "sem.surface.secondary"
+        case (_, "white"): return "sem.surface.primary"
+        case (_, let t): return "sem.surface.\(t)"
+        }
+    }
+    private var textColor: String {
+        if fill == "solid" { return tone == "gray" ? "sem.text.primary-inv" : (tone == "white" ? "sem.text.primary" : "sem.text.primary-ist") }
+        switch tone {
+        case "gray", "white": return "sem.text.primary"
+        default: return "sem.text.\(tone)"
+        }
+    }
+
+    private func shape<S: ShapeStyle>(_ style: S) -> some View {
+        RoundedRectangle(cornerRadius: square ? (type == "dot" ? 2 : 4) : 999, style: .continuous).fill(style)
+    }
+
+    var body: some View {
+        let bg = background.map { KChatMobile.color($0) } ?? .clear
+        switch type {
+        case "dot":
+            shape(bg).frame(width: small ? 8 : 10, height: small ? 8 : 10)
+        case "label":
+            let style = TextStyles.captionM
+            Text(text)
+                .font(.token(style.family, size: style.size).weight(small ? .regular : .medium))
+                .foregroundStyle(KChatMobile.color(textColor))
+                .lineLimit(1)
+                .padding(.horizontal, 6)
+                .frame(height: small ? 20 : 24)
+                .background(shape(bg))
+                .fixedSize()
+        default:
+            let side: CGFloat = small ? 18 : 20
+            Text(text)
+                .font(.token(TextStyles.captionS.family, size: TextStyles.captionS.size).weight(.medium))
+                .foregroundStyle(KChatMobile.color(textColor))
+                .lineLimit(1)
+                .padding(.horizontal, 2)
+                .frame(minWidth: side, minHeight: side, maxHeight: side)
+                .background(shape(bg))
+                .fixedSize()
+        }
+    }
+}
+
+/// checkbox and radio (Mobile Library), 20 or 16. Off: sem.surface.primary with a 1
+/// sem.border.bold edge; on: sem.surface.brand with Figma's white tick (checkbox; its exact
+/// shape, 12 x 9 at 4,6 in the 20) or an 8 white dot (radio). Checkbox radius 4, or round with
+/// circle. Disabled: the whole control at 30%. Event change.
+struct KCCheckControl: View {
+    let round: Bool
+    let radio: Bool
+    let checked: Bool
+    let disabled: Bool
+    let size: CGFloat
+    let event: String?
+
+    private struct Tick: Shape {
+        func path(in rect: CGRect) -> Path {
+            // Figma's tick outline in its 20 box, offset 4.13, 5.69.
+            let k = rect.width / 20
+            let pts: [CGPoint] = [(4.5368, 6.1283), (10.6651, 0), (11.902, 1.237), (4.5368, 8.6022), (0, 4.0654), (1.237, 2.8285)]
+                .map { CGPoint(x: (4.13 + $0.0) * k + rect.minX, y: (5.69 + $0.1) * k + rect.minY) }
+            var p = Path()
+            p.addLines(pts)
+            p.closeSubpath()
+            return p
+        }
+    }
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: round || radio ? size / 2 : 4, style: .continuous)
+        ZStack {
+            if checked {
+                shape.fill(KChatMobile.color("sem.surface.brand"))
+                if radio {
+                    Circle().fill(KChatMobile.color("sem.icon.primary-ist")).frame(width: 8, height: 8)
+                } else {
+                    Tick().fill(KChatMobile.color("sem.icon.primary-ist"))
+                }
+            } else {
+                shape.fill(KChatMobile.color("sem.surface.primary"))
+                    .overlay(shape.strokeBorder(KChatMobile.color("sem.border.bold"), lineWidth: 1))
+            }
+        }
+        .frame(width: size, height: size)
+        .opacity(disabled ? 0.3 : 1)
+        .modifier(TapEmit(event: event))
     }
 }

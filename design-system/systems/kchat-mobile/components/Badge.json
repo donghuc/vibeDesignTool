@@ -1,0 +1,87 @@
+{
+  "name": "Badge",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "badges",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "type": {
+        "property": "Type"
+      },
+      "size": {
+        "property": "Size"
+      },
+      "tone": {
+        "property": "Class"
+      },
+      "fill": {
+        "property": "Fill"
+      },
+      "shape": {
+        "property": "Shape"
+      }
+    }
+  },
+  "description": "A dot, a count or a short label. Place it on its own or in a row; ListChat, BottomNavigation and others already draw their own.",
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "dot",
+        "number",
+        "label"
+      ],
+      "default": "number"
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "XS",
+        "S"
+      ],
+      "default": "XS"
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "brand",
+        "gray",
+        "white",
+        "warning",
+        "critical",
+        "success"
+      ],
+      "default": "brand"
+    },
+    "fill": {
+      "type": "enum",
+      "values": [
+        "subtle",
+        "solid",
+        "none"
+      ],
+      "default": "subtle",
+      "description": "none: labels only, no background."
+    },
+    "shape": {
+      "type": "enum",
+      "values": [
+        "rounded",
+        "square"
+      ],
+      "default": "rounded"
+    },
+    "text": {
+      "type": "text",
+      "description": "The count or label."
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": []
+}

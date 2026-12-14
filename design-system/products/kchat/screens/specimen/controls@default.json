@@ -1,0 +1,639 @@
+{
+  "schema": 1,
+  "screen": "specimen/controls",
+  "state": "default",
+  "title": "Badges, checkboxes, radios specimen",
+  "flow": "Specimens",
+  "tags": [
+    "specimen"
+  ],
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "53817:632341",
+    "note": "badges (53817:632341), checkbox (53817:631709), radio and badges-verified (51753:1027868) from the Mobile Library, 2026-12-14."
+  },
+  "background": {
+    "top": "sem.surface.base"
+  },
+  "body": [
+    {
+      "id": "list",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 14,
+      "paddingTop": 16,
+      "paddingLeading": 16,
+      "paddingTrailing": 16,
+      "stretch": true,
+      "children": [
+        {
+          "id": "row-brand",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": 8,
+          "align": "center",
+          "stretch": true,
+          "children": [
+            {
+              "id": "b-brand-0",
+              "use": "Badge",
+              "type": "dot",
+              "tone": "brand",
+              "fill": "subtle",
+              "size": "XS"
+            },
+            {
+              "id": "b-brand-1",
+              "use": "Badge",
+              "type": "dot",
+              "tone": "brand",
+              "fill": "solid",
+              "size": "S"
+            },
+            {
+              "id": "b-brand-2",
+              "use": "Badge",
+              "type": "number",
+              "tone": "brand",
+              "fill": "subtle",
+              "size": "XS",
+              "text": "5"
+            },
+            {
+              "id": "b-brand-3",
+              "use": "Badge",
+              "type": "number",
+              "tone": "brand",
+              "fill": "solid",
+              "size": "S",
+              "text": "5"
+            },
+            {
+              "id": "b-brand-4",
+              "use": "Badge",
+              "type": "label",
+              "tone": "brand",
+              "fill": "subtle",
+              "size": "XS",
+              "text": "Label"
+            },
+            {
+              "id": "b-brand-5",
+              "use": "Badge",
+              "type": "label",
+              "tone": "brand",
+              "fill": "solid",
+              "size": "S",
+              "text": "Label"
+            },
+            {
+              "id": "b-brand-6",
+              "use": "Badge",
+              "type": "label",
+              "tone": "brand",
+              "fill": "none",
+              "size": "S",
+              "text": "Label"
+            },
+            {
+              "id": "b-brand-sq",
+              "use": "Badge",
+              "type": "number",
+              "tone": "brand",
+              "fill": "solid",
+              "shape": "square",
+              "text": "12"
+            },
+            {
+              "id": "r-brand-end",
+              "use": "Spacer"
+            }
+          ]
+        },
+        {
+          "id": "row-gray",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": 8,
+          "align": "center",
+          "stretch": true,
+          "children": [
+            {
+              "id": "b-gray-0",
+              "use": "Badge",
+              "type": "dot",
+              "tone": "gray",
+              "fill": "subtle",
+              "size": "XS"
+            },
+            {
+              "id": "b-gray-1",
+              "use": "Badge",
+              "type": "dot",
+              "tone": "gray",
+              "fill": "solid",
+              "size": "S"
+            },
+            {
+              "id": "b-gray-2",
+              "use": "Badge",
+              "type": "number",
+              "tone": "gray",
+              "fill": "subtle",
+              "size": "XS",
+              "text": "5"
+            },
+            {
+              "id": "b-gray-3",
+              "use": "Badge",
+              "type": "number",
+              "tone": "gray",
+              "fill": "solid",
+              "size": "S",
+              "text": "5"
+            },
+            {
+              "id": "b-gray-4",
+              "use": "Badge",
+              "type": "label",
+              "tone": "gray",
+              "fill": "subtle",
+              "size": "XS",
+              "text": "Label"
+            },
+            {
+              "id": "b-gray-5",
+              "use": "Badge",
+              "type": "label",
+              "tone": "gray",
+              "fill": "solid",
+              "size": "S",
+              "text": "Label"
+            },
+            {
+              "id": "b-gray-6",
+              "use": "Badge",
+              "type": "label",
+              "tone": "gray",
+              "fill": "none",
+              "size": "S",
+              "text": "Label"
+            },
+            {
+              "id": "b-gray-sq",
+              "use": "Badge",
+              "type": "number",
+              "tone": "gray",
+              "fill": "solid",
+              "shape": "square",
+              "text": "12"
+            },
+            {
+              "id": "r-gray-end",
+              "use": "Spacer"
+            }
+          ]
+        },
+        {
+          "id": "row-white",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": 8,
+          "align": "center",
+          "stretch": true,
+          "children": [
+            {
+              "id": "b-white-0",
+              "use": "Badge",
+              "type": "dot",
+              "tone": "white",
+              "fill": "subtle",
+              "size": "XS"
+            },
+            {
+              "id": "b-white-2",
+              "use": "Badge",
+              "type": "number",
+              "tone": "white",
+              "fill": "subtle",
+              "size": "XS",
+              "text": "5"
+            },
+            {
+              "id": "b-white-4",
+              "use": "Badge",
+              "type": "label",
+              "tone": "white",
+              "fill": "subtle",
+              "size": "XS",
+              "text": "Label"
+            },
+            {
+              "id": "b-white-sq",
+              "use": "Badge",
+              "type": "number",
+              "tone": "white",
+              "fill": "subtle",
+              "shape": "square",
+              "text": "12"
+            },
+            {
+              "id": "r-white-end",
+              "use": "Spacer"
+            }
+          ]
+        },
+        {
+          "id": "row-warning",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": 8,
+          "align": "center",
+          "stretch": true,
+          "children": [
+            {
+              "id": "b-warning-0",
+              "use": "Badge",
+              "type": "dot",
+              "tone": "warning",
+              "fill": "subtle",
+              "size": "XS"
+            },
+            {
+              "id": "b-warning-1",
+              "use": "Badge",
+              "type": "dot",
+              "tone": "warning",
+              "fill": "solid",
+              "size": "S"
+            },
+            {
+              "id": "b-warning-2",
+              "use": "Badge",
+              "type": "number",
+              "tone": "warning",
+              "fill": "subtle",
+              "size": "XS",
+              "text": "5"
+            },
+            {
+              "id": "b-warning-3",
+              "use": "Badge",
+              "type": "number",
+              "tone": "warning",
+              "fill": "solid",
+              "size": "S",
+              "text": "5"
+            },
+            {
+              "id": "b-warning-4",
+              "use": "Badge",
+              "type": "label",
+              "tone": "warning",
+              "fill": "subtle",
+              "size": "XS",
+              "text": "Label"
+            },
+            {
+              "id": "b-warning-5",
+              "use": "Badge",
+              "type": "label",
+              "tone": "warning",
+              "fill": "solid",
+              "size": "S",
+              "text": "Label"
+            },
+            {
+              "id": "b-warning-6",
+              "use": "Badge",
+              "type": "label",
+              "tone": "warning",
+              "fill": "none",
+              "size": "S",
+              "text": "Label"
+            },
+            {
+              "id": "b-warning-sq",
+              "use": "Badge",
+              "type": "number",
+              "tone": "warning",
+              "fill": "solid",
+              "shape": "square",
+              "text": "12"
+            },
+            {
+              "id": "r-warning-end",
+              "use": "Spacer"
+            }
+          ]
+        },
+        {
+          "id": "row-critical",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": 8,
+          "align": "center",
+          "stretch": true,
+          "children": [
+            {
+              "id": "b-critical-0",
+              "use": "Badge",
+              "type": "dot",
+              "tone": "critical",
+              "fill": "subtle",
+              "size": "XS"
+            },
+            {
+              "id": "b-critical-1",
+              "use": "Badge",
+              "type": "dot",
+              "tone": "critical",
+              "fill": "solid",
+              "size": "S"
+            },
+            {
+              "id": "b-critical-2",
+              "use": "Badge",
+              "type": "number",
+              "tone": "critical",
+              "fill": "subtle",
+              "size": "XS",
+              "text": "5"
+            },
+            {
+              "id": "b-critical-3",
+              "use": "Badge",
+              "type": "number",
+              "tone": "critical",
+              "fill": "solid",
+              "size": "S",
+              "text": "5"
+            },
+            {
+              "id": "b-critical-4",
+              "use": "Badge",
+              "type": "label",
+              "tone": "critical",
+              "fill": "subtle",
+              "size": "XS",
+              "text": "Label"
+            },
+            {
+              "id": "b-critical-5",
+              "use": "Badge",
+              "type": "label",
+              "tone": "critical",
+              "fill": "solid",
+              "size": "S",
+              "text": "Label"
+            },
+            {
+              "id": "b-critical-6",
+              "use": "Badge",
+              "type": "label",
+              "tone": "critical",
+              "fill": "none",
+              "size": "S",
+              "text": "Label"
+            },
+            {
+              "id": "b-critical-sq",
+              "use": "Badge",
+              "type": "number",
+              "tone": "critical",
+              "fill": "solid",
+              "shape": "square",
+              "text": "12"
+            },
+            {
+              "id": "r-critical-end",
+              "use": "Spacer"
+            }
+          ]
+        },
+        {
+          "id": "row-success",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": 8,
+          "align": "center",
+          "stretch": true,
+          "children": [
+            {
+              "id": "b-success-0",
+              "use": "Badge",
+              "type": "dot",
+              "tone": "success",
+              "fill": "subtle",
+              "size": "XS"
+            },
+            {
+              "id": "b-success-1",
+              "use": "Badge",
+              "type": "dot",
+              "tone": "success",
+              "fill": "solid",
+              "size": "S"
+            },
+            {
+              "id": "b-success-2",
+              "use": "Badge",
+              "type": "number",
+              "tone": "success",
+              "fill": "subtle",
+              "size": "XS",
+              "text": "5"
+            },
+            {
+              "id": "b-success-3",
+              "use": "Badge",
+              "type": "number",
+              "tone": "success",
+              "fill": "solid",
+              "size": "S",
+              "text": "5"
+            },
+            {
+              "id": "b-success-4",
+              "use": "Badge",
+              "type": "label",
+              "tone": "success",
+              "fill": "subtle",
+              "size": "XS",
+              "text": "Label"
+            },
+            {
+              "id": "b-success-5",
+              "use": "Badge",
+              "type": "label",
+              "tone": "success",
+              "fill": "solid",
+              "size": "S",
+              "text": "Label"
+            },
+            {
+              "id": "b-success-6",
+              "use": "Badge",
+              "type": "label",
+              "tone": "success",
+              "fill": "none",
+              "size": "S",
+              "text": "Label"
+            },
+            {
+              "id": "b-success-sq",
+              "use": "Badge",
+              "type": "number",
+              "tone": "success",
+              "fill": "solid",
+              "shape": "square",
+              "text": "12"
+            },
+            {
+              "id": "r-success-end",
+              "use": "Spacer"
+            }
+          ]
+        },
+        {
+          "id": "ctl",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": 12,
+          "align": "center",
+          "stretch": true,
+          "children": [
+            {
+              "id": "cb0",
+              "use": "Checkbox",
+              "checked": false,
+              "circle": false,
+              "disabled": false,
+              "size": "20"
+            },
+            {
+              "id": "cb1",
+              "use": "Checkbox",
+              "checked": true,
+              "circle": false,
+              "disabled": false,
+              "size": "20"
+            },
+            {
+              "id": "cb2",
+              "use": "Checkbox",
+              "checked": false,
+              "circle": true,
+              "disabled": false,
+              "size": "20"
+            },
+            {
+              "id": "cb3",
+              "use": "Checkbox",
+              "checked": true,
+              "circle": true,
+              "disabled": false,
+              "size": "20"
+            },
+            {
+              "id": "cb4",
+              "use": "Checkbox",
+              "checked": true,
+              "circle": false,
+              "disabled": true,
+              "size": "20"
+            },
+            {
+              "id": "cb5",
+              "use": "Checkbox",
+              "checked": false,
+              "circle": false,
+              "disabled": false,
+              "size": "16"
+            },
+            {
+              "id": "cb6",
+              "use": "Checkbox",
+              "checked": true,
+              "circle": false,
+              "disabled": false,
+              "size": "16"
+            },
+            {
+              "id": "cb7",
+              "use": "Checkbox",
+              "checked": true,
+              "circle": true,
+              "disabled": false,
+              "size": "16"
+            },
+            {
+              "id": "ctl-end",
+              "use": "Spacer"
+            }
+          ]
+        },
+        {
+          "id": "rad",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": 12,
+          "align": "center",
+          "stretch": true,
+          "children": [
+            {
+              "id": "rd0",
+              "use": "Radio",
+              "checked": false,
+              "disabled": false,
+              "size": "20"
+            },
+            {
+              "id": "rd1",
+              "use": "Radio",
+              "checked": true,
+              "disabled": false,
+              "size": "20"
+            },
+            {
+              "id": "rd2",
+              "use": "Radio",
+              "checked": true,
+              "disabled": true,
+              "size": "20"
+            },
+            {
+              "id": "rd3",
+              "use": "Radio",
+              "checked": false,
+              "disabled": false,
+              "size": "16"
+            },
+            {
+              "id": "rd4",
+              "use": "Radio",
+              "checked": true,
+              "disabled": false,
+              "size": "16"
+            },
+            {
+              "id": "ver24",
+              "use": "VerifiedBadge"
+            },
+            {
+              "id": "ver16",
+              "use": "VerifiedBadge",
+              "size": 16
+            },
+            {
+              "id": "rad-end",
+              "use": "Spacer"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "name": "Radio",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "radio",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "checked": {
+        "property": "Checked"
+      },
+      "disabled": {
+        "property": "Disabled"
+      },
+      "size": {
+        "property": "Size"
+      }
+    }
+  },
+  "description": "A radio button: brand with a white dot when chosen.",
+  "props": {
+    "checked": {
+      "type": "boolean",
+      "default": false
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "20",
+        "16"
+      ],
+      "default": "20"
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "change"
+  ]
+}

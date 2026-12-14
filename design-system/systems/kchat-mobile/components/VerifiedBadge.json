@@ -1,0 +1,24 @@
+{
+  "name": "VerifiedBadge",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "badges-verified",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "The green verified seal with a white edge (after a verified name). Drawn from the KChat icon icc-badge-verified.",
+  "props": {
+    "size": {
+      "type": "number",
+      "default": 24
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": []
+}
