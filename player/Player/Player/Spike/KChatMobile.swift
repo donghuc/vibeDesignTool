@@ -209,6 +209,9 @@ struct KChatMobileNode: View {
                 link: context.bool(node.props, "link"),
                 action: context.string(node.props, "action"),
                 sticker: context.string(node.props, "sticker"),
+                quoteName: context.string(node.props, "quoteName"),
+                quoteText: context.string(node.props, "quoteText"),
+                quoteImage: context.string(node.props, "quoteImage"),
                 reactions: node.slots["reactions"] ?? [],
                 context: context,
                 path: node.id,
@@ -1816,6 +1819,13 @@ struct KCChatMessage: View {
     /// sticker picture (images/sticker/<name>), and the time in a black 30% pill (hint-m) at the
     /// bottom-right, overlapping the sticker by 8.
     var sticker: String? = nil
+    /// reply In Chat Message (Chat Action, 48204:710027): the quoted message at the top of the
+    /// bubble, 8 at the sides, 8 above. A 2 brand line (radius 4) beside: the quoted person in
+    /// caption-s medium brand, then an optional 20 picture and the quoted text in body-m regular
+    /// primary on one line. Event openQuote.
+    var quoteName: String? = nil
+    var quoteText: String? = nil
+    var quoteImage: String? = nil
     let reactions: [ScreenNode]
     let context: RenderContext
     let path: String
@@ -1980,6 +1990,27 @@ struct KCChatMessage: View {
         }
     }
 
+    @ViewBuilder private var quote: some View {
+        if let quoteName, !quoteName.isEmpty {
+            HStack(alignment: .top, spacing: 8) {
+                RoundedRectangle(cornerRadius: 4).fill(KChatMobile.color("sem.surface.brand")).frame(width: 2)
+                VStack(alignment: .leading, spacing: 0) {
+                    KCLine(text: quoteName, style: TextStyles.captionS, weight: .medium, color: "sem.text.brand")
+                    HStack(spacing: 4) {
+                        if let quoteImage, !quoteImage.isEmpty {
+                            KCPicture(name: quoteImage).scaledToFit().frame(width: 20, height: 20)
+                        }
+                        KCLine(text: quoteText ?? "", style: TextStyles.bodyM, weight: .regular, color: "sem.text.primary")
+                    }
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 8)
+            .padding(.horizontal, 8)
+            .modifier(TapEmit(event: events["openQuote"]))
+        }
+    }
+
     private var textBubble: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !sent, let sender, !sender.isEmpty {
@@ -1987,6 +2018,7 @@ struct KCChatMessage: View {
                     .padding(.top, 6)
                     .padding(.horizontal, 8)
             }
+            quote
             if hasPhoto {
                 Group {
                     if photos.count >= 3 {

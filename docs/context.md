@@ -1801,3 +1801,12 @@ Drift:
 - Pictures from the frame: `images/sample/miranda.jpg`, `hailey.jpg`, `sam.jpg`, `movie-1.jpg`, `movie-2.jpg`, `leeds.png` (the Leeds crest).
 - The older `notification/invites@*` screens use NotificationCard's invite cards, an earlier design, and are kept.
 - Not drawn: Figma's long invite message fits on one line ("…community Qney Technologies"); ours cuts it with "…".
+
+## 2026-12-14: KChat quoted replies; the component list is done
+
+- `ChatMessage` gained `quoteName`, `quoteText` and `quoteImage` (reply "In Chat Message"): the quoted message at the top of the bubble. A 2 brand line, the sender in caption-s medium brand, an optional 20 picture and the text in body-m. Event openQuote. Shown in `specimen/chat-status@default` (sent with a quoted sticker, received with a quoted text). The only Figma frame with it (48204:710027, dark) is broken: the quote is wider than its bubble and hides the name. So there is no screen copy.
+- `docs/notes/kchat-component-inventory.md` now has a status for every row. Every Mobile Library component the screens use is built, except the in-chat call record (`call`), which has no visible instance on any page.
+- Next, for Hien to decide:
+  - the call record, if a design exists elsewhere
+  - moving hand-built sheets and checkboxes onto Sheet and Checkbox
+  - the open drift questions for the KChat designers listed in the sections above

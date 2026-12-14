@@ -12,7 +12,37 @@ Left out:
 
 ListChat, Button, ListUser, TopNav, ItemList, Field, ChatMessage (also message-received, attachment, image-inside-bubble), ButtonCall, ProfileAction, NotificationCard, SubNotification, SectionTitle (also section-title-alphabet), BottomNavigation, SystemMessage, ChatBar, Timestamp, CustomNavigation, Toggle, Input, InputVerification, InputPin, PinPad (custom-keyboard), Modal (also bottom-modal), SnackBar, Tag, Reaction (also emoji-received and emoji-send), EmojiBar, ContextMenu (also context-menu-chat-stack), MenuItem (context-menu-item), CardGathering, CardFeed, ChatAvatars, RepliesLine (also avatarGroup stacked), TabBar, ThreadItem, GatheringPost, TextField (field-basic), JumpButton, EmptyState.
 
-## Not built, by use
+## Status after the 2026-12-14 build (see docs/context.md for each)
+
+| Figma name | Now |
+|---|---|
+| pip-call | `PipCall` |
+| top-bar-mixed-calling | `CallTopBar` |
+| top-nav-pin | `TopNavPin` |
+| message-status | `MessageStatus` |
+| Sticker | ChatMessage `sticker` |
+| reply in a bubble | ChatMessage `quoteName` / `quoteText` / `quoteImage` |
+| reply in the composer | ChatBar's reply (was already built) |
+| sheet, top-sheet | `Sheet` |
+| hint | `Hint` |
+| badges | `Badge` |
+| badges-verified | `VerifiedBadge` |
+| checkbox | `Checkbox` |
+| radio | `Radio` |
+| tabs2 | `Tabs` |
+| tooltips | `Tooltip` |
+| skeleton-body-text, skeleton-thumbnail | `Skeleton` |
+| fields | `LabeledField` |
+| play-pause, sound-element (player bar) | `VideoControls` |
+| standard-navigation, Type private | `StandardNavigation` (the other types in use are TopNav) |
+| Type of notifications (local) | `InviteRow` |
+| type-content-sheet (local) | ListUser account (was already built) |
+| file-preview, document-type | whole screens and file badges (were already built) |
+| scrim | not a component: screens dim with a Shape |
+| call (call record in a chat) | not built: no visible instance on any page |
+
+## Not built, by use (as counted on 2026-12-14, before the build)
+
 
 | Figma name | About | Where |
 |---|---|---|

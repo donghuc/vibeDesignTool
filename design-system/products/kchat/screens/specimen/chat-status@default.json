@@ -2,7 +2,7 @@
   "schema": 1,
   "screen": "specimen/chat-status",
   "state": "default",
-  "title": "Message status and pinned bar specimen",
+  "title": "Message status, pinned bar and quoted replies specimen",
   "flow": "Specimens",
   "tags": [
     "specimen"
@@ -12,7 +12,7 @@
   "mode": "system",
   "source": {
     "figma": "17832:144026",
-    "note": "Every type of message-status and top-nav-pin, 2026-12-14, from the two component sets in the Mobile Library."
+    "note": "Every type of message-status and top-nav-pin, 2026-12-14, from the two component sets in the Mobile Library. Quoted replies (reply In Chat Message, 48204:710027) added 2026-12-14."
   },
   "background": {
     "top": "sem.surface.base-chat"
@@ -25,6 +25,28 @@
       "gap": 8,
       "stretch": true,
       "children": [
+        {
+          "id": "q-sent",
+          "use": "ChatMessage",
+          "type": "sent",
+          "text": "Hello world",
+          "time": "10:41 AM",
+          "receipt": "seen",
+          "quoteName": "April Norton",
+          "quoteText": "Sticker",
+          "quoteImage": "sticker/bee"
+        },
+        {
+          "id": "q-recv",
+          "use": "ChatMessage",
+          "type": "received",
+          "sender": "John Ackles",
+          "image": "sample/john",
+          "text": "Sure, see you there!",
+          "time": "10:42 AM",
+          "quoteName": "You",
+          "quoteText": "Let me know if you will be ready on sunday!"
+        },
         {
           "id": "st-sending",
           "use": "MessageStatus",

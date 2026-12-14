@@ -160,6 +160,18 @@
     "sticker": {
       "type": "text",
       "description": "A sticker message: the name of a picture in images/sticker ('bee'). No bubble; the time sits on the sticker."
+    },
+    "quoteName": {
+      "type": "text",
+      "description": "A reply: the quoted message's sender, shown at the top of the bubble."
+    },
+    "quoteText": {
+      "type": "text",
+      "description": "A reply: the quoted text ('Sticker', 'Photo', the message)."
+    },
+    "quoteImage": {
+      "type": "image",
+      "description": "A reply: a 20 picture before the quoted text (sticker/bee, file/file-pdf)."
     }
   },
   "children": false,
