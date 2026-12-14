@@ -319,7 +319,15 @@ final class ServeModel: ObservableObject {
                     try? await Task.sleep(nanoseconds: 5_000_000)
                     waits += 1
                 }
-                // One more short pause so layout has finished and frames have been reported.
+                // Layout reports frames a little after the screen appears. Wait until every top-level
+                // part that scrolls has one (the client measures the content's length from them, and a
+                // missing one cut tall screens short), at most 300 ms; then a short pause as before.
+                let flowing = Set(file.body.filter { !["Free", "Sheet", "Scrim", "Modal", "Snackbar", "Keyboard", "Overlay"].contains($0.use) && $0.when == nil && $0.each == nil }.map(\.id))
+                var settle = 0
+                while settle < 60 && !flowing.isSubset(of: Set(box.frames.keys)) {
+                    try? await Task.sleep(nanoseconds: 5_000_000)
+                    settle += 1
+                }
                 try? await Task.sleep(nanoseconds: 30_000_000)
                 didAppear = box.appeared == id
                 for (nodeID, rect) in box.frames {

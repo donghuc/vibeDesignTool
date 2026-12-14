@@ -1,10 +1,20 @@
 # vibeDesignTool: task breakdown
 
-Version 1, 2026-12-02. Follows `brief.md`. Phases 0 and 1 are broken into tasks; later phases are listed as work packages and will be broken down when the phase before them ends, because the spikes can change them.
+Version 1, 2026-12-02; statuses brought up to date 2026-12-14 from `context.md` and the code. Follows `brief.md`. Phases 0 and 1 are broken into tasks; later phases are listed as work packages and will be broken down when the phase before them ends, because the spikes can change them.
 
 Sizes are relative: S (hours), M (a day or two), L (several days). They are guesses, not commitments.
 
 Status: `[ ]` not started, `[~]` in progress, `[x]` done.
+
+## Next for the tool (agreed with Hien, 2026-12-14)
+
+1. [x] Housekeeping: this file brought up to date; the extra-screenshot bug.
+2. [ ] Live play follows the light / dark switch.
+3. [ ] Install on another designer's Mac (packaging, setup script, guide); this settles M-5 / M-6.
+4. [ ] Keep the agent inside the project (S3-4).
+5. [ ] Share projects between designers.
+6. [ ] Export to Figma.
+Then: comment pins, freestyle mode, zip, SwiftUI build, image tool. Open decisions (in `context.md`, Open): plain HTML/JS or React for the window; how production turns tokens into code.
 
 ## Before phase 0
 
@@ -59,7 +69,7 @@ Question: can the MCP return a structured layer tree and place real component in
 |---|---|---|
 | S2-1 | [x] For the map screen (node 27673:113341), get every layer's component, variant properties, text overrides and bound variables through the MCP, with Code Connect disabled | M |
 | S2-2 | [x] Place three instances of library components with chosen variants into a scratch Figma file through the MCP | M |
-| S2-3 | [~] Fetch Figma's own image of the frame at 1x, 2x and 3x | S |
+| S2-3 | [x] Fetch Figma's own image of the frame at 1x, 2x and 3x. Done: get_screenshot (1x) and download_assets with a scale (up to 4x) | S |
 | S2-4 | [ ] Repeat S2-1 from the Claude CLI and from the Codex CLI in their restricted modes | M |
 
 Done when: each of the four has a yes or no, with the failing case described. If S2-1 or S2-2 is no, the fallback is a small Figma plugin.
@@ -71,10 +81,10 @@ Question: can both CLIs do a confined, validated edit, and how do they differ?
 | ID | Task | Size |
 |---|---|---|
 | S3-1 | [x] A stub `vdt validate` command that accepts or rejects a screen file | S |
-| S3-2 | [ ] Run Claude headless in a folder: edit one screen file, run the validator, stop. Capture the output stream | M |
-| S3-3 | [ ] Same with Codex | M |
+| S3-2 | [x] Run Claude headless in a folder: edit one screen file, run the validator, stop. Capture the output stream | M |
+| S3-3 | [x] Same with Codex | M |
 | S3-4 | [ ] Confine each to the folder and to the one command; confirm that writing elsewhere and running other commands are refused | M |
-| S3-5 | [ ] Resume a session for a follow-up on each CLI; then switch CLI mid-project using only assembled context | M |
+| S3-5 | [~] Resume a session for a follow-up on each CLI; then switch CLI mid-project using only assembled context. Done: sessions resume per project and agent; switching CLI mid-project not tested | M |
 | S3-6 | [ ] Write down the differences: session, instructions file, permissions, output format | S |
 
 Done when: a table of differences exists and a first adapter interface is sketched from it.
@@ -105,20 +115,20 @@ Done when: generated Swift compiles and the spot-check passes.
 
 | ID | Task | Size |
 |---|---|---|
-| F-1 | [~] Write the four file formats in `schema/` with one valid example each | M |
+| F-1 | [x] Write the file formats. Done in `docs/formats.md` (screen, flow, product, manifest), not in `schema/` | M |
 | F-2 | [x] KinSense product file: extends, platform, Figma files, token stack, icon sources | S |
-| F-3 | [ ] Token generator, full set: colours, spacing, sizing, radius, border width, text styles, shadows, opacity | L |
+| F-3 | [~] Token generator, full set. Done: colours (sem, ramps, comp), spacing, radius, text styles, per product, light and dark. To do: sizing, border width, shadows, opacity | L |
 | F-4 | [ ] Token linter as part of the generator: broken references, key parity across brands, declared extensions | M |
-| F-4b | [ ] Token drift check: compare Figma variable values against the token repo and report differences. The repo wins | M |
-| F-5 | [ ] Theme switching in SwiftUI for product and colour mode (light only for now) | M |
-| F-6 | [ ] Bundle fonts; confirm text metrics against Figma for each text style | M |
-| F-7 | [~] Icon export and build. Done: pack format `vdt-icons/1`, converter and checker in `tools/icon-pack/`, colour rules per source, Player drawing code, validator check, all 3,144 system icons (0 differ from their SVG), the five KinSense icons on the map sheet, icon specimen screen. Built and viewed on the simulator. To do: KinSense's other 41 icons and 12 weather icons | L |
-| F-8 | [ ] Layout primitives in SwiftUI: stack, text, image, icon, shape, spacer, scroll | L |
-| F-9 | [ ] Player proper: reads a screen file, resolves components from a registry, renders, returns snapshots, answers hit-tests | L |
-| F-10 | [~] Validator: schema generated from the manifest; system and freestyle modes; errors and warnings | L |
-| F-11 | [ ] Specimen screen files: colour, type, spacing, radius, shadow, icons | M |
+| F-4b | [~] Token drift check (`tools/drift/`; KinSense drift report 2026-12-08): compare Figma variable values against the token repo and report differences. The repo wins | M |
+| F-5 | [x] Theme switching for product and colour mode: tokens read per product at run time; dark mode per screen or per project (2026-12-09); instant switch in the app (2026-12-14) | M |
+| F-6 | [~] Bundle fonts (done: Brygada 1918, Hanken Grotesk; KChat uses the system font); confirm text metrics against Figma for each text style | M |
+| F-7 | [~] Icon export and build. Done: pack format `vdt-icons/1`, converter and checker in `tools/icon-pack/`, colour rules per source, Player drawing code, validator check, all 3,144 system icons (0 differ from their SVG), the five KinSense icons on the map sheet, icon specimen screen. Built and viewed on the simulator. KChat icon pack added (34 icons). To do: KinSense's other icons and the 12 weather icons | L |
+| F-8 | [x] Layout primitives in SwiftUI: stack, text, image, icon, shape, spacer, scroll | L |
+| F-9 | [x] Player proper: reads a screen file, resolves components from a registry, renders, returns snapshots, answers hit-tests | L |
+| F-10 | [~] Validator (system mode done; freestyle mode not built): schema generated from the manifest; system and freestyle modes; errors and warnings | L |
+| F-11 | [~] Specimen screen files (KinSense icons and nav; KChat tokens, buttons, rows, controls, sheets, forms and more): colour, type, spacing, radius, shadow, icons | M |
 | F-12 | [~] Comparison tool: render versus Figma image, difference score and overlay image | M |
-| F-13 | [ ] Token generator: resolve the component layer (`component.json`, `comp.*` colours) so components read their own tokens; Avatar colour prop replaces the fill/text override | M |
+| F-13 | [x] Token generator: resolve the component layer (comp.* colours written and read since 2026-12-09) (`component.json`, `comp.*` colours) so components read their own tokens; Avatar colour prop replaces the fill/text override | M |
 | F-13 | [ ] Compare specimens against the Figma Foundation pages; fix until they match | M |
 
 Done when: every specimen matches its Figma page within the agreed difference.
@@ -129,14 +139,14 @@ For each component: manifest entry, component tokens (from `component.json` or a
 
 | ID | Component | Size |
 |---|---|---|
-| C-1 | [~] `ds-button`: text and icon-only, types White-Primary, White-Secondary, Ghost-Secondary, Outline-Secondary, sizes L and XS | L |
-| C-2 | [~] `ds-badge`: Type=Text, Size=M, Style=Brand, Strong, Square | S |
-| C-3 | [~] `ds-avatar` (48, 56; image and initials) and `ds-avatar-location` | M |
-| C-4 | [~] `ds-text` | S |
-| C-5 | [~] `ds-card`: Style=Shadow, with a content slot | M |
-| C-6 | [~] `ds-list-item`: Type=Default, with lead slot and middle column | M |
-| C-7 | [~] `ds-sheet`: Type=Suplementary, with handle and content slot | L |
-| C-8 | [~] `ds-input-inline`: Size=L. First pass written for the invite code (value, underline, icon after it); built, sizes match Figma within 0.2 pt; pixel comparison to do; other states and properties not read | M |
+| C-1 | [x] `ds-button`: text and icon-only, types White-Primary, White-Secondary, Ghost-Secondary, Outline-Secondary, sizes L and XS | L |
+| C-2 | [x] `ds-badge`: Type=Text, Size=M, Style=Brand, Strong, Square | S |
+| C-3 | [x] `ds-avatar` (48, 56; image and initials) and `ds-avatar-location` | M |
+| C-4 | [x] `ds-text` | S |
+| C-5 | [x] `ds-card`: Style=Shadow, with a content slot | M |
+| C-6 | [x] `ds-list-item`: Type=Default, with lead slot and middle column | M |
+| C-7 | [x] `ds-sheet`: Type=Suplementary, with handle and content slot | L |
+| C-8 | [x] `ds-input-inline`: Size=L. First pass written for the invite code (value, underline, icon after it); built, sizes match Figma within 0.2 pt; pixel comparison to do; other states and properties not read | M |
 | C-9 | [-] `u-status-bar` and `u-bottom` (home indicator): not built; iOS draws both in the Player. Revisit if the off-screen image needs them | S |
 | C-10 | [x] Map layer (`Free` + `Image`), `MapPin` (KinSense local), `AvatarLocation`; whole map screen at Figma's positions, 3.6% pixel difference at 3x | M |
 | C-11 | [ ] KinSense overrides for the components above, where the screen's instances differ from the library | M |
@@ -153,7 +163,7 @@ Done when: each component's specimen matches Figma for the variants the map scre
 | M-1 | [ ] Rough import helper, no interface: Figma layer tree to a draft screen file | M |
 | M-2 | [x] Map screen file, `home/map-view@caregiver.default`, with sample data | M |
 | M-3 | [x] Compare against Figma; fix components or tokens until it matches. Map 0.48%, sheet 2.45% at 3x; remaining differences listed in context.md | L |
-| M-4 | [ ] Two more states of the same screen, to test "each state is a complete file" | M |
+| M-4 | [x] Two more states of the same screen, to test "each state is a complete file" | M |
 | M-5 | [ ] Mac build of the Player; compare with the Simulator on pixel difference, time to snapshot, and feel of the live frame | L |
 | M-6 | [ ] Decide Simulator or Mac Player for the canvas; record in `context.md` | S |
 
@@ -164,44 +174,43 @@ Done when: the map screen matches Figma and the renderer decision is recorded.
 Broken into tasks at the start of each phase.
 
 ### Phase 2: core loop
-- App shell: left rail, canvas, chat, design system view placeholder.
-  - First slice written 2026-12-03 in `app/`: screen list, canvas from the Player with click-to-select, inspector, checks, re-render on file change. Not yet run. Covers part of phase 3 (point and inspect) as well.
-- Product switcher; library browser; projects as folders.
-- Canvas: frames from snapshots, arrange, zoom, variant groups.
-- Agent adapters for Claude and Codex behind one interface; conformance tests against fake CLIs.
-- Context assembly: product rules, selection, project notes, recent turns with summary.
-- Turn pipeline: edit, self-validate, re-validate, render; retries; keep previous version on failure.
-- Edit in place with undo history per frame; explicit branch to variant.
-- Changes shown on the frame: highlight and before/after.
-- Message queue; turn kinds (edit, create, variant, batch, question).
-- Settings: agents and their MCP servers, with readiness.
+Status 2026-12-14: [x] built, [~] partly, [ ] not yet.
+- [x] App shell: left rail, canvas, chat, design system view placeholder.
+- [x] Product switcher; library browser (screen picker with titles, flows, tags, thumbnails); projects as folders.
+- [x] Canvas: frames from live pictures, free placement, zoom, variant groups; light and dark switch.
+- [~] Agent adapters for Claude and Codex behind one interface (done); conformance tests against fake CLIs (not done).
+- [x] Context assembly: product rules, selection, project notes, recent turns with summary.
+- [x] Turn pipeline: edit, self-validate, re-validate, render; retries; keep previous version on failure.
+- [x] Edit in place with undo; explicit branch to variant.
+- [x] Changes shown on the frame: highlight and before/after.
+- [ ] Message queue; turn kinds (edit, create, variant, batch, question).
+- [x] Settings: agents and their MCP servers, with readiness.
 
 ### Phase 3: point and inspect
-- Live frame; component selection by hit-test; selection chip in chat.
-- Scoped edits; out-of-selection changes outlined with revert.
-- Inspector: text, variant, state, icon, generated from the manifest.
-- Comment pins on frames and components.
-- Chat filtered by selected frame.
+- [x] Live frame; component selection by hit-test; selection chip in chat.
+- [~] Scoped edits (done); out-of-selection changes outlined with revert (not checked).
+- [~] Inspector: text, variant, state, icon, generated from the manifest (a side pane exists; coverage not checked).
+- [ ] Comment pins on frames and components.
+- [ ] Chat filtered by selected frame (not checked).
 
 ### Phase 4: library and Figma import
-- Library organised by area, screen and state, with search and tags.
-- Screen metadata: Figma node, role, verified, last synced.
-- Import: classification rules, agent pass, drift markers on the frame, candidate-component counts.
-- Comparison overlay; "verified" status.
-- Design system pane: tokens, components, icons, specimens.
-- Sibling-state differences and "apply to all states".
+- [x] Library organised by area, screen and state, with search and tags.
+- [~] Screen metadata: Figma node, title, flow, tags, Not Ready, Figma file (done); verified, last synced (not done).
+- [ ] Import: classification rules, agent pass, drift markers on the frame, candidate-component counts. (Screens are built by hand from Figma reads so far.)
+- [~] Comparison overlay; "verified" status (`tools/compare/` exists; not in the app).
+- [ ] Design system pane: tokens, components, icons, specimens.
+- [~] Sibling-state differences and "apply to all states" (shared layouts with `layoutFrom`; no app feature).
 
 ### Phase 5: flows and hand-off
-- Flow files; arrows on the canvas; play mode.
-  - First version written 2026-12-03: one flow per project, arrows, "when tapped, go to" in the pane, Play over still pictures, agent can edit links. Not yet run.
-- Export to Figma into an explorations file, with update on re-export.
-- Export to PDF and zip.
+- [x] Flow files; arrows on the canvas; Flow mode; play over pictures and live play in the Simulator.
+- [ ] Export to Figma into an explorations file, with update on re-export.
+- [~] Export to PDF (done: PNG per frame and a PDF sheet) and zip (not done).
 
 ### Phase 6: extras
-- Freestyle mode with its visual treatment and conform report.
-- Reference cards; Mobbin through the agent's MCP.
-- Image creation tool: left rail, image slot, chat.
-- Build: generate SwiftUI for a screen or flow.
+- [ ] Freestyle mode with its visual treatment and conform report.
+- [~] Reference cards (done); Mobbin through the agent's MCP (not done).
+- [ ] Image creation tool: left rail, image slot, chat.
+- [ ] Build: generate SwiftUI for a screen or flow.
 
 ### Later: a prototype that behaves, not only clicks through (noted 2026-12-04, to explore)
 Live play today is a click-through with native behaviour: links, transitions, scrolling, switches, typing. It has no logic. To explore later, in this order:
@@ -212,10 +221,10 @@ Live play today is a click-through with native behaviour: links, transitions, sc
 - Turning a flow into SwiftUI code (already listed under phase 6; optional by the success measure).
 
 ### Phase 7: team rollout
-- Packaging and install guide, including Xcode and Simulator setup.
-- Shared projects through git.
-- A short guide for designers; a maintenance guide for DesignOps.
-- First real exploration by each designer; collect what breaks.
+- [ ] Packaging and install guide, including Xcode and Simulator setup.
+- [ ] Shared projects through git.
+- [ ] A short guide for designers; a maintenance guide for DesignOps.
+- [ ] First real exploration by each designer; collect what breaks.
 
 ## Running alongside from phase 1: KinSense library
 
@@ -224,5 +233,5 @@ Live play today is a click-through with native behaviour: links, transitions, sc
 | L-1 | [~] List every KinSense 2.0 screen by area, screen and state. Counted per page and section on 2026-12-03 (`reviews/figma/2026-12-03-kinsense-inventory.md`); proper names for the frames still called "Map view - caregiver" are DesignOps' | DesignOps |
 | L-2 | [x] Rank components by how many screens use them; build in that order. Done from Figma on 2026-12-03, same note; order starts with `ds-nav-top` | Hien |
 | L-3 | [ ] Register local components and weather icons as KinSense product assets | DesignOps |
-| L-4 | [ ] Pre-built screens, verified against Figma, area by area | Hien, DesignOps |
+| L-4 | [~] Pre-built screens, verified against Figma, area by area: KinSense 275 screens (all Figma pages looked at), KChat 101 screens | Hien, DesignOps |
 | L-5 | [ ] Run the token check after every token export | DesignOps |

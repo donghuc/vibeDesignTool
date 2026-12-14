@@ -1918,3 +1918,10 @@ All read from the Community file's component sets and shown in `specimen/forms@d
   - The picker's thumbnails are light only.
   - "Light" still means "as each file says", so screens whose files say dark (the Account Switch frames) stay dark in light mode.
   - Found while measuring: the same screen sometimes takes a second screenshot slice and sometimes not (direct@photo: one slice, then two). That costs time in the background but no longer affects the switch.
+
+## 2026-12-14: Housekeeping
+
+- `docs/tasks.md` brought up to date from this file and the code: statuses for the spikes, foundation, components and phases 2 to 7. A "Next for the tool" list sits at the top. It had not been touched since 2026-12-07 and still showed built work (Player, primitives, components, flows) as not started.
+- The extra-screenshot slice, found while making the dark switch instant: the Player wrote a screen's frames after a fixed 30 ms pause. When the simulator was busy, a top-level part's frame could be missing, so the app measured the content too short and cut a tall screen to one picture. Before writing frames, ServeMode now waits until every top-level part that scrolls has one: not Free / Sheet / Scrim / Modal / Snackbar / Keyboard / Overlay, and not a `when` or `each` node. It waits at most 300 ms. Checked: direct@photo gives the same frames and two slices over five renders.
+- Smoke test: one screen fails with "NO ANSWER after 10s", a different one each run, at about the 11th to 13th request. Each renders on its own in 0.28 s. It happens without today's ServeMode change too, so it is not caused by it. At the time three simulators were booted (vdt-iPhone16, iPhone 17, iPhone Duo) and the Mac's load average was about 3.7. Suspected cause: load. To check again with only vdt-iPhone16 booted.
+- The two open decisions stay in "Open" for Hien: plain HTML/JS or React for the window (7); how production turns tokens into code (5).
