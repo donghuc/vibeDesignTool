@@ -1,0 +1,72 @@
+{
+  "name": "InviteRow",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "Type of notifications (local, KChat Core Mobile)",
+    "library": "KChat Core - Mobile C",
+    "props": {
+      "unread": {
+        "property": "read status"
+      }
+    }
+  },
+  "description": "One row of the Invites list (Notification, Invites tab): who, what, and either a small button (Cancel, View) or Accept and Decline. Requests sent, approved, joined; invitations to a group, community or gathering; contact requests.",
+  "props": {
+    "name": {
+      "type": "text"
+    },
+    "message": {
+      "type": "text",
+      "description": "'Contact request sent', 'Invited you to join group **Leeds United**' (bold parts in semibold primary)."
+    },
+    "image": {
+      "type": "image"
+    },
+    "image2": {
+      "type": "image",
+      "description": "A group: the second half of the picture."
+    },
+    "square": {
+      "type": "boolean",
+      "default": false,
+      "description": "A community crest: square with radius 12."
+    },
+    "place": {
+      "type": "text",
+      "description": "Contact request: the community or group the person came from (From chip)."
+    },
+    "placeImage": {
+      "type": "image"
+    },
+    "chip": {
+      "type": "text",
+      "description": "Gathering: the group, 'Group: Football now'."
+    },
+    "action": {
+      "type": "text",
+      "description": "A small grey button at the right: 'Cancel', 'View'."
+    },
+    "respond": {
+      "type": "boolean",
+      "default": false,
+      "description": "Accept and Decline under the text."
+    },
+    "unread": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "tap",
+    "action",
+    "accept",
+    "decline"
+  ]
+}

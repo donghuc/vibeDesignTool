@@ -1,0 +1,223 @@
+{
+  "schema": 1,
+  "screen": "notification/invites",
+  "state": "requests",
+  "title": "Invites: requests and invitations (rows)",
+  "flow": "Notifications",
+  "tags": [
+    "invites",
+    "requests"
+  ],
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "34759:151555",
+    "note": "Notification, Invites tab with the newer list rows (Type of notifications, a local component), 2026-12-14: invitations with Accept and Decline, a contact request with its From chip, and sent requests with Cancel. Pictures from the Figma frame."
+  },
+  "background": {
+    "top": "sem.surface.base",
+    "bottom": "sem.surface.primary",
+    "end": 0.17
+  },
+  "data": {
+    "sender": "Bruce Lee"
+  },
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "stretch": true,
+      "paddingBottom": 96,
+      "children": [
+        {
+          "id": "top-gap",
+          "use": "Spacer",
+          "size": 47
+        },
+        {
+          "id": "rows",
+          "use": "Stack",
+          "axis": "vertical",
+          "stretch": true,
+          "children": [
+            {
+              "id": "r1",
+              "use": "InviteRow",
+              "name": "Miranda Jones",
+              "message": "Invited you to join community **Qney Technologies**",
+              "image": "sample/miranda",
+              "respond": true,
+              "on": {
+                "accept": {
+                  "emit": "accept"
+                },
+                "decline": {
+                  "emit": "decline"
+                },
+                "action": {
+                  "emit": "cancelRequest"
+                }
+              }
+            },
+            {
+              "id": "r2",
+              "use": "InviteRow",
+              "name": "John Ackles",
+              "message": "Sent you a contact request",
+              "image": "sample/me",
+              "place": "Community Name",
+              "placeImage": "sample/leeds",
+              "respond": true,
+              "on": {
+                "accept": {
+                  "emit": "accept"
+                },
+                "decline": {
+                  "emit": "decline"
+                },
+                "action": {
+                  "emit": "cancelRequest"
+                }
+              }
+            },
+            {
+              "id": "r3",
+              "use": "InviteRow",
+              "name": "Leeds United FC",
+              "message": "Community request sent",
+              "image": "sample/leeds",
+              "square": true,
+              "action": "Cancel",
+              "on": {
+                "accept": {
+                  "emit": "accept"
+                },
+                "decline": {
+                  "emit": "decline"
+                },
+                "action": {
+                  "emit": "cancelRequest"
+                }
+              }
+            },
+            {
+              "id": "r4",
+              "use": "InviteRow",
+              "name": "Hailey Smith",
+              "message": "Contact request sent",
+              "image": "sample/hailey",
+              "action": "Cancel",
+              "on": {
+                "accept": {
+                  "emit": "accept"
+                },
+                "decline": {
+                  "emit": "decline"
+                },
+                "action": {
+                  "emit": "cancelRequest"
+                }
+              }
+            },
+            {
+              "id": "r5",
+              "use": "InviteRow",
+              "name": "Sam Willis",
+              "message": "Invited you to join group **Leeds United Watch Party**",
+              "image": "sample/sam",
+              "respond": true,
+              "on": {
+                "accept": {
+                  "emit": "accept"
+                },
+                "decline": {
+                  "emit": "decline"
+                },
+                "action": {
+                  "emit": "cancelRequest"
+                }
+              }
+            },
+            {
+              "id": "r6",
+              "use": "InviteRow",
+              "name": "Movie Night",
+              "message": "Group request sent",
+              "image": "sample/movie-1",
+              "image2": "sample/movie-2",
+              "action": "Cancel",
+              "on": {
+                "accept": {
+                  "emit": "accept"
+                },
+                "decline": {
+                  "emit": "decline"
+                },
+                "action": {
+                  "emit": "cancelRequest"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bars",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "nav",
+          "use": "Stack",
+          "axis": "horizontal",
+          "align": "center",
+          "height": 48,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "children": [
+            {
+              "id": "title",
+              "use": "RawText",
+              "text": "Notification",
+              "style": "typography.subheading-m",
+              "weight": "semibold",
+              "color": "sem.text.primary"
+            },
+            {
+              "id": "gap",
+              "use": "Spacer"
+            },
+            {
+              "id": "tabs",
+              "use": "TabBar",
+              "tab1": "Activity",
+              "tab2": "Invites",
+              "selected": "2",
+              "badge2": "2",
+              "on": {
+                "select1": {
+                  "emit": "openActivity"
+                }
+              }
+            }
+          ],
+          "width": 393,
+          "x": 0,
+          "y": 49
+        },
+        {
+          "id": "tabsbar",
+          "use": "BottomNavigation",
+          "active": "activities",
+          "image": "sample/me",
+          "youDot": true,
+          "x": 0,
+          "bottom": 0
+        }
+      ]
+    }
+  ]
+}

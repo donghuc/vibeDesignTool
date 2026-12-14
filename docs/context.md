@@ -1790,3 +1790,14 @@ Drift:
   - grey with back, title and one right button (48, greyed Create Gathering frames): TopNav default with `title` and `rightIcon`
   - The rest are top-nav variants under the old layer name (Search Focus, Direct, Group, Chats Tab), all already built.
   - The other 28 standard-navigation variants were not seen in use and were not built.
+
+## 2026-12-14: KChat InviteRow (Type of notifications)
+
+- `InviteRow` (Type of notifications, a local component of the screens file, about 250 uses): one row of the newer Invites list. A 48 picture in a 52 ring (two halves with `image2`, square with radius 12 for a crest with `square`), the name, and the message (**bold** parts in semibold primary).
+  - Options: `place` (the From chip of a contact request), `chip` (a gathering's group), `action` (a Gray S button: Cancel, View), `respond` (Accept and Decline under the text), `unread` (sem.surface.active).
+  - Events tap, action, accept, decline.
+  - It covers the 22 variants: requests sent, approved, join and add for groups and communities; contact requests; invitations; gathering notices.
+- Screen `notification/invites@requests` (34759:151555): six rows, checked against Figma (rows within about 4). In this frame Figma's header sits at y 49, above where the page flow starts, so the header is in the over layer.
+- Pictures from the frame: `images/sample/miranda.jpg`, `hailey.jpg`, `sam.jpg`, `movie-1.jpg`, `movie-2.jpg`, `leeds.png` (the Leeds crest).
+- The older `notification/invites@*` screens use NotificationCard's invite cards, an earlier design, and are kept.
+- Not drawn: Figma's long invite message fits on one line ("…community Qney Technologies"); ours cuts it with "…".

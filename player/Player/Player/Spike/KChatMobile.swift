@@ -18,7 +18,7 @@ enum KChatMobile {
         "ChatAvatars", "CardFeed", "CardGathering", "InputVerification",
         "InputPin", "PinPad", "EmptyState", "EmojiBar", "ContextMenu", "MenuItem", "Modal", "ThreadItem", "GatheringPost",
         "RepliesLine", "SnackBar", "TextField", "JumpButton",
-        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus", "Sheet", "Hint", "Badge", "Checkbox", "Radio", "VerifiedBadge", "Tabs", "Tooltip", "Skeleton", "LabeledField", "VideoControls", "StandardNavigation",
+        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus", "Sheet", "Hint", "Badge", "Checkbox", "Radio", "VerifiedBadge", "Tabs", "Tooltip", "Skeleton", "LabeledField", "VideoControls", "StandardNavigation", "InviteRow",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -449,6 +449,13 @@ struct KChatMobileNode: View {
             KCStandardNavigation(title: context.string(node.props, "title") ?? "",
                                  icons: (context.string(node.props, "icons") ?? "ic-line-search, ic-line-user, ic-line-settings-02").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) },
                                  events: node.events)
+        case "InviteRow":
+            KCInviteRow(name: context.string(node.props, "name") ?? "", message: context.string(node.props, "message") ?? "",
+                        image: context.string(node.props, "image"), image2: context.string(node.props, "image2"),
+                        square: context.bool(node.props, "square"), place: context.string(node.props, "place"),
+                        placeImage: context.string(node.props, "placeImage"), chip: context.string(node.props, "chip"),
+                        action: context.string(node.props, "action"), respond: context.bool(node.props, "respond"),
+                        unread: context.bool(node.props, "unread"), events: node.events)
         case "PipCall":
             KCPipCall(image: context.string(node.props, "image"), video: context.bool(node.props, "video"), event: node.events["tap"])
         default:
@@ -4337,5 +4344,119 @@ struct KCStandardNavigation: View {
         .padding(.leading, 16)
         .padding(.trailing, 8)
         .frame(width: KChatMobile.screenWidth, height: 48)
+    }
+}
+
+/// Type of notifications (a local component of the KChat Core Mobile file; Invites,
+/// 34759:151555): one row of the Invites list. 393 wide, 8 above and below, 16 on the left, 20 on
+/// the right; unread rows on sem.surface.active. A 48 picture in a 52 sem.surface.base-alt ring
+/// (two halves for a group with image2; square with radius 12 for a community crest), 12, then the
+/// name in body-s semibold primary and the message in caption-m regular tertiary (**bold** parts
+/// in semibold primary). Options: place (a 2 dot, "From" in caption-s secondary and a pale brand
+/// pill with a 16 picture and the place in caption-s medium brand), chip (a grey pill with a 14
+/// group icon and the text in caption-s tertiary: a gathering's group), action (a Gray S button at
+/// the right: Cancel, View), respond (Accept, Primary S, and Decline, Gray S, sharing the width
+/// under the text, 8 apart). Events tap, action, accept, decline.
+struct KCInviteRow: View {
+    let name: String
+    let message: String
+    let image: String?
+    let image2: String?
+    let square: Bool
+    let place: String?
+    let placeImage: String?
+    let chip: String?
+    let action: String?
+    let respond: Bool
+    let unread: Bool
+    let events: [String: String]
+
+    private func button(_ label: String, primary: Bool, event: String?) -> some View {
+        KCLine(text: label, style: TextStyles.captionM, weight: .semibold, color: primary ? "sem.text.primary-ist" : "sem.text.primary")
+            .padding(.horizontal, 12)
+            .frame(height: 32)
+            .frame(maxWidth: respond ? .infinity : nil)
+            .background(Capsule().fill(KChatMobile.color(primary ? "comp.button.primary.fill" : "comp.button.secondary.fill")))
+            .modifier(TapEmit(event: event))
+    }
+
+    @ViewBuilder private var picture: some View {
+        if let image2, !image2.isEmpty {
+            HStack(spacing: 2) {
+                KCPicture(name: image).frame(width: 23, height: 48).clipped()
+                KCPicture(name: image2).frame(width: 23, height: 48).clipped()
+            }
+            .frame(width: 48, height: 48)
+            .clipShape(Circle())
+        } else if square {
+            KCPicture(name: image).frame(width: 48, height: 48).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        } else {
+            KCAvatarImage(name: image, size: 48)
+        }
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            picture
+                .frame(width: 52, height: 52)
+                .background(Group {
+                    if square { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color("sem.surface.base-alt")) }
+                    else { Circle().fill(KChatMobile.color("sem.surface.base-alt")) }
+                })
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .center, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(spacing: 6) {
+                            KCLine(text: name, style: TextStyles.bodyS, weight: .semibold, color: "sem.text.primary").layoutPriority(1)
+                            if let place, !place.isEmpty {
+                                Circle().fill(KChatMobile.color("sem.icon.tertiary")).frame(width: 2, height: 2)
+                                KCLine(text: "From", style: TextStyles.captionS, weight: .regular, color: "sem.text.secondary").fixedSize()
+                                HStack(spacing: 4) {
+                                    KCPicture(name: placeImage).frame(width: 16, height: 16).clipShape(RoundedRectangle(cornerRadius: 4))
+                                    KCLine(text: place, style: TextStyles.captionS, weight: .medium, color: "sem.text.brand")
+                                }
+                                .padding(.horizontal, 4)
+                                .padding(.vertical, 2)
+                                .background(Capsule().fill(KChatMobile.color("sem.surface.active")))
+                            }
+                        }
+                        .frame(height: place == nil ? 22 : 26, alignment: .leading)
+                        kcRich(message, style: TextStyles.captionM, color: "sem.text.tertiary", strongColor: "sem.text.primary")
+                            .lineLimit(1)
+                            .frame(height: 18)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if let action, !action.isEmpty, !respond {
+                        button(action, primary: false, event: events["action"])
+                    }
+                }
+                if let chip, !chip.isEmpty {
+                    HStack(spacing: 2) {
+                        IconView(name: "ic-line-user-group", size: 14).foregroundStyle(KChatMobile.color("sem.icon.tertiary"))
+                        KCLine(text: chip, style: TextStyles.captionS, weight: .regular, color: "sem.text.tertiary")
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(KChatMobile.color("sem.surface.secondary")))
+                    .padding(.top, -2)
+                }
+                if respond {
+                    HStack(spacing: 8) {
+                        button("Accept", primary: true, event: events["accept"])
+                        button("Decline", primary: false, event: events["decline"])
+                    }
+                    .padding(.top, 2)
+                }
+            }
+            .padding(.top, respond || chip != nil ? 0 : 6)
+        }
+        .padding(.top, 8)
+        .padding(.bottom, 8)
+        .padding(.leading, 16)
+        .padding(.trailing, 20)
+        .frame(width: KChatMobile.screenWidth, alignment: .leading)
+        .background(unread ? KChatMobile.color("sem.surface.active") : Color.clear)
+        .modifier(TapEmit(event: events["tap"]))
     }
 }
