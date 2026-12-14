@@ -117,6 +117,7 @@ The app's screen picker shows and searches these. All are optional:
 - `title`: what a designer would call the screen, in plain words. Without it the picker shows the file name (`Chat / Direct · offline`).
 - `flow`: the group it is listed under, usually the Figma page or section ("Search", "Account switch"). Without it the picker groups by the first part of `screen`.
 - `tags`: a few words to search by (what is on the screen, the kind of state).
+- `source.file`: the key of the Figma file the frame is in, when it is not the product's screens file (`product.json` figma.screens). Example: KChat's Community file `d3IVNdmQACIFzdJCxdvIdv`. Added 2026-12-14. The picker still matches a pasted link by node id only.
 - `source.status`: `"not-ready"` when Figma marks the frame or section Not Ready; the picker shows a red Not Ready chip. `"ready"` or no status otherwise.
 - Search matches every word typed against the title, flow, tags, `source.note` and the file name. A pasted Figma link (or node id) finds the screens whose `source.figma` is that frame.
 - Every new library screen gets a title, a flow and tags.

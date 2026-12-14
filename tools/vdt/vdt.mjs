@@ -137,6 +137,7 @@ function validateScreen(file, dsDir) {
     if (screen[key] !== undefined && (typeof screen[key] !== 'string' || !screen[key].trim())) error(key, 'must be a non-empty text');
   }
   if (screen.tags !== undefined && (!Array.isArray(screen.tags) || screen.tags.some(t => typeof t !== 'string' || !t.trim()))) error('tags', 'must be a list of texts');
+  if (screen.source && screen.source.file !== undefined && (typeof screen.source.file !== 'string' || !/^[0-9A-Za-z]{22,128}$/.test(screen.source.file))) error('source.file', 'must be a Figma file key');
   if (screen.source && screen.source.status !== undefined && !['ready', 'not-ready'].includes(screen.source.status)) error('source.status', 'must be "ready" or "not-ready"');
   if (issues.some(i => i.level === 'error')) return issues;
   const tokens = loadTokens(screen.product);
