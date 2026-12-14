@@ -1823,3 +1823,14 @@ Drift:
   - Count badges are identical.
   - Checkboxes in four screens now draw Figma's exact tick (a little bolder than the old icon): `forward/choose-chat@one-chosen`, `community/invite-people@seven-chosen`, `account-switch/limit-reached@two-chosen`, `specimen/buttons`.
 - A tool for this check (not in the repo): render every KChat screen with quick-test, copy the live pictures to a folder, and diff two folders (pixels differing by more than 24 in any channel, over 50 pixels counts as changed). The Dynamic Island area can differ between runs: a capture flake, not a change.
+
+## 2026-12-14: KChat CommunityCard and SearchBox (Community file)
+
+- `CommunityCard` (test-component/community-card-op1, Mobile Library):
+  - sm: a 361 × 72 row with the 72 picture, the name, and members and level meta. The meta icons are sem.icon.primary at 30%; Figma binds primary and the frame measures 187,187,191, which is that opacity. A 32 grey corner square holds the category icon.
+  - md and lg: cards with a cover picture, tag, friends line, about, gatherings and metas. Built from the component set and not yet compared with a screen.
+  - Event tap.
+- `SearchBox` (search-box, Type community, a local component of the Community file): a 44 back button with a primary arrow, and a 40 grey pill with the search icon, value or placeholder, a primary caret when focused, and a subject chip ("All Subjects"). Events tapLead, tapSubject.
+- New KChat icons `icons/svg/ic-cat-tennis`, `-running`, `-padel`, `-basketball`, `-swimming`, `-generic` (the local icon-categories set, exported as SVG strings). Not yet exported: badminton, soccer, yoga, education, gaming, lifestyle, finance, entertainment, people.
+- Screen `community/explore@search` (23747:45811, in the Community file `d3IVNdmQACIFzdJCxdvIdv`): the focused search, "Recommended communities", five sm cards and the dark keyboard, as in Figma. Checked against Figma. The corner icons are Headless solid icons, as in Figma (skipping-rope, run-alt, weight-bench, stopwatch, dumbbell). Pictures: `images/sample/community-*.jpg` from the frame.
+- Screen files from other Figma files carry `source.file` with the file key.

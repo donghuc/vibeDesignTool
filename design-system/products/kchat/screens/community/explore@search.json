@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "screen": "community/explore",
+  "state": "search",
+  "title": "Explore communities: search with recommendations",
+  "flow": "Communities",
+  "tags": [
+    "explore",
+    "search",
+    "keyboard"
+  ],
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "23747:45811",
+    "file": "d3IVNdmQACIFzdJCxdvIdv",
+    "note": "KChat Community - Mobile C, Exploration/Community Homepage, Explore Community / 1.1 Default (2026-12-14): the search focused with All Subjects, five recommended communities (community-card-op1 sm) and the keyboard. Pictures from the Figma frame."
+  },
+  "background": {
+    "top": "sem.surface.primary"
+  },
+  "body": [
+    {
+      "id": "layer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "search",
+          "use": "SearchBox",
+          "focus": true,
+          "subject": "All Subjects",
+          "x": 0,
+          "y": 55,
+          "on": {
+            "tapLead": {
+              "emit": "back"
+            },
+            "tapSubject": {
+              "emit": "chooseSubject"
+            }
+          }
+        },
+        {
+          "id": "heading",
+          "use": "RawText",
+          "text": "Recommended communities",
+          "style": "typography.body-s",
+          "weight": "medium",
+          "color": "sem.text.primary",
+          "x": 16,
+          "y": 113
+        },
+        {
+          "id": "c1",
+          "use": "CommunityCard",
+          "size": "sm",
+          "name": "Weekend Padel Club",
+          "image": "sample/community-padel",
+          "members": "920",
+          "level": "All levels",
+          "icon": "ic-solid-skipping-rope",
+          "x": 16,
+          "y": 150,
+          "on": {
+            "tap": {
+              "emit": "openCommunity"
+            }
+          }
+        },
+        {
+          "id": "c2",
+          "use": "CommunityCard",
+          "size": "sm",
+          "name": "Sunrise Run Crew",
+          "image": "sample/community-run",
+          "members": "2.4K",
+          "level": "All levels",
+          "icon": "ic-solid-run-alt",
+          "x": 16,
+          "y": 230,
+          "on": {
+            "tap": {
+              "emit": "openCommunity"
+            }
+          }
+        },
+        {
+          "id": "c3",
+          "use": "CommunityCard",
+          "size": "sm",
+          "name": "Saigon Cycling Collective",
+          "image": "sample/community-cycling",
+          "members": "1.8K",
+          "level": "Intermediate",
+          "icon": "ic-solid-weight-bench",
+          "x": 16,
+          "y": 310,
+          "on": {
+            "tap": {
+              "emit": "openCommunity"
+            }
+          }
+        },
+        {
+          "id": "c4",
+          "use": "CommunityCard",
+          "size": "sm",
+          "name": "Court Kings",
+          "image": "sample/community-court",
+          "members": "1200",
+          "level": "All levels",
+          "icon": "ic-solid-stopwatch",
+          "x": 16,
+          "y": 390,
+          "on": {
+            "tap": {
+              "emit": "openCommunity"
+            }
+          }
+        },
+        {
+          "id": "c5",
+          "use": "CommunityCard",
+          "size": "sm",
+          "name": "Open Water Club",
+          "image": "sample/community-swim",
+          "members": "760",
+          "level": "Intermediate",
+          "icon": "ic-solid-dumbbell",
+          "x": 16,
+          "y": 470,
+          "on": {
+            "tap": {
+              "emit": "openCommunity"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "use": "Keyboard",
+      "src": "system/keyboard-alphabetic-dark",
+      "height": 291
+    }
+  ]
+}

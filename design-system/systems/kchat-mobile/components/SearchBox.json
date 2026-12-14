@@ -1,0 +1,45 @@
+{
+  "name": "SearchBox",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "search-box (Type community, local)",
+    "library": "KChat Community - Mobile C",
+    "props": {}
+  },
+  "description": "The search row of Explore Community: a back button and a round search field with a subject chip ('All Subjects', 'Tennis'). 393 wide.",
+  "props": {
+    "placeholder": {
+      "type": "text",
+      "default": "Find a community"
+    },
+    "value": {
+      "type": "text"
+    },
+    "focus": {
+      "type": "boolean",
+      "default": false
+    },
+    "subject": {
+      "type": "text"
+    },
+    "subjectIcon": {
+      "type": "icon",
+      "default": "ic-solid-component"
+    },
+    "back": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "tapLead",
+    "tapSubject"
+  ]
+}

@@ -1,6 +1,6 @@
 # Icon pack report: design-system/products/kchat/icons
 
-- Icons built: 17
+- Icons built: 23
 - Files that could not be built: 0
 - Icons needing attention: 0
 
@@ -8,6 +8,12 @@
 
 | Icon | Size | Layers | Colours |
 |---|---|---|---|
+| `ic-cat-basketball` | 24 x 24 | 1 | container x1 |
+| `ic-cat-generic` | 24 x 24 | 1 | container x1 |
+| `ic-cat-padel` | 24 x 24 | 2 | container x2 |
+| `ic-cat-running` | 24 x 24 | 1 | container x1 |
+| `ic-cat-swimming` | 24 x 24 | 1 | container x1 |
+| `ic-cat-tennis` | 24 x 24 | 1 | container x1 |
 | `ic-line-chat-bubble-out` | 24 x 24 | 1 | container x1 |
 | `ic-line-chat-bubbles` | 20 x 20 | 1 | container x1 |
 | `ic-line-link-03` | 20 x 20 | 1 | container x1 |

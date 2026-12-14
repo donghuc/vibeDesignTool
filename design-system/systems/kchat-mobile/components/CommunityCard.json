@@ -1,0 +1,82 @@
+{
+  "name": "CommunityCard",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "test-component/community-card-op1",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "size": {
+        "property": "Property 1"
+      }
+    }
+  },
+  "description": "A community in a list or carousel: sm is a 72-high row (picture, name, members, level, a category icon in the corner); md and lg are cards with a cover picture.",
+  "props": {
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "sm"
+    },
+    "name": {
+      "type": "text"
+    },
+    "image": {
+      "type": "image"
+    },
+    "members": {
+      "type": "text",
+      "description": "'920', '2.4K'."
+    },
+    "level": {
+      "type": "text",
+      "description": "'All levels', 'Intermediate'."
+    },
+    "icon": {
+      "type": "icon",
+      "description": "sm: the category's icon in the corner (ic-solid-run-alt, ic-solid-dumbbell, ic-cat-padel)."
+    },
+    "tag": {
+      "type": "text",
+      "description": "md, lg: a pill on the cover."
+    },
+    "about": {
+      "type": "text",
+      "description": "lg: two lines about the community."
+    },
+    "gatherings": {
+      "type": "text",
+      "description": "md, lg: '12 gatherings this week'."
+    },
+    "friends": {
+      "type": "text",
+      "description": "'3 friends joined'."
+    },
+    "friend": {
+      "type": "image"
+    },
+    "friend2": {
+      "type": "image"
+    },
+    "friend3": {
+      "type": "image"
+    },
+    "verified": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "tap"
+  ]
+}
