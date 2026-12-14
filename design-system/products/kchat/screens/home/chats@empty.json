@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "screen": "home/chats",
+  "state": "empty",
+  "title": "Chat list: inbox is empty",
+  "flow": "Homepage",
+  "tags": [
+    "chat list",
+    "empty state"
+  ],
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "35561:291598",
+    "note": "Homepage, Case 1, Empty state (2026-12-14): no chats yet. As in Figma, this frame has the Activities tab active and no count.",
+    "status": "not-ready"
+  },
+  "background": {
+    "top": "sem.surface.primary"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "page",
+      "use": "Stack",
+      "axis": "vertical",
+      "paddingTop": 256,
+      "stretch": true,
+      "children": [
+        {
+          "id": "empty",
+          "use": "EmptyState",
+          "image": "illustration/empty-chat",
+          "title": "Inbox is empty",
+          "message": "Share your profile to your friends to start\na new conversation!"
+        }
+      ]
+    },
+    {
+      "id": "bars",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "search-bar",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 393,
+          "height": 60,
+          "x": 0,
+          "y": 106,
+          "paddingTop": 4,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "background": "sem.surface.primary",
+          "children": [
+            {
+              "id": "search",
+              "use": "Input",
+              "type": "search",
+              "placeholder": "Search",
+              "on": {
+                "tap": {
+                  "emit": "openSearch"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "top",
+          "use": "TopNav",
+          "title": "Chats",
+          "image": "sample/me",
+          "x": 0,
+          "y": 0,
+          "on": {
+            "tapTrail": {
+              "emit": "newChat"
+            },
+            "tapLead": {
+              "emit": "openProfile"
+            }
+          }
+        },
+        {
+          "id": "tabs",
+          "use": "BottomNavigation",
+          "active": "activities",
+          "image": "sample/me",
+          "youDot": true,
+          "x": 0,
+          "bottom": 0,
+          "on": {
+            "tapActivities": {
+              "emit": "openActivities"
+            },
+            "tapCommunities": {
+              "emit": "openCommunities"
+            },
+            "tapChats": {
+              "emit": "openChats"
+            },
+            "tapYou": {
+              "emit": "openYou"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

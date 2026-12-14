@@ -1667,3 +1667,9 @@ Drift:
   - The picker groups by flow, and its rows show a thumbnail, the title, tags, Not Ready and the file name. A pasted Figma link lists the screens built from that frame.
   - Thumbnails come from the Player's off-screen snapshot (`player.snapshot`, show false), shrunk to 120 px. They are kept in the app's userData/thumbs folder and named by file and last change. They are made one at a time, only while the picker is open.
 - KinSense screens have no titles yet. They show their file names and group by area, as before.
+
+## 2026-12-14: Homepage follows the newer frames (Starting a new chat page, Homepage section)
+
+- `home/chats@default` now follows 35561:291649: the Search bar under the title (an Input on a white band at y 106, 60 high, in the over layer), the list starting at Figma y 178, and the Chats tab active with 5 activities. The earlier frame (47991:86328) had no search bar and the Activities tab active.
+- `home/chats@pressed` (35871:55851) and the new `home/chats@empty` (35561:291598, Inbox is empty) have the same top bar. As in their Figma frames, both have the Activities tab active and no count. Both are Not Ready.
+- `home/chats@rows` (the first proof) and `home/messages@empty` (an earlier layout) are unchanged.

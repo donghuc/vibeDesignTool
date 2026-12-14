@@ -6,14 +6,15 @@
   "flow": "Homepage",
   "tags": [
     "chat list",
-    "tab bar"
+    "tab bar",
+    "search"
   ],
   "product": "kchat",
   "platform": "ios",
   "mode": "system",
   "source": {
-    "figma": "47991:86328",
-    "note": "KChat Homepage (2026-12-09): the chat list under the top bar and the tab bar. As in Figma the Activities tab is the active one, with 5 activities, although the title says Chats (to check with the KChat designers). The list starts at y 58, under the top bar, as in Figma."
+    "figma": "35561:291649",
+    "note": "Homepage (Starting a new chat page, 2026-12-14): the chat list with the Search bar under the title, the Chats tab active and 5 activities. Replaces the earlier frame 47991:86328 (no search bar, Activities active). The search field opens Universal search (search/universal@empty)."
   },
   "background": {
     "top": "sem.surface.primary"
@@ -24,7 +25,7 @@
       "id": "list",
       "use": "Stack",
       "axis": "vertical",
-      "paddingTop": 0,
+      "paddingTop": 120,
       "paddingLeading": "spacing.16",
       "paddingTrailing": "spacing.16",
       "stretch": true,
@@ -213,13 +214,40 @@
             }
           }
         }
-      ]
+      ],
+      "paddingBottom": 96
     },
     {
       "id": "bars",
       "use": "Free",
       "over": true,
       "children": [
+        {
+          "id": "search-bar",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 393,
+          "height": 60,
+          "x": 0,
+          "y": 106,
+          "paddingTop": 4,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "background": "sem.surface.primary",
+          "children": [
+            {
+              "id": "search",
+              "use": "Input",
+              "type": "search",
+              "placeholder": "Search",
+              "on": {
+                "tap": {
+                  "emit": "openSearch"
+                }
+              }
+            }
+          ]
+        },
         {
           "id": "top",
           "use": "TopNav",
@@ -239,7 +267,7 @@
         {
           "id": "tabs",
           "use": "BottomNavigation",
-          "active": "activities",
+          "active": "chats",
           "image": "sample/me",
           "activitiesCount": "5",
           "youDot": true,

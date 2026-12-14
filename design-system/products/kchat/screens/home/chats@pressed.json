@@ -13,7 +13,7 @@
   "mode": "system",
   "source": {
     "figma": "35871:55851",
-    "note": "Homepage, Case 2, Pressed state (2026-12-10): the World Cup 2026 row is pressed (grey band edge to edge). Otherwise as chats@default. Figma marks the section Not Ready.",
+    "note": "Homepage, Case 2, Pressed state (2026-12-14): the World Cup 2026 row is pressed (grey band edge to edge). As in Figma, this frame has the Activities tab active and no count.",
     "status": "not-ready"
   },
   "background": {
@@ -25,7 +25,7 @@
       "id": "list",
       "use": "Stack",
       "axis": "vertical",
-      "paddingTop": 0,
+      "paddingTop": 120,
       "paddingLeading": "spacing.16",
       "paddingTrailing": "spacing.16",
       "stretch": true,
@@ -215,13 +215,40 @@
             }
           }
         }
-      ]
+      ],
+      "paddingBottom": 96
     },
     {
       "id": "bars",
       "use": "Free",
       "over": true,
       "children": [
+        {
+          "id": "search-bar",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 393,
+          "height": 60,
+          "x": 0,
+          "y": 106,
+          "paddingTop": 4,
+          "paddingLeading": "spacing.16",
+          "paddingTrailing": "spacing.16",
+          "background": "sem.surface.primary",
+          "children": [
+            {
+              "id": "search",
+              "use": "Input",
+              "type": "search",
+              "placeholder": "Search",
+              "on": {
+                "tap": {
+                  "emit": "openSearch"
+                }
+              }
+            }
+          ]
+        },
         {
           "id": "top",
           "use": "TopNav",
@@ -243,7 +270,6 @@
           "use": "BottomNavigation",
           "active": "activities",
           "image": "sample/me",
-          "activitiesCount": "5",
           "youDot": true,
           "x": 0,
           "bottom": 0,
