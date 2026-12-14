@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "screen": "check/scam-check",
+  "state": "safe",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Scam Check \u00b7 Likely safe",
+  "flow": "Scam Check",
+  "tags": [
+    "scam check",
+    "chat",
+    "result",
+    "safe"
+  ],
+  "systemBars": "light",
+  "source": {
+    "figma": "3769:130528",
+    "note": "scan_result Property 1=Safe (component 3769:130528); mascot All Clear. Copy written here. Built 2026-12-14."
+  },
+  "data": {
+    "message": "Nh\u1edd con g\u1edfi cho m\u1eb9 50.000 \u0111\u1ec3 s\u1ed1 \u0111i\u1ec7n tho\u1ea1i 0903456789. D\u00ec ba c\u1ea7n g\u1ea5p \u0111\u1ec3 \u0111\u0103ng k\u00fd tien_tran@email.com cho con.",
+    "score": "Risk score 05/100",
+    "findings": "No known scam patterns\nNo suspicious links or numbers",
+    "advice": "Looks fine. Stay careful with requests for money",
+    "verdict": {
+      "state": "safe",
+      "title": "Likely Safe",
+      "mascot": "mascot/all-clear"
+    }
+  },
+  "body": [
+    {
+      "id": "chat",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "ChatSheet",
+          "x": 0,
+          "y": 0,
+          "children": [
+            {
+              "id": "header",
+              "use": "MascotTitle",
+              "title": "Scam Check",
+              "mascot": "mascot/investigating"
+            },
+            {
+              "id": "question",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "What do you want to check?"
+            },
+            {
+              "id": "message",
+              "use": "ChatBubble",
+              "role": "user",
+              "text": "{message}"
+            },
+            {
+              "id": "answer",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "Done!\nThis is what I found:",
+              "mascot": "{verdict.mascot}",
+              "children": [
+                {
+                  "id": "result",
+                  "use": "ScanResult",
+                  "state": "{verdict.state}",
+                  "title": "{verdict.title}",
+                  "score": "{score}",
+                  "listTitle": "What KinShield found",
+                  "findings": "{findings}",
+                  "next": "{advice}",
+                  "slots": {
+                    "action": [
+                      {
+                        "id": "details",
+                        "use": "Button",
+                        "type": "White-Secondary",
+                        "size": "XS",
+                        "label": "Details",
+                        "on": {
+                          "tap": {
+                            "emit": "openDetails"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "ask",
+                "use": "AskBar",
+                "state": "idle",
+                "placeholder": "Paste a link or message to check",
+                "on": {
+                  "tap": {
+                    "emit": "focusField"
+                  },
+                  "send": {
+                    "emit": "send"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "layoutFrom": "high-risk"
+}

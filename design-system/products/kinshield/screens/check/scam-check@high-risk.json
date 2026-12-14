@@ -23,7 +23,12 @@
     "message": "Nh\u1edd con g\u1edfi cho m\u1eb9 50.000 \u0111\u1ec3 s\u1ed1 \u0111i\u1ec7n tho\u1ea1i 0903456789. D\u00ec ba c\u1ea7n g\u1ea5p \u0111\u1ec3 \u0111\u0103ng k\u00fd tien_tran@email.com cho con.",
     "score": "Risk score 90/100",
     "findings": "Domain can be a phishing attempt\nURL is no longer accessible\nSuspicious message",
-    "advice": "Don't click links, call numbers, or share information until verified"
+    "advice": "Don't click links, call numbers, or share information until verified",
+    "verdict": {
+      "state": "risk",
+      "title": "High-Risk",
+      "mascot": "mascot/high-risk"
+    }
   },
   "body": [
     {
@@ -59,13 +64,13 @@
               "use": "ChatBubble",
               "role": "app",
               "text": "Done!\nThis is what I found:",
-              "mascot": "mascot/high-risk",
+              "mascot": "{verdict.mascot}",
               "children": [
                 {
                   "id": "result",
                   "use": "ScanResult",
-                  "state": "risk",
-                  "title": "High-Risk",
+                  "state": "{verdict.state}",
+                  "title": "{verdict.title}",
                   "score": "{score}",
                   "listTitle": "What KinShield found",
                   "findings": "{findings}",

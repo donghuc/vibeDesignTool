@@ -53,9 +53,11 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
   - Screens `check/scam-check@ask`, `@typing` (keyboard, 200/200 and Upgrade), `@sent`, `@scanning`, `@high-risk`. The bubbles, header and field match Figma's frames to the point.
   - Mascot pictures: investigating, high-risk. Keyboard picture: `images/system/keyboard-alphabetic.png`, the 336-high one from KinSense.
 
+- Verdicts in the chat: ScanResult states medium, safe and unknown (colours from the scan_result variants 3769:130436, 130528, 130595). Screens `scam-check@medium`, `@safe` and `@unverified` share the High risk layout through `layoutFrom`. Their findings and advice are written here; Figma repeats the High-risk copy in every variant. Mascots: all-clear, question.
+
 ## Next (for a resumed session)
 
-1. Check result page (4545:93761): the other verdicts (medium, safe) and the Details screen. ScanResult has only risk and loading so far.
+1. The result detail screen (Pyffe-check-result-screen, 4545:113293): the risk gauge, the next-steps card, the findings list with details, the scanned content and "Look wrong? Report this". The verdicts in the chat are done (risk, medium, safe, unverified).
 2. Alert OWNER (4147:52291).
 3. Home MEMBER (4147:198640).
 4. Scam Check's other sections: upgrade (paywall sheet), no internet, T&C.

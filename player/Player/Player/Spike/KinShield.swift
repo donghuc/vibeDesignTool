@@ -887,9 +887,9 @@ struct KSChatBubble<Content: View>: View {
 }
 
 /// scan_result: a 0.5 sem.border.base edge, radius 12. The 60 header (12 / 16 inside, 8 apart):
-/// state "risk" is sem.surface.critical with a 32 report_status (sem.surface.critical-alt, a 2
-/// white ring, ic-solid-alert-circle 16 white), the title in caption-l semibold sem.text.critical;
-/// state "loading" is sem.surface.tertiary with the title in tertiary. The score in caption-s
+/// a 32 status circle with a 2 white ring and a 16 white icon, the title in caption-l semibold;
+/// colours per state in look(_:) (risk, medium, safe, unknown); state "loading" is
+/// sem.surface.tertiary with no circle and the title in tertiary. The score in caption-s
 /// secondary under the title; the action slot (Button White-Secondary XS) at the end. The body
 /// (sem.surface.primary, 16 inside, 16 apart): "findings" as bullets (the list title in
 /// caption-s secondary, 16 above lines of body-s, 28 apart) or "steps" with a spinner each
@@ -909,18 +909,18 @@ struct KSScanResult<Action: View>: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
-        let risk = state == "risk"
+        let look = Self.look(state)
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                if risk {
+                if let circle = look.circle {
                     Circle()
-                        .fill(KinShield.color("sem.surface.critical-alt"))
+                        .fill(KinShield.color(circle))
                         .overlay(Circle().strokeBorder(KinShield.color("sem.border.outer-primary"), lineWidth: 2))
-                        .overlay(IconView(name: "ic-solid-alert-circle", size: 16).foregroundStyle(KinShield.color("sem.icon.primary-inv")))
+                        .overlay(IconView(name: look.icon, size: 16).foregroundStyle(KinShield.color("sem.icon.primary-inv")))
                         .frame(width: 32, height: 32)
                 }
                 VStack(alignment: .leading, spacing: 0) {
-                    KSLine(text: title, style: "caption-l", weight: .semibold, color: risk ? "sem.text.critical" : "sem.text.tertiary")
+                    KSLine(text: title, style: "caption-l", weight: .semibold, color: look.title)
                     KSLine(text: score, style: "caption-s", color: "sem.text.secondary")
                 }
                 Spacer(minLength: 0)
@@ -929,7 +929,7 @@ struct KSScanResult<Action: View>: View {
             .padding(.vertical, 12)
             .padding(.horizontal, 16)
             .frame(height: 60)
-            .background(KinShield.color(risk ? "sem.surface.critical" : "sem.surface.tertiary"))
+            .background(KinShield.color(look.header))
             VStack(alignment: .leading, spacing: 16) {
                 if !findings.isEmpty {
                     VStack(alignment: .leading, spacing: 16) {
@@ -979,6 +979,18 @@ struct KSScanResult<Action: View>: View {
         }
         .clipShape(shape)
         .overlay(shape.strokeBorder(KinShield.color("sem.border.base"), lineWidth: 0.5))
+    }
+
+    /// Each verdict's header, status circle, icon and title colour (the scan_result variants,
+    /// read 2026-12-14).
+    static func look(_ state: String) -> (header: String, circle: String?, icon: String, title: String) {
+        switch state {
+        case "risk": return ("sem.surface.critical", "sem.surface.critical-alt", "ic-solid-alert-circle", "sem.text.critical")
+        case "medium": return ("sem.surface.warning", "sem.surface.warning-alt", "ic-solid-alert-triangle", "sem.text.warning")
+        case "safe": return ("sem.surface.active", "sem.surface.brand", "ic-solid-shield-check", "sem.text.brand-active")
+        case "unknown": return ("sem.surface.tertiary", "sem.surface.neutral-alt", "ic-solid-help-circle", "sem.text.secondary")
+        default: return ("sem.surface.tertiary", nil, "", "sem.text.tertiary")
+        }
     }
 }
 
