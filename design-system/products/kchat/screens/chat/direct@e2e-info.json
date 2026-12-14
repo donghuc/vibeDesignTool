@@ -212,108 +212,85 @@
         },
         {
           "id": "sheet",
-          "use": "Stack",
-          "axis": "vertical",
-          "width": 393,
+          "use": "Sheet",
           "height": 568,
           "x": 0,
           "y": 284,
-          "background": "sem.surface.primary",
-          "radius": 32,
-          "corners": "top",
-          "children": [
-            {
-              "id": "handle-row",
-              "use": "Stack",
-              "axis": "vertical",
-              "align": "center",
-              "height": 20,
-              "paddingTop": 8,
-              "stretch": true,
-              "children": [
-                {
-                  "id": "handle",
-                  "use": "Shape",
-                  "kind": "rectangle",
-                  "fill": "sem.border.handle",
-                  "width": 48,
-                  "height": 4,
-                  "radius": 2
-                }
-              ]
-            },
-            {
-              "id": "art-row",
-              "use": "Stack",
-              "axis": "vertical",
-              "align": "center",
-              "paddingTop": 16,
-              "paddingBottom": 16,
-              "stretch": true,
-              "children": [
-                {
-                  "id": "art",
-                  "use": "Image",
-                  "src": "illustration/e2e-spot",
-                  "width": 220,
-                  "height": 220
-                }
-              ]
-            },
-            {
-              "id": "text",
-              "use": "Stack",
-              "axis": "vertical",
-              "gap": 20,
-              "paddingLeading": 20,
-              "paddingTrailing": 20,
-              "stretch": true,
-              "children": [
-                {
-                  "id": "title",
-                  "use": "RawText",
-                  "text": "Your conversation is [[end‑to‑end encrypted]]",
-                  "style": "typography.heading-m",
-                  "weight": "semibold",
-                  "color": "sem.text.primary",
-                  "linkColor": "sem.text.brand",
-                  "wrap": true
-                },
-                {
-                  "id": "desc",
-                  "use": "RawText",
-                  "text": "End-to-end encrypted conversations will be backed up remotely. If you ever replace this device, you’ll **need to to set up a recovery method** to restore these conversations.",
-                  "style": "typography.body-m",
-                  "weight": "regular",
-                  "color": "sem.text.primary",
-                  "boldColor": "sem.text.primary",
-                  "wrap": true
-                }
-              ]
-            },
-            {
-              "id": "cta",
-              "use": "Stack",
-              "axis": "vertical",
-              "padding": 20,
-              "stretch": true,
-              "children": [
-                {
-                  "id": "ok",
-                  "use": "Button",
-                  "type": "Primary",
-                  "size": "L",
-                  "label": "OK",
-                  "fullWidth": true,
-                  "on": {
-                    "tap": {
-                      "emit": "dismiss"
+          "slots": {
+            "content": [
+              {
+                "id": "art-row",
+                "use": "Stack",
+                "axis": "vertical",
+                "align": "center",
+                "paddingTop": 16,
+                "paddingBottom": 16,
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "art",
+                    "use": "Image",
+                    "src": "illustration/e2e-spot",
+                    "width": 220,
+                    "height": 220
+                  }
+                ]
+              },
+              {
+                "id": "text",
+                "use": "Stack",
+                "axis": "vertical",
+                "gap": 20,
+                "paddingLeading": 20,
+                "paddingTrailing": 20,
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "title",
+                    "use": "RawText",
+                    "text": "Your conversation is [[end‑to‑end encrypted]]",
+                    "style": "typography.heading-m",
+                    "weight": "semibold",
+                    "color": "sem.text.primary",
+                    "linkColor": "sem.text.brand",
+                    "wrap": true
+                  },
+                  {
+                    "id": "desc",
+                    "use": "RawText",
+                    "text": "End-to-end encrypted conversations will be backed up remotely. If you ever replace this device, you’ll **need to to set up a recovery method** to restore these conversations.",
+                    "style": "typography.body-m",
+                    "weight": "regular",
+                    "color": "sem.text.primary",
+                    "boldColor": "sem.text.primary",
+                    "wrap": true
+                  }
+                ]
+              },
+              {
+                "id": "cta",
+                "use": "Stack",
+                "axis": "vertical",
+                "padding": 20,
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "ok",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "L",
+                    "label": "OK",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "dismiss"
+                      }
                     }
                   }
-                }
-              ]
-            }
-          ]
+                ]
+              }
+            ]
+          }
         }
       ]
     }

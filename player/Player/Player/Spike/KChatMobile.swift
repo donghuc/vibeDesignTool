@@ -18,7 +18,7 @@ enum KChatMobile {
         "ChatAvatars", "CardFeed", "CardGathering", "InputVerification",
         "InputPin", "PinPad", "EmptyState", "EmojiBar", "ContextMenu", "MenuItem", "Modal", "ThreadItem", "GatheringPost",
         "RepliesLine", "SnackBar", "TextField", "JumpButton",
-        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus",
+        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus", "Sheet", "Hint",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -407,6 +407,13 @@ struct KChatMobileNode: View {
             KCMessageStatus(type: context.string(node.props, "type") ?? "sent",
                             images: [context.string(node.props, "image"), context.string(node.props, "image2"), context.string(node.props, "image3")].compactMap { $0 },
                             more: context.string(node.props, "more"), event: node.events["retry"])
+        case "Sheet":
+            KCBottomSheet(top: context.string(node.props, "top") ?? "handle", title: context.string(node.props, "title") ?? "",
+                    image: context.string(node.props, "image"), height: context.number(node.props, "height").map { CGFloat($0) },
+                    content: node.slots["content"] ?? [], context: context, path: node.id)
+        case "Hint":
+            KCHint(state: context.string(node.props, "state") ?? "normal", text: context.string(node.props, "text") ?? "",
+                   icon: context.bool(node.props, "icon", default: true))
         case "PipCall":
             KCPipCall(image: context.string(node.props, "image"), video: context.bool(node.props, "video"), event: node.events["tap"])
         default:
@@ -3838,5 +3845,101 @@ struct KCMessageStatus: View {
         }
         .padding(.horizontal, 12)
         .frame(width: KChatMobile.screenWidth, height: 24)
+    }
+}
+
+/// sheet with top-sheet (Mobile Library; the e2e sheet 41476:591266): a bottom sheet, the full
+/// width, sem.surface.primary with 32 top corners, its content slot under the top. top-sheet
+/// types: handle (20 high: a 48 x 4 pill in sem.surface.alpha-bolder 8 from the top), title (48
+/// high, 20 at the sides: the title in subheading-m semibold primary at the left), title-center
+/// (the same, centred between two 40 side places), user (a 40 round picture, 12, the name in
+/// body-l semibold). With a title the handle is drawn above it. Place the sheet in an over
+/// layer at the bottom (`bottom: 0`), with a scrim Shape behind it when the page dims.
+struct KCBottomSheet: View {
+    let top: String
+    let title: String
+    let image: String?
+    let height: CGFloat?
+    let content: [ScreenNode]
+    let context: RenderContext
+    let path: String
+
+    private var handle: some View {
+        Capsule().fill(KChatMobile.color("sem.surface.alpha-bolder"))
+            .frame(width: 48, height: 4)
+            .padding(.top, 8)
+            .frame(maxWidth: .infinity, minHeight: 20, maxHeight: 20, alignment: .top)
+    }
+
+    @ViewBuilder private var titleRow: some View {
+        switch top {
+        case "title":
+            KCLine(text: title, style: TextStyles.subheadingM, weight: .semibold, color: "sem.text.primary")
+                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                .padding(.horizontal, 20)
+        case "title-center":
+            KCLine(text: title, style: TextStyles.subheadingM, weight: .semibold, color: "sem.text.primary")
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .padding(.horizontal, 72)
+        case "user":
+            HStack(spacing: 12) {
+                KCAvatarImage(name: image, size: 40)
+                KCLine(text: title, style: TextStyles.bodyL, weight: .semibold, color: "sem.text.primary")
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: 48)
+            .padding(.horizontal, 20)
+        default:
+            EmptyView()
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            handle
+            titleRow
+            NodeList(nodes: content, context: context, path: path + "/content")
+        }
+        .frame(width: KChatMobile.screenWidth)
+        .frame(height: height, alignment: .top)
+        .background(
+            UnevenRoundedRectangle(topLeadingRadius: 32, topTrailingRadius: 32, style: .continuous)
+                .fill(KChatMobile.color("sem.surface.primary"))
+        )
+    }
+}
+
+/// hint (Mobile Library): a line of help under a field or in a sheet. A 16 icon, 8, the text in
+/// caption-m regular (13/18). States: normal (a primary alert-circle, tertiary text), info
+/// (info-circle), success (check-circle), warning and error (alert-circle), each icon and text in
+/// the state's colour (sem.icon.* and sem.text.*). icon false leaves the icon out.
+struct KCHint: View {
+    let state: String
+    let text: String
+    let icon: Bool
+
+    private var look: (icon: String, iconColor: String, textColor: String) {
+        switch state {
+        case "error": return ("ic-line-alert-circle", "sem.icon.critical", "sem.text.critical")
+        case "success": return ("ic-line-check-circle", "sem.icon.success", "sem.text.success")
+        case "warning": return ("ic-line-alert-circle", "sem.icon.warning", "sem.text.warning")
+        case "info": return ("ic-line-info-circle", "sem.icon.info", "sem.text.info")
+        default: return ("ic-line-alert-circle", "sem.icon.primary", "sem.text.tertiary")
+        }
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            if icon {
+                IconView(name: look.icon, size: 16)
+                    .foregroundStyle(KChatMobile.color(look.iconColor))
+                    .padding(.top, 1)
+            }
+            Text(text)
+                .font(.token(TextStyles.captionM.family, size: TextStyles.captionM.size))
+                .foregroundStyle(KChatMobile.color(look.textColor))
+                .lineSpacing((TextStyles.captionM.lineHeight ?? 18) - TextStyles.captionM.size * 1.2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }

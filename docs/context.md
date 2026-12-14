@@ -1723,3 +1723,16 @@ Drift:
 - Still open from this batch:
   - A reply quoted inside a sent bubble (Figma reply "In Chat Message", seen in dark group frame 48204:710027).
   - The in-chat call record (`call`): no visible instance was found on any page, so it was not built.
+
+## 2026-12-14: KChat Sheet and Hint
+
+- `Sheet` (sheet with top-sheet, Mobile Library): a bottom sheet, full width, sem.surface.primary, 32 top corners, with a content slot. `top`:
+  - handle: a 48 × 4 pill in sem.surface.alpha-bolder, 8 from the top, in a 20 row
+  - title: subheading-m semibold at the left, 48 high
+  - title-center
+  - user: a 40 picture and the name in body-l semibold
+  - With a title, the handle is drawn above it. `height` fixes the height (otherwise the sheet hugs its content). The Swift view is `KCBottomSheet`; `KCSheet` was already the Modal-with-label card.
+- `Hint` (hint): a 16 icon and caption-m text. States normal, info, success, warning, error; `icon: false` leaves the icon out.
+- `chat/direct@e2e-info` now uses Sheet. That fixed it: the old hand-built Stack had a fixed height, so it centred its content and the handle sat at y 310. Figma puts it at y 292, which is where Sheet draws it; the OK button moved up about 10 to Figma's place. The handle is now Figma's lighter alpha-bolder (it was sem.border.handle).
+- Specimen `specimen/sheet@default`: the four sheet tops and every hint state, checked against the component sets.
+- Other screens still hand-build sheets from Stacks (Account Switch dialogs, attach menu). They can move to Sheet when next touched.

@@ -1,0 +1,50 @@
+{
+  "name": "Sheet",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "sheet / top-sheet",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "top": {
+        "property": "top-sheet Type"
+      }
+    }
+  },
+  "description": "A bottom sheet: white, 32 top corners, the handle, an optional title row, then its content. Place it in an over layer with bottom 0; add a scrim Shape behind it if the page dims.",
+  "props": {
+    "top": {
+      "type": "enum",
+      "values": [
+        "handle",
+        "title",
+        "title-center",
+        "user"
+      ],
+      "default": "handle"
+    },
+    "title": {
+      "type": "text",
+      "description": "The title, or the person's name for top user."
+    },
+    "image": {
+      "type": "image",
+      "description": "top user: the person's picture."
+    },
+    "height": {
+      "type": "number",
+      "description": "A fixed height (Figma's sheet height). Left out, the sheet takes its content's height."
+    }
+  },
+  "children": false,
+  "slots": {
+    "content": {
+      "description": "The sheet's content: Stack, Image, RawText, Button, ItemList, Hint."
+    }
+  },
+  "events": []
+}

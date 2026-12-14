@@ -1,0 +1,45 @@
+{
+  "name": "Hint",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "hint",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "state": {
+        "property": "State"
+      },
+      "icon": {
+        "property": "HasIcon"
+      }
+    }
+  },
+  "description": "A line of help under a field or in a sheet: a small icon and caption text in the state's colour.",
+  "props": {
+    "state": {
+      "type": "enum",
+      "values": [
+        "normal",
+        "info",
+        "success",
+        "warning",
+        "error"
+      ],
+      "default": "normal"
+    },
+    "text": {
+      "type": "text"
+    },
+    "icon": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": []
+}
