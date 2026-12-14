@@ -1925,3 +1925,11 @@ All read from the Community file's component sets and shown in `specimen/forms@d
 - The extra-screenshot slice, found while making the dark switch instant: the Player wrote a screen's frames after a fixed 30 ms pause. When the simulator was busy, a top-level part's frame could be missing, so the app measured the content too short and cut a tall screen to one picture. Before writing frames, ServeMode now waits until every top-level part that scrolls has one: not Free / Sheet / Scrim / Modal / Snackbar / Keyboard / Overlay, and not a `when` or `each` node. It waits at most 300 ms. Checked: direct@photo gives the same frames and two slices over five renders.
 - Smoke test: one screen fails with "NO ANSWER after 10s", a different one each run, at about the 11th to 13th request. Each renders on its own in 0.28 s. It happens without today's ServeMode change too, so it is not caused by it. At the time three simulators were booted (vdt-iPhone16, iPhone 17, iPhone Duo) and the Mac's load average was about 3.7. Suspected cause: load. To check again with only vdt-iPhone16 booted.
 - The two open decisions stay in "Open" for Hien: plain HTML/JS or React for the window (7); how production turns tokens into code (5).
+
+## 2026-12-14: Live play follows the light / dark switch
+
+- A flow playing in the Simulator now switches mode with the app's button, on the screen it is on: no restart, the flow keeps its place.
+  - Player: a `playAppearance` request ("dark" or "light") calls `PlaySession.setAppearance`. The session keeps each screen's own appearance, so "light" goes back to what each file says, as on the canvas.
+  - The screen's identity in PlayView now includes its mode (`file.screen|file.appearance`). Without that, SwiftUI kept the components' old colours and only the status bar changed.
+  - App: `appearance:set` calls `player.setPlayAppearance`.
+- Checked on test-kchat (chat/direct@photo): light, dark, light. Each switch is answered in 23 to 34 ms, and the Simulator shows the same screen in the new mode. The scroll position resets on a switch.

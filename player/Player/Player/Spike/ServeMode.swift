@@ -90,7 +90,18 @@ final class PlaySession: ObservableObject {
     @Published var forward = true
     @Published var fade = false
     private(set) var screens: [String: ScreenFile] = [:]
+    /// Each screen's own appearance, as its file says: what "light" goes back to.
+    private var ownAppearance: [String: String] = [:]
     private var links: [(from: String, on: String, to: String)] = []
+
+    /// The app's light / dark switch during a play: every screen in that mode ("dark"), or as its
+    /// file says (nil). The screen on show is drawn again at once; the flow stays where it is.
+    func setAppearance(_ value: String?) {
+        for key in screens.keys {
+            screens[key]?.appearance = value ?? ownAppearance[key] ?? "light"
+        }
+        objectWillChange.send()
+    }
 
     /// spec: "screens" (folder of the project's screen files), "flow" (the flow file, may be
     /// missing), "start" ("<screen>@<state>", optional), "designSystem" (folder).
@@ -114,10 +125,12 @@ final class PlaySession: ObservableObject {
                 file.icons = packs[file.product] ?? IconPack.empty
                 file.productFolder = productFolder
                 // The app's light/dark switch: every screen of the played flow in that mode.
+                let own = file.appearance
                 if let appearance = spec["appearance"]?.stringValue, !appearance.isEmpty { file.appearance = appearance }
                 TokenStore.use(productFolder: productFolder, appearance: file.appearance)   // every screen of a project is one product's; ScreenView switches per screen
                 let key = "\(file.screen)@\(file.state)"
                 screens[key] = file
+                ownAppearance[key] = own
                 if first == nil || key < first! { first = key }
             }
             var start = spec["start"]?.stringValue
@@ -198,7 +211,9 @@ struct PlayView: View {
                     .environment(\.playEmit, { event in session.emit(event) })
                     .onAppear { PlayLog.shared.note("screen appeared: \(file.screen)") }
                     .onDisappear { PlayLog.shared.note("screen gone: \(file.screen)") }
-                    .id(file.screen)
+                    // The mode is part of the identity: a light / dark switch builds the screen again,
+                    // so every component reads its colours anew (only its scroll position resets).
+                    .id(file.screen + "|" + file.appearance)
                     .transition(AnyTransition.asymmetric(
                         insertion: .move(edge: session.forward ? .trailing : .leading),
                         removal: .move(edge: session.forward ? .leading : .trailing)))
@@ -259,6 +274,14 @@ final class ServeModel: ObservableObject {
                 } else if case .bool(true)? = request.value(at: ["stopPlay"]) {
                     play = nil
                     answer = "ok id=\(playID) play stopped"
+                } else if let mode = request.value(at: ["playAppearance"])?.stringValue {
+                    // "playAppearance": "dark" or "light" switches the play in place.
+                    if let session = play {
+                        session.setAppearance(mode == "dark" ? "dark" : nil)
+                        answer = "ok id=\(playID) play appearance=\(mode)"
+                    } else {
+                        answer = "error no play is running"
+                    }
                 }
                 if let answer {
                     try? FileManager.default.removeItem(at: requestURL)

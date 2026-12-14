@@ -239,6 +239,19 @@ class PlayerClient {
   }
 
   /** Ends the play; waiting renders then run, which puts the canvas's screens back on display. */
+  /** The light / dark switch during a play: the Player redraws the screen on show in that mode. */
+  async setPlayAppearance(appearance) {
+    if (!this.playGate) return false;
+    const id = `p${String(++this.counter).padStart(5, '0')}`;
+    const prefix = path.join(this.serveDir, id);
+    try {
+      fs.writeFileSync(prefix + '.tmp', JSON.stringify({ id, outPrefix: prefix, playAppearance: appearance === 'dark' ? 'dark' : 'light' }) + '\n');
+      fs.renameSync(prefix + '.tmp', prefix + '.request.json');
+      if (!await waitForFile(prefix + '.done', 3)) return false;
+      return fs.readFileSync(prefix + '.done', 'utf8').startsWith('ok');
+    } catch { return false; }
+  }
+
   async stopPlay() {
     if (!this.playGate) return;
     const id = `p${String(++this.counter).padStart(5, '0')}`;

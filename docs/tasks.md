@@ -9,7 +9,7 @@ Status: `[ ]` not started, `[~]` in progress, `[x]` done.
 ## Next for the tool (agreed with Hien, 2026-12-14)
 
 1. [x] Housekeeping: this file brought up to date; the extra-screenshot bug.
-2. [ ] Live play follows the light / dark switch.
+2. [x] Live play follows the light / dark switch.
 3. [ ] Install on another designer's Mac (packaging, setup script, guide); this settles M-5 / M-6.
 4. [ ] Keep the agent inside the project (S3-4).
 5. [ ] Share projects between designers.

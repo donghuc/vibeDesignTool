@@ -212,6 +212,8 @@ ipcMain.handle('appearance:set', (_event, value) => {
   fs.mkdirSync(path.dirname(settingsFile(current)), { recursive: true });
   fs.writeFileSync(settingsFile(current), JSON.stringify(settings, null, 2) + '\n');
   player.appearance = appearance === 'dark' ? 'dark' : null;
+  // A flow playing in the simulator switches too, on the screen it is on.
+  player.setPlayAppearance(appearance).catch(() => {});
   // The window already shows the pictures it has in this mode. Draw only what is missing: in this
   // mode first, then the other.
   for (const s of screens()) {
