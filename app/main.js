@@ -32,7 +32,9 @@ let knownFiles = new Set();
 let agentBusy = false;
 let activeAgent = null;
 let turnNumber = 0;
-const pending = new Set();      // screen files waiting to be rendered
+const pending = new Map();      // screen files waiting to be rendered in the project's mode -> reason
+const pendingOther = new Set(); // screen files waiting to be rendered in the other mode (dark or light), in the background
+const drawn = { light: new Set(), dark: new Set() }; // screen files whose picture in that mode is up to date
 const undoStack = [];           // one entry per edit or agent turn: { files: [{ file, text }] }; text null = the file did not exist
 const sessions = new Map();     // project slug -> the agent's session id
 
@@ -41,25 +43,59 @@ const screens = () => (current ? projects.listProjectScreens(current) : []);
 const libraryRoot = product => path.join(designSystemDir, 'products', product, 'screens');
 const library = product => listScreens(designSystemDir).filter(s => s.product === product);
 
-async function renderFile(file, reason) {
+// Light and dark: every screen is drawn in both modes, the project's mode first and the other one
+// in the background, so the window can switch modes at once by swapping pictures.
+const modeNow = () => (player.appearance === 'dark' ? 'dark' : 'light');
+const otherMode = () => (modeNow() === 'dark' ? 'light' : 'dark');
+const bothModes = () => !!current && darkAvailable(current.product);
+
+async function renderFile(file, reason, mode = modeNow()) {
   let screen = null;
   let readProblem = null;
   try { screen = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (error) { readProblem = error.message; }
   const [rendered, validation] = await Promise.all([
-    player.render(file).catch(error => ({ ok: false, message: error.message, image: null, frames: {}, ms: 0 })),
+    player.render(file, { appearance: mode }).catch(error => ({ ok: false, message: error.message, image: null, frames: {}, ms: 0 })),
     validate(repoDir, file),
   ]);
-  send('frame:rendered', { file, reason, screen, readProblem, validation, ...rendered });
+  if (rendered.ok) drawn[mode].add(file);
+  send('frame:rendered', { file, reason, screen, readProblem, validation, mode, ...rendered });
   return rendered;
 }
 
+// A screen changed (or must be drawn again): its pictures in both modes are out of date.
 function schedule(files, reason) {
-  for (const file of files) pending.add(file);
+  for (const file of files) {
+    pending.set(file, reason);
+    drawn.light.delete(file);
+    drawn.dark.delete(file);
+  }
+  startDrawing();
+}
+
+let drawing = false;
+function startDrawing() {
   clearTimeout(timer);
   timer = setTimeout(async () => {
-    const batch = [...pending];
-    pending.clear();
-    for (const file of batch) if (fs.existsSync(file)) await renderFile(file, reason);
+    if (drawing) return;
+    drawing = true;
+    try {
+      // The project's mode first, one screen at a time; then the other mode, unless more screens
+      // are waiting in the project's mode meanwhile.
+      for (;;) {
+        if (pending.size) {
+          const [file, reason] = pending.entries().next().value;
+          pending.delete(file);
+          if (!fs.existsSync(file)) continue;
+          await renderFile(file, reason);
+          if (bothModes() && !drawn[otherMode()].has(file)) pendingOther.add(file);
+        } else if (pendingOther.size && bothModes()) {
+          const file = pendingOther.values().next().value;
+          pendingOther.delete(file);
+          if (!fs.existsSync(file) || drawn[otherMode()].has(file)) continue;
+          await renderFile(file, 'other mode', otherMode());
+        } else break;
+      }
+    } finally { drawing = false; }
   }, 80);
 }
 
@@ -90,6 +126,10 @@ function projectAppearance(project) {
 function openProject(project) {
   current = project;
   player.appearance = projectAppearance(project) === 'dark' ? 'dark' : null;
+  pending.clear();
+  pendingOther.clear();
+  drawn.light.clear();
+  drawn.dark.clear();
   undoStack.length = 0;
   for (const [agentName, id] of Object.entries(readJSON(path.join(project.dir, '.vdt', 'sessions.json'), {}))) {
     if (typeof id === 'string') sessions.set(`${project.slug}:${agentName}`, id);
@@ -172,7 +212,14 @@ ipcMain.handle('appearance:set', (_event, value) => {
   fs.mkdirSync(path.dirname(settingsFile(current)), { recursive: true });
   fs.writeFileSync(settingsFile(current), JSON.stringify(settings, null, 2) + '\n');
   player.appearance = appearance === 'dark' ? 'dark' : null;
-  schedule(screens().map(s => s.file), 'appearance');
+  // The window already shows the pictures it has in this mode. Draw only what is missing: in this
+  // mode first, then the other.
+  for (const s of screens()) {
+    if (!drawn[modeNow()].has(s.file)) pending.set(s.file, 'appearance');
+    else if (!drawn[otherMode()].has(s.file)) pendingOther.add(s.file);
+  }
+  for (const file of pendingOther) if (pending.has(file)) pendingOther.delete(file);
+  startDrawing();
   return { ok: true, appearance };
 });
 
@@ -507,7 +554,7 @@ ipcMain.handle('export:run', async () => {
 
   const frames = [];
   for (const s of list) {
-    const rendered = await player.render(s.file).catch(() => null);
+    const rendered = await player.render(s.file, { appearance: modeNow() }).catch(() => null);
     if (!rendered || !rendered.ok || !rendered.image) continue;
     const name = `${s.screen}@${s.state}`.replace(/[^A-Za-z0-9@._-]+/g, '-') + '.png';
     fs.copyFileSync(rendered.image, path.join(dir, name));

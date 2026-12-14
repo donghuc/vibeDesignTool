@@ -72,7 +72,7 @@ class PlayerClient {
     this.serveDir = path.join(this.outDir, 'app-serve');
     this.started = false;
     this.counter = 0;
-    this.latest = new Map(); // screen file -> id of its latest render
+    this.latest = new Map(); // screen file and mode ('file|light', 'file|dark') -> id of its latest render
     this.appearance = null;  // 'light' | 'dark' for every screen of the open project; null: as each file says
     this.queue = Promise.resolve();
   }
@@ -107,17 +107,19 @@ class PlayerClient {
    * Returns { ok, message, image, frames, ms }: `image` is a screenshot of the simulator
    * (3 pixels per point), `frames` maps node id paths to frames in points.
    */
-  render(screenFile) {
+  render(screenFile, options = {}) {
     // While a flow is played in the simulator, drawing waits: a render would end the play.
+    // options.appearance: 'dark' or 'light' for this render; left out, the project's mode.
+    const appearance = options.appearance === undefined ? this.appearance : options.appearance;
     const job = this.queue.then(async () => {
       if (this.playGate) await this.playGate;
-      return this.renderNow(screenFile);
+      return this.renderNow(screenFile, appearance === 'dark' ? 'dark' : null);
     });
     this.queue = job.catch(() => {});
     return job;
   }
 
-  async renderNow(screenFile) {
+  async renderNow(screenFile, appearance) {
     if (!this.started) await this.start();
     const started = Date.now();
     const id = `r${String(++this.counter).padStart(5, '0')}`;
@@ -127,7 +129,7 @@ class PlayerClient {
     const shot = async (suffix, scrollY) => {
       const p = prefix + suffix;
       const request = { id: id + suffix, screenFile, outPrefix: p, show: true, snapshot: false, designSystem: this.designSystemDir };
-      if (this.appearance) request.appearance = this.appearance;
+      if (appearance) request.appearance = appearance;
       if (scrollY) request.scrollY = scrollY;
       fs.writeFileSync(p + '.tmp', JSON.stringify(request) + '\n');
       fs.renameSync(p + '.tmp', p + '.request.json');
@@ -161,7 +163,7 @@ class PlayerClient {
       slices.push({ image: more.image, from: covered, to, srcY: covered - scrollY });
       covered = to;
     }
-    this.latest.set(screenFile, id);
+    this.latest.set(screenFile + '|' + (appearance || 'light'), id);
     this.prune();
     return { ok: true, message: first.message, image: first.image, frames, height: covered, slices, ms: Date.now() - started };
   }

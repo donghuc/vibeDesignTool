@@ -1305,9 +1305,29 @@ function drawAppearance() {
   button.setAttribute('aria-label', button.dataset.tip);
   setIcon(button, dark ? 'sun' : 'moon');
 }
+// The switch is instant: each frame keeps its pictures in both modes (frame.modes), drawn in the
+// background, and only swaps them. A frame with no picture in the new mode yet keeps its old one
+// until the Player has drawn it.
+function showMode(frame, mode) {
+  const pictures = frame.modes && frame.modes[mode];
+  if (!pictures) return false;
+  Object.assign(frame, pictures);
+  return true;
+}
 el('toggle-dark').addEventListener('click', async () => {
-  const answer = await window.vdt.setAppearance(state.appearance === 'dark' ? 'light' : 'dark');
-  if (answer && answer.ok) { state.appearance = answer.appearance; drawAppearance(); }
+  const next = state.appearance === 'dark' ? 'light' : 'dark';
+  state.appearance = next;
+  drawAppearance();
+  for (const frame of state.frames || []) showMode(frame, next);
+  drawSoon();
+  if (state.play && state.play.file) drawPlay(false);
+  const answer = await window.vdt.setAppearance(next);
+  if (answer && answer.ok && answer.appearance !== next) {
+    state.appearance = answer.appearance;
+    drawAppearance();
+    for (const frame of state.frames || []) showMode(frame, answer.appearance);
+    drawSoon();
+  }
 });
 toggle(el('toggle-debug'), 'debug');
 
@@ -1679,11 +1699,23 @@ window.vdt.onFrameRendered(result => {
   frame.screen = result.screen || frame.screen;
   frame.issues = (result.validation && result.validation.issues) || [];
   if (result.ok) {
-    frame.frames = result.frames || {};
     const url = file => 'file://' + encodeURI(file).replace(/#/g, '%23') + '?t=' + Date.now();
-    frame.image = url(result.image);
-    frame.height = result.height || POINT_HEIGHT;
-    frame.slices = (result.slices || []).map(slice => ({ ...slice, image: url(slice.image) }));
+    const pictures = {
+      frames: result.frames || {},
+      image: url(result.image),
+      height: result.height || POINT_HEIGHT,
+      slices: (result.slices || []).map(slice => ({ ...slice, image: url(slice.image) })),
+    };
+    const mode = result.mode || state.appearance;
+    // A screen drawn again because it changed: its picture in the other mode is stale until the
+    // background draws it again. Drawn only for a mode switch: the other picture still holds.
+    if (!frame.modes || (mode === state.appearance && !['appearance', 'other mode'].includes(result.reason))) frame.modes = {};
+    frame.modes[mode] = pictures;
+    if (mode !== state.appearance) {
+      // The other mode, drawn in the background: kept for the switch, nothing on screen changes.
+      return;
+    }
+    Object.assign(frame, pictures);
     frame.message = null;
     const status = el('status');
     const errors = frame.issues.filter(i => i.level === 'error').length;

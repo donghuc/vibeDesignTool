@@ -1896,3 +1896,25 @@ All read from the Community file's component sets and shown in `specimen/forms@d
 - Not drawn: the dashed line between the Start and End icons, and the add tile's dashed edge. Shape has no dash.
 - Found while building: a RawText that does not wrap keeps its full width and can push a screen wider than the phone. A long one-line value needs a component that cuts it (Field, KCLine-based parts).
 - Checked: all 99 earlier KChat screens re-rendered, identical except the home indicator band (y 2517 to 2532 at 3x), which the simulator draws differently between runs.
+
+## 2026-12-14: Instant light / dark switch (Hien: "instantly switch to dark/light mode screens")
+
+- What was wrong:
+  - The moon / sun button re-rendered every screen of the project through the Player, one at a time. Each render is a request plus a Simulator screenshot: measured 0.7 to 1.6 s a screen, of which the Player's drawing is 0.15 to 0.3 s. A 34-screen project took about 30 s, and screens changed one by one while it ran.
+  - During live play every render waits until play stops, so a switch then showed nothing until play ended.
+  - Three simulators were booted on Hien's Mac (vdt-iPhone16, iPhone 17, iPhone Duo), which slows every screenshot.
+- Now: every screen is drawn in both modes.
+  - **main.js:** a small worker. The project's mode goes first (`pending`); the other mode follows in the background (`pendingOther`) whenever nothing in the project's mode is waiting. `drawn.light` and `drawn.dark` track which pictures are up to date. A changed screen loses both and is drawn again, current mode first. Switching modes re-renders nothing that is already drawn; it only queues what is missing. Products without dark tokens (KinSense) draw one mode, as before.
+  - **player.js:** `render(file, { appearance })`. The pictures are kept per screen and mode (`latest` key `file|mode`), so pruning no longer deletes the other mode's picture.
+  - **renderer.js:** each frame keeps `modes.light` and `modes.dark` (picture, slices, frames, height). The button swaps them at once, then tells the main process. A picture from a mode switch or a background pass leaves the other mode's picture alone; a picture of a changed screen clears it.
+- Checked in the running app, driven through the Chrome DevTools Protocol (Electron started with `--remote-debugging-port`), on test-kchat:
+  - Both modes were ready within 20 s of opening.
+  - The switch swapped all four frames in 33 to 37 ms, both ways, with no re-render after it.
+  - Editing a screen redrew it dark, then light in the background.
+- Player: a picture named `...-light` now uses its `...-dark` pair in dark mode. The light keyboard picture used to stay light in dark screens; it now switches.
+- Checked and left as designed: the snack bar and the date-tile headers turn white in dark. They use sem.surface.primary-inv, the inverse colour.
+- Still open:
+  - Live play keeps the mode it started in; a switch during play shows on the canvas but not in the Simulator until play is started again.
+  - The picker's thumbnails are light only.
+  - "Light" still means "as each file says", so screens whose files say dark (the Account Switch frames) stay dark in light mode.
+  - Found while measuring: the same screen sometimes takes a second screenshot slice and sometimes not (direct@photo: one slice, then two). That costs time in the background but no longer affects the switch.
