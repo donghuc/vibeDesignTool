@@ -18,7 +18,7 @@ enum KChatMobile {
         "ChatAvatars", "CardFeed", "CardGathering", "InputVerification",
         "InputPin", "PinPad", "EmptyState", "EmojiBar", "ContextMenu", "MenuItem", "Modal", "ThreadItem", "GatheringPost",
         "RepliesLine", "SnackBar", "TextField", "JumpButton",
-        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus", "Sheet", "Hint", "Badge", "Checkbox", "Radio", "VerifiedBadge", "Tabs", "Tooltip", "Skeleton", "LabeledField", "VideoControls",
+        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus", "Sheet", "Hint", "Badge", "Checkbox", "Radio", "VerifiedBadge", "Tabs", "Tooltip", "Skeleton", "LabeledField", "VideoControls", "StandardNavigation",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -445,6 +445,10 @@ struct KChatMobileNode: View {
         case "VideoControls":
             KCVideoControls(playing: context.bool(node.props, "playing", default: true), progress: context.number(node.props, "progress") ?? 0.55,
                             muted: context.bool(node.props, "muted"), events: node.events)
+        case "StandardNavigation":
+            KCStandardNavigation(title: context.string(node.props, "title") ?? "",
+                                 icons: (context.string(node.props, "icons") ?? "ic-line-search, ic-line-user, ic-line-settings-02").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) },
+                                 events: node.events)
         case "PipCall":
             KCPipCall(image: context.string(node.props, "image"), video: context.bool(node.props, "video"), event: node.events["tap"])
         default:
@@ -4303,5 +4307,35 @@ struct KCVideoControls: View {
         .frame(height: 40)
         .padding(.top, 20)
         .frame(width: KChatMobile.screenWidth, height: 60)
+    }
+}
+
+/// standard-navigation, Type private, Right Action three-icons (older "[KChat] Design System"
+/// library; Home / 1.1 Message, 13186:174710): 393 x 48, 16 on the left, 8 on the right. The
+/// title in subheading-m semibold primary, and a pill (comp.nav.fill, soft shadows 6 and 2) of up
+/// to three 44 nav buttons, 2 apart, each a 20 primary icon. Place it at y 50 in an over layer.
+/// The other standard-navigation types are drawn by TopNav (default with a title and rightIcon
+/// covers Type grey and default). Events tap1, tap2, tap3.
+struct KCStandardNavigation: View {
+    let title: String
+    let icons: [String]
+    let events: [String: String]
+    var body: some View {
+        HStack(spacing: 0) {
+            KCLine(text: title, style: TextStyles.subheadingM, weight: .semibold, color: "sem.text.primary")
+            Spacer(minLength: 0)
+            HStack(spacing: 2) {
+                ForEach(Array(icons.prefix(3).enumerated()), id: \.offset) { i, icon in
+                    IconView(name: icon, size: 20)
+                        .foregroundStyle(KChatMobile.color("sem.icon.primary"))
+                        .frame(width: 44, height: 44)
+                        .modifier(TapEmit(event: events["tap\(i + 1)"]))
+                }
+            }
+            .background(Capsule().fill(KChatMobile.color("comp.nav.fill")).kcSoftShadow(6, 2))
+        }
+        .padding(.leading, 16)
+        .padding(.trailing, 8)
+        .frame(width: KChatMobile.screenWidth, height: 48)
     }
 }

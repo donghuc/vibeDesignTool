@@ -1779,3 +1779,14 @@ Drift:
 - `VideoControls` (play-pause, timeline, sound-element): the player bar under a video, 393 × 60, white on dark. A 48 play or pause box, an 8-high timeline (white at 40%, the played part in sem.surface.primary-sta), and a 48 speaker box (crossed when `muted`). `progress` runs 0 to 1. Events playPause, mute.
 - Screen `chat/video-preview@default` (48109:449091, dark): the video picked to send, 312 × 556, radius 12, with a pause in the middle, then the player bar and the caption bar ("Add a caption"). Checked against Figma. The video picture is Figma's (`images/sample/video-pattern.jpg`, 2x). Figma's caption field is white, a light fill under dark variables as on other dark frames; ours follows the dark tokens.
 - `type-content-sheet` (a local component, 130 uses) is the account row of the account pickers. `ListUser` type account already draws it (`account-switch/choose-account@*`). Nothing new to build.
+
+## 2026-12-14: KChat StandardNavigation (older header)
+
+- `StandardNavigation` (standard-navigation, Type private, Right Action three-icons, from the older "[KChat] Design System" library): 393 × 48, the title in subheading-m semibold, and a pill of up to three 44 nav buttons (`icons`, default search, user, settings). Events tap1 to tap3.
+- `home/messages@empty` now uses it in place of its hand-built header. The only change: the icons used to sit a few points low and are now centred, as in Figma.
+- Checked on Starting a new chat: of the layers named standard-navigation, the types used are:
+  - private (35): this component
+  - default with a back button and title (33): TopNav default with `title`
+  - grey with back, title and one right button (48, greyed Create Gathering frames): TopNav default with `title` and `rightIcon`
+  - The rest are top-nav variants under the old layer name (Search Focus, Direct, Group, Chats Tab), all already built.
+  - The other 28 standard-navigation variants were not seen in use and were not built.

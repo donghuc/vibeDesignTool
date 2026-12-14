@@ -1,0 +1,31 @@
+{
+  "name": "StandardNavigation",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "standard-navigation (Type private, three-icons)",
+    "library": "[KChat] Design System",
+    "props": {}
+  },
+  "description": "The older home header: a title on the left and a pill of up to three round icon buttons on the right (search, contacts, settings). 48 high; place it at y 50 in an over layer. For a back button with a title, use TopNav default.",
+  "props": {
+    "title": {
+      "type": "text"
+    },
+    "icons": {
+      "type": "text",
+      "description": "Up to three icon names, separated by commas (default: ic-line-search, ic-line-user, ic-line-settings-02)."
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "tap1",
+    "tap2",
+    "tap3"
+  ]
+}

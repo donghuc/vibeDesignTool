@@ -61,96 +61,22 @@
       "over": true,
       "children": [
         {
-          "id": "title",
-          "use": "RawText",
-          "text": "Messages",
-          "style": "typography.subheading-m",
-          "weight": "semibold",
-          "color": "sem.text.primary",
-          "x": 16,
-          "y": 60
-        },
-        {
-          "id": "actions",
-          "use": "Stack",
-          "axis": "horizontal",
-          "gap": 2,
-          "background": "sem.surface.primary",
-          "radius": "radius.circle",
-          "shadow": "soft",
-          "x": 249,
-          "y": 52,
-          "children": [
-            {
-              "id": "search",
-              "use": "Stack",
-              "axis": "vertical",
-              "align": "center",
-              "width": 44,
-              "height": 44,
-              "paddingTop": 12,
-              "children": [
-                {
-                  "id": "search-icon",
-                  "use": "Icon",
-                  "name": "ic-line-search",
-                  "size": 20,
-                  "color": "sem.icon.primary"
-                }
-              ],
-              "on": {
-                "tap": {
-                  "emit": "search"
-                }
-              }
+          "id": "nav",
+          "use": "StandardNavigation",
+          "title": "Messages",
+          "x": 0,
+          "y": 50,
+          "on": {
+            "tap1": {
+              "emit": "search"
             },
-            {
-              "id": "contacts",
-              "use": "Stack",
-              "axis": "vertical",
-              "align": "center",
-              "width": 44,
-              "height": 44,
-              "paddingTop": 12,
-              "children": [
-                {
-                  "id": "contacts-icon",
-                  "use": "Icon",
-                  "name": "ic-line-user",
-                  "size": 20,
-                  "color": "sem.icon.primary"
-                }
-              ],
-              "on": {
-                "tap": {
-                  "emit": "openContacts"
-                }
-              }
+            "tap2": {
+              "emit": "contacts"
             },
-            {
-              "id": "settings",
-              "use": "Stack",
-              "axis": "vertical",
-              "align": "center",
-              "width": 44,
-              "height": 44,
-              "paddingTop": 12,
-              "children": [
-                {
-                  "id": "settings-icon",
-                  "use": "Icon",
-                  "name": "ic-line-settings-02",
-                  "size": 20,
-                  "color": "sem.icon.primary"
-                }
-              ],
-              "on": {
-                "tap": {
-                  "emit": "openSettings"
-                }
-              }
+            "tap3": {
+              "emit": "settings"
             }
-          ]
+          }
         },
         {
           "id": "switcher",
