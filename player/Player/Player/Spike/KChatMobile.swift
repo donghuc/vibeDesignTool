@@ -18,7 +18,7 @@ enum KChatMobile {
         "ChatAvatars", "CardFeed", "CardGathering", "InputVerification",
         "InputPin", "PinPad", "EmptyState", "EmojiBar", "ContextMenu", "MenuItem", "Modal", "ThreadItem", "GatheringPost",
         "RepliesLine", "SnackBar", "TextField", "JumpButton",
-        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus", "Sheet", "Hint", "Badge", "Checkbox", "Radio", "VerifiedBadge",
+        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus", "Sheet", "Hint", "Badge", "Checkbox", "Radio", "VerifiedBadge", "Tabs", "Tooltip",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -428,6 +428,13 @@ struct KChatMobileNode: View {
                            event: node.events["change"])
         case "VerifiedBadge":
             IconView(name: "icc-badge-verified", size: CGFloat(context.number(node.props, "size") ?? 24))
+        case "Tabs":
+            KCTabs(tabs: (context.string(node.props, "tabs") ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) },
+                   selected: Int(context.string(node.props, "selected") ?? "1") ?? 1, events: node.events)
+        case "Tooltip":
+            KCTooltip(arrow: context.string(node.props, "arrow") ?? "up-left", light: context.string(node.props, "style") == "light",
+                      text: context.string(node.props, "text") ?? "", close: context.bool(node.props, "close"),
+                      action: context.string(node.props, "action"), events: node.events)
         case "PipCall":
             KCPipCall(image: context.string(node.props, "image"), video: context.bool(node.props, "video"), event: node.events["tap"])
         default:
@@ -4072,5 +4079,106 @@ struct KCCheckControl: View {
         .frame(width: size, height: size)
         .opacity(disabled ? 0.3 : 1)
         .modifier(TapEmit(event: event))
+    }
+}
+
+/// tabs2 (Mobile Library, Items 2 to 7; Invite, the group profile's Members / Media / Links /
+/// Files): line tabs, 40 high, 16 at the sides and 16 apart, a 1 sem.border.base line along the
+/// bottom. Each tab has 4 at the sides and its label in body-s: the chosen one semibold primary
+/// on a 2 sem.border.boldest underline, the others medium secondary. Events tap1 ... tap7.
+struct KCTabs: View {
+    let tabs: [String]
+    let selected: Int
+    let events: [String: String]
+    var body: some View {
+        HStack(spacing: 16) {
+            ForEach(Array(tabs.enumerated()), id: \.offset) { i, tab in
+                let on = i + 1 == selected
+                KCLine(text: tab, style: TextStyles.bodyS, weight: on ? .semibold : .medium, color: on ? "sem.text.primary" : "sem.text.secondary")
+                    .padding(.horizontal, 4)
+                    .frame(height: 40)
+                    .overlay(alignment: .bottom) {
+                        if on { Rectangle().fill(KChatMobile.color("sem.border.boldest")).frame(height: 2) }
+                    }
+                    .modifier(TapEmit(event: events["tap\(i + 1)"]))
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
+        .frame(width: KChatMobile.screenWidth, height: 40)
+        .overlay(alignment: .bottom) { Rectangle().fill(KChatMobile.color("sem.border.base")).frame(height: 1) }
+    }
+}
+
+/// tooltips (Mobile Library): a card, radius 12, 12 inside, the text in body-s regular, and a
+/// 14 x 8 arrow. Dark: sem.surface.secondary-inv, text sem.text.primary-inv. Light:
+/// sem.surface.primary, text sem.text.secondary. Arrow up-left (20 from the left), up (centred),
+/// up-right (20 from the right), down (centred under it), left and right (on the side, 16 from
+/// the top). close (Figma Skip): a 14 x-close after the text, event close. action (Figma Link):
+/// a Primary S button after the text, event action.
+struct KCTooltip: View {
+    let arrow: String
+    let light: Bool
+    let text: String
+    let close: Bool
+    let action: String?
+    let events: [String: String]
+
+    private var fill: Color { KChatMobile.color(light ? "sem.surface.primary" : "sem.surface.secondary-inv") }
+
+    private struct Triangle: Shape {
+        func path(in r: CGRect) -> Path {
+            var p = Path()
+            p.move(to: CGPoint(x: r.minX, y: r.maxY))
+            p.addLine(to: CGPoint(x: r.midX, y: r.minY))
+            p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+            p.closeSubpath()
+            return p
+        }
+    }
+
+    private var card: some View {
+        HStack(spacing: 8) {
+            Text(text)
+                .font(.token(TextStyles.bodyS.family, size: TextStyles.bodyS.size))
+                .foregroundStyle(KChatMobile.color(light ? "sem.text.secondary" : "sem.text.primary-inv"))
+                .fixedSize(horizontal: false, vertical: true)
+            if let action, !action.isEmpty {
+                Spacer(minLength: 0)
+                KCLine(text: action, style: TextStyles.captionM, weight: .medium, color: "sem.text.primary-ist")
+                    .padding(.horizontal, 12)
+                    .frame(height: 32)
+                    .background(Capsule().fill(KChatMobile.color("comp.button.primary.fill")))
+                    .modifier(TapEmit(event: events["action"]))
+            }
+            if close {
+                IconView(name: "ic-line-x-mark", size: 14)
+                    .foregroundStyle(KChatMobile.color(light ? "sem.icon.secondary" : "sem.icon.primary-inv"))
+                    .modifier(TapEmit(event: events["close"]))
+            }
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(fill))
+    }
+
+    var body: some View {
+        switch arrow {
+        case "left", "right":
+            HStack(alignment: .top, spacing: 0) {
+                if arrow == "left" { Triangle().fill(fill).frame(width: 14, height: 8).rotationEffect(.degrees(-90)).frame(width: 8, height: 14).padding(.top, 16) }
+                card
+                if arrow == "right" { Triangle().fill(fill).frame(width: 14, height: 8).rotationEffect(.degrees(90)).frame(width: 8, height: 14).padding(.top, 16) }
+            }
+        case "down":
+            VStack(spacing: 0) {
+                card
+                Triangle().fill(fill).frame(width: 14, height: 8).rotationEffect(.degrees(180))
+            }
+        default:
+            VStack(alignment: arrow == "up" ? .center : (arrow == "up-right" ? .trailing : .leading), spacing: 0) {
+                Triangle().fill(fill).frame(width: 14, height: 8).padding(.horizontal, arrow == "up" ? 0 : 20)
+                card
+            }
+        }
     }
 }

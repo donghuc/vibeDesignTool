@@ -1,0 +1,68 @@
+{
+  "name": "Tooltip",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "tooltips",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "arrow": {
+        "property": "Pointed Arrow"
+      },
+      "style": {
+        "property": "Style"
+      },
+      "close": {
+        "property": "Skip"
+      },
+      "action": {
+        "property": "Link"
+      }
+    }
+  },
+  "description": "A tip pointing at something: a dark (or light) card with an arrow. Place it in an over layer next to what it points at.",
+  "props": {
+    "arrow": {
+      "type": "enum",
+      "values": [
+        "up-left",
+        "up",
+        "up-right",
+        "down",
+        "left",
+        "right"
+      ],
+      "default": "up-left"
+    },
+    "style": {
+      "type": "enum",
+      "values": [
+        "dark",
+        "light"
+      ],
+      "default": "dark"
+    },
+    "text": {
+      "type": "text"
+    },
+    "close": {
+      "type": "boolean",
+      "default": false,
+      "description": "A small close cross after the text (Figma Skip)."
+    },
+    "action": {
+      "type": "text",
+      "description": "A small button after the text (Figma Link), e.g. 'Got it'."
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "close",
+    "action"
+  ]
+}

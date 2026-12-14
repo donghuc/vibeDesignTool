@@ -1751,3 +1751,15 @@ Drift:
 - `VerifiedBadge` (badges-verified): the green seal, from the new fixed-colour KChat icon `icons/svg/icc-badge-verified.svg` (exported from Figma). `size` defaults to 24.
 - ListChat and ListUser keep their own private checkbox and count badge. They match these, but were not switched over.
 - Specimen `specimen/controls@default`: every tone and type, plus the checkbox, radio and verified states. Checked against the component sets.
+
+## 2026-12-14: KChat Tabs and Tooltip
+
+- `Tabs` (tabs2, Items 2 to 7): line tabs, 40 high, with a 1 base line along the bottom. Labels in body-s; the chosen one is semibold primary on a 2 sem.border.boldest underline, the others medium secondary. `tabs` is a comma list, `selected` counts from 1. Events tap1 to tap7.
+- `Tooltip` (tooltips): a card, radius 12, 12 inside, body-s, with a 14 × 8 arrow.
+  - Styles: dark (sem.surface.secondary-inv, text primary-inv) or light (sem.surface.primary, text secondary).
+  - `arrow`: up-left, up, up-right, down, left or right.
+  - `close` is Figma's Skip (a 14 cross); `action` is Figma's Link (a Primary S button). Events close, action.
+  - It fits its text; with an action it spreads.
+  - Headless also has a `Tooltip`. KChat products draw the KChat one, as with Button.
+- Specimen `specimen/tips@default`. The Figma screens that use these (the Invite group profile with tabs, the New Message tip) are greyed out in Figma, so the specimen was checked against the component sets.
+- `scrim` was not made a component: every instance found is nested or hidden, and screens already dim with a Shape (black at 45% on the Modal).

@@ -1,0 +1,41 @@
+{
+  "name": "Tabs",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "tabs2",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "tabs": {
+        "property": "Items"
+      }
+    }
+  },
+  "description": "Line tabs across the width (Members, Media, Links, Files): the chosen tab underlined. 40 high.",
+  "props": {
+    "tabs": {
+      "type": "text",
+      "description": "The tab labels, separated by commas ('Members, Media, Links, Files'). 2 to 7."
+    },
+    "selected": {
+      "type": "text",
+      "default": "1",
+      "description": "The chosen tab, from 1."
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "tap1",
+    "tap2",
+    "tap3",
+    "tap4",
+    "tap5",
+    "tap6",
+    "tap7"
+  ]
+}

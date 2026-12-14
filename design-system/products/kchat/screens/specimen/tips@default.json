@@ -1,0 +1,218 @@
+{
+  "schema": 1,
+  "screen": "specimen/tips",
+  "state": "default",
+  "title": "Tabs and tooltips specimen",
+  "flow": "Specimens",
+  "tags": [
+    "specimen"
+  ],
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "53817:633951",
+    "note": "tabs2 (Items 2 to 7) and tooltips (arrows, dark and light, Skip and Link) from the Mobile Library, 2026-12-14. The screens that use them (Invite group profile, New Message tip) are greyed out in Figma."
+  },
+  "background": {
+    "top": "sem.surface.base"
+  },
+  "body": [
+    {
+      "id": "list",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 10,
+      "stretch": true,
+      "children": [
+        {
+          "id": "tabs4",
+          "use": "Tabs",
+          "tabs": "Members, Media, Links, Files",
+          "selected": "1"
+        },
+        {
+          "id": "tabs3",
+          "use": "Tabs",
+          "tabs": "All, Unread, Groups",
+          "selected": "2"
+        },
+        {
+          "id": "sp",
+          "use": "Spacer",
+          "size": 12
+        },
+        {
+          "id": "tiprow0",
+          "use": "Stack",
+          "axis": "horizontal",
+          "paddingLeading": 16,
+          "paddingTrailing": 16,
+          "stretch": true,
+          "children": [
+            {
+              "id": "tip0",
+              "use": "Tooltip",
+              "arrow": "up-left",
+              "style": "dark",
+              "text": "Send a link to share your profile"
+            },
+            {
+              "id": "tipsp0",
+              "use": "Spacer"
+            }
+          ]
+        },
+        {
+          "id": "tiprow1",
+          "use": "Stack",
+          "axis": "horizontal",
+          "paddingLeading": 16,
+          "paddingTrailing": 16,
+          "stretch": true,
+          "children": [
+            {
+              "id": "tip1",
+              "use": "Tooltip",
+              "arrow": "up",
+              "style": "dark",
+              "text": "Send a link to share your profile"
+            },
+            {
+              "id": "tipsp1",
+              "use": "Spacer"
+            }
+          ]
+        },
+        {
+          "id": "tiprow2",
+          "use": "Stack",
+          "axis": "horizontal",
+          "paddingLeading": 16,
+          "paddingTrailing": 16,
+          "stretch": true,
+          "children": [
+            {
+              "id": "tip2",
+              "use": "Tooltip",
+              "arrow": "up-right",
+              "style": "dark",
+              "text": "Send a link to share your profile"
+            },
+            {
+              "id": "tipsp2",
+              "use": "Spacer"
+            }
+          ]
+        },
+        {
+          "id": "tiprow3",
+          "use": "Stack",
+          "axis": "horizontal",
+          "paddingLeading": 16,
+          "paddingTrailing": 16,
+          "stretch": true,
+          "children": [
+            {
+              "id": "tip3",
+              "use": "Tooltip",
+              "arrow": "down",
+              "style": "dark",
+              "text": "Send a link to share your profile"
+            },
+            {
+              "id": "tipsp3",
+              "use": "Spacer"
+            }
+          ]
+        },
+        {
+          "id": "tiprow4",
+          "use": "Stack",
+          "axis": "horizontal",
+          "paddingLeading": 16,
+          "paddingTrailing": 16,
+          "stretch": true,
+          "children": [
+            {
+              "id": "tip4",
+              "use": "Tooltip",
+              "arrow": "left",
+              "style": "dark",
+              "text": "Send a link to share your profile",
+              "close": true
+            },
+            {
+              "id": "tipsp4",
+              "use": "Spacer"
+            }
+          ]
+        },
+        {
+          "id": "tiprow5",
+          "use": "Stack",
+          "axis": "horizontal",
+          "paddingLeading": 16,
+          "paddingTrailing": 16,
+          "stretch": true,
+          "children": [
+            {
+              "id": "tip5",
+              "use": "Tooltip",
+              "arrow": "right",
+              "style": "dark",
+              "text": "Send a link to share your profile"
+            },
+            {
+              "id": "tipsp5",
+              "use": "Spacer"
+            }
+          ]
+        },
+        {
+          "id": "tiprow6",
+          "use": "Stack",
+          "axis": "horizontal",
+          "paddingLeading": 16,
+          "paddingTrailing": 16,
+          "stretch": true,
+          "children": [
+            {
+              "id": "tip6",
+              "use": "Tooltip",
+              "arrow": "up-left",
+              "style": "light",
+              "text": "Send a link to share your profile"
+            },
+            {
+              "id": "tipsp6",
+              "use": "Spacer"
+            }
+          ]
+        },
+        {
+          "id": "tiprow7",
+          "use": "Stack",
+          "axis": "horizontal",
+          "paddingLeading": 16,
+          "paddingTrailing": 16,
+          "stretch": true,
+          "children": [
+            {
+              "id": "tip7",
+              "use": "Tooltip",
+              "arrow": "up-left",
+              "style": "dark",
+              "text": "Here is a tooltip",
+              "action": "Got it"
+            },
+            {
+              "id": "tipsp7",
+              "use": "Spacer"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
