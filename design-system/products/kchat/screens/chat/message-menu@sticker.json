@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "screen": "chat/message-menu",
+  "state": "sticker",
+  "title": "Sticker pressed: menu and reactions (dark)",
+  "flow": "Chat actions",
+  "tags": [
+    "menu",
+    "reactions",
+    "sticker",
+    "dark"
+  ],
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "48204:710043",
+    "note": "Chat Action page, group chat in dark, a received sticker pressed (2026-12-14): the menu above (Create thread, Forward, Copy text, Translate), quick reactions, then the sticker with the sender's picture. The chat behind is blurred in Figma; here the page is the chat under the primary surface at 80%, as on message-menu@received. Sticker exported from Figma as SVG and rendered at 3x (images/sticker/bee.png)."
+  },
+  "background": {
+    "top": "sem.surface.base-chat"
+  },
+  "body": [
+    {
+      "id": "behind",
+      "use": "Free",
+      "children": [
+        {
+          "id": "veil",
+          "use": "Shape",
+          "fill": "sem.surface.primary@80",
+          "width": 393,
+          "height": 852,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "menu-group",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 8,
+      "paddingTop": 10,
+      "stretch": true,
+      "children": [
+        {
+          "id": "menu-row",
+          "use": "Stack",
+          "axis": "horizontal",
+          "paddingLeading": 40,
+          "stretch": true,
+          "children": [
+            {
+              "id": "menu",
+              "use": "ContextMenu",
+              "slots": {
+                "items": [
+                  {
+                    "id": "thread",
+                    "use": "MenuItem",
+                    "icon": "ic-line-chat-bubbles",
+                    "label": "Create thread"
+                  },
+                  {
+                    "id": "forward",
+                    "use": "MenuItem",
+                    "icon": "ic-line-share-alt2",
+                    "label": "Forward"
+                  },
+                  {
+                    "id": "copy",
+                    "use": "MenuItem",
+                    "icon": "ic-line-copy",
+                    "label": "Copy text"
+                  },
+                  {
+                    "id": "translate",
+                    "use": "MenuItem",
+                    "icon": "ic-line-translate",
+                    "label": "Translate"
+                  }
+                ]
+              },
+              "width": 192
+            },
+            {
+              "id": "m-rest",
+              "use": "Spacer"
+            }
+          ]
+        },
+        {
+          "id": "reactions-row",
+          "use": "Stack",
+          "axis": "horizontal",
+          "paddingLeading": 40,
+          "stretch": true,
+          "children": [
+            {
+              "id": "reactions",
+              "use": "EmojiBar",
+              "on": {
+                "react": {
+                  "emit": "react"
+                },
+                "more": {
+                  "emit": "moreReactions"
+                }
+              }
+            },
+            {
+              "id": "r-rest",
+              "use": "Spacer"
+            }
+          ]
+        },
+        {
+          "id": "message",
+          "use": "ChatMessage",
+          "type": "received",
+          "sender": "John Ackles",
+          "image": "sample/john",
+          "sticker": "bee",
+          "text": "",
+          "time": "10:41 AM"
+        }
+      ]
+    }
+  ],
+  "appearance": "dark"
+}

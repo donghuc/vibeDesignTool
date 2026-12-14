@@ -1709,3 +1709,17 @@ Drift:
   - `chat/direct@pinned` (44640:270540): the 1-1 chat with a pinned message, checked against Figma. The message gaps are Figma's (wider than the other chats).
   - `specimen/chat-status@default`: every MessageStatus and TopNavPin type. The only frames with a status line in use (Group Chat / 1.1 Default, 17832:144011) are greyed out in Figma, so the statuses were checked against the component set instead.
 - Not drawn: the small pin marker under the pinned bubble ("Cool!"). No layer named for it could be found; a ChatMessage `pinned` prop would need Figma's exact marker.
+
+## 2026-12-14: KChat stickers (ChatMessage `sticker`)
+
+- `ChatMessage` gained `sticker` (Figma Sticker, type single): no bubble fill. The sender is in a white pill, the 131 sticker below, the time in a black 30% pill at its bottom-right. The sender's picture sits beside it as on other received messages. `text` stays required by the manifest; pass "".
+- Picture `images/sticker/bee.png`: the sticker exported from Figma as an SVG string and rendered at 3x. The renderer is a small AppKit script (NSImage reads SVG). It is not in the repo; recreate it if needed: draw the NSImage into a transparent NSBitmapImageRep at 3x and save it as PNG.
+- Screen `chat/message-menu@sticker` (48204:710043, dark): the menu above (Create thread, Forward, Copy text, Translate; 192 wide), quick reactions, then the pressed sticker. Checked against Figma. As on the other message menus, the blurred chat behind is a plain veil.
+- Checked and found already covered:
+  - `reply` in the composer is ChatBar's reply (`chat/direct@reply-video`).
+  - `play-pause` is ChatMessage's video play button.
+  - `file-preview` is a whole screen (`chat/file-preview@*`).
+  - `document-type` is the file badge (images/file).
+- Still open from this batch:
+  - A reply quoted inside a sent bubble (Figma reply "In Chat Message", seen in dark group frame 48204:710027).
+  - The in-chat call record (`call`): no visible instance was found on any page, so it was not built.

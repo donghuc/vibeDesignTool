@@ -208,6 +208,7 @@ struct KChatMobileNode: View {
                 failed: context.bool(node.props, "failed"),
                 link: context.bool(node.props, "link"),
                 action: context.string(node.props, "action"),
+                sticker: context.string(node.props, "sticker"),
                 reactions: node.slots["reactions"] ?? [],
                 context: context,
                 path: node.id,
@@ -1762,6 +1763,10 @@ struct KCChatMessage: View {
     var link: Bool = false
     /// type notice: the action under the notice text ("Update now"), body-s semibold brand.
     var action: String? = nil
+    /// Sticker (Chat Action, 48204:710043): no bubble fill; the sender in a white pill, the 131
+    /// sticker picture (images/sticker/<name>), and the time in a black 30% pill (hint-m) at the
+    /// bottom-right, overlapping the sticker by 8.
+    var sticker: String? = nil
     let reactions: [ScreenNode]
     let context: RenderContext
     let path: String
@@ -1801,7 +1806,7 @@ struct KCChatMessage: View {
     private var mediaOnly: Bool { hasPhoto && text.isEmpty && (file ?? "").isEmpty }
 
     @ViewBuilder private var bubble: some View {
-        if type == "notice" { noticeBubble } else if deleted { deletedBubble } else if mediaOnly { mediaBubble } else { textBubble }
+        if type == "notice" { noticeBubble } else if deleted { deletedBubble } else if !(sticker ?? "").isEmpty { stickerBubble } else if mediaOnly { mediaBubble } else { textBubble }
     }
 
     /// A message this version cannot show (1-1 chat, 34798:303586 and 35224:79738): a white bubble
@@ -1847,6 +1852,42 @@ struct KCChatMessage: View {
         .padding(.horizontal, 14)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color(sent ? "comp.chat.bubble-sent" : "comp.chat.bubble-received")))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(KChatMobile.color(sent ? "comp.chat.bubble-sent-border" : "sem.border.base"), lineWidth: 0.75))
+    }
+
+    private var stickerBubble: some View {
+        VStack(alignment: sent ? .trailing : .leading, spacing: 6) {
+            if !sent, let sender, !sender.isEmpty {
+                KCLine(text: sender, style: TextStyles.captionS, weight: .medium, color: "comp.chat.username")
+                    .padding(.vertical, 4)
+                    .padding(.horizontal, 8)
+                    .background(Capsule().fill(KChatMobile.color("sem.surface.primary")))
+                    .overlay(Capsule().strokeBorder(KChatMobile.color("sem.border.base"), lineWidth: 0.75))
+            }
+            KCPicture(name: "sticker/" + (sticker ?? ""))
+                .scaledToFit()
+                .frame(width: 131, height: 131)
+                .padding(.bottom, 10)
+                .overlay(alignment: .bottomTrailing) {
+                    HStack(spacing: 2) {
+                        Text(time)
+                            .font(.token(TextStyles.hintM.family, size: TextStyles.hintM.size))
+                            .foregroundStyle(KChatMobile.color("sem.text.primary-ist"))
+                        if sent, receipt != "none" {
+                            IconView(name: receipt == "seen" ? "ic-line-read-receipts" : "ic-line-check", size: 12)
+                                .foregroundStyle(KChatMobile.color("sem.icon.primary-ist"))
+                        }
+                    }
+                    .padding(.vertical, 2)
+                    .padding(.horizontal, 4)
+                    .background(Capsule().fill(Color.black.opacity(0.3)))
+                }
+                .padding(2)
+            if !reactions.isEmpty {
+                KCFlow(across: 2, down: 4) {
+                    NodeList(nodes: reactions, context: context, path: path + "/reactions")
+                }
+            }
+        }
     }
 
     private var mediaBubble: some View {

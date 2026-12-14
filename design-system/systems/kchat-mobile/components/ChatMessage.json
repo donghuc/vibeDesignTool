@@ -156,6 +156,10 @@
     "action": {
       "type": "text",
       "description": "type notice: a brand action under the text (\"Update now\"), event action."
+    },
+    "sticker": {
+      "type": "text",
+      "description": "A sticker message: the name of a picture in images/sticker ('bee'). No bubble; the time sits on the sticker."
     }
   },
   "children": false,
