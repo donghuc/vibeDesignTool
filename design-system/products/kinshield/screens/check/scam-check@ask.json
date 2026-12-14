@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "screen": "check/scam-check",
+  "state": "ask",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Scam Check \u00b7 Ask",
+  "flow": "Scam Check",
+  "tags": [
+    "scam check",
+    "chat",
+    "ai",
+    "mascot"
+  ],
+  "systemBars": "light",
+  "source": {
+    "figma": "8131:28738",
+    "note": "KS-sheet Fill with chatbot-header-mascot and the first question. Built 2026-12-14."
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "chat",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "ChatSheet",
+          "x": 0,
+          "y": 0,
+          "children": [
+            {
+              "id": "header",
+              "use": "MascotTitle",
+              "title": "Scam Check",
+              "mascot": "mascot/investigating"
+            },
+            {
+              "id": "question",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "What do you want to check?"
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "ask",
+                "use": "AskBar",
+                "state": "idle",
+                "placeholder": "Paste a link or message to check",
+                "on": {
+                  "tap": {
+                    "emit": "focusField"
+                  },
+                  "send": {
+                    "emit": "send"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

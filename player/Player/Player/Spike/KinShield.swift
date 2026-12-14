@@ -11,6 +11,7 @@ enum KinShield {
     static let names: Set<String> = [
         "TopBar", "MascotBubble", "HeaderCard", "SingleCard", "DeviceAvatar", "DeviceAvatars",
         "IconBox", "Stat", "BarChart", "AlertItem", "AskBar",
+        "ChatSheet", "MascotTitle", "ChatBubble", "ScanResult",
     ]
     /// Components that put "tap" on one part themselves.
     static let ownsTap: Set<String> = ["TopBar", "AskBar"]
@@ -165,11 +166,52 @@ struct KinShieldNode: View {
             KSAskBar(
                 placeholder: context.string(node.props, "placeholder") ?? "Paste a link or message to check",
                 value: context.string(node.props, "value"),
-                event: node.events["tap"]
+                state: context.string(node.props, "state") ?? "home",
+                hint: context.string(node.props, "hint"),
+                link: context.string(node.props, "link"),
+                keyboard: context.bool(node.props, "keyboard"),
+                event: node.events["tap"],
+                sendEvent: node.events["send"],
+                linkEvent: node.events["link"]
             )
+        case "ChatSheet":
+            KSChatSheet {
+                NodeList(nodes: node.children, context: context, path: path)
+            } bottom: {
+                NodeList(nodes: node.slots["bottom"] ?? [], context: context, path: path + "/bottom")
+            }
+        case "MascotTitle":
+            KSMascotTitle(title: context.string(node.props, "title") ?? "", mascot: context.string(node.props, "mascot") ?? "mascot/investigating")
+        case "ChatBubble":
+            KSChatBubble(
+                role: context.string(node.props, "role") ?? "app",
+                text: context.string(node.props, "text") ?? "",
+                mascot: context.string(node.props, "mascot"),
+                hasContent: !node.children.isEmpty
+            ) {
+                NodeList(nodes: node.children, context: context, path: path)
+            }
+        case "ScanResult":
+            KSScanResult(
+                state: context.string(node.props, "state") ?? "risk",
+                title: context.string(node.props, "title") ?? "",
+                score: context.string(node.props, "score") ?? "",
+                listTitle: context.string(node.props, "listTitle"),
+                findings: Self.lines(context.string(node.props, "findings")),
+                steps: Self.lines(context.string(node.props, "steps")),
+                nextTitle: context.string(node.props, "nextTitle") ?? "What can you do next",
+                next: context.string(node.props, "next")
+            ) {
+                NodeList(nodes: node.slots["action"] ?? [], context: context, path: path + "/action")
+            }
         default:
             EmptyView()
         }
+    }
+
+    /// A list prop: one item per line.
+    private static func lines(_ text: String?) -> [String] {
+        (text ?? "").split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
 }
 
@@ -611,34 +653,81 @@ struct KSAlertItem: View {
     }
 }
 
-/// bottom-AI, Input field: the dock at the bottom of home, 393 wide. A fade from clear to white
-/// (with a brand tint in between, as Figma's two gradients make it), 12 / 20 / 20 inside the 88
-/// row and the 20 home-indicator space under it. The field: 56 high, sem.surface.primary, a 2
-/// sem.border.brand edge, radius 16, 12 / 16 inside, the placeholder in body-s tertiary.
+/// bottom-AI: the AI field docked at the bottom, 393 wide, on a fade from clear to white (with a
+/// brand tint in between, as Figma's two gradients make it). 12 / 20 / 20 around the field, then
+/// the 20 home-indicator space, or the 336 keyboard ("keyboard": true; left out while a flow is
+/// played, when the real keyboard comes up). The field (Pyffe-input-inline): sem.surface.primary,
+/// radius 16, 12 / 16 inside, shadows 16 and 8, the text in body-s. States:
+/// - "home": a 2 sem.border.brand edge, 56 high, no send button.
+/// - "idle": no edge, a disabled send button (Secondary M, arrow up at 30%) in a 56 box at the end.
+/// - "focus": the brand edge and the caret, the send button, and under the text (8 apart) the
+///   hint ("200/200", caption-s tertiary) and the link ("Upgrade", caption-s semibold
+///   sem.text.brand, underlined), 8 apart.
 struct KSAskBar: View {
     let placeholder: String
     let value: String?
+    let state: String
+    let hint: String?
+    let link: String?
+    let keyboard: Bool
     let event: String?
+    let sendEvent: String?
+    let linkEvent: String?
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        let edge = state == "home" || state == "focus"
+        let send = state != "home"
         VStack(spacing: 0) {
-            HStack {
-                if let value, !value.isEmpty {
-                    KSLine(text: value, style: "body-s")
-                } else {
-                    KSLine(text: placeholder, style: "body-s", color: "sem.text.tertiary")
+            ZStack(alignment: .bottomTrailing) {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 0) {
+                        if state == "focus" {
+                            Rectangle().fill(KinShield.color("sem.border.brand")).frame(width: 2, height: 22)
+                        }
+                        if let value, !value.isEmpty {
+                            KSLine(text: value, style: "body-s")
+                        } else {
+                            KSLine(text: placeholder, style: "body-s", color: "sem.text.tertiary")
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    if state == "focus", hint != nil || link != nil {
+                        HStack(spacing: 8) {
+                            if let hint { KSLine(text: hint, style: "caption-s", color: "sem.text.tertiary").fixedSize() }
+                            if let link {
+                                KSLine(text: link, style: "caption-s", weight: .semibold, color: "sem.text.brand")
+                                    .underline()
+                                    .fixedSize()
+                                    .modifier(TapEmit(event: linkEvent))
+                            }
+                        }
+                    }
                 }
-                Spacer(minLength: 0)
+                .padding(.vertical, 12)
+                .padding(.leading, 16)
+                .padding(.trailing, send ? 56 : 16)
+                .frame(minHeight: 56)
+                .modifier(TapEmit(event: event))
+                if send {
+                    IconView(name: "ic-line-arrow-up", size: 24)
+                        .foregroundStyle(KinShield.color("sem.icon.primary"))
+                        .opacity(0.3)
+                        .frame(width: 40, height: 40)
+                        .background(Circle().fill(KinShield.color("comp.button.secondary.fill")))
+                        .padding(8)
+                        .modifier(TapEmit(event: sendEvent))
+                }
             }
-            .padding(.horizontal, 16)
-            .frame(height: 56)
             .background(shape.fill(KinShield.color("sem.surface.primary")))
-            .overlay(shape.strokeBorder(KinShield.color("sem.border.brand"), lineWidth: 2))
+            .overlay(shape.strokeBorder(edge ? KinShield.color("sem.border.brand") : .clear, lineWidth: 2))
             .modifier(KSShadow(kind: "raised"))
-            .modifier(TapEmit(event: event))
             .padding(EdgeInsets(top: 12, leading: 20, bottom: 20, trailing: 20))
-            Color.clear.frame(height: 20)
+            if keyboard {
+                KeyboardPicture(name: "system/keyboard-alphabetic", height: 336)
+            } else {
+                Color.clear.frame(height: 20)
+            }
         }
         .frame(maxWidth: .infinity)
         .background(
@@ -647,6 +736,262 @@ struct KSAskBar: View {
                 LinearGradient(colors: [Color.white.opacity(0), Color.white], startPoint: .top, endPoint: .bottom)
             }
         )
+    }
+}
+
+/// KS-sheet, Fill: the chat over the screen. The whole 393 x 852 frame is the scrim
+/// (sem.surface.scrim over black, as Figma's frames show it); from 80 down the sheet:
+/// sem.surface.base, radius 32 at the top, shadows 6 (up 4) and 2; a mint glow (#b6f7ee at 20%,
+/// 509 x 367 at -58, -234, blurred 100) behind its content; the 20 handle (52 x 4,
+/// sem.surface.alpha-bolder). Children stack 24 apart with 20 / 20 / 32 around them; when they
+/// are taller than the room, the newest (the bottom) shows, as a chat scrolled to its end. The
+/// bottom slot (an AskBar) sits at the bottom of the sheet.
+struct KSChatSheet<Content: View, Bottom: View>: View {
+    @ViewBuilder let content: Content
+    @ViewBuilder let bottom: Bottom
+
+    var body: some View {
+        let shape = UnevenRoundedRectangle(topLeadingRadius: 32, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 32, style: .continuous)
+        let mint = Color(.sRGB, red: 0xb6 / 255, green: 0xf7 / 255, blue: 0xee / 255, opacity: 1)
+        ZStack(alignment: .top) {
+            Color.black
+            KinShield.color("sem.surface.scrim")
+            VStack(spacing: 0) {
+                Capsule().fill(KinShield.color("sem.surface.alpha-bolder")).frame(width: 52, height: 4).padding(.vertical, 8)
+                let column = VStack(alignment: .leading, spacing: 24) { content }
+                    .padding(EdgeInsets(top: 20, leading: 20, bottom: 32, trailing: 20))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                ViewThatFits(in: .vertical) {
+                    column.frame(maxHeight: .infinity, alignment: .top)
+                    Color.clear.overlay(alignment: .bottom) { column.fixedSize(horizontal: false, vertical: true) }.clipped()
+                }
+                // The field keeps its whole height; the conversation gives way.
+                bottom
+                    .fixedSize(horizontal: false, vertical: true)
+                    .layoutPriority(1)
+            }
+            .background(alignment: .topLeading) {
+                ZStack(alignment: .topLeading) {
+                    shape.fill(KinShield.color("sem.surface.base"))
+                    Ellipse().fill(mint.opacity(0.2)).frame(width: 509, height: 367).blur(radius: 50).offset(x: -58, y: -234)
+                }
+                .clipShape(shape)
+                .shadow(color: .black.opacity(0.05), radius: 3, x: 0, y: -4)
+                .shadow(color: .black.opacity(0.05), radius: 1)
+            }
+            .padding(.top, 80)
+        }
+        .frame(width: 393, height: 852)
+    }
+}
+
+/// chatbot-header-mascot, M, horizontal: the 96 mascot with the title pill over its bottom 19.
+/// The pill: sem.surface.info with a 1 sem.border.info edge, fully round, 8 / 20 inside, the
+/// title in body-l medium sem.text.info.
+struct KSMascotTitle: View {
+    let title: String
+    let mascot: String
+
+    var body: some View {
+        // The pill's top is 77 down the 96 mascot (Figma's gap says -24; the frames measure -19).
+        VStack(spacing: -19) {
+            KSPicture(name: mascot, size: 96, inset: EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
+            KSLine(text: title, style: "body-l", weight: .medium, color: "sem.text.info")
+                .fixedSize()
+                .padding(.vertical, 8)
+                .padding(.horizontal, 20)
+                .background(Capsule().fill(KinShield.color("sem.surface.info")))
+                .overlay(Capsule().strokeBorder(KinShield.color("sem.border.info"), lineWidth: 1))
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// bubble_chat. Role "app" (the assistant, at the start): white at 90% with a 1.5 edge (white
+/// with black at 10% over it), radius 24 with its bottom-left corner 2, shadows 16 and 8, 16 /
+/// 24 inside, the text in body-m secondary. With "mascot" or children it fills the row: the text
+/// (primary, 218 wide, 20 under it) beside the 72 mascot, and the children (a ScanResult) 8 up
+/// into that row. Role "user" (at the end): sem.surface.info, radius 24 with its bottom-right 4,
+/// shadows 12 and 6, the text in body-m primary. Role "typing": black at 5%, 20 / 24 inside,
+/// three 9 dots 12 apart (the first sem.surface.brand, the others sem.surface.alpha-bold).
+/// Bubbles are at most 353 wide.
+struct KSChatBubble<Content: View>: View {
+    let role: String
+    let text: String
+    let mascot: String?
+    let hasContent: Bool
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        let style = KinShield.style("body-m")
+        switch role {
+        case "user":
+            HStack {
+                Spacer(minLength: 0)
+                Text(text)
+                    .tokenParagraph(style, weight: .regular)
+                    .foregroundStyle(KinShield.color("sem.text.primary"))
+                    .padding(.vertical, 16)
+                    .padding(.horizontal, 24)
+                    .background(UnevenRoundedRectangle(topLeadingRadius: 24, bottomLeadingRadius: 24, bottomTrailingRadius: 4, topTrailingRadius: 24, style: .continuous).fill(KinShield.color("sem.surface.info")))
+                    .shadow(color: .black.opacity(0.05), radius: 6)
+                    .shadow(color: .black.opacity(0.05), radius: 3)
+            }
+            .frame(maxWidth: .infinity)
+        case "typing":
+            HStack(spacing: 12) {
+                Circle().fill(KinShield.color("sem.surface.brand")).frame(width: 9, height: 9)
+                Circle().fill(KinShield.color("sem.surface.alpha-bold")).frame(width: 9, height: 9)
+                Circle().fill(KinShield.color("sem.surface.alpha-bold")).frame(width: 9, height: 9)
+            }
+            .padding(.vertical, 20)
+            .padding(.horizontal, 24)
+            .background(Self.appShape.fill(KinShield.color("color.black.a5")))
+            .frame(maxWidth: .infinity, alignment: .leading)
+        default:
+            let full = mascot != nil || hasContent
+            Group {
+                if full {
+                    VStack(alignment: .leading, spacing: -8) {
+                        HStack(alignment: .top, spacing: 8) {
+                            richText(text, style: style, boldColor: nil)
+                                .tokenParagraph(style, weight: .regular)
+                                .foregroundStyle(KinShield.color("sem.text.primary"))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.top, 4)
+                                .padding(.bottom, 20)
+                            if let mascot { KSPicture(name: mascot, size: 72, inset: EdgeInsets(top: 3, leading: 3, bottom: 3, trailing: 3)) }
+                        }
+                        content
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    Text(text)
+                        .tokenParagraph(style, weight: .regular)
+                        .foregroundStyle(KinShield.color("sem.text.secondary"))
+                }
+            }
+            .padding(.vertical, 16)
+            .padding(.horizontal, 24)
+            .background(Self.appShape.fill(KinShield.color("color.white.a90")))
+            .overlay(Self.appShape.strokeBorder(Color.white, lineWidth: 1.5))
+            .overlay(Self.appShape.strokeBorder(Color.black.opacity(0.1), lineWidth: 1.5))
+            .modifier(KSShadow(kind: "raised"))
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    static var appShape: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(topLeadingRadius: 24, bottomLeadingRadius: 2, bottomTrailingRadius: 24, topTrailingRadius: 24, style: .continuous)
+    }
+}
+
+/// scan_result: a 0.5 sem.border.base edge, radius 12. The 60 header (12 / 16 inside, 8 apart):
+/// state "risk" is sem.surface.critical with a 32 report_status (sem.surface.critical-alt, a 2
+/// white ring, ic-solid-alert-circle 16 white), the title in caption-l semibold sem.text.critical;
+/// state "loading" is sem.surface.tertiary with the title in tertiary. The score in caption-s
+/// secondary under the title; the action slot (Button White-Secondary XS) at the end. The body
+/// (sem.surface.primary, 16 inside, 16 apart): "findings" as bullets (the list title in
+/// caption-s secondary, 16 above lines of body-s, 28 apart) or "steps" with a spinner each
+/// (body-s tertiary, 22 high, 8 apart); then the next-steps box (sem.surface.base, radius 8,
+/// 20 / 16 inside, 12 apart): ic-solid-stars 16 and the title in caption-s secondary, then
+/// "next" in body-s medium, or two loading bars (241 and 171 x 12, sem.surface.tertiary).
+struct KSScanResult<Action: View>: View {
+    let state: String
+    let title: String
+    let score: String
+    let listTitle: String?
+    let findings: [String]
+    let steps: [String]
+    let nextTitle: String
+    let next: String?
+    @ViewBuilder let action: Action
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        let risk = state == "risk"
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                if risk {
+                    Circle()
+                        .fill(KinShield.color("sem.surface.critical-alt"))
+                        .overlay(Circle().strokeBorder(KinShield.color("sem.border.outer-primary"), lineWidth: 2))
+                        .overlay(IconView(name: "ic-solid-alert-circle", size: 16).foregroundStyle(KinShield.color("sem.icon.primary-inv")))
+                        .frame(width: 32, height: 32)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    KSLine(text: title, style: "caption-l", weight: .semibold, color: risk ? "sem.text.critical" : "sem.text.tertiary")
+                    KSLine(text: score, style: "caption-s", color: "sem.text.secondary")
+                }
+                Spacer(minLength: 0)
+                action
+            }
+            .padding(.vertical, 12)
+            .padding(.horizontal, 16)
+            .frame(height: 60)
+            .background(KinShield.color(risk ? "sem.surface.critical" : "sem.surface.tertiary"))
+            VStack(alignment: .leading, spacing: 16) {
+                if !findings.isEmpty {
+                    VStack(alignment: .leading, spacing: 16) {
+                        if let listTitle { KSLine(text: listTitle, style: "caption-s", color: "sem.text.secondary") }
+                        VStack(alignment: .leading, spacing: 6) {
+                            ForEach(Array(findings.enumerated()), id: \.offset) { _, line in
+                                HStack(alignment: .top, spacing: 0) {
+                                    KSLine(text: "•", style: "body-s").frame(width: 22)
+                                    KSLine(text: line, style: "body-s", lines: nil)
+                                }
+                            }
+                        }
+                    }
+                }
+                if !steps.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(Array(steps.enumerated()), id: \.offset) { _, line in
+                            HStack(spacing: 8) {
+                                KSSpinner()
+                                KSLine(text: line, style: "body-s", color: "sem.text.tertiary")
+                            }
+                        }
+                    }
+                }
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 8) {
+                        IconView(name: "ic-solid-stars", size: 16).foregroundStyle(KinShield.color("sem.icon.secondary"))
+                        KSLine(text: nextTitle, style: "caption-s", color: "sem.text.secondary")
+                    }
+                    if let next, !next.isEmpty {
+                        KSLine(text: next, style: "body-s", weight: .medium, lines: nil)
+                    } else {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Capsule().fill(KinShield.color("sem.surface.tertiary")).frame(width: 241, height: 12)
+                            Capsule().fill(KinShield.color("sem.surface.tertiary")).frame(width: 171, height: 12)
+                        }
+                    }
+                }
+                .padding(.vertical, 20)
+                .padding(.horizontal, 16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(KinShield.color("sem.surface.base")))
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(KinShield.color("sem.surface.primary"))
+        }
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(KinShield.color("sem.border.base"), lineWidth: 0.5))
+    }
+}
+
+/// ds-spinner, Indeterminate, Neutral, 16: an open ring (Figma: 2.5, drawn 2 here to look as
+/// thin as Figma's picture) fading round from clear to comp.progressing.fill-start.
+struct KSSpinner: View {
+    var body: some View {
+        Circle()
+            .inset(by: 1.25)
+            .trim(from: 0.15, to: 1)
+            .stroke(AngularGradient(colors: [KinShield.color("comp.progressing.fill-start").opacity(0), KinShield.color("comp.progressing.fill-start")], center: .center, startAngle: .degrees(54), endAngle: .degrees(360)), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            .rotationEffect(.degrees(-90))
+            .frame(width: 16, height: 16)
     }
 }
 

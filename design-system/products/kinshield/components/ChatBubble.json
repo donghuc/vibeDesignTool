@@ -1,0 +1,32 @@
+{
+  "name": "ChatBubble",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "bubble_chat"
+  },
+  "description": "A chat message. app: the assistant, white, at the start; with a mascot or children (a ScanResult) it fills the row. user: the person, light blue, at the end. typing: three dots while the assistant answers. Text between ** ** is semibold.",
+  "props": {
+    "role": {
+      "type": "enum",
+      "values": [
+        "app",
+        "user",
+        "typing"
+      ],
+      "default": "app"
+    },
+    "text": {
+      "type": "text"
+    },
+    "mascot": {
+      "type": "image",
+      "description": "A 72 mascot picture beside the text (app only)."
+    }
+  },
+  "events": [],
+  "children": true
+}

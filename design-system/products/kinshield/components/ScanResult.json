@@ -1,0 +1,57 @@
+{
+  "name": "ScanResult",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "scan_result"
+  },
+  "description": "The result card of a check: a coloured header with the verdict and the risk score, the findings as bullets (or the steps being checked, with spinners), and what to do next.",
+  "props": {
+    "state": {
+      "type": "enum",
+      "values": [
+        "risk",
+        "loading"
+      ],
+      "default": "risk"
+    },
+    "title": {
+      "type": "text"
+    },
+    "score": {
+      "type": "text"
+    },
+    "listTitle": {
+      "type": "text"
+    },
+    "findings": {
+      "type": "text",
+      "description": "One finding per line."
+    },
+    "steps": {
+      "type": "text",
+      "description": "The checks under way, one per line (loading)."
+    },
+    "nextTitle": {
+      "type": "text",
+      "default": "What can you do next"
+    },
+    "next": {
+      "type": "text",
+      "description": "The advice; empty draws two loading bars."
+    }
+  },
+  "events": [],
+  "children": false,
+  "slots": {
+    "action": {
+      "accepts": [
+        "Button"
+      ],
+      "description": "The button in the header (White-Secondary XS, Details)."
+    }
+  }
+}

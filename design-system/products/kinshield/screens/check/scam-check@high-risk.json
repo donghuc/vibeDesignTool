@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "screen": "check/scam-check",
+  "state": "high-risk",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Scam Check \u00b7 High risk",
+  "flow": "Scam Check",
+  "tags": [
+    "scam check",
+    "chat",
+    "result",
+    "high risk",
+    "scam"
+  ],
+  "systemBars": "light",
+  "source": {
+    "figma": "1989:239741",
+    "note": "The verdict: High-Risk with findings and advice. Figma's frame is scrolled, with a second message under it; this file ends at the result. Built 2026-12-14."
+  },
+  "data": {
+    "message": "Nh\u1edd con g\u1edfi cho m\u1eb9 50.000 \u0111\u1ec3 s\u1ed1 \u0111i\u1ec7n tho\u1ea1i 0903456789. D\u00ec ba c\u1ea7n g\u1ea5p \u0111\u1ec3 \u0111\u0103ng k\u00fd tien_tran@email.com cho con.",
+    "score": "Risk score 90/100",
+    "findings": "Domain can be a phishing attempt\nURL is no longer accessible\nSuspicious message",
+    "advice": "Don't click links, call numbers, or share information until verified"
+  },
+  "body": [
+    {
+      "id": "chat",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "ChatSheet",
+          "x": 0,
+          "y": 0,
+          "children": [
+            {
+              "id": "header",
+              "use": "MascotTitle",
+              "title": "Scam Check",
+              "mascot": "mascot/investigating"
+            },
+            {
+              "id": "question",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "What do you want to check?"
+            },
+            {
+              "id": "message",
+              "use": "ChatBubble",
+              "role": "user",
+              "text": "{message}"
+            },
+            {
+              "id": "answer",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "Done!\nThis is what I found:",
+              "mascot": "mascot/high-risk",
+              "children": [
+                {
+                  "id": "result",
+                  "use": "ScanResult",
+                  "state": "risk",
+                  "title": "High-Risk",
+                  "score": "{score}",
+                  "listTitle": "What KinShield found",
+                  "findings": "{findings}",
+                  "next": "{advice}",
+                  "slots": {
+                    "action": [
+                      {
+                        "id": "details",
+                        "use": "Button",
+                        "type": "White-Secondary",
+                        "size": "XS",
+                        "label": "Details",
+                        "on": {
+                          "tap": {
+                            "emit": "openDetails"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "ask",
+                "use": "AskBar",
+                "state": "idle",
+                "placeholder": "Paste a link or message to check",
+                "on": {
+                  "tap": {
+                    "emit": "focusField"
+                  },
+                  "send": {
+                    "emit": "send"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

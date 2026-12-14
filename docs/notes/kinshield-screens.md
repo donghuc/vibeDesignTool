@@ -96,3 +96,56 @@ How to fetch one: `download_assets` on the variant id. Of its raw images, use th
 ### Subscription badge (Pyffe-sub-bade 6058:190478 paid=YES, 6058:190464 paid=NO)
 
 18 × 18 with gradients. Exported as SVG and drawn with `tools/assets/svg-to-png.sh` into `images/badge/subscription-paid.png`. Figma's PNG export bakes in a black background.
+
+## Scam Check (page 1399:88262)
+
+67 phone frames, nearly all `KS-sheet` (Property 1=Fill) instances, in sections: Scam check, upgrade, no internet, T&C.
+
+Built:
+- 8131:28738 (ask)
+- 8131:28775 (typing with the keyboard)
+- 1989:237344 (sent and typing)
+- 1989:240498 (scanning)
+- 1989:239741 (high risk)
+
+### KS-sheet, Fill (1989:237344)
+
+- The whole frame is `sem/surface/scrim` (black 55%) over black.
+- The sheet's container starts at y 80: `sem/surface/base`, radius 32 at the top, shadows 6 (0, −4) and 2.
+- A mint ellipse (`#b6f7ee` at 20%, blur 100), 509 × 367 at (−58, −154) on the screen.
+- Handle: 20 high, a bar 52 × 4 in `sem/surface/alpha-bolder`.
+- Slot Content: padding 20 / 20 / 32, gap 24. bottom-AI at y 744, 108 high.
+
+### Header and bubbles
+
+- **chatbot-header-mascot** (M, Horizontal), 148 × 119 at (122, 120).
+  - The mascot is 96 (Investigating).
+  - The pill: 42 high, from y 197; `sem/surface/info`, 1 `sem/border/info`, padding 8 / 20, "Scam Check" in body-l medium `sem/text/info`.
+- **bubble_chat App**:
+  - `color/white/a90`. Strokes white and black 10%, 1.5. Radius 24/24/24/2, shadows 16 and 8, padding 16 / 24.
+  - Text body-m secondary ("What do you want to check?", 259 × 56 at y 263).
+- **bubble_chat User**:
+  - `sem/surface/info`, radius 24/24/4/24, shadows 12 and 6, padding 16 / 24.
+  - Text body-m primary; 353 × 104 at y 343 for three lines.
+- **bubble_chat typing**:
+  - `color/black/a5`, padding 20 / 24, 99 × 49.
+  - Three 9 dots, 12 apart: the first `sem/surface/brand`, the others `sem/surface/alpha-bold`.
+
+### Result in an App bubble (scan_result_chat, gap −8)
+
+- **Text row**: text 218 wide, 20 below it. The mascot 72 beside it (High risk or Investigating).
+- **scan_result**: 0.5 `sem/border/base` edge, radius 12.
+  - **Header**, 60 high, padding 12 / 16:
+    - Risk: `sem/surface/critical`, with report_status 32 (`sem/surface/critical-alt`, 2 white ring, ic-solid-alert-circle 16). Title "High-Risk" caption-l semibold `sem/text/critical`.
+    - Loading: `sem/surface/tertiary`, title tertiary.
+    - Score in caption-s secondary. Button White-Secondary XS "Details".
+  - **Body**, `sem/surface/primary`, padding 16, gap 16:
+    - Findings: the title in caption-s secondary, 16 above three bullet lines of body-s, 28 apart.
+    - Or loading steps: ds-spinner 16, then body-s tertiary, 22 high, 8 apart.
+    - The next-steps box: `sem/surface/base`, radius 8, padding 20 / 16, gap 12. ic-solid-stars 16 with caption-s secondary; the advice in body-s medium, or two bars 241 and 171 × 12.
+
+### The field (Pyffe-input-inline)
+
+- **Home**: 2 `sem/border/brand` edge.
+- **Disable** (the chat at rest): no edge, a send button in a 56 box at the end (Secondary M, ic-line-arrow-up at 30%).
+- **Focus**: 70 high. The brand edge, the caret, then "200/200" (caption-s) and "Upgrade" (caption-s semibold `sem/text/brand`) 8 under the text. The keyboard is 336 high, from y 516.

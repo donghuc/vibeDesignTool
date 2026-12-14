@@ -8,7 +8,7 @@
   "figma": {
     "name": "bottom-AI (Property 1=Input field)"
   },
-  "description": "The field at the bottom of home that asks the AI to check a link or message, on a fade to white. Place it in a Free node with \"over\": true and \"bottom\": 0 so it stays at the bottom.",
+  "description": "The AI field docked at the bottom, on a fade to white. On home: place it in a Free node with \"over\": true and \"bottom\": 0. In the chat: the ChatSheet's bottom slot.",
   "props": {
     "placeholder": {
       "type": "text",
@@ -16,10 +16,35 @@
     },
     "value": {
       "type": "text"
+    },
+    "state": {
+      "type": "enum",
+      "values": [
+        "home",
+        "idle",
+        "focus"
+      ],
+      "default": "home",
+      "description": "home: blue edge, no send button. idle: no edge, a disabled send button. focus: blue edge, caret, send button, hint and link."
+    },
+    "hint": {
+      "type": "text",
+      "description": "Under the text when focused, such as 200/200."
+    },
+    "link": {
+      "type": "text",
+      "description": "A link after the hint, such as Upgrade."
+    },
+    "keyboard": {
+      "type": "boolean",
+      "default": false,
+      "description": "The keyboard under the field instead of the home indicator space."
     }
   },
   "events": [
-    "tap"
+    "tap",
+    "send",
+    "link"
   ],
   "children": false
 }

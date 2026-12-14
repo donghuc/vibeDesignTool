@@ -1,0 +1,23 @@
+{
+  "name": "MascotTitle",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "chatbot-header-mascot (M, Horizontal)"
+  },
+  "description": "The chat header: the mascot with the tool name in a blue pill over its bottom edge.",
+  "props": {
+    "title": {
+      "type": "text"
+    },
+    "mascot": {
+      "type": "image",
+      "default": "mascot/investigating"
+    }
+  },
+  "events": [],
+  "children": false
+}

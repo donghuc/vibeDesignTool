@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "screen": "check/scam-check",
+  "state": "typing",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Scam Check \u00b7 Typing, limit reached",
+  "flow": "Scam Check",
+  "tags": [
+    "scam check",
+    "chat",
+    "keyboard",
+    "limit",
+    "upgrade"
+  ],
+  "systemBars": "light",
+  "source": {
+    "figma": "8131:28775",
+    "note": "The field focused with the keyboard; the hint shows the checks used and the Upgrade link. Built 2026-12-14."
+  },
+  "data": {
+    "used": "200/200"
+  },
+  "body": [
+    {
+      "id": "chat",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "ChatSheet",
+          "x": 0,
+          "y": 0,
+          "children": [
+            {
+              "id": "header",
+              "use": "MascotTitle",
+              "title": "Scam Check",
+              "mascot": "mascot/investigating"
+            },
+            {
+              "id": "question",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "What do you want to check?"
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "ask",
+                "use": "AskBar",
+                "state": "focus",
+                "keyboard": true,
+                "hint": "{used}",
+                "link": "Upgrade",
+                "placeholder": "Paste a link or message to check",
+                "on": {
+                  "link": {
+                    "emit": "upgrade"
+                  },
+                  "send": {
+                    "emit": "send"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

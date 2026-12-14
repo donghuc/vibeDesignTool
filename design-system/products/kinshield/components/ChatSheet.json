@@ -1,0 +1,23 @@
+{
+  "name": "ChatSheet",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "KS-sheet (Property 1=Fill)"
+  },
+  "description": "The AI chat: a sheet over the whole screen, from 80 down, with the conversation stacked 24 apart and the AI field at the bottom. When the conversation is taller than the room, its end shows, as a chat scrolled to the latest message. Place it in a top-level Free node at x 0, y 0.",
+  "props": {},
+  "events": [],
+  "children": true,
+  "slots": {
+    "bottom": {
+      "accepts": [
+        "AskBar"
+      ],
+      "description": "The AI field at the bottom."
+    }
+  }
+}

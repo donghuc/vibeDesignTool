@@ -2082,3 +2082,7 @@ The four review reports (app, Player, KChat, docs) were checked again against th
   - KinSense: smoke test 25 of 25.
   - Core tests pass.
 - **Next:** Scam Check (the AI chat), then Alerts, then Home MEMBER. See the plan.
+- **Scam Check (the AI chat), same day.**
+  - Built four components (ChatSheet, MascotTitle, ChatBubble, ScanResult) and two AskBar states.
+  - Five screens in `kinshield/screens/check/`. They match Figma's frames to the point.
+  - Next: Check result, Alerts, Home MEMBER (`docs/kinshield-plan.md`).
