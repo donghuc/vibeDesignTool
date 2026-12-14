@@ -269,7 +269,6 @@
           "use": "BottomNavigation",
           "active": "chats",
           "image": "sample/me",
-          "activitiesCount": "5",
           "youDot": true,
           "x": 0,
           "bottom": 0,

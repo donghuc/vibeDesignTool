@@ -1670,6 +1670,7 @@ Drift:
 
 ## 2026-12-14: Homepage follows the newer frames (Starting a new chat page, Homepage section)
 
-- `home/chats@default` now follows 35561:291649: the Search bar under the title (an Input on a white band at y 106, 60 high, in the over layer), the list starting at Figma y 178, and the Chats tab active with 5 activities. The earlier frame (47991:86328) had no search bar and the Activities tab active.
+- `home/chats@default` now follows 35561:291649: the Search bar under the title (an Input on a white band at y 106, 60 high, in the over layer), the list starting at Figma y 178, and the Chats tab active. The earlier frame (47991:86328) had no search bar and the Activities tab active.
 - `home/chats@pressed` (35871:55851) and the new `home/chats@empty` (35561:291598, Inbox is empty) have the same top bar. As in their Figma frames, both have the Activities tab active and no count. Both are Not Ready.
 - `home/chats@rows` (the first proof) and `home/messages@empty` (an earlier layout) are unchanged.
+- First look (2026-12-14, live pictures against 35561:291649, 35871:55851, 35561:291598): all three match. Fixed: the Activities count is gone. Figma has a `badges` instance at (90, 772), but it sits under `bottom-navigation`, so the frame shows no count. The empty state now uses `illustration/empty-chat-brand` (purple dot, exported at 3x from 35561:291609). The older orange-dot `empty-chat` stays the EmptyState default for `home/messages@empty` and the New message screens.

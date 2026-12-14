@@ -31,7 +31,7 @@
         {
           "id": "empty",
           "use": "EmptyState",
-          "image": "illustration/empty-chat",
+          "image": "illustration/empty-chat-brand",
           "title": "Inbox is empty",
           "message": "Share your profile to your friends to start\na new conversation!"
         }
