@@ -1693,3 +1693,19 @@ Drift:
   - `images/system/home-screen-ios.jpg`: Figma's home screen at 2x. Its status bar was painted out with the wallpaper rows below it, so the Player's own status bar shows alone. There is a faint streak at the top where the wallpaper's curve crosses.
   - `images/sample/video-caller.jpg`: the video sample from Figma.
 - Not drawn: pip-call's name tag and talking ring (hidden on every instance read). The mute button's microphone icon when `muted` is a guess; no muted frame was found.
+
+## 2026-12-14: KChat TopNavPin and MessageStatus (Chat Action page)
+
+- `TopNavPin` (top-nav-pin): the pinned message under a chat's top bar. A white card, radius 14, with soft shadows. It holds the count line (one segment per pinned message; `count` and `position`), "Pinned Message" in brand, the message, and the 20 list-pin button. Types:
+  - text: `[[@You]]` marks the user's own mention, in brand
+  - file: a 48 file badge and the name
+  - call-voice, call-video
+  - translation: "Translate to English" with a grey more button
+  - Not built: Image (Figma's thumbnail is empty in the component) and Sound (an emoji in the text; use type text).
+  - Events tap, tapList, tapMore.
+- `MessageStatus` (message-status): the status line under the user's last message, at the right. Types sending, sent, delivered, error ("Not sent. Tap to retry", event retry), seen (one to three 12 pictures) and more (three pictures and "+3").
+- New KChat icon `icons/svg/ic-line-list-pin.svg` (exported from the pinned bar as an SVG string).
+- Screens:
+  - `chat/direct@pinned` (44640:270540): the 1-1 chat with a pinned message, checked against Figma. The message gaps are Figma's (wider than the other chats).
+  - `specimen/chat-status@default`: every MessageStatus and TopNavPin type. The only frames with a status line in use (Group Chat / 1.1 Default, 17832:144011) are greyed out in Figma, so the statuses were checked against the component set instead.
+- Not drawn: the small pin marker under the pinned bubble ("Cool!"). No layer named for it could be found; a ChatMessage `pinned` prop would need Figma's exact marker.

@@ -1,6 +1,6 @@
 # Icon pack report: design-system/products/kchat/icons
 
-- Icons built: 15
+- Icons built: 16
 - Files that could not be built: 0
 - Icons needing attention: 0
 
@@ -11,6 +11,7 @@
 | `ic-line-chat-bubble-out` | 24 x 24 | 1 | container x1 |
 | `ic-line-chat-bubbles` | 20 x 20 | 1 | container x1 |
 | `ic-line-link-03` | 20 x 20 | 1 | container x1 |
+| `ic-line-list-pin` | 20 x 20 | 4 | container x4 |
 | `ic-line-new-message` | 24 x 24 | 1 | container x1 |
 | `ic-line-read-receipts` | 12 x 12 | 3 | container x3 |
 | `ic-line-sport-padel` | 24 x 24 | 2 | container x2 |

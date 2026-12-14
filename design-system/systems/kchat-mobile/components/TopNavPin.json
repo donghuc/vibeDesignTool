@@ -1,0 +1,63 @@
+{
+  "name": "TopNavPin",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "top-nav-pin",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "type": {
+        "property": "Type"
+      }
+    }
+  },
+  "description": "The pinned message under a chat's top bar: a white card with the count line, 'Pinned Message' and the message, and the list-of-pins button. Type translation is the 'Translate to English' bar. Place it in the over layer just under the top bar (y 108 under the 1-1 bar).",
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "text",
+        "file",
+        "call-voice",
+        "call-video",
+        "translation"
+      ],
+      "default": "text"
+    },
+    "text": {
+      "type": "text",
+      "description": "The pinned message. [[@You]] marks a mention of the user (brand). For file: the file name. For calls: left empty, 'Voice call' or 'Video call' is shown."
+    },
+    "fileType": {
+      "type": "enum",
+      "values": [
+        "pdf",
+        "doc",
+        "xls",
+        "zip"
+      ],
+      "default": "pdf"
+    },
+    "count": {
+      "type": "text",
+      "default": "1",
+      "description": "How many messages are pinned: one segment of the line each."
+    },
+    "position": {
+      "type": "text",
+      "default": "1",
+      "description": "Which pinned message is shown (its segment is dark)."
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "tap",
+    "tapList",
+    "tapMore"
+  ]
+}

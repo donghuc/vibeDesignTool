@@ -18,7 +18,7 @@ enum KChatMobile {
         "ChatAvatars", "CardFeed", "CardGathering", "InputVerification",
         "InputPin", "PinPad", "EmptyState", "EmojiBar", "ContextMenu", "MenuItem", "Modal", "ThreadItem", "GatheringPost",
         "RepliesLine", "SnackBar", "TextField", "JumpButton",
-        "CallTopBar", "PipCall",
+        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -398,6 +398,14 @@ struct KChatMobileNode: View {
                          status: context.string(node.props, "status") ?? "Calling...", muted: context.bool(node.props, "muted"),
                          live: context.bool(node.props, "live"),
                          events: node.events)
+        case "TopNavPin":
+            KCTopNavPin(type: context.string(node.props, "type") ?? "text", text: context.string(node.props, "text") ?? "",
+                        fileType: context.string(node.props, "fileType") ?? "pdf", count: Int(context.string(node.props, "count") ?? "1") ?? 1,
+                        position: Int(context.string(node.props, "position") ?? "1") ?? 1, events: node.events)
+        case "MessageStatus":
+            KCMessageStatus(type: context.string(node.props, "type") ?? "sent",
+                            images: [context.string(node.props, "image"), context.string(node.props, "image2"), context.string(node.props, "image3")].compactMap { $0 },
+                            more: context.string(node.props, "more"), event: node.events["retry"])
         case "PipCall":
             KCPipCall(image: context.string(node.props, "image"), video: context.bool(node.props, "video"), event: node.events["tap"])
         default:
@@ -3650,5 +3658,144 @@ struct KCPipCall: View {
         .shadow(color: .black.opacity(0.05), radius: 6, y: 8)
         .shadow(color: .black.opacity(0.05), radius: 1)
         .modifier(TapEmit(event: event))
+    }
+}
+
+/// top-nav-pin (Chat Action, 1-1 with a pinned message, 44640:270540): the pinned message under
+/// the chat's top bar. 393 wide, 2 above and 12 at the sides; a white card (comp.nav.fill)
+/// radius 14 with two soft shadows (8 and 4, black at 5%). Inside, 4 above and below, 10 on the
+/// left, 8 on the right, 8 apart: the count line (2 wide, 34 high, radius 4; one segment per
+/// pinned message, the shown one in sem.surface.primary-inv, the others sem.border.base), then
+/// "Pinned Message" in caption-s medium brand over the message in body-s regular primary
+/// (`[[@You]]` in brand, as Figma's own mention), and a 24 ghost button with the 20 brand
+/// list-pin icon. Types text (50 high), file (a 48 file badge and the file name; 74 high),
+/// call-voice and call-video (a 20 outgoing call or video icon and "Voice call" / "Video call"),
+/// translation (40 high: "Translate to English" centred in body-s medium brand, a 32 grey
+/// round more button on the right). Events tap, tapList (the button), tapMore (translation).
+struct KCTopNavPin: View {
+    let type: String
+    let text: String
+    let fileType: String
+    let count: Int
+    let position: Int
+    let events: [String: String]
+
+    private var countLine: some View {
+        let n = max(count, 1)
+        return VStack(spacing: 2) {
+            ForEach(0..<n, id: \.self) { i in
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(KChatMobile.color(i == min(max(position, 1), n) - 1 ? "sem.surface.primary-inv" : "sem.border.base"))
+            }
+        }
+        .frame(width: 2, height: 34)
+    }
+
+    @ViewBuilder private var message: some View {
+        switch type {
+        case "file":
+            HStack(spacing: 2) {
+                KCPicture(name: "file/file-" + fileType).frame(width: 48, height: 48)
+                KCLine(text: text, style: TextStyles.bodyS, weight: .regular, color: "sem.text.primary")
+            }
+        case "call-voice", "call-video":
+            HStack(spacing: 2) {
+                IconView(name: type == "call-video" ? "ic-solid-video-outgoing" : "ic-solid-call-outgoing", size: 20)
+                    .foregroundStyle(KChatMobile.color("sem.icon.primary"))
+                KCLine(text: text.isEmpty ? (type == "call-video" ? "Video call" : "Voice call") : text, style: TextStyles.bodyS, weight: .regular, color: "sem.text.primary")
+            }
+        default:
+            richText(text, style: TextStyles.bodyS, boldColor: nil, linkColor: KChatMobile.color("sem.text.brand"))
+                .font(.token(TextStyles.bodyS.family, size: TextStyles.bodyS.size))
+                .foregroundStyle(KChatMobile.color("sem.text.primary"))
+                .lineLimit(1)
+                .frame(height: 22)
+        }
+    }
+
+    private var card: some View {
+        Group {
+            if type == "translation" {
+                ZStack {
+                    KCLine(text: text.isEmpty ? "Translate to English" : text, style: TextStyles.bodyS, weight: .medium, color: "sem.text.brand")
+                    HStack {
+                        Spacer(minLength: 0)
+                        IconView(name: "ic-line-dots-horizontal", size: 20)
+                            .foregroundStyle(KChatMobile.color("sem.icon.primary"))
+                            .frame(width: 32, height: 32)
+                            .background(Circle().fill(KChatMobile.color("comp.button.secondary.fill")))
+                            .modifier(TapEmit(event: events["tapMore"]))
+                    }
+                    .padding(.trailing, 4)
+                }
+                .frame(height: 40)
+            } else {
+                HStack(spacing: 8) {
+                    countLine
+                    VStack(alignment: .leading, spacing: 2) {
+                        KCLine(text: "Pinned Message", style: TextStyles.captionS, weight: .medium, color: "sem.text.brand")
+                        message
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    IconView(name: "ic-line-list-pin", size: 20)
+                        .foregroundStyle(KChatMobile.color("sem.icon.brand"))
+                        .frame(width: 24, height: 24)
+                        .modifier(TapEmit(event: events["tapList"]))
+                }
+                .padding(.leading, 10)
+                .padding(.trailing, 8)
+                .padding(.vertical, 4)
+                .frame(height: type == "file" ? 74 : 50)
+            }
+        }
+        .background(
+            RoundedRectangle(cornerRadius: type == "translation" ? 20 : 14, style: .continuous)
+                .fill(KChatMobile.color("comp.nav.fill"))
+                .shadow(color: .black.opacity(0.05), radius: 4)
+                .shadow(color: .black.opacity(0.05), radius: 2)
+        )
+        .modifier(TapEmit(event: events["tap"]))
+    }
+
+    var body: some View {
+        card
+            .padding(.horizontal, 12)
+            .padding(.top, 2)
+            .frame(width: KChatMobile.screenWidth)
+    }
+}
+
+/// message-status (Chat Action, Group Chat / 1.1 Default, 17832:144011): the line under the
+/// user's last message, 24 high, everything at the right, 12 from the edge. Types sending, sent,
+/// delivered (caption-s regular tertiary), error ("Not sent. Tap to retry" in sem.text.critical,
+/// event retry), seen (one to three 12 round pictures, 2 apart) and more (three pictures and
+/// "+3" in caption-m regular tertiary).
+struct KCMessageStatus: View {
+    let type: String
+    let images: [String]
+    let more: String?
+    let event: String?
+
+    var body: some View {
+        HStack(spacing: 2) {
+            Spacer(minLength: 0)
+            switch type {
+            case "seen", "more":
+                ForEach(Array(images.prefix(3).enumerated()), id: \.offset) { _, image in
+                    KCPicture(name: image).frame(width: 12, height: 12).clipShape(Circle())
+                }
+                if type == "more", let more, !more.isEmpty {
+                    KCLine(text: more, style: TextStyles.captionM, weight: .regular, color: "sem.text.tertiary")
+                }
+            case "error":
+                KCLine(text: "Not sent. Tap to retry", style: TextStyles.captionS, weight: .regular, color: "sem.text.critical")
+                    .modifier(TapEmit(event: event))
+            default:
+                KCLine(text: type == "sending" ? "Sending" : (type == "delivered" ? "Delivered" : "Sent"),
+                       style: TextStyles.captionS, weight: .regular, color: "sem.text.tertiary")
+            }
+        }
+        .padding(.horizontal, 12)
+        .frame(width: KChatMobile.screenWidth, height: 24)
     }
 }

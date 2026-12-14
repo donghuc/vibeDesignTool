@@ -1,0 +1,52 @@
+{
+  "name": "MessageStatus",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "message-status",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "type": {
+        "property": "Type"
+      }
+    }
+  },
+  "description": "The status line under the user's last message, at the right: Sending, Sent, Delivered, Not sent (tap to retry), or the small pictures of who has seen it. Put it in the message list right after the message.",
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "sending",
+        "sent",
+        "delivered",
+        "error",
+        "seen",
+        "more"
+      ],
+      "default": "sent"
+    },
+    "image": {
+      "type": "image",
+      "description": "seen / more: the first reader's picture."
+    },
+    "image2": {
+      "type": "image"
+    },
+    "image3": {
+      "type": "image"
+    },
+    "more": {
+      "type": "text",
+      "description": "more: the count after the pictures ('+3')."
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "retry"
+  ]
+}
