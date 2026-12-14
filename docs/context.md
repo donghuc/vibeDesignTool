@@ -2090,3 +2090,17 @@ The four review reports (app, Player, KChat, docs) were checked again against th
   - Chat verdicts: medium, safe, unverified.
   - The result detail screen: RiskGauge, StatusGlow, three verdict states.
   - All KinShield screens so far: 2 home, 8 chat, 3 result.
+- **First round done, same day.** 19 KinShield screens:
+  - Home: owner, both tabs, and member with the plan expired.
+  - Scam Check: 8 chat states.
+  - Check result: 3.
+  - Alerts: 2.
+  - Paywall: 2.
+  - Settings: 1.
+
+  Components and shared changes:
+  - 22 KinShield components.
+  - New Headless pieces: Tabs, Divider, Callout, Link, SectionTitle size S.
+  - Headless Button and ListItem take product overrides; only KinShield sets them.
+
+  Checks: KChat 100 screens unchanged; KinSense smoke test 25 of 25. The next steps, most useful first, are in `docs/kinshield-plan.md` under "Next".

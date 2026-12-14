@@ -21,10 +21,10 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
 
 1. [x] Product setup: `product.json`, tokens (light; dark too if the colour-mode file has it), icons list, a product brief (`context.md` in the product folder), and a specimen screen to check that tokens and fonts are right.
 2. [x] Survey the finished pages in detail: which flows, which screens, and what is inside the whole-screen components. Pick the screens to build first. Output: `docs/notes/kinshield-screens.md`.
-3. [~] Headless components KinShield uses that the Player lacks (survey: EmptyState, Tabs, Link, Callout, Divider, Indicator). Build the ones the chosen screens need.
+3. [x] Headless components KinShield uses that the Player lacks (survey: EmptyState, Tabs, Link, Callout, Divider, Indicator). Build the ones the chosen screens need.
 4. [~] KinShield's own components, most used first (survey: bubble_chat, chatbot-header-mascot, bottom-AI, Pyffe_single_card, KS_single_card, KS-sheet, KS-title, the ".top nav/Default" top bar, illustrations).
 5. [~] Screens of the chosen flows, compared against Figma.
-6. [ ] Report to Hien.
+6. [x] Report to Hien (2026-12-14, first round).
 
 ## Progress log
 
@@ -82,7 +82,15 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
 
 ## Next (for a resumed session)
 
-1. Scam Check's other sections: upgrade (paywall sheet), no internet, T&C.
+Built so far: 19 screens, 22 KinShield components and 5 new Headless pieces (Tabs, Divider, Callout, Link, SectionTitle S). Not built yet, most useful first:
+
+1. **Onboarding** (page 0:1, 104 frames). A chat with the mascot ("Pyffe" header with Skip, bubbles, two buttons at the bottom), then login with email (KS-sheet Hug, 7911:21151). Start with 7582:44004 and 1331:28701. It will need a chat header and the "Phone Call" demo frames.
+2. **Statistic** (1709:52508) and **Device** (1709:134346): family management; BarChart and DeviceAvatar exist.
+3. **Paywall**: the Targeted paywalls (7493:74521 and others, with a hero picture) and the two-plan state (7863:157794).
+4. **Scam Check's other sections**: upgrade, no internet, T&C. **Alert detail**.
+5. **Settings sub-pages** (Account, Notification, Scam detection, Language, SMS, About, Leave family, App feedback, Rate): mostly ListItem rows, Switch and sheets.
+6. **Web and Call Protection** (Safari extension, Default browser, VPN, Call identify, Call report).
+7. **Dark mode**: tokens-dark.json exists, but no screen was compared in dark; the pictures (background, mascot) have no dark versions.
 
 ## Decided without Hien
 
