@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "screen": "specimen/gathering-sheets",
+  "state": "default",
+  "title": "Create gathering sheets specimen",
+  "flow": "Specimens",
+  "tags": [
+    "specimen",
+    "sheet"
+  ],
+  "product": "kchat",
+  "platform": "ios",
+  "mode": "system",
+  "source": {
+    "figma": "15028:51493",
+    "file": "d3IVNdmQACIFzdJCxdvIdv",
+    "note": "sheet/create-event (Community file, 2026-12-14): skill level choices, participants stepper and the Start / End switch, inside Sheets. Figma binds older token names in this component (an orange tick); drawn with KChat tokens. The iOS wheel picker is not drawn."
+  },
+  "background": {
+    "top": "sem.surface.base"
+  },
+  "body": [
+    {
+      "id": "list",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": 12,
+      "stretch": true,
+      "children": [
+        {
+          "id": "sh1",
+          "use": "Sheet",
+          "top": "title",
+          "title": "Skill level",
+          "slots": {
+            "content": [
+              {
+                "id": "c1",
+                "use": "Stack",
+                "axis": "vertical",
+                "paddingLeading": 20,
+                "paddingTrailing": 20,
+                "paddingBottom": 12,
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "r1",
+                    "use": "CheckRow",
+                    "label": "Beginner",
+                    "checked": true
+                  },
+                  {
+                    "id": "r1d",
+                    "use": "TextField",
+                    "placeholder": "Ex: 1.0 - 2.5"
+                  },
+                  {
+                    "id": "r2",
+                    "use": "CheckRow",
+                    "label": "Intermediate"
+                  },
+                  {
+                    "id": "r3",
+                    "use": "CheckRow",
+                    "label": "Advanced"
+                  },
+                  {
+                    "id": "r4",
+                    "use": "CheckRow",
+                    "label": "Pro",
+                    "divider": false
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "sh2",
+          "use": "Sheet",
+          "top": "title",
+          "title": "Participants",
+          "slots": {
+            "content": [
+              {
+                "id": "st",
+                "use": "Stepper",
+                "value": "10",
+                "focus": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "over",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "sh3",
+          "use": "Sheet",
+          "top": "title",
+          "title": "Gathering time",
+          "x": 0,
+          "bottom": 0,
+          "slots": {
+            "content": [
+              {
+                "id": "c3",
+                "use": "Stack",
+                "axis": "vertical",
+                "paddingLeading": 20,
+                "paddingTrailing": 20,
+                "paddingBottom": 40,
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "tt",
+                    "use": "TimeTabs",
+                    "start": "21/06/25 10:00 AM",
+                    "end": "21/06/25 10:00 AM",
+                    "selected": "end"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "TimeTabs",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "sheet/create-event (gathering-time tabs)",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "The Start / End switch above the date picker: two halves with a label and a date; the chosen one is white.",
+  "props": {
+    "start": {
+      "type": "text"
+    },
+    "end": {
+      "type": "text"
+    },
+    "selected": {
+      "type": "enum",
+      "values": [
+        "start",
+        "end"
+      ],
+      "default": "end"
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "tapStart",
+    "tapEnd"
+  ]
+}

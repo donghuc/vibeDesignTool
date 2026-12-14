@@ -1845,3 +1845,14 @@ All read from the Community file's component sets and shown in `specimen/forms@d
 - `Skeleton` type `display` (skeleton-display-text): one bar, 12 / 16 / 24 high.
 - `LabeledField` `strong`: field Type "Input Title" (Create Gathering) is the same layout with the value in primary.
 - Not made a component: `channel-msg` is the 72 picture inside CommunityCard. The Account Switch docks stay hand-built: they are single XL Critical buttons, not Figma's bottom-dock.
+
+## 2026-12-14: KChat CheckRow, Stepper, TimeTabs (Create Gathering sheets)
+
+- From sheet/create-event (Community file):
+  - `CheckRow`: the label and a square checkbox, with a line under it.
+  - `Stepper`: − / the number in 49 semibold / +, with 32 outlined round buttons.
+  - `TimeTabs`: the Start / End switch, 60 high, the chosen half white.
+  - Shown inside Sheets in `specimen/gathering-sheets@default`.
+- Drift for the KChat designers: sheet/create-event binds the older token names (surface/action, which is the orange tick; text/heading, surface/surface1 and surface2, border/checkbox, border/darkest), like item-list's link type. These are drawn with KChat's current tokens, so the tick is brand, not orange.
+- Not drawn: the iOS wheel date picker (a system control; export it as a picture when a screen needs it), the location search sheet, and the "Level details" field's grey style (TextField used).
+- The status of every row in the Community file list is in `docs/notes/kchat-component-inventory.md`.

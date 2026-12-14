@@ -1,0 +1,33 @@
+{
+  "name": "CheckRow",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "sheet/create-event (skill-level, sport-type rows)",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "A choice in a list inside a sheet: the label and a square checkbox at the right, a line under it (skill level, gathering type).",
+  "props": {
+    "label": {
+      "type": "text"
+    },
+    "checked": {
+      "type": "boolean",
+      "default": false
+    },
+    "divider": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "change"
+  ]
+}

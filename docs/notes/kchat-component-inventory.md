@@ -116,3 +116,23 @@ Proof screens to build with them:
 - Backup (30829:88685)
 - Transfer chat (30829:68521)
 - Seed phrase (30829:88956)
+
+### Status of the Community file list (2026-12-14)
+
+| Figma name | Now |
+|---|---|
+| community-card-op1 sm | `CommunityCard` sm, checked on Explore Community |
+| community-card-op1 md and lg, op3 | `CommunityCard` md and lg, built from the set, not compared with a screen |
+| search-box (community) | `SearchBox` |
+| icon-categories | 6 of 15 exported as `ic-cat-*` |
+| field Input Title | `LabeledField strong` |
+| field-large | `FloatingField` |
+| skeleton-display-text | `Skeleton type display` |
+| date-element | `DateElement` |
+| bottom-dock | `BottomDock` |
+| progress-bar | `ProgressBar` |
+| sheet/create-event | `CheckRow`, `Stepper`, `TimeTabs` inside `Sheet` (it binds old token names; drawn with KChat tokens). Not drawn: the iOS wheel picker, the location search sheet |
+| channel-msg | the picture in CommunityCard; not a separate component |
+| community-avatar, tag-icon | not built yet |
+| test-component/anouncemen-*, finish-community-2 | not built: designers' test components; waiting for a decision |
+| Title, wrap, button-animation, item (local form pieces) | not built yet |

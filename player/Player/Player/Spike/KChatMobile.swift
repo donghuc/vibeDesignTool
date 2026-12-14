@@ -18,7 +18,7 @@ enum KChatMobile {
         "ChatAvatars", "CardFeed", "CardGathering", "InputVerification",
         "InputPin", "PinPad", "EmptyState", "EmojiBar", "ContextMenu", "MenuItem", "Modal", "ThreadItem", "GatheringPost",
         "RepliesLine", "SnackBar", "TextField", "JumpButton",
-        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus", "Sheet", "Hint", "Badge", "Checkbox", "Radio", "VerifiedBadge", "Tabs", "Tooltip", "Skeleton", "LabeledField", "VideoControls", "StandardNavigation", "InviteRow", "CommunityCard", "SearchBox", "DateElement", "BottomDock", "ProgressBar", "FloatingField",
+        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus", "Sheet", "Hint", "Badge", "Checkbox", "Radio", "VerifiedBadge", "Tabs", "Tooltip", "Skeleton", "LabeledField", "VideoControls", "StandardNavigation", "InviteRow", "CommunityCard", "SearchBox", "DateElement", "BottomDock", "ProgressBar", "FloatingField", "CheckRow", "Stepper", "TimeTabs",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -488,6 +488,14 @@ struct KChatMobileNode: View {
         case "FloatingField":
             KCFloatingField(label: context.string(node.props, "label") ?? "", value: context.string(node.props, "value"),
                             focus: context.bool(node.props, "focus"), event: node.events["field"])
+        case "CheckRow":
+            KCCheckRow(label: context.string(node.props, "label") ?? "", checked: context.bool(node.props, "checked"),
+                       divider: context.bool(node.props, "divider", default: true), event: node.events["change"])
+        case "Stepper":
+            KCStepper(value: context.string(node.props, "value") ?? "0", focus: context.bool(node.props, "focus"), events: node.events)
+        case "TimeTabs":
+            KCTimeTabs(start: context.string(node.props, "start") ?? "", end: context.string(node.props, "end") ?? "",
+                       selected: context.string(node.props, "selected") ?? "end", events: node.events)
         case "PipCall":
             KCPipCall(image: context.string(node.props, "image"), video: context.bool(node.props, "video"), event: node.events["tap"])
         default:
@@ -4785,5 +4793,96 @@ struct KCFloatingField: View {
         .frame(maxWidth: .infinity, minHeight: 56, maxHeight: 56, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(KChatMobile.color("sem.surface.secondary-alt")))
         .modifier(TapEmit(event: event))
+    }
+}
+
+/// A choice row of sheet/create-event (skill level, sport type; Mobile Library, Community file):
+/// 12 above and below, the label in body-s regular primary and a 20 square Checkbox at the right,
+/// 16 apart, a 1 sem.border.base line under it. Figma binds the older token names here
+/// (text/heading, surface/action: an orange tick); drawn with KChat's tokens (a brand tick).
+/// Event change.
+struct KCCheckRow: View {
+    let label: String
+    let checked: Bool
+    let divider: Bool
+    let event: String?
+    var body: some View {
+        HStack(spacing: 16) {
+            KCLine(text: label, style: TextStyles.bodyS, weight: .regular, color: "sem.text.primary")
+            Spacer(minLength: 0)
+            KCCheckControl(round: false, radio: false, checked: checked, disabled: false, size: 20, event: nil)
+        }
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity)
+        .overlay(alignment: .bottom) {
+            if divider { Rectangle().fill(KChatMobile.color("sem.border.base")).frame(height: 1) }
+        }
+        .contentShape(Rectangle())
+        .modifier(TapEmit(event: event))
+    }
+}
+
+/// The participants stepper of sheet/create-event: a 32 round outlined button (1
+/// sem.border.boldest; Figma: the old border/darkest) with a 20 minus, 28, the number in 49
+/// semibold primary (a 2 primary caret after it when focused), 28, the plus button. 64 above and
+/// below. Events minus, plus.
+struct KCStepper: View {
+    let value: String
+    let focus: Bool
+    let events: [String: String]
+    private func round(_ icon: String, _ event: String?) -> some View {
+        IconView(name: icon, size: 20)
+            .foregroundStyle(KChatMobile.color("sem.icon.primary"))
+            .frame(width: 32, height: 32)
+            .overlay(Circle().strokeBorder(KChatMobile.color("sem.border.boldest"), lineWidth: 1))
+            .modifier(TapEmit(event: event))
+    }
+    var body: some View {
+        HStack(spacing: 28) {
+            round("ic-line-minus", events["minus"])
+            HStack(spacing: 0) {
+                Text(value)
+                    .font(.token(TextStyles.bodyS.family, size: 49).weight(.semibold))
+                    .foregroundStyle(KChatMobile.color("sem.text.primary"))
+                if focus { Rectangle().fill(KChatMobile.color("sem.text.primary")).frame(width: 2, height: 62) }
+            }
+            .frame(height: 62)
+            round("ic-line-plus", events["plus"])
+        }
+        .padding(.vertical, 64)
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// The Start / End switch of sheet/create-event (gathering time): 60 high, radius 16,
+/// sem.surface.secondary (Figma: the old surface/surface2), 4 inside, two halves. Each half: the
+/// label in caption-m medium and the date in 16 semibold, centred; the chosen half is white
+/// (radius 12) with primary text, the other secondary. Events tapStart, tapEnd.
+struct KCTimeTabs: View {
+    let start: String
+    let end: String
+    let selected: String
+    let events: [String: String]
+    private func half(_ label: String, _ value: String, on: Bool, _ event: String?) -> some View {
+        VStack(spacing: 0) {
+            KCLine(text: label, style: TextStyles.captionM, weight: .medium, color: on ? "sem.text.primary" : "sem.text.secondary")
+            Text(value)
+                .font(.token(TextStyles.bodyM.family, size: 16).weight(.semibold))
+                .foregroundStyle(KChatMobile.color(on ? "sem.text.primary" : "sem.text.secondary"))
+                .lineLimit(1)
+                .frame(height: 24)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(on ? KChatMobile.color("sem.surface.primary") : Color.clear))
+        .modifier(TapEmit(event: event))
+    }
+    var body: some View {
+        HStack(spacing: 4) {
+            half("Start", start, on: selected == "start", events["tapStart"])
+            half("End", end, on: selected == "end", events["tapEnd"])
+        }
+        .padding(4)
+        .frame(height: 60)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(KChatMobile.color("sem.surface.secondary")))
     }
 }

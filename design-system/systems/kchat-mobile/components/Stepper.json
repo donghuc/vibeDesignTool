@@ -1,0 +1,31 @@
+{
+  "name": "Stepper",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "sheet/create-event (participants)",
+    "library": "KChat - Mobile Library",
+    "props": {}
+  },
+  "description": "A big number with minus and plus buttons (number of participants).",
+  "props": {
+    "value": {
+      "type": "text",
+      "default": "0"
+    },
+    "focus": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "minus",
+    "plus"
+  ]
+}
