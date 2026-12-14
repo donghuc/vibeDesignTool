@@ -1965,3 +1965,32 @@ A review of the code base and docs by four read-only reviewers, one each for the
   - The `.png` snapshot ignores scrollY; the client uses Simulator screenshots for slices.
   - The PlayLog watchdog runs after a play ends.
   - Icon paths are parsed on every draw.
+
+## 2026-12-14: Code review, part 2 (app)
+
+Each finding was checked against the code; then the fixes were tried in the running app through the DevTools protocol, on test-kchat.
+- **Play.**
+  - Restart in Play kept the live-play flag no more: closing Play afterwards left the Simulator playing and every canvas render, export and thumbnail waiting. Restart keeps `live` now.
+  - Opening Play again ends a live play still running.
+  - A timed link whose target screen went away after a reload no longer throws.
+- **Stale pictures (light / dark).** A render that started before a screen changed marked the new version as drawn, so the switch could show an old picture. Each change now bumps the screen's generation (`generation` in main.js), and only a render of the current generation counts.
+- **No full redraw on reload.**
+  - `canvas:load` used to queue every screen in both modes. It runs on any flow edit, undo, reorder, pull, or library change.
+  - It now draws only what is missing (`drawMissing`). Checked: two reloads redraw nothing; an edited screen still redraws in both modes, and only that screen.
+- **Player restart.** When the Player is started again after not answering, it deletes all pictures. The client now calls `onRestart`, and the app clears its record of drawn pictures and draws again.
+- **Export** draws through `renderFile`, so the canvas gets the new pictures. Before, it kept pictures the Player had just deleted.
+- **Agent turn.**
+  - Stop ends the whole turn (`stopRequested`): no "new conversation" retry, no fix-errors turn, no review turn after it.
+  - A turn holds `turnRunning` from start to end; the busy flag used to drop between its steps.
+  - The pictures shown to the agent for review are copied to a temp folder, so a redraw meanwhile cannot delete them.
+- **Less work.**
+  - Validator results are cached by file and modification time, and cleared when the design system changes.
+  - The library list is cached and cleared when a library screen changes.
+  - The project watcher ignores `.vdt/` and `export/`, the app's own files.
+  - Both watchers have an error listener.
+- **Comments.** The misplaced "Copies a screen…" comment and the "Ends the play" comment are back above their handlers.
+- **Not done, noted.**
+  - A group move still lists the project once per screen.
+  - Thumbnail clean-up reads the folder once per thumbnail.
+  - Some flow and undo handlers have no try/catch.
+  - A failed turn can leave pull-turn.json behind.

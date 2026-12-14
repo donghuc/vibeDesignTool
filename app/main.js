@@ -41,7 +41,26 @@ const sessions = new Map();     // project slug -> the agent's session id
 const send = (channel, payload) => { if (win) win.webContents.send(channel, payload); };
 const screens = () => (current ? projects.listProjectScreens(current) : []);
 const libraryRoot = product => path.join(designSystemDir, 'products', product, 'screens');
-const library = product => listScreens(designSystemDir).filter(s => s.product === product);
+// The product library, listed once and again only when a library screen changes (the
+// design-system watcher clears it). Listing parses every screen of every product.
+let libraryCache = null;
+const library = product => {
+  if (!libraryCache) libraryCache = listScreens(designSystemDir);
+  return libraryCache.filter(s => s.product === product);
+};
+
+// Checks of a screen file, kept by its modification time; a design-system change clears them,
+// because the rules come from the manifests. Background renders of an unchanged file reuse them.
+const validationCache = new Map();
+async function validateCached(file) {
+  let stamp = 0;
+  try { stamp = fs.statSync(file).mtimeMs; } catch { return validate(repoDir, file); }
+  const hit = validationCache.get(file);
+  if (hit && hit.stamp === stamp) return hit.result;
+  const result = await validate(repoDir, file);
+  validationCache.set(file, { stamp, result });
+  return result;
+}
 
 // Light and dark: every screen is drawn in both modes, the project's mode first and the other one
 // in the background, so the window can switch modes at once by swapping pictures.
@@ -49,15 +68,19 @@ const modeNow = () => (player.appearance === 'dark' ? 'dark' : 'light');
 const otherMode = () => (modeNow() === 'dark' ? 'light' : 'dark');
 const bothModes = () => !!current && darkAvailable(current.product);
 
+// Each change to a screen bumps its generation: a render that started before the change does not
+// mark the new version as drawn.
+const generation = new Map();
 async function renderFile(file, reason, mode = modeNow()) {
+  const startedAt = generation.get(file) || 0;
   let screen = null;
   let readProblem = null;
   try { screen = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (error) { readProblem = error.message; }
   const [rendered, validation] = await Promise.all([
     player.render(file, { appearance: mode }).catch(error => ({ ok: false, message: error.message, image: null, frames: {}, ms: 0 })),
-    validate(repoDir, file),
+    validateCached(file),
   ]);
-  if (rendered.ok) drawn[mode].add(file);
+  if (rendered.ok && (generation.get(file) || 0) === startedAt) drawn[mode].add(file);
   send('frame:rendered', { file, reason, screen, readProblem, validation, mode, ...rendered });
   return rendered;
 }
@@ -66,8 +89,20 @@ async function renderFile(file, reason, mode = modeNow()) {
 function schedule(files, reason) {
   for (const file of files) {
     pending.set(file, reason);
+    generation.set(file, (generation.get(file) || 0) + 1);
     drawn.light.delete(file);
     drawn.dark.delete(file);
+  }
+  startDrawing();
+}
+
+// The open project's screens that have no up-to-date picture: the current mode first, the other
+// mode in the background. Used when the canvas reloads its list, so nothing already drawn is
+// drawn again.
+function drawMissing(reason) {
+  for (const s of screens()) {
+    if (!drawn[modeNow()].has(s.file)) pending.set(s.file, reason);
+    else if (bothModes() && !drawn[otherMode()].has(s.file)) pendingOther.add(s.file);
   }
   startDrawing();
 }
@@ -87,7 +122,8 @@ function startDrawing() {
           pending.delete(file);
           if (!fs.existsSync(file)) continue;
           await renderFile(file, reason);
-          if (bothModes() && !drawn[otherMode()].has(file)) pendingOther.add(file);
+          // Only a screen of the project still open (it may have changed while this one rendered).
+          if (bothModes() && current && file.startsWith(current.dir + path.sep) && !drawn[otherMode()].has(file)) pendingOther.add(file);
         } else if (pendingOther.size && bothModes()) {
           const file = pendingOther.values().next().value;
           pendingOther.delete(file);
@@ -101,6 +137,8 @@ function startDrawing() {
 
 function onProjectFileChange(name) {
   if (!current || !name || !/\.json$/.test(name)) return;
+  // The app's own files (.vdt: chat, sessions, order, positions, settings) and exports are not screens.
+  if (/^(\.vdt|export)(\/|$)/.test(name)) return;
   const list = screens();
   const nowFiles = new Set(list.map(s => s.file));
   // A screen file appeared or went away: the canvas needs its list again.
@@ -123,6 +161,14 @@ function projectAppearance(project) {
   return value === 'dark' && darkAvailable(project.product) ? 'dark' : 'light';
 }
 
+// The Player was started again after it stopped answering: its pictures were deleted, so every
+// screen is drawn again.
+player.onRestart = () => {
+  drawn.light.clear();
+  drawn.dark.clear();
+  drawMissing('player restarted');
+};
+
 function openProject(project) {
   current = project;
   player.appearance = projectAppearance(project) === 'dark' ? 'dark' : null;
@@ -137,6 +183,7 @@ function openProject(project) {
   if (projectWatcher) projectWatcher.close();
   try {
     projectWatcher = fs.watch(project.dir, { recursive: true }, (_type, name) => onProjectFileChange(name));
+    projectWatcher.on('error', error => console.error('Project watcher:', error.message));
   } catch (error) {
     console.error('Cannot watch the project folder:', error.message);
   }
@@ -188,7 +235,7 @@ ipcMain.handle('canvas:load', () => {
   if (!current) return { projects: all, products, project: null, screens: [], components: {}, library: [] };
   const list = screens();
   knownFiles = new Set(list.map(s => s.file));
-  schedule(list.map(s => s.file), 'opened');
+  drawMissing('opened');
   return {
     projects: all.map(p => ({ slug: p.slug, name: p.name, product: p.product })),
     products,
@@ -216,12 +263,7 @@ ipcMain.handle('appearance:set', (_event, value) => {
   player.setPlayAppearance(appearance).catch(() => {});
   // The window already shows the pictures it has in this mode. Draw only what is missing: in this
   // mode first, then the other.
-  for (const s of screens()) {
-    if (!drawn[modeNow()].has(s.file)) pending.set(s.file, 'appearance');
-    else if (!drawn[otherMode()].has(s.file)) pendingOther.add(s.file);
-  }
-  for (const file of pendingOther) if (pending.has(file)) pendingOther.delete(file);
-  startDrawing();
+  drawMissing('appearance');
   return { ok: true, appearance };
 });
 
@@ -284,7 +326,6 @@ ipcMain.handle('library:thumbs', (_event, files) => {
 });
 ipcMain.handle('library:thumbs:stop', () => { thumbRun++; });
 
-// Copies a screen from the product's library into the project. The library is never edited.
 ipcMain.handle('clipboard:write', (_event, text) => { clipboard.writeText(String(text)); return { ok: true }; });
 
 ipcMain.handle('project:rename', (_event, name) => {
@@ -324,6 +365,7 @@ ipcMain.handle('project:delete', async () => {
   }
 });
 
+// Copies a screen from the product's library into the project. The library is never edited.
 ipcMain.handle('library:pull', (_event, file, at) => {
   if (!current) return { ok: false, problem: 'Open a project first.' };
   if (!library(current.product).some(s => s.file === file)) return { ok: false, problem: 'That screen is not in the library.' };
@@ -556,7 +598,9 @@ ipcMain.handle('export:run', async () => {
 
   const frames = [];
   for (const s of list) {
-    const rendered = await player.render(s.file, { appearance: modeNow() }).catch(() => null);
+    // Through renderFile, so the canvas gets the new pictures (the Player keeps only the newest
+    // picture of each screen and mode; drawing beside the canvas left it showing deleted files).
+    const rendered = await renderFile(s.file, 'export').catch(() => null);
     if (!rendered || !rendered.ok || !rendered.image) continue;
     const name = `${s.screen}@${s.state}`.replace(/[^A-Za-z0-9@._-]+/g, '-') + '.png';
     fs.copyFileSync(rendered.image, path.join(dir, name));
@@ -689,8 +733,7 @@ function turnLog() {
 // One agent turn. The agent is started in the project folder and may only edit its screen
 // files. What it changed is worked out by comparing the files before and after, and becomes
 // one undo step.
-ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName, references, at }) => {
-  if (agentBusy) return { ok: false, problem: 'The agent is still working on the previous message.' };
+async function sendTurn({ text, file, selection, agentName, references, at }) {
   if (!current) return { ok: false, problem: 'Open a project first.' };
   const project = current;
   const list = screens();
@@ -736,7 +779,7 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName, 
   } finally {
     agentBusy = false;
   }
-  if (!outcome.ok && sessions.get(sessionKey) && !outcome.text && !changedSince()) {
+  if (!stopRequested && !outcome.ok && sessions.get(sessionKey) && !outcome.text && !changedSince()) {
     // The saved conversation could not be continued (for example it is too old): start a new one.
     sessions.delete(sessionKey);
     send('agent:event', { kind: 'activity', text: 'Starting a new conversation…' });
@@ -775,7 +818,7 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName, 
     return lines;
   };
   let errors = outcome.ok ? await errorsIn(changedFiles()) : [];
-  if (errors.length) {
+  if (errors.length && !stopRequested) {
     send('agent:event', { kind: 'activity', text: 'Fixing a problem in the result…' });
     agentBusy = true;
     try {
@@ -801,24 +844,34 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName, 
 
   // The agent looks at its own result: each changed screen is drawn and the picture goes back
   // to it once, to fix what is visibly wrong. If that pass breaks a file, its edits are dropped.
-  if (outcome.ok && changedFiles().length) {
-    const drawn = [];
+  if (outcome.ok && !stopRequested && changedFiles().length) {
+    const pictures = [];
+    const reviewDir = path.join(app.getPath('temp'), 'vdt-review', String(Date.now()));
+    fs.mkdirSync(reviewDir, { recursive: true });
+    let reviewDirCount = 0;
     for (const f of changedFiles().filter(f => !untouchedPull(f)).slice(0, 4)) {
       const rendered = await renderFile(f, 'agent turn');
       if (!rendered || !rendered.ok || !rendered.image) continue;
+      // Copies the agent can read while the canvas keeps drawing: a later render of the same
+      // screen (the watcher sees the agent's edits) prunes the Player's own files.
+      const keep = picture => {
+        const target = path.join(reviewDir, `${reviewDirCount++}-${path.basename(picture)}`);
+        try { fs.copyFileSync(picture, target); return target; } catch { return picture; }
+      };
+      const image = keep(rendered.image);
       // A screen longer than the display comes as several pictures, each taken further down.
-      const more = (rendered.slices || []).slice(1).map(slice => `${slice.image} (from ${Math.round(slice.from)} pt down)`);
-      drawn.push(`- ${path.relative(project.dir, f)} -> ${rendered.image}`
+      const more = (rendered.slices || []).slice(1).map(slice => `${keep(slice.image)} (from ${Math.round(slice.from)} pt down)`);
+      pictures.push(`- ${path.relative(project.dir, f)} -> ${image}`
         + (more.length ? `\n  This screen is ${Math.round(rendered.height)} pt long, longer than the display (852 pt). Further down: ${more.join(', ')}` : ''));
     }
-    if (drawn.length) {
+    if (pictures.length) {
       const afterFirst = new Map(changedFiles().map(f => [f, fs.readFileSync(f, 'utf8')]));
       send('agent:event', { kind: 'activity', text: 'Looking at the result…' });
       agentBusy = true;
       try {
         const review = await activeAgent.runTurn({
           cwd: project.dir,
-          prompt: 'Your change has been drawn. Each line is a screen file and the picture of how it looks now:\n' + drawn.join('\n')
+          prompt: 'Your change has been drawn. Each line is a screen file and the picture of how it looks now:\n' + pictures.join('\n')
             + '\n\nOpen each picture and look at it. For a long screen open the "further down" pictures too, so you see all of it and above all the part you changed; in those pictures the system status bar is drawn over the top 60 pt and sheets, dialogs and messages are left out, which is not a fault. If something is visibly wrong, fix it in the screen file, then give the designer your answer again in full; it replaces your earlier answer. If nothing needs changing, reply with exactly: OK',
           rules, repoDir, servers: claudeServers, resume: sessions.get(sessionKey), logFile: turnLog(),
           onEvent: event => { if (event.kind === 'activity' && /Editing/.test(event.text)) send('agent:event', { kind: 'activity', text: 'Improving the result…' }); },
@@ -863,20 +916,38 @@ ipcMain.handle('agent:send', async (_event, { text, file, selection, agentName, 
   if (pulled.length && positionsNow !== positionsBefore) undo.push({ file: positionsPath, text: positionsBefore });
   if (undo.length && current === project) undoStack.push({ files: undo });
   return { ok: outcome.ok, text: outcome.text, problem: outcome.problem, denied: outcome.denied, changed, undoCount: undoStack.length };
+}
+
+// One turn at a time, for the whole of it: the agent's answer, the fix of validator errors and
+// the look at the result. (agentBusy alone dropped to false between those steps.) Stop ends the
+// turn: no follow-up turn starts after it.
+let turnRunning = false;
+let stopRequested = false;
+ipcMain.handle('agent:send', async (_event, args) => {
+  if (turnRunning || agentBusy) return { ok: false, problem: 'The agent is still working on the previous message.' };
+  turnRunning = true;
+  stopRequested = false;
+  try {
+    return await sendTurn(args);
+  } finally {
+    turnRunning = false;
+  }
 });
 
-ipcMain.handle('agent:stop', () => { if (activeAgent) activeAgent.stopTurn(); return true; });
+ipcMain.handle('agent:stop', () => { stopRequested = true; if (activeAgent) activeAgent.stopTurn(); return true; });
 
 app.whenReady().then(() => {
   createWindow();
   // The design system: overrides, icons, images and manifests can change every frame.
   try {
-    fs.watch(designSystemDir, { recursive: true }, (_type, name) => {
+    const designWatcher = fs.watch(designSystemDir, { recursive: true }, (_type, name) => {
       if (!name || !/\.(json|png|jpe?g)$/.test(name) || /(^|\/)svg\//.test(name)) return;
-      if (/\/screens\//.test(name)) { send('library:changed'); return; }
+      if (/\/screens\//.test(name)) { libraryCache = null; send('library:changed'); return; }
+      validationCache.clear();
       if (/components\/|primitives\.json$/.test(name)) send('canvas:changed');
       else schedule(screens().map(s => s.file), 'design system changed');
     });
+    designWatcher.on('error', error => console.error('design-system watcher:', error.message));
   } catch (error) {
     console.error('Cannot watch design-system/:', error.message);
   }

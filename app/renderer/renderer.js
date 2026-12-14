@@ -1709,7 +1709,7 @@ window.vdt.onFrameRendered(result => {
     const mode = result.mode || state.appearance;
     // A screen drawn again because it changed: its picture in the other mode is stale until the
     // background draws it again. Drawn only for a mode switch: the other picture still holds.
-    if (!frame.modes || (mode === state.appearance && !['appearance', 'other mode'].includes(result.reason))) frame.modes = {};
+    if (!frame.modes || (mode === state.appearance && !['appearance', 'other mode', 'export', 'player restarted'].includes(result.reason))) frame.modes = {};
     frame.modes[mode] = pictures;
     if (mode !== state.appearance) {
       // The other mode, drawn in the background: kept for the switch, nothing on screen changes.
@@ -1872,6 +1872,8 @@ let playTimer = null;
 function playStart(file) {
   const first = frameOf(file) || frameByKey(state.flow.start) || state.frames[0];
   if (!first) return;
+  // A live play still running in the simulator ends with the old one: the canvas waits on it.
+  if (state.play && state.play.live) window.vdt.stopLive();
   state.play = { file: first.file, history: [] };
   el('play').hidden = false;
   drawPlay(true);
@@ -1891,8 +1893,9 @@ function drawPlay(animate) {
   if (timed) {
     const from = state.play.file;
     playTimer = setTimeout(() => {
-      if (!state.play || state.play.file !== from) return;
-      state.play.file = frameByKey(timed.to).file;
+      const next = frameByKey(timed.to);
+      if (!state.play || state.play.file !== from || !next) return; // the target went away after a reload
+      state.play.file = next.file;
       drawPlay(true);
     }, timed.seconds * 1000);
   }
@@ -2001,7 +2004,8 @@ el('play-close').addEventListener('click', playClose);
 el('play-back').addEventListener('click', () => { if (state.play.history.length) playGo(state.play.history.pop(), true); });
 el('play-restart').addEventListener('click', () => {
   const first = state.play.history[0] || state.play.file;
-  state.play = { file: first, history: [] };
+  // Keep "live": without it, closing Play would leave the simulator playing and the canvas waiting.
+  state.play = { file: first, history: [], live: state.play.live };
   drawPlay(true);
 });
 window.vdt.onCanvasChanged(load);

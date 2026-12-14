@@ -99,6 +99,9 @@ class PlayerClient {
     if (!await waitForFile(path.join(this.serveDir, 'ready'), 15)) {
       throw new Error('The Player did not report ready within 15 seconds.');
     }
+    // A start after the first one (the Player stopped answering) has deleted every picture.
+    if (this.everStarted && this.onRestart) setTimeout(() => this.onRestart(), 0);
+    this.everStarted = true;
     this.started = true;
   }
 
@@ -238,7 +241,6 @@ class PlayerClient {
     return job;
   }
 
-  /** Ends the play; waiting renders then run, which puts the canvas's screens back on display. */
   /** The light / dark switch during a play: the Player redraws the screen on show in that mode. */
   async setPlayAppearance(appearance) {
     if (!this.playGate) return false;
@@ -252,6 +254,7 @@ class PlayerClient {
     } catch { return false; }
   }
 
+  /** Ends the play; waiting renders then run, which puts the canvas's screens back on display. */
   async stopPlay() {
     if (!this.playGate) return;
     const id = `p${String(++this.counter).padStart(5, '0')}`;
