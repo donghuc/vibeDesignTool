@@ -1810,3 +1810,16 @@ Drift:
   - the call record, if a design exists elsewhere
   - moving hand-built sheets and checkboxes onto Sheet and Checkbox
   - the open drift questions for the KChat designers listed in the sections above
+
+## 2026-12-14: Hien's answers; other KChat files reviewed; private checkbox and badge removed
+
+- Hien (2026-12-14): (1) the call record design: Hien will find it; wait. (2) Yes, move hand-built parts onto the new components. (3) Review the other KChat files and update the plan.
+- Other files reviewed: KChat Settings - Mobile C and KChat Community - Mobile C. Findings and the new build list are in `docs/notes/kchat-component-inventory.md`, section "Other KChat files". In short:
+  - The Settings file holds only four whole-screen components.
+  - The Community file holds the Settings screens (1,170 frames, mostly built parts) and the community and gathering pages.
+  - About 13 new components are listed there, most used first.
+- ListChat, ListUser and TabBar now use `KCBadge` and `KCCheckControl`; the private `KCCountBadge` and `KCCheckbox` are gone.
+  - Checked by rendering all 94 KChat screens before and after.
+  - Count badges are identical.
+  - Checkboxes in four screens now draw Figma's exact tick (a little bolder than the old icon): `forward/choose-chat@one-chosen`, `community/invite-people@seven-chosen`, `account-switch/limit-reached@two-chosen`, `specimen/buttons`.
+- A tool for this check (not in the repo): render every KChat screen with quick-test, copy the live pictures to a folder, and diff two folders (pixels differing by more than 24 in any channel, over 50 pixels counts as changed). The Dynamic Island area can differ between runs: a capture flake, not a change.

@@ -70,3 +70,49 @@ ListChat, Button, ListUser, TopNav, ItemList, Field, ChatMessage (also message-r
 | standard-navigation (older library) | 250 | older home layouts; TopNav covers the newer ones |
 
 Local components of the screens file, not in the library: Notification Card, Sub Notification, Tab bar (built), item-list (built), `Type of notifications` (250), `sheet [local]`, `field-large`, `comp-ios`, `in-app notification`, `QR code`.
+
+## Other KChat files (read 2026-12-14)
+
+**KChat Settings - Mobile C** (`10EelHzj83JMLpZdEDecCd`): pages Language and Appearance. It holds only four whole-screen components (`ds-mc-settings--language`, `--appearance`, `--wallpaper`, `--bubbles`) and two phone frames. The Settings screens themselves live in the Community file.
+
+**KChat Community - Mobile C** (`d3IVNdmQACIFzdJCxdvIdv`). Pages read, with their phone frames:
+
+| Page | Frames |
+|---|---|
+| User Profile + Settings (FOR THIS RELEASE) | 1,170 |
+| Exploration/Community Homepage | 594 |
+| Community Group Creation | 340 |
+| Community Detail/Management | 206 |
+| Gathering Creation | 614 |
+| Gathering Detail | 189 |
+| Check-in Gathering | 109 |
+| Community Group Chat | 69 |
+
+Skipped: "DON'T WORK ON THIS", UI Mockup, WIP Leeds FC Presentation, Soft Onboarding, Misc, Backup.
+
+The User Profile + Settings page covers transfer and receive chat, T&C, privacy, share feedback, profile settings, backup, sync, device management, restore and appearance. Most sections appear twice. Its screens mostly use built parts: TopNav, StandardNavigation, ItemList, Field, Button, Hint, TextField, keyboards, ListUser. The seed-phrase grid and the Backup card are hand-built in Figma, not components.
+
+### New components to build (most used first)
+
+| Figma name | Library | About | What |
+|---|---|---|---|
+| test-component/community-card-op1 (sm, md, lg), community-card-op3 (lg) | Mobile Library | 260 | community row and card: picture, name, members, level, category icon (Explore Community) |
+| field Type "Input Title" | Mobile Library | 150+ | the large title field with a counter (Create Gathering) |
+| field-large (3 states) | Mobile Library | 154 | Profile settings |
+| skeleton-display-text (small, medium & large) | Mobile Library | 120 | thicker skeleton bars (add to Skeleton) |
+| date-element | Mobile Library | 110 | the date and time chip (Create Gathering start and end) |
+| bottom-dock (vertical, 1 or 2 actions) | Mobile Library | 110 | the button dock at the bottom (Save, Continue) |
+| sheet/create-event (6) | Mobile Library | 30 | Create Gathering sheets (sport type and others) |
+| channel-msg (IsNew) | Mobile Library | 76 | 72 channel tile |
+| progress-bar (Brand…, determinate and indeterminate) | Mobile Library | 12 | backup and transfer progress |
+| search-box (Type community) | local | 22 | search with a subject pill |
+| community-avatar (12 categories), icon-categories (30), tag-icon (2) | local | 600 | category pictures, icons and tiles |
+| test-component/anouncemen-*, finish-community-2 | local, test | 260 | announcement cards in community chat (designers' "test" components: confirm before building) |
+| Title, wrap, button-animation, item | local | 300 | form pieces of Create Gathering and onboarding |
+
+Proof screens to build with them:
+- Explore Community (23747:45811, search with results; 26494:120775, loading)
+- Create Gathering, filled (15028:33682)
+- Backup (30829:88685)
+- Transfer chat (30829:68521)
+- Seed phrase (30829:88956)

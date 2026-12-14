@@ -853,7 +853,7 @@ struct KCBottomNavigation: View {
                 if tab.id == "activities", let count = activitiesCount, !count.isEmpty {
                     // Figma: a critical number badge placed over the tab, its left edge 21.5
                     // right of the icon's, 4 above it.
-                    KCCountBadge(text: count, fill: "sem.surface.critical-alt", textColor: "sem.text.primary-ist")
+                    KCBadge(type: "number", size: "XS", tone: "critical", fill: "solid", square: false, text: count)
                         .offset(x: 21.4, y: -4)
                 }
             }
@@ -1015,13 +1015,13 @@ struct KCListChat: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    if let count, !count.isEmpty { KCCountBadge(text: count) }
+                    if let count, !count.isEmpty { KCBadge(type: "number", size: "XS", tone: "gray", fill: "solid", square: false, text: count) }
                 }
                 .frame(height: 20)
             }
             }
             if selectable {
-                KCCheckbox(checked: checked).modifier(TapEmit(event: events["toggle"]))
+                KCCheckControl(round: true, radio: false, checked: checked, disabled: false, size: 20, event: nil).modifier(TapEmit(event: events["toggle"]))
             }
         }
         .padding(.vertical, type == "announcement" ? 8 : 12)
@@ -1129,23 +1129,6 @@ private struct KCCommunityAvatar: View {
     }
 }
 
-/// badges, Type number, Size XS, Class gray, Fill solid: 18 high, at least 18 wide, 2 at the
-/// sides, the number in caption-s medium.
-private struct KCCountBadge: View {
-    let text: String
-    var fill = "sem.surface.primary-inv"
-    var textColor = "sem.text.primary-inv"
-    var body: some View {
-        Text(text)
-            .font(.token(TextStyles.captionS.family, size: TextStyles.captionS.size).weight(.medium))
-            .foregroundStyle(KChatMobile.color(textColor))
-            .lineLimit(1)
-            .padding(.horizontal, 2)
-            .frame(minWidth: 18, minHeight: 18, maxHeight: 18)
-            .background(Capsule().fill(KChatMobile.color(fill)))
-            .fixedSize()
-    }
-}
 
 
 /// button (Mobile Library). Measured on the Invite page, 2026-12-09. Fully round. L 48 high,
@@ -1233,23 +1216,6 @@ struct KCButton: View {
     }
 }
 
-/// checkbox, Circle: 20, brand fill with a white tick when checked, white with a 1 pt border
-/// when not; 30% opacity when disabled.
-private struct KCCheckbox: View {
-    let checked: Bool
-    var body: some View {
-        ZStack {
-            if checked {
-                Circle().fill(KChatMobile.color("sem.surface.brand"))
-                IconView(name: "ic-line-check", size: 14).foregroundStyle(KChatMobile.color("sem.icon.primary-ist"))
-            } else {
-                Circle().fill(KChatMobile.color("sem.surface.primary"))
-                    .overlay(Circle().strokeBorder(KChatMobile.color("sem.border.bold"), lineWidth: 1))
-            }
-        }
-        .frame(width: 20, height: 20)
-    }
-}
 
 /// tag, icon only, no fill: a 16 icon in a 24 (xs, radius 12) or 32 (sm, radius 14) box.
 private struct KCIconTag: View {
@@ -1340,7 +1306,7 @@ struct KCListUser: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            KCCheckbox(checked: checked)
+            KCCheckControl(round: true, radio: false, checked: checked, disabled: false, size: 20, event: nil)
         }
         .padding(.vertical, 12)
         .padding(.horizontal, 16)
@@ -1406,7 +1372,7 @@ struct KCListUser: View {
     @ViewBuilder private var trailing: some View {
         switch type {
         case "selection":
-            KCCheckbox(checked: checked).compositingGroup().opacity(disabled ? 0.3 : 1).modifier(TapEmit(event: disabled ? nil : events["toggle"]))
+            KCCheckControl(round: true, radio: false, checked: checked, disabled: false, size: 20, event: nil).compositingGroup().opacity(disabled ? 0.3 : 1).modifier(TapEmit(event: disabled ? nil : events["toggle"]))
         case "action":
             KCIconTag(icon: "ic-line-dots-horizontal", box: 24).modifier(TapEmit(event: events["more"]))
         case "2-actions":
@@ -2731,7 +2697,7 @@ struct KCTabBar: View {
                 HStack(spacing: 4) {
                     KCLine(text: label, style: TextStyles.captionS, weight: .medium, color: on ? "comp.chat.bubble-sent-content" : "sem.text.secondary")
                     if index == 1, let badge2, !badge2.isEmpty {
-                        KCCountBadge(text: badge2, fill: "sem.surface.critical-alt", textColor: "sem.text.primary-ist")
+                        KCBadge(type: "number", size: "XS", tone: "critical", fill: "solid", square: false, text: badge2)
                     }
                 }
                 .frame(width: 90, height: 30)
