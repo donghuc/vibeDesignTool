@@ -1,0 +1,52 @@
+{
+  "name": "LabeledField",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "fields",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "state": {
+        "property": "input name"
+      }
+    }
+  },
+  "description": "A white card with a label (and a character counter) over a large one-line value: names of groups, contacts and gatherings.",
+  "props": {
+    "label": {
+      "type": "text"
+    },
+    "placeholder": {
+      "type": "text"
+    },
+    "value": {
+      "type": "text",
+      "description": "The typed value; empty shows the placeholder."
+    },
+    "counter": {
+      "type": "text",
+      "description": "'0/80'."
+    },
+    "state": {
+      "type": "enum",
+      "values": [
+        "default",
+        "focus",
+        "filled",
+        "typing",
+        "disabled",
+        "error"
+      ],
+      "default": "default"
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": [
+    "field"
+  ]
+}

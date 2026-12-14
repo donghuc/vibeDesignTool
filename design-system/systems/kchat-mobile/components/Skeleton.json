@@ -1,0 +1,55 @@
+{
+  "name": "Skeleton",
+  "system": "kchat-mobile",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "owner": "designops",
+  "figma": {
+    "name": "skeleton-body-text / skeleton-thumbnail",
+    "library": "KChat - Mobile Library",
+    "props": {
+      "lines": {
+        "property": "lines"
+      },
+      "size": {
+        "property": "size"
+      }
+    }
+  },
+  "description": "Grey stand-ins while content loads: text bars or a square thumbnail. Build a loading row from a thumbnail and text bars in a Stack.",
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "text",
+        "thumbnail"
+      ],
+      "default": "text"
+    },
+    "lines": {
+      "type": "text",
+      "default": "2",
+      "description": "text: 1 to 6 bars."
+    },
+    "width": {
+      "type": "number",
+      "description": "text: the bars' width (default 250)."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "extraSmall",
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "description": "thumbnail: 24, 40, 60, 80."
+    }
+  },
+  "children": false,
+  "slots": {},
+  "events": []
+}

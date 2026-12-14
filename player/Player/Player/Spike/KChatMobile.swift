@@ -18,7 +18,7 @@ enum KChatMobile {
         "ChatAvatars", "CardFeed", "CardGathering", "InputVerification",
         "InputPin", "PinPad", "EmptyState", "EmojiBar", "ContextMenu", "MenuItem", "Modal", "ThreadItem", "GatheringPost",
         "RepliesLine", "SnackBar", "TextField", "JumpButton",
-        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus", "Sheet", "Hint", "Badge", "Checkbox", "Radio", "VerifiedBadge", "Tabs", "Tooltip",
+        "CallTopBar", "PipCall", "TopNavPin", "MessageStatus", "Sheet", "Hint", "Badge", "Checkbox", "Radio", "VerifiedBadge", "Tabs", "Tooltip", "Skeleton", "LabeledField",
     ]
 
     /// A colour by token name (sem.*, comp.*, color.*), from the product's tokens.
@@ -435,6 +435,13 @@ struct KChatMobileNode: View {
             KCTooltip(arrow: context.string(node.props, "arrow") ?? "up-left", light: context.string(node.props, "style") == "light",
                       text: context.string(node.props, "text") ?? "", close: context.bool(node.props, "close"),
                       action: context.string(node.props, "action"), events: node.events)
+        case "Skeleton":
+            KCSkeleton(type: context.string(node.props, "type") ?? "text", lines: Int(context.string(node.props, "lines") ?? "2") ?? 2,
+                       width: context.number(node.props, "width").map { CGFloat($0) }, size: context.string(node.props, "size") ?? "small")
+        case "LabeledField":
+            KCLabeledField(label: context.string(node.props, "label") ?? "", placeholder: context.string(node.props, "placeholder") ?? "",
+                           value: context.string(node.props, "value"), counter: context.string(node.props, "counter"),
+                           state: context.string(node.props, "state") ?? "default", event: node.events["field"])
         case "PipCall":
             KCPipCall(image: context.string(node.props, "image"), video: context.bool(node.props, "video"), event: node.events["tap"])
         default:
@@ -4180,5 +4187,80 @@ struct KCTooltip: View {
                 card
             }
         }
+    }
+}
+
+/// skeleton-body-text and skeleton-thumbnail (Mobile Library): grey stand-ins while a list
+/// loads, sem.surface.alpha-bold. Text: 1 to 6 bars, 8 high, radius 4, 12 apart, all the given
+/// width (250 in Figma's component). Thumbnail: a square, extraSmall 24, small 40, medium 60
+/// (radius 4), large 80 (radius 12).
+struct KCSkeleton: View {
+    let type: String
+    let lines: Int
+    let width: CGFloat?
+    let size: String
+
+    var body: some View {
+        let fill = KChatMobile.color("sem.surface.alpha-bold")
+        if type == "thumbnail" {
+            let side: CGFloat = ["extraSmall": 24, "small": 40, "medium": 60, "large": 80][size] ?? 40
+            RoundedRectangle(cornerRadius: size == "large" ? 12 : 4).fill(fill).frame(width: side, height: side)
+        } else {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(0..<max(1, min(lines, 6)), id: \.self) { _ in
+                    RoundedRectangle(cornerRadius: 4).fill(fill).frame(width: width ?? 250, height: 8)
+                }
+            }
+        }
+    }
+}
+
+/// fields (Mobile Library, "input name"; Create Gathering, Add to contact): a white card, radius
+/// 12, 12 inside, 12 apart. The label in body-s medium secondary with the counter ("0/80") in
+/// caption-m regular secondary at the right; under it the value in 18 semibold secondary, or the
+/// placeholder at 50%. States: default, focus (a 1.5 x 28 caret in sem.icon.primary before the
+/// placeholder), filled, typing (the caret after the value), disabled (label, counter and text in
+/// sem.text.quaternary), error (the counter in sem.text.critical, the caret after the value).
+/// Event field.
+struct KCLabeledField: View {
+    let label: String
+    let placeholder: String
+    let value: String?
+    let counter: String?
+    let state: String
+    let event: String?
+
+    private var caret: some View {
+        Rectangle().fill(KChatMobile.color("sem.icon.primary")).frame(width: 1.5, height: 28)
+    }
+
+    var body: some View {
+        let muted = state == "disabled"
+        let textColor = muted ? "sem.text.quaternary" : "sem.text.secondary"
+        let filled = !(value ?? "").isEmpty
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                KCLine(text: label, style: TextStyles.bodyS, weight: .medium, color: textColor)
+                Spacer(minLength: 0)
+                if let counter, !counter.isEmpty {
+                    KCLine(text: counter, style: TextStyles.captionM, weight: .regular, color: state == "error" ? "sem.text.critical" : textColor)
+                }
+            }
+            .frame(height: 22)
+            HStack(spacing: 0) {
+                if state == "focus" && !filled { caret }
+                Text(filled ? value! : placeholder)
+                    .font(.token(TextStyles.bodyL.family, size: 18).weight(.semibold))
+                    .foregroundStyle(KChatMobile.color(textColor))
+                    .opacity(filled ? 1 : 0.5)
+                    .lineLimit(1)
+                if (state == "typing" || state == "error") && filled { caret }
+                Spacer(minLength: 0)
+            }
+            .frame(height: state == "focus" || state == "typing" || state == "error" ? 28 : 26)
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(KChatMobile.color("sem.surface.primary")))
+        .modifier(TapEmit(event: event))
     }
 }

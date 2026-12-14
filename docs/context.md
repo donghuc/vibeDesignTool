@@ -1763,3 +1763,13 @@ Drift:
   - Headless also has a `Tooltip`. KChat products draw the KChat one, as with Button.
 - Specimen `specimen/tips@default`. The Figma screens that use these (the Invite group profile with tabs, the New Message tip) are greyed out in Figma, so the specimen was checked against the component sets.
 - `scrim` was not made a component: every instance found is nested or hidden, and screens already dim with a Shape (black at 45% on the Modal).
+
+## 2026-12-14: KChat Skeleton and LabeledField
+
+- `Skeleton` (skeleton-body-text, skeleton-thumbnail), on sem.surface.alpha-bold:
+  - text: 1 to 6 bars, 8 high, radius 4, 12 apart, `width` 250 by default
+  - thumbnail: extraSmall 24, small 40, medium 60 (radius 4), large 80 (radius 12)
+- `LabeledField` (fields, "input name"): a white card, radius 12, 12 inside. The label in body-s medium with a counter at the right; the value in 18 semibold secondary, or the placeholder at 50%.
+  - States: default; focus (a 1.5 × 28 caret before the placeholder); filled; typing (the caret after the value); disabled (quaternary); error (red counter).
+  - Event field.
+- Specimen `specimen/fields@default`: every field state, the thumbnail sizes and three loading rows. The Figma screens that use these (Create Gathering, Add to contact, the Group Message loading list) are greyed out, so it was checked against the component sets.
