@@ -1,0 +1,25 @@
+{
+  "name": "TagChip",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "ds-chip (Size=S, Square=True)"
+  },
+  "description": "A small square-cornered topic chip (app feedback); chosen ones are cyan.",
+  "props": {
+    "label": {
+      "type": "text"
+    },
+    "selected": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "events": [
+    "tap"
+  ],
+  "children": false
+}

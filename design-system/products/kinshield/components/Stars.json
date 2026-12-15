@@ -1,0 +1,22 @@
+{
+  "name": "Stars",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "ds-rating-star"
+  },
+  "description": "Five rating stars; the first value ones filled in amber.",
+  "props": {
+    "value": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "events": [
+    "tap"
+  ],
+  "children": false
+}

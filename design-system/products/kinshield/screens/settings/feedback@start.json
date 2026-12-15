@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "screen": "settings/feedback",
+  "state": "start",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Settings \u00b7 App feedback",
+  "flow": "Settings",
+  "tags": [
+    "settings",
+    "feedback",
+    "chat",
+    "sheet"
+  ],
+  "source": {
+    "figma": "7567:96867",
+    "note": "The feedback chat: topics and the field. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "children": [
+            {
+              "id": "header",
+              "use": "MascotTitle",
+              "title": "App feedback",
+              "mascot": "mascot/investigating"
+            },
+            {
+              "id": "q",
+              "use": "ChatBubble",
+              "role": "app",
+              "textColor": "primary",
+              "text": "What do you like/not like about KinShield?"
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "feedbackBottom",
+                "use": "Stack",
+                "axis": "vertical",
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "topics",
+                    "use": "Stack",
+                    "axis": "horizontal",
+                    "wrap": true,
+                    "gap": "spacing.8",
+                    "paddingLeading": "spacing.20",
+                    "paddingTrailing": "spacing.20",
+                    "stretch": true,
+                    "children": [
+                      {
+                        "id": "topic0",
+                        "use": "TagChip",
+                        "label": "Suggestion",
+                        "selected": false,
+                        "on": {
+                          "tap": {
+                            "emit": "topic"
+                          }
+                        }
+                      },
+                      {
+                        "id": "topic1",
+                        "use": "TagChip",
+                        "label": "Bug Report",
+                        "selected": false,
+                        "on": {
+                          "tap": {
+                            "emit": "topic"
+                          }
+                        }
+                      },
+                      {
+                        "id": "topic2",
+                        "use": "TagChip",
+                        "label": "UI/UX",
+                        "selected": false,
+                        "on": {
+                          "tap": {
+                            "emit": "topic"
+                          }
+                        }
+                      },
+                      {
+                        "id": "topic3",
+                        "use": "TagChip",
+                        "label": "Scam Check Result",
+                        "selected": false,
+                        "on": {
+                          "tap": {
+                            "emit": "topic"
+                          }
+                        }
+                      },
+                      {
+                        "id": "topic4",
+                        "use": "TagChip",
+                        "label": "General feedback",
+                        "selected": false,
+                        "on": {
+                          "tap": {
+                            "emit": "topic"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ask",
+                    "use": "AskBar",
+                    "state": "idle",
+                    "keyboard": false,
+                    "placeholder": "Share your thought",
+                    "on": {
+                      "send": {
+                        "emit": "send"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

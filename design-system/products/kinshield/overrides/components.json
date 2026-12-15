@@ -12,7 +12,9 @@
       "fillOutlinePrimary": "comp.button.outline-primary.fill",
       "strokeOutlinePrimary": "comp.button.outline-primary.border",
       "contentOutlinePrimary": "sem.text.brand",
-      "contentGhostPrimary": "sem.text.brand"
+      "contentGhostPrimary": "sem.text.brand",
+      "fillCritical": "comp.button.critical.fill",
+      "contentCritical": "comp.button.content"
     },
     "ListItem": {
       "trailGap": 16,

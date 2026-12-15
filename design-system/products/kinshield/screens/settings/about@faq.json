@@ -1,0 +1,230 @@
+{
+  "schema": 1,
+  "screen": "settings/about",
+  "state": "faq",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Settings \u00b7 FAQ",
+  "flow": "Settings",
+  "tags": [
+    "settings",
+    "about",
+    "faq",
+    "sheet"
+  ],
+  "source": {
+    "figma": "1709:183203",
+    "note": "FAQ sheet (About Us). Figma shows Lorem ipsum questions in a dimmed frame; the questions here are written for the sample. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "children": [
+            {
+              "id": "faqTitle",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "ft",
+                  "use": "RawText",
+                  "text": "Frequently asked questions",
+                  "style": "typography.subheading-m",
+                  "weight": "semibold",
+                  "color": "sem.text.primary"
+                }
+              ]
+            },
+            {
+              "id": "faqLink",
+              "use": "RawText",
+              "text": "[[FAQ website]]",
+              "style": "typography.body-l",
+              "weight": "semibold",
+              "color": "sem.text.primary",
+              "linkColor": "sem.text.brand"
+            },
+            {
+              "id": "faq",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.16",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "q1",
+                  "use": "ListItem",
+                  "title": "How does KinShield spot a scam?",
+                  "padding": false,
+                  "slots": {
+                    "trail": [
+                      {
+                        "id": "qi1",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-down",
+                        "size": 24
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "ql1",
+                  "use": "Divider"
+                },
+                {
+                  "id": "q2",
+                  "use": "ListItem",
+                  "title": "Does KinShield read my messages?",
+                  "padding": false,
+                  "slots": {
+                    "trail": [
+                      {
+                        "id": "qi2",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-down",
+                        "size": 24
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "ql2",
+                  "use": "Divider"
+                },
+                {
+                  "id": "q3",
+                  "use": "ListItem",
+                  "title": "What happens when a call is blocked?",
+                  "padding": false,
+                  "slots": {
+                    "trail": [
+                      {
+                        "id": "qi3",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-down",
+                        "size": 24
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "ql3",
+                  "use": "Divider"
+                },
+                {
+                  "id": "q4",
+                  "use": "ListItem",
+                  "title": "Can I use KinShield without an account?",
+                  "padding": false,
+                  "slots": {
+                    "trail": [
+                      {
+                        "id": "qi4",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-down",
+                        "size": 24
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "ql4",
+                  "use": "Divider"
+                },
+                {
+                  "id": "q5",
+                  "use": "ListItem",
+                  "title": "How do I add a family device?",
+                  "padding": false,
+                  "slots": {
+                    "trail": [
+                      {
+                        "id": "qi5",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-down",
+                        "size": 24
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "ql5",
+                  "use": "Divider"
+                },
+                {
+                  "id": "q6",
+                  "use": "ListItem",
+                  "title": "What does Web Protection block?",
+                  "padding": false,
+                  "slots": {
+                    "trail": [
+                      {
+                        "id": "qi6",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-down",
+                        "size": 24
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "ql6",
+                  "use": "Divider"
+                },
+                {
+                  "id": "q7",
+                  "use": "ListItem",
+                  "title": "How is my data kept private?",
+                  "padding": false,
+                  "slots": {
+                    "trail": [
+                      {
+                        "id": "qi7",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-down",
+                        "size": 24
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "ql7",
+                  "use": "Divider"
+                },
+                {
+                  "id": "q8",
+                  "use": "ListItem",
+                  "title": "How do I cancel my plan?",
+                  "padding": false,
+                  "slots": {
+                    "trail": [
+                      {
+                        "id": "qi8",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-down",
+                        "size": 24
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

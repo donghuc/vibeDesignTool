@@ -12,7 +12,7 @@ enum KinShield {
         "TopBar", "MascotBubble", "HeaderCard", "SingleCard", "DeviceAvatar", "DeviceAvatars",
         "IconBox", "Stat", "BarChart", "AlertItem", "AskBar",
         "PageSheet", "MascotTitle", "ChatBubble", "ScanResult", "RiskGauge", "StatusGlow",
-        "FilterChip", "PlanPrice", "PromoCard", "QuoteBox", "BulletList", "TextField", "Rings", "ChatColumn", "StepDots", "SelectCard", "PermissionRow", "DeviceRow", "MiniStat", "Toast", "Dialog", "ChoiceCard",
+        "FilterChip", "PlanPrice", "PromoCard", "QuoteBox", "BulletList", "TextField", "Rings", "ChatColumn", "StepDots", "SelectCard", "PermissionRow", "DeviceRow", "MiniStat", "Toast", "Dialog", "ChoiceCard", "Stars", "TagChip",
     ]
     /// Components that put "tap" on one part themselves.
     static let ownsTap: Set<String> = ["TopBar", "AskBar"]
@@ -153,7 +153,12 @@ struct KinShieldNode: View {
                 NodeList(nodes: node.slots["buttons"] ?? [], context: context, path: path + "/buttons")
             }
         case "ChoiceCard":
-            KSChoiceCard(title: context.string(node.props, "title") ?? "", note: context.string(node.props, "note"), initials: context.string(node.props, "initials"), selected: context.bool(node.props, "selected"), disabled: context.bool(node.props, "disabled"))
+            KSChoiceCard(title: context.string(node.props, "title") ?? "", note: context.string(node.props, "note"), initials: context.string(node.props, "initials"), selected: context.bool(node.props, "selected"), disabled: context.bool(node.props, "disabled"),
+                         icon: context.string(node.props, "icon"), subtitle: context.string(node.props, "subtitle"), card: context.bool(node.props, "card", default: true))
+        case "Stars":
+            KSStars(value: Int(context.number(node.props, "value") ?? 0))
+        case "TagChip":
+            KSTagChip(label: context.string(node.props, "label") ?? "", selected: context.bool(node.props, "selected"))
         case "DeviceAvatars":
             KSDeviceAvatars(
                 initials: (context.string(node.props, "initials") ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) },
@@ -516,7 +521,7 @@ struct KSDeviceAvatar: View {
                 .overlay(
                     Group {
                         if state == "more" {
-                            KSLine(text: initials, style: "body-m", weight: .bold, color: "sem.text.secondary")
+                            KSLine(text: initials, style: size <= 24 ? "hint-m" : "body-m", weight: .bold, color: "sem.text.secondary")
                         } else if big {
                             KSLine(text: initials, style: "body-l", weight: size >= 72 ? .semibold : .medium, color: tone.text)
                         } else if size <= 24 {
@@ -571,23 +576,25 @@ struct KSDeviceAvatars: View {
 
 /// Pyffe-Icon-box, L 48: radius 12 with a 24 icon. Tone "brand": color.brand.50 with a 0.5
 /// sem.border.brand edge, icon sem.icon.brand-active. Tone "neutral": sem.surface.tertiary with
-/// white at 50% over it, a 0.5 sem.border.base edge, icon sem.icon.primary.
+/// white at 50% over it, a 0.5 sem.border.base edge, icon sem.icon.primary. Tone "critical"
+/// (delete account): sem.surface.critical, a 0.5 sem.border.critical edge, icon sem.icon.critical.
 struct KSIconBox: View {
     let icon: String
     let tone: String
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        let critical = tone == "critical"
         IconView(name: icon, size: 24)
-            .foregroundStyle(KinShield.color(tone == "brand" ? "sem.icon.brand-active" : "sem.icon.primary"))
+            .foregroundStyle(KinShield.color(tone == "brand" ? "sem.icon.brand-active" : (critical ? "sem.icon.critical" : "sem.icon.primary")))
             .frame(width: 48, height: 48)
             .background(
                 ZStack {
-                    shape.fill(KinShield.color(tone == "brand" ? "color.brand.50" : "sem.surface.tertiary"))
-                    if tone != "brand" { shape.fill(Color.white.opacity(0.5)) }
+                    shape.fill(KinShield.color(tone == "brand" ? "color.brand.50" : (critical ? "sem.surface.critical" : "sem.surface.tertiary")))
+                    if tone == "neutral" { shape.fill(Color.white.opacity(0.5)) }
                 }
             )
-            .overlay(shape.stroke(KinShield.color(tone == "brand" ? "sem.border.brand" : "sem.border.base"), lineWidth: 0.5))
+            .overlay(shape.stroke(KinShield.color(tone == "brand" ? "sem.border.brand" : (critical ? "sem.border.critical" : "sem.border.base")), lineWidth: 0.5))
     }
 }
 
@@ -1798,13 +1805,21 @@ struct KSChoiceCard: View {
     let initials: String?
     let selected: Bool
     let disabled: Bool
+    /// A 24 lead icon (a language's flag), 12 before the title.
+    var icon: String? = nil
+    /// A line under the title in caption-l secondary (scam detection models).
+    var subtitle: String? = nil
+    /// false: the row alone, to stack inside one SingleCard (scam detection), aligned to the top.
+    var card = true
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
-        HStack(spacing: 16) {
+        HStack(alignment: card ? .center : .top, spacing: 16) {
             if let initials, !initials.isEmpty { KSDeviceAvatar(initials: initials, size: 48, state: "safe", badge: nil) }
+            if let icon, !icon.isEmpty { IconView(name: icon, size: 24).padding(.trailing, -4) }
             VStack(alignment: .leading, spacing: 2) {
                 KSLine(text: title, style: "body-m")
+                if let subtitle, !subtitle.isEmpty { KSLine(text: subtitle, style: "caption-l", color: "sem.text.secondary", lines: nil) }
                 if let note, !note.isEmpty {
                     HStack(spacing: 4) {
                         IconView(name: "ic-line-info-circle", size: 12).foregroundStyle(KinShield.color("sem.icon.secondary"))
@@ -1820,10 +1835,43 @@ struct KSChoiceCard: View {
             .frame(width: 24, height: 24)
             .opacity(disabled ? 0.4 : 1)
         }
-        .padding(24)
+        .padding(card ? 24 : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(shape.fill(Color.white.opacity(0.8)))
-        .overlay(shape.strokeBorder(KinShield.color(selected ? "sem.border.info" : "sem.border.base"), lineWidth: selected ? 1.5 : 1))
+        .background { if card { shape.fill(Color.white.opacity(0.8)) } }
+        .overlay { if card { shape.strokeBorder(KinShield.color(selected ? "sem.border.info" : "sem.border.base"), lineWidth: selected ? 1.5 : 1) } }
+    }
+}
+
+/// ds-rating-star: five 40 stars 22 apart (288 wide); the first "value" in color.amber.400, the
+/// rest in sem.surface.tertiary.
+struct KSStars: View {
+    let value: Int
+
+    var body: some View {
+        HStack(spacing: 22) {
+            ForEach(1...5, id: \.self) { star in
+                IconView(name: "ic-solid-star", size: 40)
+                    .foregroundStyle(KinShield.color(star <= value ? "color.amber.400" : "sem.surface.tertiary"))
+            }
+        }
+    }
+}
+
+/// ds-chip, Size S, square (app feedback topics): 32 high, radius 6, 6 / 16 inside, the label in
+/// caption-m medium primary; white with a 0.5 black edge, or chosen: sem.surface.active with a
+/// sem.border.brand edge.
+struct KSTagChip: View {
+    let label: String
+    let selected: Bool
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+        KSLine(text: label, style: "caption-m", weight: .medium)
+            .fixedSize()
+            .padding(.horizontal, 16)
+            .frame(height: 32)
+            .background(shape.fill(selected ? KinShield.color("sem.surface.active") : Color.white))
+            .overlay(shape.strokeBorder(selected ? KinShield.color("sem.border.brand") : Color.black, lineWidth: 0.5))
     }
 }
 

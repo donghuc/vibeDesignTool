@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "screen": "settings/rate",
+  "state": "stars",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Settings \u00b7 Rate our app",
+  "flow": "Settings",
+  "tags": [
+    "settings",
+    "rate",
+    "stars",
+    "sheet"
+  ],
+  "source": {
+    "figma": "7567:99087",
+    "note": "Asking for a star rating. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "children": [
+            {
+              "id": "header",
+              "use": "MascotTitle",
+              "title": "Rate our app",
+              "mascot": "mascot/investigating"
+            },
+            {
+              "id": "how",
+              "use": "ChatBubble",
+              "role": "app",
+              "textColor": "primary",
+              "text": "How was your experience with us so far?"
+            },
+            {
+              "id": "stars",
+              "use": "ChatBubble",
+              "role": "app",
+              "textColor": "primary",
+              "text": "How many stars?"
+            },
+            {
+              "id": "starRow",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "rating",
+                  "use": "Stars",
+                  "value": 0,
+                  "on": {
+                    "tap": {
+                      "emit": "rate"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "slots": {
+            "bottom": []
+          }
+        }
+      ]
+    }
+  ]
+}

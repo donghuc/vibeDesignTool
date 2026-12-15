@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "screen": "settings/scam-detection",
+  "state": "default",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Settings \u00b7 Scam Detection",
+  "flow": "Settings",
+  "tags": [
+    "settings",
+    "scam detection",
+    "model"
+  ],
+  "source": {
+    "figma": "1709:174556",
+    "note": "Choosing the scam detection model. Figma puts \"Download required\" between the title and the text; here the note sits under the text. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "title": "Scam Detection",
+      "slots": {
+        "lead": [
+          {
+            "id": "back",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-arrow-left",
+            "on": {
+              "tap": {
+                "emit": "back"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.24",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "intro",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.4",
+          "stretch": true,
+          "children": [
+            {
+              "id": "h",
+              "use": "RawText",
+              "text": "Detection Model",
+              "style": "typography.body-l",
+              "weight": "medium",
+              "color": "sem.text.primary"
+            },
+            {
+              "id": "d",
+              "use": "RawText",
+              "text": "Select the detection model that works best for you",
+              "style": "typography.caption-l",
+              "color": "sem.text.secondary",
+              "wrap": true
+            }
+          ]
+        },
+        {
+          "id": "models",
+          "use": "SingleCard",
+          "children": [
+            {
+              "id": "default",
+              "use": "ChoiceCard",
+              "card": false,
+              "title": "Default",
+              "subtitle": "Personal information will be redacted before sending to server",
+              "selected": true,
+              "on": {
+                "tap": {
+                  "emit": "pickDefault"
+                }
+              }
+            },
+            {
+              "id": "line",
+              "use": "Divider"
+            },
+            {
+              "id": "onDevice",
+              "use": "ChoiceCard",
+              "card": false,
+              "title": "On device only",
+              "note": "Download required",
+              "subtitle": "All information will be processed on this device.",
+              "on": {
+                "tap": {
+                  "emit": "pickOnDevice"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

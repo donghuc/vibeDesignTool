@@ -1,0 +1,249 @@
+{
+  "schema": 1,
+  "screen": "settings/subscription",
+  "state": "canceled",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Settings \u00b7 Subscription, canceled",
+  "flow": "Settings",
+  "tags": [
+    "settings",
+    "subscription",
+    "canceled",
+    "resume"
+  ],
+  "source": {
+    "figma": "7567:58247",
+    "note": "Subscription management after canceling: the plan and a Resume button. Figma shows \"Nope\" as the empty value; written None here. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {
+    "plan": "Standard"
+  },
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "title": "Subscription management",
+      "slots": {
+        "lead": [
+          {
+            "id": "back",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-arrow-left",
+            "on": {
+              "tap": {
+                "emit": "back"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.24",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "planCard",
+          "use": "SingleCard",
+          "paddingTop": "spacing.16",
+          "gap": "spacing.16",
+          "children": [
+            {
+              "id": "yourPlan",
+              "use": "SectionTitle",
+              "size": "S",
+              "title": "Your plan"
+            },
+            {
+              "id": "pline",
+              "use": "Divider"
+            },
+            {
+              "id": "current",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "plan1",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": "spacing.2",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "pl1",
+                      "use": "RawText",
+                      "text": "Current plan",
+                      "style": "typography.body-m",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "pv1",
+                      "use": "RawText",
+                      "text": "Standard monthly",
+                      "style": "typography.subheading-m",
+                      "weight": "semibold",
+                      "color": "sem.text.primary"
+                    }
+                  ]
+                },
+                {
+                  "id": "cg",
+                  "use": "Icon",
+                  "name": "ic-line-chevron-right",
+                  "size": 24
+                }
+              ]
+            },
+            {
+              "id": "plan2",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.2",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "pl2",
+                  "use": "RawText",
+                  "text": "Next billing date",
+                  "style": "typography.body-m",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "pv2",
+                  "use": "RawText",
+                  "text": "None",
+                  "style": "typography.caption-m",
+                  "weight": "regular",
+                  "color": "sem.text.tertiary"
+                }
+              ]
+            },
+            {
+              "id": "plan3",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.2",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "pl3",
+                  "use": "RawText",
+                  "text": "Next price plan",
+                  "style": "typography.body-m",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "pv3",
+                  "use": "RawText",
+                  "text": "None",
+                  "style": "typography.caption-m",
+                  "weight": "regular",
+                  "color": "sem.text.tertiary"
+                }
+              ]
+            },
+            {
+              "id": "canceled",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.8",
+              "padding": "spacing.16",
+              "background": "sem.surface.critical",
+              "radius": "radius.12",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "ch",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "gap": "spacing.8",
+                  "children": [
+                    {
+                      "id": "ci",
+                      "use": "Icon",
+                      "name": "ic-solid-alert-octagon",
+                      "size": 20,
+                      "color": "sem.icon.critical"
+                    },
+                    {
+                      "id": "ct",
+                      "use": "RawText",
+                      "text": "Subscription canceled",
+                      "style": "typography.body-s",
+                      "weight": "semibold",
+                      "color": "sem.text.primary"
+                    }
+                  ]
+                },
+                {
+                  "id": "cd",
+                  "use": "RawText",
+                  "text": "After your plan end date, you will no longer have access to {plan}. You can restart your subscription at any time.",
+                  "style": "typography.caption-m",
+                  "color": "sem.text.secondary",
+                  "wrap": true
+                },
+                {
+                  "id": "cr",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "crs",
+                      "use": "Spacer"
+                    },
+                    {
+                      "id": "resume",
+                      "use": "Button",
+                      "type": "White-Secondary",
+                      "size": "XS",
+                      "label": "Resume subscription",
+                      "on": {
+                        "tap": {
+                          "emit": "resume"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

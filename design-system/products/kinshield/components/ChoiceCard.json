@@ -26,6 +26,18 @@
     "disabled": {
       "type": "boolean",
       "default": false
+    },
+    "icon": {
+      "type": "icon",
+      "description": "A 24 lead icon, such as a flag."
+    },
+    "subtitle": {
+      "type": "text"
+    },
+    "card": {
+      "type": "boolean",
+      "default": true,
+      "description": "false: the row alone, to stack inside one SingleCard."
     }
   },
   "events": [

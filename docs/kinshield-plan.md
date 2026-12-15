@@ -124,6 +124,24 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
 
   Every frame checked on statistic@all matches Figma (centring within 1).
 
+- Settings sub-pages, 2026-12-15: 15 more screens in `settings/`:
+  - settings: guest, sms;
+  - notifications@off, scam-detection@default, sms@off, language@sheet, about@faq, leave-family@left;
+  - feedback: start, typing;
+  - rate@stars;
+  - account: info, delete;
+  - subscription: canceled, benefits.
+
+  New components and changes:
+  - Stars, TagChip.
+  - ChoiceCard: icon, subtitle, card false.
+  - IconBox tone critical.
+  - Button fillCritical / contentCritical overrides.
+  - Flags in the icon pack: icc-flag-united-states, france, spain, portugal, philippines.
+  - DeviceAvatars 24.
+
+  Not built: FAQ answers open, the About and T&C pages, account sub-flows (verify email to delete, deleted), rate after a star, Sub management's other states, the family Settings tab and its blocklist flow (7102:129278, 33 frames).
+
 ## Next (for a resumed session)
 
 Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tabs, Divider, Callout, Link, SectionTitle S). Not built yet, most useful first:
@@ -132,7 +150,7 @@ Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tab
 2. **Family management, the rest**: remove-device flow, member home with the chart (1989:213829), family Settings tab (7102:129278).
 3. **Paywall**: the Targeted paywalls (7493:74521 and others, with a hero picture) and the two-plan state (7863:157794).
 4. **Scam Check's other sections**: upgrade, no internet, T&C. **Alert detail**.
-5. **Settings sub-pages** (Account, Notification, Scam detection, Language, SMS, About, Leave family, App feedback, Rate): mostly ListItem rows, Switch and sheets.
+5. **Settings, the rest**: family Settings tab and blocklist (7102:129278), About/T&C pages, account delete flow, rating follow-ups.
 6. **Web and Call Protection** (Safari extension, Default browser, VPN, Call identify, Call report).
 7. **Dark mode**: tokens-dark.json exists, but no screen was compared in dark; the pictures (background, mascot) have no dark versions.
 

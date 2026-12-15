@@ -17,7 +17,8 @@
       "type": "enum",
       "values": [
         "brand",
-        "neutral"
+        "neutral",
+        "critical"
       ],
       "default": "brand"
     }

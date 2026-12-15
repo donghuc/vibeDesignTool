@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "screen": "settings/leave-family",
+  "state": "left",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Settings \u00b7 Left the family",
+  "flow": "Settings",
+  "tags": [
+    "settings",
+    "leave family",
+    "toast",
+    "chat"
+  ],
+  "source": {
+    "figma": "4147:164464",
+    "note": "After leaving the family: the toast, and Pyffe starts over. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "align": "center",
+      "gap": "spacing.24",
+      "paddingTop": 81,
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "hello",
+          "use": "MascotTitle",
+          "title": "Hello there",
+          "mascot": "mascot/protected"
+        },
+        {
+          "id": "typingRow",
+          "use": "Stack",
+          "axis": "vertical",
+          "stretch": true,
+          "children": [
+            {
+              "id": "typing",
+              "use": "ChatBubble",
+              "role": "typing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "toastLayer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "left",
+          "use": "Toast",
+          "x": 0,
+          "y": 0,
+          "text": "You have left the family",
+          "mascot": "mascot/check"
+        }
+      ]
+    }
+  ]
+}

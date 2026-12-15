@@ -1,0 +1,345 @@
+{
+  "schema": 1,
+  "screen": "settings/subscription",
+  "state": "benefits",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Settings \u00b7 Subscription benefits",
+  "flow": "Settings",
+  "tags": [
+    "settings",
+    "subscription",
+    "plan",
+    "benefits"
+  ],
+  "source": {
+    "figma": "7898:222627",
+    "note": "What the Standard plan includes (1513 high). Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "title": "Subscription",
+      "slots": {
+        "lead": [
+          {
+            "id": "back",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-arrow-left",
+            "on": {
+              "tap": {
+                "emit": "back"
+              }
+            }
+          }
+        ],
+        "trail": [
+          {
+            "id": "manage",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "S",
+            "label": "Manage",
+            "on": {
+              "tap": {
+                "emit": "manage"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.24",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "hero",
+          "use": "MascotTitle",
+          "title": "Standard plan",
+          "mascot": "mascot/protected"
+        },
+        {
+          "id": "familyTitle",
+          "use": "RawText",
+          "text": "Family management",
+          "style": "typography.body-l",
+          "weight": "medium",
+          "color": "sem.text.primary"
+        },
+        {
+          "id": "family",
+          "use": "SingleCard",
+          "paddingVertical": "spacing.20",
+          "gap": "spacing.16",
+          "children": [
+            {
+              "id": "rowfamily0",
+              "use": "ListItem",
+              "title": "More devices",
+              "padding": false,
+              "slots": {
+                "lead": [
+                  {
+                    "id": "iconfamily0",
+                    "use": "Icon",
+                    "name": "ic-solid-mobile-add",
+                    "size": 24
+                  }
+                ]
+              },
+              "subtitle": "Protect up to 6 devices per family"
+            },
+            {
+              "id": "rowfamily1",
+              "use": "ListItem",
+              "title": "Full scam alert",
+              "padding": false,
+              "slots": {
+                "lead": [
+                  {
+                    "id": "iconfamily1",
+                    "use": "Icon",
+                    "name": "ic-solid-bell-notif",
+                    "size": 24
+                  }
+                ]
+              },
+              "subtitle": "See all alerts from all protected devices in your family."
+            },
+            {
+              "id": "rowfamily2",
+              "use": "ListItem",
+              "title": "Protection statistics",
+              "padding": false,
+              "slots": {
+                "lead": [
+                  {
+                    "id": "iconfamily2",
+                    "use": "Icon",
+                    "name": "ic-solid-chart-line",
+                    "size": 24
+                  }
+                ]
+              },
+              "subtitle": "How KinShield protects each phone, by threat and risk"
+            }
+          ]
+        },
+        {
+          "id": "checkTitle",
+          "use": "RawText",
+          "text": "Scam Check",
+          "style": "typography.body-l",
+          "weight": "medium",
+          "color": "sem.text.primary"
+        },
+        {
+          "id": "check",
+          "use": "SingleCard",
+          "paddingVertical": "spacing.20",
+          "gap": "spacing.16",
+          "children": [
+            {
+              "id": "rowcheck0",
+              "use": "ListItem",
+              "title": "On-Device Processing",
+              "padding": false,
+              "slots": {
+                "lead": [
+                  {
+                    "id": "iconcheck0",
+                    "use": "Icon",
+                    "name": "ic-solid-stars",
+                    "size": 24
+                  }
+                ]
+              },
+              "subtitle": "All data never leaves your device"
+            },
+            {
+              "id": "rowcheck1",
+              "use": "ListItem",
+              "title": "Multiple language support",
+              "padding": false,
+              "slots": {
+                "lead": [
+                  {
+                    "id": "iconcheck1",
+                    "use": "Icon",
+                    "name": "ic-solid-translate",
+                    "size": 24
+                  }
+                ]
+              },
+              "subtitle": "Spots scams written in any supported language"
+            },
+            {
+              "id": "rowcheck2",
+              "use": "ListItem",
+              "title": "Manual Scam Check",
+              "padding": false,
+              "slots": {
+                "lead": [
+                  {
+                    "id": "iconcheck2",
+                    "use": "Icon",
+                    "name": "ic-solid-3d-cube-scan",
+                    "size": 24
+                  }
+                ]
+              },
+              "subtitle": "200 checks a month on every phone"
+            }
+          ]
+        },
+        {
+          "id": "callTitle",
+          "use": "RawText",
+          "text": "Call Protection",
+          "style": "typography.body-l",
+          "weight": "medium",
+          "color": "sem.text.primary"
+        },
+        {
+          "id": "call",
+          "use": "SingleCard",
+          "paddingVertical": "spacing.20",
+          "gap": "spacing.16",
+          "children": [
+            {
+              "id": "rowcall0",
+              "use": "ListItem",
+              "title": "Auto-block Incoming Calls",
+              "padding": false,
+              "slots": {
+                "lead": [
+                  {
+                    "id": "iconcall0",
+                    "use": "Icon",
+                    "name": "ic-solid-call-slash",
+                    "size": 24
+                  }
+                ]
+              },
+              "subtitle": "Automatically block calls marked as scam or spam"
+            },
+            {
+              "id": "rowcall1",
+              "use": "ListItem",
+              "title": "Identify scam & spam numbers",
+              "padding": false,
+              "slots": {
+                "lead": [
+                  {
+                    "id": "iconcall1",
+                    "use": "Icon",
+                    "name": "ic-solid-call-calling",
+                    "size": 24
+                  }
+                ]
+              },
+              "subtitle": "See a warning when a scam or spam number rings"
+            },
+            {
+              "id": "rowcall2",
+              "use": "ListItem",
+              "title": "Family blocklist",
+              "padding": false,
+              "slots": {
+                "lead": [
+                  {
+                    "id": "iconcall2",
+                    "use": "Icon",
+                    "name": "ic-solid-list-x",
+                    "size": 24
+                  }
+                ]
+              },
+              "subtitle": "A number you block is blocked on every phone in the family"
+            }
+          ]
+        },
+        {
+          "id": "webTitle",
+          "use": "RawText",
+          "text": "Web protection",
+          "style": "typography.body-l",
+          "weight": "medium",
+          "color": "sem.text.primary"
+        },
+        {
+          "id": "web",
+          "use": "SingleCard",
+          "paddingVertical": "spacing.20",
+          "gap": "spacing.16",
+          "children": [
+            {
+              "id": "rowweb0",
+              "use": "ListItem",
+              "title": "Known scam sites blocked",
+              "padding": false,
+              "slots": {
+                "lead": [
+                  {
+                    "id": "iconweb0",
+                    "use": "Icon",
+                    "name": "ic-solid-globe",
+                    "size": 24
+                  }
+                ]
+              },
+              "subtitle": "Protect against known malicious websites"
+            },
+            {
+              "id": "rowweb1",
+              "use": "ListItem",
+              "title": "Fake links caught",
+              "padding": false,
+              "slots": {
+                "lead": [
+                  {
+                    "id": "iconweb1",
+                    "use": "Icon",
+                    "name": "ic-solid-link-broken",
+                    "size": 24
+                  }
+                ]
+              },
+              "subtitle": "AI spots links built to imitate a real site"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

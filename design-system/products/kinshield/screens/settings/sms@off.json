@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "screen": "settings/sms",
+  "state": "off",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Settings \u00b7 SMS",
+  "flow": "Settings",
+  "tags": [
+    "settings",
+    "sms",
+    "switch"
+  ],
+  "source": {
+    "figma": "8077:155143",
+    "note": "SMS filtering, off. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "title": "SMS",
+      "slots": {
+        "lead": [
+          {
+            "id": "back",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-arrow-left",
+            "on": {
+              "tap": {
+                "emit": "back"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.24",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "smsCard",
+          "use": "SingleCard",
+          "paddingVertical": "spacing.20",
+          "children": [
+            {
+              "id": "row1",
+              "use": "ListItem",
+              "title": "Filter scam message",
+              "padding": false,
+              "slots": {
+                "lead": [
+                  {
+                    "id": "icon1",
+                    "use": "Icon",
+                    "name": "ic-solid-chat-bubble-alt2",
+                    "size": 24
+                  }
+                ],
+                "trail": [
+                  {
+                    "id": "smsSwitch",
+                    "use": "Switch",
+                    "value": false,
+                    "on": {
+                      "change": {
+                        "emit": "toggleSms"
+                      }
+                    }
+                  }
+                ]
+              },
+              "subtitle": "KinShield will ask for View SMS messages permission"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
