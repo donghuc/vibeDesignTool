@@ -1,6 +1,6 @@
 # Migration plan: vibeDesignTool foundation and components → headless-design-system
 
-Written 2026-12-15, revised the same day after Hien's answers (section 0). A plan only: nothing in either repo was changed except this file.
+Written 2026-12-15, revised twice the same day after Hien's answers (section 0). A plan only: nothing in either repo was changed except this file.
 
 Goal: PMs can use what vibeDesignTool has built and measured in their own AI flows, through headless-design-system (`donghuc/headless-design-system`, local clone `~/Documents/Claude/Projects/KinShield/Headless Design System (KinShield)`). KChat stays out; it gets its own repo later. headless-design-system keeps only KChat's brand tokens.
 
@@ -10,10 +10,13 @@ Read for this plan: this repo's `design-system/`, `docs/context.md`, `docs/forma
 
 1. **This repo holds the latest tokens and foundation; headless-design-system is out of date.** Where the two differ, this repo wins. Tokens are exported from this repo's generator output (`products/<product>/generated/tokens-*.json`, which comes from the production token repo `DS Token repo/headless`). headless-design-system's `fig-tokens.css` and `brand-modes.css` are no longer the reference.
 2. **The deliverable is a plain spec per component**, not React. Each component gets one Markdown file: what it is, its props and states, every measured value as a token, the Figma node, what is not measured yet, and a usage example. Any AI tool can read it (Claude Design, Claude Code, ChatGPT, a PM's own prompt), and it is not tied to JSX.
+3. **The existing JSX is rebuilt from the specs later.** Until then `core/components/*.jsx`, the cards, `_ds_bundle.js` and the Claude Design project stay as they are, and `SKILL.md` and `readme.md` say the specs win where the two differ.
+4. **Specs are written in this repo** (`design-system/specs/`) and copied into headless-design-system by a script. This repo stays the one upstream.
+5. **The brands no product here uses are kept:** `default`, `shieldnet-360` and `skytrack` get token files from the token repo, which needs a `--brand` option in the generator.
 
 What follows from them:
 - Conflicts C1–C9 (section 4) are settled in this repo's favour. What is left is writing the change down, plus fixing the headless-design-system rules that contradict it (the "pill on every badge and chip" rule).
-- The JSX work in the first version of this plan is dropped. Specs go in a new top-level `specs/` folder in headless-design-system. What happens to the existing JSX, cards and Claude Design bundle is open (Q1).
+- The JSX work in the first version of this plan moves to the last phase (section 6, step 8). Specs go in a new top-level `specs/` folder in headless-design-system.
 - The spec says plainly what was not measured. This repo's 28 Headless components are drafts that cover only the variants one product used, and the spec must not hide that.
 
 ## 1. Corrections to the brief (from the first version, still true)
@@ -118,7 +121,7 @@ Which modes:
 | pyffe | `products/kinshield/generated/` light and dark | Ready |
 | strazee (KinSense 2.0) | `products/kinsense/generated/` light | Ready; no dark file yet |
 | kchat | `products/kchat/generated/` light and dark | Ship `ramps` (brand, brand-alt) and the font only |
-| default, shieldnet, skytrack | Brand files exist in `DS Token repo/headless/brand/`; no product here uses them | Needs a generator change (Q3) |
+| default, shieldnet-360, skytrack | Brand files in `DS Token repo/headless/brand/` (`default-`, `shieldnet-`, `skytrack-brand-tokens.json`); no product here uses them | Kept (decision 5): needs the generator's `--brand` option. Light and dark from the token repo's color-mode; no product overrides |
 
 The generator takes a product name, not a brand file. To export a brand no product uses, it needs a `--brand <file>` option (a small change in `tools/token-generator/generate.py`, in this repo). An export script (`tools/token-generator/export-specs.py`, new) copies the files into a headless-design-system checkout.
 
@@ -188,16 +191,16 @@ Most of the work is in this repo, because the specs are written from its manifes
 
 1. **Template, here.** Add `docs/notes/component-spec-template.md` with the Sheet spec as its worked example. Review it with Hien before writing the other 25; the format is the costly thing to change later.
 2. **Tokens, here.**
-   - `generate.py`: `--brand` option, for default, shieldnet and skytrack (if Q3 says yes).
+   - `generate.py`: a `--brand <file>` option, for default, shieldnet-360 and skytrack. Product runs stay byte-identical (check KinSense, KinShield and KChat output before and after).
    - New `tools/token-generator/export-specs.py`: writes `specs/tokens/*.json` and fills the README's tables.
    - Dark for strazee only if KinSense has a dark design (it has none today).
-3. **Specs, here, in a staging folder** `design-system/specs/` (or straight in headless-design-system, per Q2), most used first:
+3. **Specs, here,** in `design-system/specs/` (decision 4), most used first:
    1. Sheet, Modal, Button, ListItem, NavTop, ButtonDock
    2. Badge, Chip, Tabs, Callout, Divider, Card
    3. the fields
    4. the rest
 4. **Checker, here.** A short script that reads each spec's Props table and compares it with the manifest's `props`. A manifest change then flags its spec. Without this, the specs drift the first time a component gains a prop.
-5. **Copy into headless-design-system:**
+5. **Copy into headless-design-system** with a new `tools/specs/publish.mjs` (or `.py`): it copies `design-system/specs/` to the checkout's `specs/`, the 9 icon SVGs, and stops if a spec there was edited by hand since the last copy. What it copies:
    - `specs/README.md`: the index. It says what a spec is and lists the components, recipes and token modes, then states the rules: sentence case, tokens only, the corrected pill rule, and one product's parts never in another's screens.
    - `specs/components/*.md` (26), `specs/recipes.md`, `specs/tokens/`
    - the 9 icon SVGs and the regenerated `icon-data.js`
@@ -205,22 +208,24 @@ Most of the work is in this repo, because the specs are written from its manifes
    - `readme.md` and `SKILL.md` point to `specs/` as the current reference.
    - Fix the stale lists (C11).
    - Add a `CHANGELOG.md` entry naming this repo as the source.
-   - What happens to `core/components/*.jsx`, the cards and the bundle depends on Q1.
+   - `SKILL.md` and `readme.md` say: where a `.jsx` and its spec differ, the spec is right; the JSX will be rebuilt from it (decision 3).
 7. **Record here.** A dated entry in `docs/context.md`: specs are generated from this repo, which is upstream, and headless-design-system is a published copy. Also update the "Old DS repo" finding, which now calls it outdated without saying what replaces it.
 
-Rough size: the template and Sheet take one session. Then about 6 specs a session (each needs a Swift read), so about 4 sessions. Tokens and export take one session, and the copy and docs another.
+8. **Later: rebuild the JSX from the specs** (decision 3), in headless-design-system:
+   - one `.jsx` / `.d.ts` / `.prompt.md` per spec, values only from `specs/tokens/`
+   - CSS variables generated from `specs/tokens/*.json`, replacing `fig-tokens.css` and `brand-modes.css`
+   - the cards regenerated
+   - Claude Design re-synced (`PROTOTYPING.md` §7)
+
+   Components the old JSX has and no spec covers (BottomNav, StatCard, PlanPicker, IntroLayout, Chart and others) stay as they are until they get a spec. List them when this step starts.
+
+Rough size: the template and Sheet take one session. Then about 6 specs a session (each needs a Swift read), so about 4 sessions. Tokens, `--brand` and export take one session, and the publish script and docs another. The JSX rebuild (step 8) is sized when it starts.
 
 ## 7. Open questions for Hien
 
-1. **The existing JSX layer.** In headless-design-system, `core/components/*.jsx`, the cards, `_ds_bundle.js` and the Claude Design project are out of date once the specs land. The options:
-   - Delete them.
-   - Freeze them, marked legacy.
-   - Rebuild the JSX from the specs later.
+Answered 2026-12-15: the JSX layer (decision 3), where specs are written (decision 4), the unused brands (decision 5).
 
-   Freezing is cheapest, but Claude Design users would then see two answers for one component.
-2. **Where the specs are written.** In this repo, then copied (one upstream, matching decision 1)? Or directly in headless-design-system? I recommend this repo plus a copy script.
-3. **Brands nobody uses here.** headless-design-system has `default`, `shieldnet-360` and `skytrack` modes. Should they get token files from the token repo (needs `--brand`), or be dropped from headless-design-system?
-4. **KinSense in headless-design-system.** With this repo upstream, KinSense means 2.0 (Strazee). headless-design-system's `products/kinsense` (18 patterns for KinSense 1, blue) becomes wrong. Retire it now or leave it until the product-layer migration?
-5. **Checkbox colour (C10).** Is chosen = `sem.icon.info` the library's ds-checkbox, or a Pyffe choice?
-6. **Product layers.** Is reconciling this repo's KinShield with headless-design-system's Pyffe a later phase? Do product specs, as opposed to component specs, also move there eventually?
-7. **Device chrome.** Status bar, home indicator and keyboard (iOS and Android, drawn by the Player here) are product-agnostic and on every prototype. Spec them, or leave them to each AI tool?
+1. **KinSense in headless-design-system.** With this repo upstream, KinSense means 2.0 (Strazee). headless-design-system's `products/kinsense` (18 patterns for KinSense 1, blue) becomes wrong. Retire it now or leave it until the product-layer migration?
+2. **Checkbox colour (C10).** Is chosen = `sem.icon.info` the library's ds-checkbox, or a Pyffe choice?
+3. **Product layers.** Is reconciling this repo's KinShield with headless-design-system's Pyffe a later phase? Do product specs, as opposed to component specs, also move there eventually?
+4. **Device chrome.** Status bar, home indicator and keyboard (iOS and Android, drawn by the Player here) are product-agnostic and on every prototype. Spec them, or leave them to each AI tool?
