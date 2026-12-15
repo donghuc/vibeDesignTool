@@ -1,0 +1,186 @@
+{
+  "schema": 1,
+  "screen": "alerts/alerts",
+  "state": "locked-device",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Alerts \u00b7 One device locked",
+  "flow": "Alert OWNER",
+  "tags": [
+    "alerts",
+    "owner",
+    "list",
+    "basic",
+    "locked",
+    "device"
+  ],
+  "source": {
+    "figma": "7493:149154",
+    "note": "Another device picked on the Basic plan: only the locked card. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {
+    "devices": [
+      {
+        "name": "All",
+        "initials": "",
+        "selected": false
+      },
+      {
+        "name": "Mom phone",
+        "initials": "MP",
+        "selected": true
+      },
+      {
+        "name": "Mito phone",
+        "initials": "MP",
+        "selected": false
+      }
+    ],
+    "today": [],
+    "older": []
+  },
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "title": "Alert",
+      "slots": {
+        "lead": [
+          {
+            "id": "back",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-arrow-left",
+            "on": {
+              "tap": {
+                "emit": "back"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.24",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "chips",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": "spacing.8",
+          "scroll": true,
+          "stretch": true,
+          "children": [
+            {
+              "id": "chip",
+              "use": "FilterChip",
+              "each": "devices",
+              "label": "{item.name}",
+              "initials": "{item.initials}",
+              "selected": "{item.selected}",
+              "on": {
+                "tap": {
+                  "emit": "filter"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "locked",
+          "use": "SingleCard",
+          "children": [
+            {
+              "id": "lockedTexts",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "gap": "spacing.4",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "lockedTitle",
+                  "use": "RawText",
+                  "text": "Other devices\u2019 alerts are locked",
+                  "style": "typography.body-m",
+                  "weight": "semibold",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "lockedText",
+                  "use": "RawText",
+                  "text": "Upgrade to get scam alert\nfrom that device",
+                  "style": "typography.caption-m",
+                  "color": "sem.text.tertiary",
+                  "align": "center",
+                  "wrap": true
+                }
+              ]
+            },
+            {
+              "id": "lockedPreview",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "gap": "spacing.12",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "lockedSample",
+                  "use": "AlertItem",
+                  "initials": "MP",
+                  "badge": "ic-solid-call",
+                  "title": "Mom phone",
+                  "time": "1h ago",
+                  "device": "",
+                  "message": "Number identified as scam",
+                  "chevron": false,
+                  "dim": true
+                },
+                {
+                  "id": "seeAll",
+                  "use": "Button",
+                  "type": "Primary",
+                  "size": "XS",
+                  "label": "Upgrade to see all",
+                  "on": {
+                    "tap": {
+                      "emit": "upgrade"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,317 @@
+{
+  "schema": 1,
+  "screen": "alerts/alerts",
+  "state": "locked",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Alerts \u00b7 Other devices locked",
+  "flow": "Alert OWNER",
+  "tags": [
+    "alerts",
+    "owner",
+    "list",
+    "basic",
+    "locked",
+    "upgrade"
+  ],
+  "source": {
+    "figma": "7493:148672",
+    "note": "On the Basic plan the owner sees only their own device's alerts; the others are locked behind an upgrade. Figma blurs a sample alert; here it is faded. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {
+    "devices": [
+      {
+        "name": "All",
+        "initials": "",
+        "selected": true
+      },
+      {
+        "name": "Tien Tran",
+        "initials": "NA",
+        "selected": false
+      },
+      {
+        "name": "Mom phone",
+        "initials": "MP",
+        "selected": false
+      },
+      {
+        "name": "Mito phone",
+        "initials": "MP",
+        "selected": false
+      }
+    ],
+    "today": [
+      {
+        "initials": "TT",
+        "badge": "ic-solid-globe",
+        "device": "Tien Tran",
+        "time": "2m ago",
+        "where": "This device",
+        "message": "A scam website was blocked in Safari before it opened."
+      },
+      {
+        "initials": "TT",
+        "badge": "ic-solid-globe",
+        "device": "Tien Tran",
+        "time": "1h ago",
+        "where": "This device",
+        "message": "A message with a fake delivery link was flagged."
+      }
+    ],
+    "older": [
+      {
+        "initials": "TT",
+        "badge": "ic-solid-globe",
+        "device": "Tien Tran",
+        "time": "12/12/2026",
+        "where": "This device",
+        "message": "A known scam number called and was blocked."
+      }
+    ]
+  },
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "title": "Alert",
+      "slots": {
+        "lead": [
+          {
+            "id": "back",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-arrow-left",
+            "on": {
+              "tap": {
+                "emit": "back"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.24",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "chips",
+          "use": "Stack",
+          "axis": "horizontal",
+          "gap": "spacing.8",
+          "scroll": true,
+          "stretch": true,
+          "children": [
+            {
+              "id": "chip",
+              "use": "FilterChip",
+              "each": "devices",
+              "label": "{item.name}",
+              "initials": "{item.initials}",
+              "selected": "{item.selected}",
+              "on": {
+                "tap": {
+                  "emit": "filter"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "locked",
+          "use": "SingleCard",
+          "children": [
+            {
+              "id": "lockedTexts",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "gap": "spacing.4",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "lockedTitle",
+                  "use": "RawText",
+                  "text": "Other devices\u2019 alerts are locked",
+                  "style": "typography.body-m",
+                  "weight": "semibold",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "lockedText",
+                  "use": "RawText",
+                  "text": "Upgrade to get scam alert\nfrom that device",
+                  "style": "typography.caption-m",
+                  "color": "sem.text.tertiary",
+                  "align": "center",
+                  "wrap": true
+                }
+              ]
+            },
+            {
+              "id": "lockedPreview",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "gap": "spacing.12",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "lockedSample",
+                  "use": "AlertItem",
+                  "initials": "MP",
+                  "badge": "ic-solid-call",
+                  "title": "Mom phone",
+                  "time": "1h ago",
+                  "device": "",
+                  "message": "Number identified as scam",
+                  "chevron": false,
+                  "dim": true
+                },
+                {
+                  "id": "seeAll",
+                  "use": "Button",
+                  "type": "Primary",
+                  "size": "XS",
+                  "label": "Upgrade to see all",
+                  "on": {
+                    "tap": {
+                      "emit": "upgrade"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "today",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.16",
+          "stretch": true,
+          "when": "today",
+          "children": [
+            {
+              "id": "todayTitle",
+              "use": "RawText",
+              "text": "Today",
+              "style": "typography.body-l",
+              "weight": "medium",
+              "color": "sem.text.primary"
+            },
+            {
+              "id": "todayCard",
+              "use": "SingleCard",
+              "each": "today",
+              "shadow": "soft",
+              "gap": "spacing.12",
+              "children": [
+                {
+                  "id": "todayAlert",
+                  "use": "AlertItem",
+                  "initials": "{item.initials}",
+                  "badge": "{item.badge}",
+                  "title": "{item.device}",
+                  "time": "{item.time}",
+                  "device": "{item.where}",
+                  "message": "{item.message}",
+                  "chevron": false
+                },
+                {
+                  "id": "todayDetails",
+                  "use": "Button",
+                  "type": "Secondary",
+                  "size": "S",
+                  "label": "View details",
+                  "on": {
+                    "tap": {
+                      "emit": "openAlert"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "older",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.16",
+          "stretch": true,
+          "when": "older",
+          "children": [
+            {
+              "id": "olderTitle",
+              "use": "RawText",
+              "text": "Older",
+              "style": "typography.body-l",
+              "weight": "medium",
+              "color": "sem.text.primary"
+            },
+            {
+              "id": "olderCard",
+              "use": "SingleCard",
+              "each": "older",
+              "shadow": "soft",
+              "gap": "spacing.12",
+              "children": [
+                {
+                  "id": "olderAlert",
+                  "use": "AlertItem",
+                  "initials": "{item.initials}",
+                  "badge": "{item.badge}",
+                  "title": "{item.device}",
+                  "time": "{item.time}",
+                  "device": "{item.where}",
+                  "message": "{item.message}",
+                  "chevron": false
+                },
+                {
+                  "id": "olderDetails",
+                  "use": "Button",
+                  "type": "Secondary",
+                  "size": "S",
+                  "label": "View details",
+                  "on": {
+                    "tap": {
+                      "emit": "openAlert"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

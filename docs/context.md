@@ -2112,3 +2112,4 @@ The four review reports (app, Player, KChat, docs) were checked again against th
 - **2026-12-15, Family blocklist.** 16 KinShield screens: the family Settings tab, the blocklist and its states, blocklist settings, and the Block number sheet. TextField prefix and error; TagChip XS.
 - **2026-12-15, Scam Check errors.** 7 KinShield chat states (limits, suspended device, languages, no connection). ChatBubble failed state.
 - **2026-12-15, Targeted paywalls.** 3 KinShield paywalls opened from Scam Check limits, each with its own hero picture.
+- **2026-12-15, Alert OWNER plan states.** 8 KinShield screens (locked alerts, expired, Basic, plan ending, upgraded, family-alerts paywall). Fixed: snapshots (ImageRenderer) drew sideways-scrolling rows blank; the `isSnapshot` environment value now makes them draw at rest. Live rendering unchanged.

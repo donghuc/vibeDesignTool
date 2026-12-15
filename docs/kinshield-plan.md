@@ -262,6 +262,18 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
 
   Pictures: illustration check-more, check-languages, check-longer (Figma's images).
 
+- Alert OWNER plan states, 2026-12-15: 8 screens:
+  - alerts: locked, locked-device, expired, basic, plan-ending, device-empty, upgraded;
+  - subscription/paywall@family-alerts.
+
+  Changes:
+  - AlertItem `dim` (the faded sample behind the locked card; Figma blurs it).
+  - Picture illustration/family-alerts (cropped from the 3x export).
+
+  Fixed (shared): snapshots drew rows that scroll sideways (`"scroll": true`) blank, because ImageRenderer draws no ScrollView. This hid KinShield's alert chips and some KChat rows. A new `isSnapshot` environment value, set by SnapshotScreen, makes the Stack draw the row at rest, clipped. Live rendering is unchanged (KChat live regression: 100 of 100 unchanged).
+
+  There is no separate alert detail page in Figma; View details goes to the check result.
+
 ## Next (for a resumed session)
 
 Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tabs, Divider, Callout, Link, SectionTitle S). Not built yet, most useful first:
@@ -269,7 +281,7 @@ Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tab
 1. **Onboarding, the rest**: resend email, errors, code expired, Apple/Google sheets, T&C.
 2. **Family management, the rest**: remove-device flow, member home with the chart (1989:213829), family Settings tab (7102:129278).
 3. **Paywall**: the Scam Check targeted paywalls are built; the Paywall OWNER page's own targeted set (7493:74521) and the two-plan state (7863:157794) are not.
-4. **Scam Check's other sections**: upgrade, no internet, T&C. **Alert detail**.
+4. **Scam Check / Alerts**: built except the character-limit typing states. Figma has no separate alert detail page.
 5. **Settings, the rest**: family Settings tab and blocklist (7102:129278), About/T&C pages, account delete flow, rating follow-ups.
 6. **Web and Call Protection**: the main screens are built; the remaining ones are VPN states and OS mock-ups.
 6b. **Not started**: Android permission guides (same Step pattern), VPN states.

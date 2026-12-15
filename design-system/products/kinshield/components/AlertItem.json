@@ -33,6 +33,11 @@
     "chevron": {
       "type": "boolean",
       "default": true
+    },
+    "dim": {
+      "type": "boolean",
+      "default": false,
+      "description": "Faded to 15% (the sample alert behind a locked card)."
     }
   },
   "events": [

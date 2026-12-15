@@ -208,6 +208,8 @@ struct KinShieldNode: View {
                 message: context.string(node.props, "message") ?? "",
                 chevron: context.bool(node.props, "chevron", default: true)
             )
+            // "dim": the faded sample behind a locked card (Figma blurs it).
+            .opacity(context.bool(node.props, "dim") ? 0.15 : 1)
         case "PlanPrice":
             KSPlanPrice(
                 price: context.string(node.props, "price") ?? "",

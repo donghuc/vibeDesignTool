@@ -113,6 +113,7 @@ struct SnapshotScreen: View {
         .environment(\.productFolder, file.productFolder)
         .environment(\.componentOverrides, ComponentOverrides.of(file.productFolder))
         .environment(\.componentSystems, ComponentSystems.of(file.productFolder))
+        .environment(\.isSnapshot, true)
     }
 }
 
@@ -801,6 +802,7 @@ struct StackPrimitive: View {
     let node: ScreenNode
     let context: RenderContext
     let path: String
+    @Environment(\.isSnapshot) private var isSnapshot
 
     var body: some View {
         let gap = resolveLength(node.props["gap"])
@@ -821,6 +823,17 @@ struct StackPrimitive: View {
                 FlowLayout(spacing: gap) {
                     NodeList(nodes: node.children, context: context, path: path)
                 }
+            } else if horizontal && scrolls && isSnapshot {
+                // Off screen there is no scroll view to draw (ImageRenderer leaves it blank, so
+                // KinShield's alert chips were missing from snapshots): the row at rest, from its
+                // start, cut at the edge. minWidth 0, or the frame grows to the row.
+                HStack(alignment: align == "start" ? .top : (align == "end" ? .bottom : .center), spacing: gap) {
+                    NodeList(nodes: node.children, context: context, path: path)
+                }
+                .fixedSize()
+                .padding(.leading, padding + resolveLength(node.props["paddingLeading"]))
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+                .clipped()
             } else if horizontal && scrolls {
                 // "scroll": true, a row that scrolls sideways (Figma: content running past the
                 // frame's edge, such as the strip of chosen people). Its side padding scrolls with it.

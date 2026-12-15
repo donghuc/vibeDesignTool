@@ -297,7 +297,18 @@ private struct IconPackKey: EnvironmentKey {
     static let defaultValue = IconPack.empty
 }
 
+private struct IsSnapshotKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 extension EnvironmentValues {
+    /// True while a screen is drawn to an image off screen (ImageRenderer), which draws no
+    /// scroll view: views that scroll draw their content directly instead.
+    var isSnapshot: Bool {
+        get { self[IsSnapshotKey.self] }
+        set { self[IsSnapshotKey.self] = newValue }
+    }
+
     /// Where the product's own files are; images are read from its "images" folder.
     var productFolder: URL? {
         get { self[ProductFolderKey.self] }
