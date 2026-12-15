@@ -344,15 +344,22 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
 
 ## Next (for a resumed session)
 
-Built so far (2026-12-15):
-- 165 KinShield screens;
-- 38 KinShield components;
-- the Headless additions listed in the log above.
+Built (2026-12-15): 206 KinShield screens, 38 KinShield components, plus the Headless additions listed in the log above.
 
-Not built yet, most useful first:
+Every R2d page in the Figma file is covered. What is left is outside the iOS screens or needs a decision:
 
-4. **Android permission guides** (Mode and Permission, the Android column): the same Step pattern, with Android screenshots to crop.
-6. **Dark mode**: tokens-dark.json exists, but no screen was compared in dark; the pictures (background, mascot) have no dark versions.
+1. **Android permission guides** (Mode and Permission, the Android column). Not built: the Player draws iOS only, and no screen in the repo targets Android. To do them, the repo first needs Android as a platform (the same Step pattern would fit).
+2. **Dark mode**, checked 2026-12-15 by drawing home, settings and the chat with "appearance": "dark". Not usable:
+   - KinShield's cards are hard-coded white (HeaderCard, SingleCard, MascotBubble), so their text comes out white on white;
+   - the background picture and the mascot glow are light-only.
+   No Figma page read so far has dark frames. Needs a dark design (or a decision to derive one from tokens-dark.json) before it is built.
+3. **OS and third-party mock-ups** deliberately skipped:
+   - lock-screen and Android notifications;
+   - Apple and Google sign-in sheets;
+   - the App Store purchase sheet;
+   - the iOS call-log dialog;
+   - the Vietjet site;
+   - splash repeats.
 
 ## Decided by Hien
 
