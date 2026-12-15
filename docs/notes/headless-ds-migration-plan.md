@@ -1,6 +1,6 @@
 # Migration plan: vibeDesignTool foundation and components → headless-design-system
 
-Written 2026-12-15, revised twice the same day after Hien's answers (section 0). A plan only: nothing in either repo was changed except this file.
+Written 2026-12-15, revised three times the same day after Hien's answers (section 0). A plan only: nothing in either repo was changed except this file.
 
 Goal: PMs can use what vibeDesignTool has built and measured in their own AI flows, through headless-design-system (`donghuc/headless-design-system`, local clone `~/Documents/Claude/Projects/KinShield/Headless Design System (KinShield)`). KChat stays out; it gets its own repo later. headless-design-system keeps only KChat's brand tokens.
 
@@ -13,16 +13,19 @@ Read for this plan: this repo's `design-system/`, `docs/context.md`, `docs/forma
 3. **The existing JSX is rebuilt from the specs later.** Until then `core/components/*.jsx`, the cards, `_ds_bundle.js` and the Claude Design project stay as they are, and `SKILL.md` and `readme.md` say the specs win where the two differ.
 4. **Specs are written in this repo** (`design-system/specs/`) and copied into headless-design-system by a script. This repo stays the one upstream.
 5. **The brands no product here uses are kept:** `default`, `shieldnet-360` and `skytrack` get token files from the token repo, which needs a `--brand` option in the generator.
+6. **headless-design-system's `products/kinsense` (KinSense 1, blue) is retired.** KinSense there means KinSense 2.0 from this repo, on the Strazee tokens.
+7. **The checked colour in KinShield's SelectCard (`sem.icon.info`) is Pyffe's choice, not the library's.** This repo is the reference: the colour belongs to the KinShield/Pyffe product layer, and the Checkbox spec does not take it.
+8. **Status bar, home indicator and keyboard are left to each AI tool.** No spec.
 
 What follows from them:
 - Conflicts C1–C9 (section 4) are settled in this repo's favour. What is left is writing the change down, plus fixing the headless-design-system rules that contradict it (the "pill on every badge and chip" rule).
-- The JSX work in the first version of this plan moves to the last phase (section 6, step 8). Specs go in a new top-level `specs/` folder in headless-design-system.
+- The JSX work in the first version of this plan moves to the last phase (section 6, step 9). Specs go in a new top-level `specs/` folder in headless-design-system.
 - The spec says plainly what was not measured. This repo's 28 Headless components are drafts that cover only the variants one product used, and the spec must not hide that.
 
 ## 1. Corrections to the brief (from the first version, still true)
 
 1. **headless-design-system has no `products/kinshield` and no recipes folder.** KinShield became `products/pyffe` on 2026-10-27 (old layer in `_to_delete/`). The rule "a pattern only if it anchors a tab, recurs, has product-specific shape or carries states" comes from `products/pyffe/PLAN.md`. Recipes were a section of `SKILL.md`, removed in the Pyffe rewrite.
-2. **Checkbox is a poor example.** This repo has no Headless Checkbox; its only `Checkbox` is KChat Mobile's, which is excluded. The one Headless checkbox measured here sits inside KinShield's `SelectCard` (ds-checkbox M: 24, radius 6, chosen `sem.icon.info`, not chosen white with a 1.5 `sem.border.bolder` edge). That is enough for a partial Checkbox spec, marked partial.
+2. **Checkbox is a poor example.** This repo has no Headless Checkbox; its only `Checkbox` is KChat Mobile's, which is excluded. The one Headless checkbox measured here sits inside KinShield's `SelectCard` (ds-checkbox M: 24, radius 6, chosen `sem.icon.info`, not chosen white with a 1.5 `sem.border.bolder` edge). Its size, radius and unchecked edge go into a partial Checkbox spec. The checked colour is Pyffe's (decision 7), so the spec lists it under "Not measured yet", to be read from `ds-checkbox` in Headless Figma.
 3. **Sheet and Badge are not new.** Both exist in headless-design-system; this repo adds measured values and variants.
 4. **"Pattern" in headless-design-system means a product-level screen block.** Product-agnostic work ends as a **component spec** or a **recipe**. The criterion "product-specific shape" cannot apply to it, so section 5 uses the other three.
 5. **The product-agnostic part is small:** 28 Headless component manifests (all `status: draft`), the foundation primitives, the Headless icon pack and the token pipeline. KinShield (38 components, 224 screens), KinSense (275 screens) and KChat Mobile (71 components, 100 screens) are product work.
@@ -41,6 +44,7 @@ What follows from them:
 ### Product-agnostic: not migrated
 
 - `foundation/primitives.json` (Stack, RawText, Image, Icon, Shape, Spacer, Scroll, Free, Overlay, Keyboard): the Player's layout vocabulary, not design system parts. Any target (HTML, SwiftUI, Figma) has its own.
+- Status bar, home indicator and keyboard (decision 8). The Player draws them for iOS and Android; AI tools draw their own. `specs/README.md` says so in one line.
 - Screen and flow files, and Player-only props (`x`/`y`, `when`, `layoutFrom`, `scrollY` as a number, `overrides`).
 
 ### KChat-specific: excluded
@@ -119,7 +123,7 @@ Which modes:
 | Mode | Source here | Status |
 |---|---|---|
 | pyffe | `products/kinshield/generated/` light and dark | Ready |
-| strazee (KinSense 2.0) | `products/kinsense/generated/` light | Ready; no dark file yet |
+| kinsense (KinSense 2.0, Strazee brand) | `products/kinsense/generated/` light | Ready; no dark file yet. Replaces the old blue `kinsense` mode (decision 6) |
 | kchat | `products/kchat/generated/` light and dark | Ship `ramps` (brand, brand-alt) and the font only |
 | default, shieldnet-360, skytrack | Brand files in `DS Token repo/headless/brand/` (`default-`, `shieldnet-`, `skytrack-brand-tokens.json`); no product here uses them | Kept (decision 5): needs the generator's `--brand` option. Light and dark from the token repo's color-mode; no product overrides |
 
@@ -146,7 +150,7 @@ All settled by decision 1 (this repo wins). The column says what the spec states
 | C7 | Divider | 0.5, `sem.border.base` | 1 px `black-a8` |
 | C8 | Tabs | Pills type | Underline only |
 | C9 | Names | InputVerify, InputTextarea, Sheet type modal/inline | CodeInput; no textarea; Sheet always modal |
-| C10 | Checkbox colour | chosen `sem.icon.info` (inside KinShield's SelectCard) | brand. **Still open (Q2):** a library value or a Pyffe one? |
+| C10 | Checkbox colour | Settled (decision 7): `sem.icon.info` is Pyffe's; the library's checked colour is not measured here | `Checkbox.jsx` uses brand, also unconfirmed. The spec leaves it open until `ds-checkbox` is read |
 | C11 | Stale docs | — | `SKILL.md` "Not in the system yet" lists parts that exist; `_ds_manifest.json` lists retired parts; `readme.md` counts six modes, there are seven |
 
 C4 and C5 break a written rule: `SKILL.md` and `readme.md` call the pill on every badge and chip "the signature shape". The spec index states the real rule instead: pills on buttons, avatars and search fields; badges and square chips per their specs.
@@ -173,7 +177,7 @@ A **spec** when the part carries states (variants, sizes, selection, focus, erro
 | ListItem | Default; Setting: Single-Select |
 | Avatar, AvatarLocation | Image, initials, icon; map pin (Count=1 only) |
 | Switch, Radio | Size L / M, on and off |
-| Checkbox | Partial, from SelectCard (C10) |
+| Checkbox | Partial: size M 24, radius 6, unchecked white with a 1.5 `sem.border.bolder` edge, measured inside SelectCard. Checked colour not measured (C10) |
 | SearchBar, InputInline, InputVerify, InputTextarea | Fields; each lists its unmeasured states |
 | SectionTitle, Link | Size S; size XS |
 | Tooltip | Type=Complex, arrow up, down, left |
@@ -209,9 +213,15 @@ Most of the work is in this repo, because the specs are written from its manifes
    - Fix the stale lists (C11).
    - Add a `CHANGELOG.md` entry naming this repo as the source.
    - `SKILL.md` and `readme.md` say: where a `.jsx` and its spec differ, the spec is right; the JSX will be rebuilt from it (decision 3).
-7. **Record here.** A dated entry in `docs/context.md`: specs are generated from this repo, which is upstream, and headless-design-system is a published copy. Also update the "Old DS repo" finding, which now calls it outdated without saying what replaces it.
+7. **Retire KinSense 1 there** (decision 6), the way KinShield was retired on 2026-10-27:
+   - Move `products/kinsense/` to `_to_delete/kinsense-retired-<date>/`.
+   - Remove its patterns from `SKILL.md`, `readme.md` and `PROTOTYPING.md`. That includes the KinSense prompt examples and the KinSense-App Figma link `o2bnGtVcSTu3zZLfr2hY5t`.
+   - The `kinsense` mode in `brand-modes.css` becomes the Strazee ramp and fonts (Brygada 1918, Hanken Grotesk) from `specs/tokens/`.
+   - Core components first built for KinSense 1 (AvatarLocation, AvatarStack, BadgeStatus, GridItem, Indicator, SettingsList, IntroLayout, PlanPicker, ProgressBar, Chart) stay in core. Several are in no spec yet; they wait for the JSX rebuild (step 9).
+   - Note in `CHANGELOG.md` that KinSense 2.0 has no product layer there yet; it comes with the product-layer migration.
+8. **Record here.** A dated entry in `docs/context.md`: specs are generated from this repo, which is upstream, and headless-design-system is a published copy. Also update the "Old DS repo" finding, which now calls it outdated without saying what replaces it.
 
-8. **Later: rebuild the JSX from the specs** (decision 3), in headless-design-system:
+9. **Later: rebuild the JSX from the specs** (decision 3), in headless-design-system:
    - one `.jsx` / `.d.ts` / `.prompt.md` per spec, values only from `specs/tokens/`
    - CSS variables generated from `specs/tokens/*.json`, replacing `fig-tokens.css` and `brand-modes.css`
    - the cards regenerated
@@ -219,13 +229,10 @@ Most of the work is in this repo, because the specs are written from its manifes
 
    Components the old JSX has and no spec covers (BottomNav, StatCard, PlanPicker, IntroLayout, Chart and others) stay as they are until they get a spec. List them when this step starts.
 
-Rough size: the template and Sheet take one session. Then about 6 specs a session (each needs a Swift read), so about 4 sessions. Tokens, `--brand` and export take one session, and the publish script and docs another. The JSX rebuild (step 8) is sized when it starts.
+Rough size: the template and Sheet take one session. Then about 6 specs a session (each needs a Swift read), so about 4 sessions. Tokens, `--brand` and export take one session, and the publish script and docs another. The JSX rebuild (step 9) is sized when it starts.
 
 ## 7. Open questions for Hien
 
-Answered 2026-12-15: the JSX layer (decision 3), where specs are written (decision 4), the unused brands (decision 5).
+Answered 2026-12-15: the JSX layer (decision 3), where specs are written (4), the unused brands (5), the old KinSense folder (6), the checkbox colour (7), device chrome (8).
 
-1. **KinSense in headless-design-system.** With this repo upstream, KinSense means 2.0 (Strazee). headless-design-system's `products/kinsense` (18 patterns for KinSense 1, blue) becomes wrong. Retire it now or leave it until the product-layer migration?
-2. **Checkbox colour (C10).** Is chosen = `sem.icon.info` the library's ds-checkbox, or a Pyffe choice?
-3. **Product layers.** Is reconciling this repo's KinShield with headless-design-system's Pyffe a later phase? Do product specs, as opposed to component specs, also move there eventually?
-4. **Device chrome.** Status bar, home indicator and keyboard (iOS and Android, drawn by the Player here) are product-agnostic and on every prototype. Spec them, or leave them to each AI tool?
+1. **Product layers.** Is reconciling this repo's KinShield with headless-design-system's Pyffe a later phase? Do product specs, as opposed to component specs, also move there eventually? KinSense 2.0 has no product layer there once KinSense 1 is retired, so the same question now applies to it. Not blocking: nothing in sections 3 to 6 depends on it.
