@@ -1,0 +1,25 @@
+{
+  "name": "Step",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "step (permission guide)"
+  },
+  "description": "A numbered step of a permission guide. In the text, [[words]] are what to tap (blue) and <app/name> puts an app icon from images/app/ in the line. Children (a screenshot) go under it.",
+  "props": {
+    "number": {
+      "type": "text"
+    },
+    "text": {
+      "type": "text"
+    },
+    "note": {
+      "type": "text"
+    }
+  },
+  "events": [],
+  "children": true
+}

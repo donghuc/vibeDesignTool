@@ -12,7 +12,7 @@ enum KinShield {
         "TopBar", "MascotBubble", "HeaderCard", "SingleCard", "DeviceAvatar", "DeviceAvatars",
         "IconBox", "Stat", "BarChart", "AlertItem", "AskBar",
         "PageSheet", "MascotTitle", "ChatBubble", "ScanResult", "RiskGauge", "StatusGlow",
-        "FilterChip", "PlanPrice", "PromoCard", "QuoteBox", "BulletList", "TextField", "Rings", "ChatColumn", "StepDots", "SelectCard", "PermissionRow", "DeviceRow", "MiniStat", "Toast", "Dialog", "ChoiceCard", "Stars", "TagChip", "CallAlert", "ProgressRing",
+        "FilterChip", "PlanPrice", "PromoCard", "QuoteBox", "BulletList", "TextField", "Rings", "ChatColumn", "StepDots", "SelectCard", "PermissionRow", "DeviceRow", "MiniStat", "Toast", "Dialog", "ChoiceCard", "Stars", "TagChip", "CallAlert", "ProgressRing", "Step",
     ]
     /// Components that put "tap" on one part themselves.
     static let ownsTap: Set<String> = ["TopBar", "AskBar"]
@@ -152,6 +152,10 @@ struct KinShieldNode: View {
             KSMiniStat(icon: context.string(node.props, "icon") ?? "ic-solid-call", tone: context.string(node.props, "tone") ?? "yellow", value: context.string(node.props, "value") ?? "", label: context.string(node.props, "label") ?? "")
         case "Toast":
             KSToast(text: context.string(node.props, "text") ?? "", mascot: context.string(node.props, "mascot") ?? "mascot/check", tone: context.string(node.props, "tone") ?? "success")
+        case "Step":
+            KSStep(number: context.string(node.props, "number") ?? "", text: context.string(node.props, "text") ?? "", note: context.string(node.props, "note")) {
+                NodeList(nodes: node.children, context: context, path: path)
+            }
         case "ProgressRing":
             KSProgressRing(value: context.number(node.props, "value") ?? 0)
         case "CallAlert":
@@ -238,7 +242,8 @@ struct KinShieldNode: View {
                 top: node.props["top"].map { resolveLength(context.resolved($0)) } ?? 80,
                 mascot: context.string(node.props, "mascot"),
                 bottomInset: node.props["bottomInset"].map { resolveLength(context.resolved($0)) } ?? 0,
-                backdrop: context.bool(node.props, "backdrop", default: true)
+                backdrop: context.bool(node.props, "backdrop", default: true),
+                alignTop: context.string(node.props, "align") == "top"
             ) {
                 NodeList(nodes: node.children, context: context, path: path)
             } bottom: {
@@ -938,6 +943,9 @@ struct KSPageSheet<Content: View, Bottom: View>: View {
     var bottomInset: CGFloat = 0
     /// false: only the scrim, so the screen under it shows (the family setup over the chat).
     var backdrop = true
+    /// Content taller than the sheet: true keeps its top (a guide read from the start); false
+    /// keeps its bottom (the chat, where the newest message is last).
+    var alignTop = false
     @ViewBuilder let content: Content
     @ViewBuilder let bottom: Bottom
 
@@ -961,7 +969,7 @@ struct KSPageSheet<Content: View, Bottom: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 ViewThatFits(in: .vertical) {
                     column.frame(maxHeight: .infinity, alignment: .top)
-                    Color.clear.overlay(alignment: .bottom) { column.fixedSize(horizontal: false, vertical: true) }.clipped()
+                    Color.clear.overlay(alignment: alignTop ? .top : .bottom) { column.fixedSize(horizontal: false, vertical: true) }.clipped()
                 }
                 // The field keeps its whole height; the conversation gives way.
                 bottom
@@ -1979,6 +1987,63 @@ struct KSProgressRing: View {
     }
 }
 
+/// A step of the permission guides ("How to enable ... permission"): a 24 circle
+/// (sem.surface.alpha) with the number in caption-s semibold secondary, and 16 after it the text
+/// in caption-l primary. In the text, [[words]] are the thing to tap (medium, sem.text.link-active)
+/// and <app/name> puts that app's 18 icon (images/app/name) in the line. An optional note under it
+/// in caption-s tertiary, 4 apart; the children (the screenshot card) 16 under.
+struct KSStep<Content: View>: View {
+    let number: String
+    let text: String
+    let note: String?
+    @ViewBuilder let content: Content
+    @Environment(\.productFolder) private var productFolder
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 16) {
+            KSLine(text: number, style: "caption-s", weight: .semibold, color: "sem.text.secondary")
+                .frame(width: 24, height: 24)
+                .background(Circle().fill(KinShield.color("sem.surface.alpha")))
+            VStack(alignment: .leading, spacing: 0) {
+                line
+                    .tokenParagraph(KinShield.style("caption-l"), weight: .regular)
+                    .foregroundStyle(KinShield.color("sem.text.primary"))
+                    .padding(.top, 2)
+                if let note, !note.isEmpty {
+                    KSLine(text: note, style: "caption-s", color: "sem.text.tertiary", lines: nil).padding(.top, 4)
+                }
+                content.padding(.top, 16)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// The text with its tap targets and app icons, as one wrapping Text.
+    private var line: Text {
+        var result = Text("")
+        var rest = Substring(text)
+        while !rest.isEmpty {
+            if rest.hasPrefix("[["), let end = rest.range(of: "]]") {
+                let words = rest[rest.index(rest.startIndex, offsetBy: 2)..<end.lowerBound]
+                result = result + Text(String(words)).fontWeight(.medium).foregroundColor(KinShield.color("sem.text.link-active"))
+                rest = rest[end.upperBound...]
+            } else if rest.hasPrefix("<"), let end = rest.firstIndex(of: ">") {
+                let name = String(rest[rest.index(after: rest.startIndex)..<end])
+                if let image = loadProductImage(name, in: productFolder) {
+                    let icon = UIGraphicsImageRenderer(size: CGSize(width: 18, height: 18)).image { _ in image.draw(in: CGRect(x: 0, y: 0, width: 18, height: 18)) }
+                    result = result + Text(Image(uiImage: icon)).baselineOffset(-3)
+                }
+                rest = rest[rest.index(after: end)...]
+            } else {
+                let next = rest.dropFirst().firstIndex { $0 == "[" || $0 == "<" } ?? rest.endIndex
+                result = result + Text(String(rest[rest.startIndex..<next]))
+                rest = rest[next...]
+            }
+        }
+        return result
+    }
+}
+
 // MARK: - Headless components first needed by KinShield
 
 /// ds-tabs, Type Pills: sem.surface.alpha, radius full, 4 inside; each item 32 high, 12 at the
@@ -2077,8 +2142,9 @@ struct DSCallout: View {
         let tone = style == "Critical" ? "critical" : "warning"
         HStack(alignment: .top, spacing: 8) {
             IconView(name: warning ? "ic-line-alert-triangle" : icon, size: 20).foregroundStyle(KinShield.color(warning ? "sem.icon.\(tone)" : "sem.icon.secondary"))
+            // The text takes the rest of the row (a Spacer beside it took half and wrapped it early).
             KSLine(text: text, style: "caption-l", lines: nil)
-            Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 2)
         .padding(.vertical, 8)

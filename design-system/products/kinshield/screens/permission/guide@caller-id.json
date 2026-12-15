@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "screen": "permission/guide",
+  "state": "caller-id",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Permission guide \u00b7 Live Caller ID Lookup",
+  "flow": "Mode and Permission",
+  "tags": [
+    "permission",
+    "guide",
+    "ios",
+    "settings",
+    "caller-id"
+  ],
+  "systemBars": "light",
+  "source": {
+    "figma": "7493:129223",
+    "note": "How to turn the permission on in iOS Settings. The screenshot cards and app icons are cropped from Figma's 3x export (images/permission, images/app). Built 2026-12-15. Figma numbers the steps 1, 2, 2, 3, 4, 5; here they run 1 to 6."
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "children": [
+            {
+              "id": "heading",
+              "use": "RawText",
+              "text": "How to enable Live Caller ID Lookup permission",
+              "style": "typography.subheading-m",
+              "weight": "semibold",
+              "color": "sem.text.primary",
+              "wrap": true
+            },
+            {
+              "id": "steps",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.20",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "step1",
+                  "use": "Step",
+                  "number": "1",
+                  "text": "Open <app/settings> [[Settings]]"
+                },
+                {
+                  "id": "step2",
+                  "use": "Step",
+                  "number": "2",
+                  "text": "Enter <app/apps> [[Apps]]"
+                },
+                {
+                  "id": "step3",
+                  "use": "Step",
+                  "number": "3",
+                  "text": "Scroll down and enter <app/phone> [[Phone]]"
+                },
+                {
+                  "id": "step4",
+                  "use": "Step",
+                  "number": "4",
+                  "text": "Scroll down and enter\n[[Call Blocking & Identification]]",
+                  "children": [
+                    {
+                      "id": "shot4",
+                      "use": "Image",
+                      "src": "permission/caller-id-1",
+                      "width": 313,
+                      "height": 179
+                    }
+                  ]
+                },
+                {
+                  "id": "step5",
+                  "use": "Step",
+                  "number": "5",
+                  "text": "Turn on  [[KinShield - Identify Call]]",
+                  "children": [
+                    {
+                      "id": "shot5",
+                      "use": "Image",
+                      "src": "permission/caller-id-2",
+                      "width": 313,
+                      "height": 189
+                    }
+                  ]
+                },
+                {
+                  "id": "step6",
+                  "use": "Step",
+                  "number": "6",
+                  "text": "Go back to KinShield"
+                }
+              ]
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "dock",
+                "use": "Stack",
+                "axis": "vertical",
+                "paddingTop": "spacing.12",
+                "paddingLeading": "spacing.20",
+                "paddingTrailing": "spacing.20",
+                "paddingBottom": "spacing.40",
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "open",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "XL",
+                    "label": "Open settings",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "openSettings"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "align": "top"
+        }
+      ]
+    }
+  ]
+}

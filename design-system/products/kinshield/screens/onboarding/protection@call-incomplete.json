@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "screen": "onboarding/protection",
+  "state": "call-incomplete",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Call Protection \u00b7 Not every toggle on",
+  "flow": "Onboarding",
+  "tags": [
+    "call",
+    "incomplete",
+    "onboarding",
+    "permission",
+    "protection",
+    "warning"
+  ],
+  "source": {
+    "figma": "7911:36073",
+    "note": "Back from Settings with only some of KinShield's call blocking toggles on: the warning under Block unwanted calls. iOS wording of the permissions. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "children": [
+            {
+              "id": "enableBlock",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.40",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "enableHead",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "gap": "spacing.24",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "picture",
+                      "use": "Image",
+                      "src": "illustration/call-protection",
+                      "width": 140,
+                      "height": 140
+                    },
+                    {
+                      "id": "titles",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "gap": "spacing.8",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "title",
+                          "use": "RawText",
+                          "text": "Enable Call Protection",
+                          "style": "typography.subheading-m",
+                          "weight": "semibold",
+                          "color": "sem.text.primary",
+                          "align": "center",
+                          "wrap": true
+                        },
+                        {
+                          "id": "subtitle",
+                          "use": "RawText",
+                          "text": "Protects you from being scammed by **more than 1,000,000** scam numbers",
+                          "style": "typography.caption-l",
+                          "color": "sem.text.secondary",
+                          "boldColor": "sem.text.primary",
+                          "align": "center",
+                          "wrap": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "rows",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": "spacing.12",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "rowCard1",
+                      "use": "SingleCard",
+                      "children": [
+                        {
+                          "id": "permission1",
+                          "use": "PermissionRow",
+                          "title": "Block unwanted calls",
+                          "subtitle": "KinShield will ask for Calls Identification permission",
+                          "enabled": false,
+                          "on": {
+                            "enable": {
+                              "emit": "enable1"
+                            }
+                          }
+                        },
+                        {
+                          "id": "togglesNote",
+                          "use": "Callout",
+                          "style": "Warning",
+                          "text": "Turn on all KinShield toggles to enable"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "rowCard2",
+                      "use": "SingleCard",
+                      "children": [
+                        {
+                          "id": "permission2",
+                          "use": "PermissionRow",
+                          "title": "Identify incoming calls",
+                          "subtitle": "KinShield will ask for Live Caller ID Lookup permission",
+                          "enabled": false,
+                          "on": {
+                            "enable": {
+                              "emit": "enable2"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "sheetButtons",
+                "use": "Stack",
+                "axis": "vertical",
+                "gap": "spacing.12",
+                "paddingTop": "spacing.12",
+                "paddingLeading": "spacing.20",
+                "paddingTrailing": "spacing.20",
+                "paddingBottom": "spacing.40",
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "button1",
+                    "use": "Button",
+                    "type": "Ghost-Secondary",
+                    "size": "XL",
+                    "label": "Enable later",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "later"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

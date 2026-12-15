@@ -206,6 +206,26 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
 
   The offline screen keeps Figma's Vietnamese copy ("Vui lòng kết nối internet của bạn và thử lại" / "Thử lại").
 
+- Mode and Permission, 2026-12-15: 5 screens:
+  - permission/guide: caller-id, call-blocking, safari, notifications (iOS "How to enable ... permission");
+  - onboarding/protection@call-incomplete.
+
+  New component: Step (a numbered guide step; [[blue words]] and <app/name> icons in its text).
+
+  Other changes:
+  - PageSheet `align: top` (a guide shows its start when it is taller than the sheet).
+  - Callout's text takes the whole row (a Spacer had been taking half, so text wrapped early).
+
+  Pictures, cropped from Figma's 3x exports:
+  - images/permission/* (8 screenshot cards);
+  - images/app/* (6 iOS app icons).
+
+  Not built:
+  - the Eng/VN component variants on the left of the page;
+  - the iOS DNS profile steps;
+  - the Android guides: the same Step pattern with Android screenshots, 20+ frames;
+  - the system permission screens.
+
 ## Next (for a resumed session)
 
 Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tabs, Divider, Callout, Link, SectionTitle S). Not built yet, most useful first:
@@ -216,7 +236,7 @@ Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tab
 4. **Scam Check's other sections**: upgrade, no internet, T&C. **Alert detail**.
 5. **Settings, the rest**: family Settings tab and blocklist (7102:129278), About/T&C pages, account delete flow, rating follow-ups.
 6. **Web and Call Protection**: the main screens are built; the remaining ones are VPN states and OS mock-ups.
-6b. **Not started**: Mode and Permission (1399:87104, 82 frames), Family Settings tab and blocklist (7102:129278), VPN states.
+6b. **Not started**: Android permission guides (same Step pattern), Family Settings tab and blocklist (7102:129278), VPN states.
 7. **Dark mode**: tokens-dark.json exists, but no screen was compared in dark; the pictures (background, mascot) have no dark versions.
 
 ## Decided without Hien

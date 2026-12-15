@@ -28,6 +28,15 @@
       "type": "boolean",
       "default": true,
       "description": "false: only the scrim, so the screen under it shows. Place the sheet in a Free node with over true then."
+    },
+    "align": {
+      "type": "enum",
+      "values": [
+        "bottom",
+        "top"
+      ],
+      "default": "bottom",
+      "description": "Which end stays in view when the content is taller than the sheet: bottom (the chat) or top (a guide)."
     }
   },
   "events": [],
