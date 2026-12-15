@@ -1,0 +1,228 @@
+{
+  "schema": 1,
+  "screen": "web/protection",
+  "state": "before-vpn",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Web Protection \u00b7 Before you turn it on",
+  "flow": "Web Protection",
+  "tags": [
+    "web protection",
+    "vpn",
+    "permission",
+    "privacy",
+    "sheet"
+  ],
+  "systemBars": "light",
+  "source": {
+    "figma": "10334:184626",
+    "note": "Before iOS asks for the VPN configuration: what KinShield does and does not see. Built 2026-12-15."
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "children": [
+            {
+              "id": "head",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "gap": "spacing.16",
+              "paddingTop": "spacing.16",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "infoTile",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "width": 48,
+                  "height": 48,
+                  "radius": 12,
+                  "background": "sem.surface.info",
+                  "paddingTop": "spacing.12",
+                  "children": [
+                    {
+                      "id": "infoIcon",
+                      "use": "Icon",
+                      "name": "ic-solid-info-circle",
+                      "size": 24,
+                      "color": "sem.icon.info"
+                    }
+                  ]
+                },
+                {
+                  "id": "titles",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "gap": "spacing.4",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "title",
+                      "use": "RawText",
+                      "text": "Before you turn it on",
+                      "style": "typography.heading-s",
+                      "weight": "semibold",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "subtitle",
+                      "use": "RawText",
+                      "text": "KinShield will ask you to allow a VPN configuration",
+                      "style": "typography.body-m",
+                      "color": "sem.text.tertiary",
+                      "align": "center",
+                      "wrap": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "whyCard",
+              "use": "SingleCard",
+              "gap": "spacing.20",
+              "children": [
+                {
+                  "id": "why1",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "start",
+                  "gap": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "whyI1",
+                      "use": "Icon",
+                      "name": "ic-solid-shield-check",
+                      "size": 24
+                    },
+                    {
+                      "id": "whyX1",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.2",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "whyT1",
+                          "use": "RawText",
+                          "text": "Checked on this device",
+                          "style": "typography.body-m",
+                          "color": "sem.text.primary",
+                          "wrap": true
+                        },
+                        {
+                          "id": "whyD1",
+                          "use": "RawText",
+                          "text": "KinShield compares the address of each website with a list of risk sites. Risky ones are stopped before they load.",
+                          "style": "typography.caption-m",
+                          "color": "sem.text.tertiary",
+                          "wrap": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "why2",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "start",
+                  "gap": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "whyI2",
+                      "use": "Icon",
+                      "name": "ic-solid-eye-off",
+                      "size": 24
+                    },
+                    {
+                      "id": "whyX2",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.2",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "whyT2",
+                          "use": "RawText",
+                          "text": "Your browsing stays private",
+                          "style": "typography.body-m",
+                          "color": "sem.text.primary",
+                          "wrap": true
+                        },
+                        {
+                          "id": "whyD2",
+                          "use": "RawText",
+                          "text": "KinShield never sees what you read, type or send. Safe websites are not recorded",
+                          "style": "typography.caption-m",
+                          "color": "sem.text.tertiary",
+                          "wrap": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "why3",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "start",
+                  "gap": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "whyI3",
+                      "use": "Icon",
+                      "name": "ic-solid-user-group-alt",
+                      "size": 24
+                    },
+                    {
+                      "id": "whyX3",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.2",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "whyT3",
+                          "use": "RawText",
+                          "text": "Your family owner is told about risks",
+                          "style": "typography.body-m",
+                          "color": "sem.text.primary",
+                          "wrap": true
+                        },
+                        {
+                          "id": "whyD3",
+                          "use": "RawText",
+                          "text": "Only the address of a risky website and its type of risk are shared, and whether protection is on.",
+                          "style": "typography.caption-m",
+                          "color": "sem.text.tertiary",
+                          "wrap": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

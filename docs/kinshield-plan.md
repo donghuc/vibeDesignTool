@@ -322,6 +322,18 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
   - the signed-out Settings (as settings@guest);
   - repeats of built screens.
 
+- VPN page, 2026-12-15: 6 screens:
+  - home: web-on, web-pause, web-paused, web-connecting;
+  - web/protection: connecting, before-vpn.
+
+  Change: Toast tone neutral (white: "Connecting your DNS...").
+
+  Not built:
+  - the iOS lock-screen and Android notifications;
+  - the "other VPN" OS flow;
+  - the Vietjet site;
+  - repeats of the enable sheet and of home.
+
 ## Next (for a resumed session)
 
 Built so far (2026-12-15):
@@ -331,7 +343,6 @@ Built so far (2026-12-15):
 
 Not built yet, most useful first:
 
-3. **VPN page** states (9602:211098; most frames are the iOS VPN and profile system flow).
 4. **Android permission guides** (Mode and Permission, the Android column): the same Step pattern, with Android screenshots to crop.
 5. **Scam Check character-limit typing states** (200/200, 2000/2000 with Upgrade).
 6. **Dark mode**: tokens-dark.json exists, but no screen was compared in dark; the pictures (background, mascot) have no dark versions.

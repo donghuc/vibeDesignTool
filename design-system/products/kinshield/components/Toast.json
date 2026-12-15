@@ -21,7 +21,8 @@
       "type": "enum",
       "values": [
         "success",
-        "critical"
+        "critical",
+        "neutral"
       ],
       "default": "success"
     }

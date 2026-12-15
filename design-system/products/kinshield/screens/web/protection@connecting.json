@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "screen": "web/protection",
+  "state": "connecting",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Web Protection \u00b7 Connecting",
+  "flow": "Web Protection",
+  "tags": [
+    "web protection",
+    "enable",
+    "vpn",
+    "toast"
+  ],
+  "source": {
+    "figma": "10092:168944",
+    "note": "Both permissions given: the DNS profile is connecting. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "children": [
+            {
+              "id": "block",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.32",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "head",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "gap": "spacing.24",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "pic",
+                      "use": "Image",
+                      "src": "illustration/web-protection",
+                      "width": 140,
+                      "height": 140
+                    },
+                    {
+                      "id": "titles",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "gap": "spacing.8",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "t",
+                          "use": "RawText",
+                          "text": "Enable Web Protection",
+                          "style": "typography.subheading-m",
+                          "weight": "semibold",
+                          "color": "sem.text.primary"
+                        },
+                        {
+                          "id": "st",
+                          "use": "RawText",
+                          "text": "Blocks **1,000,000** malware websites and viruses before they reach you",
+                          "style": "typography.caption-l",
+                          "color": "sem.text.secondary",
+                          "boldColor": "sem.text.primary",
+                          "align": "center",
+                          "wrap": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "rows",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": "spacing.12",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "rowCard1",
+                      "use": "SingleCard",
+                      "children": [
+                        {
+                          "id": "perm1",
+                          "use": "PermissionRow",
+                          "title": "Block scam sites in every app, all the time",
+                          "subtitle": "KinShield will ask for Always-on Web Protection permission",
+                          "enabled": true,
+                          "on": {
+                            "enable": {
+                              "emit": "enable1"
+                            }
+                          }
+                        },
+                        {
+                          "id": "line1",
+                          "use": "Divider"
+                        },
+                        {
+                          "id": "terms1",
+                          "use": "RawText",
+                          "text": "Before your turn this on, read our [[Document]]",
+                          "style": "typography.caption-s",
+                          "color": "sem.text.secondary",
+                          "linkColor": "sem.text.info",
+                          "wrap": true
+                        }
+                      ]
+                    },
+                    {
+                      "id": "rowCard2",
+                      "use": "SingleCard",
+                      "children": [
+                        {
+                          "id": "perm2",
+                          "use": "PermissionRow",
+                          "title": "Scan URLs before you click",
+                          "subtitle": "KinShield will ask for Safari Extension permission",
+                          "enabled": true,
+                          "on": {
+                            "enable": {
+                              "emit": "enable2"
+                            }
+                          }
+                        },
+                        {
+                          "id": "line2",
+                          "use": "Divider"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "b",
+                "use": "Stack",
+                "axis": "vertical",
+                "paddingLeading": "spacing.20",
+                "paddingTrailing": "spacing.20",
+                "paddingBottom": "spacing.40",
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "later",
+                    "use": "Button",
+                    "type": "Ghost-Secondary",
+                    "size": "XL",
+                    "label": "Enable later",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "later"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "toastLayer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "toast",
+          "use": "Toast",
+          "x": 0,
+          "y": 0,
+          "text": "Connecting your DNS...",
+          "tone": "neutral",
+          "mascot": "mascot/investigating"
+        }
+      ]
+    }
+  ]
+}

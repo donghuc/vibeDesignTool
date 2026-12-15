@@ -1831,7 +1831,7 @@ struct KSMiniStat: View {
 struct KSToast: View {
     let text: String
     let mascot: String
-    /// "success" (green) or "critical" (red: "Failed to restore").
+    /// "success" (green), "critical" (red: "Failed to restore") or "neutral" (white: "Connecting your DNS...").
     var tone = "success"
 
     var body: some View {
@@ -1845,8 +1845,8 @@ struct KSToast: View {
                 Spacer(minLength: 0)
             }
             .frame(minHeight: 48)
-            .background(Capsule().fill(KinShield.color("sem.surface.\(tone)")))
-            .overlay(Capsule().strokeBorder(KinShield.color("sem.border.\(tone)"), lineWidth: 0.5))
+            .background(Capsule().fill(KinShield.color(tone == "neutral" ? "sem.surface.primary" : "sem.surface.\(tone)")))
+            .overlay(Capsule().strokeBorder(KinShield.color(tone == "neutral" ? "sem.border.base" : "sem.border.\(tone)"), lineWidth: 0.5))
             .padding(EdgeInsets(top: 64, leading: 20, bottom: 0, trailing: 20))
             KSPicture(name: mascot, size: 72).offset(x: 16, y: 37)
         }
