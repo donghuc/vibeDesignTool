@@ -39,7 +39,8 @@
     },
     "center": {
       "accepts": [
-        "Button"
+        "Button",
+        "RawText"
       ],
       "description": "A button in the middle of the bar (family management's family chip)."
     }

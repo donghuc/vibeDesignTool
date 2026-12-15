@@ -1,0 +1,172 @@
+{
+  "schema": 1,
+  "screen": "call/identify",
+  "state": "spam",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Call Protection \u00b7 Possibly spam",
+  "flow": "Call Protection",
+  "tags": [
+    "call protection",
+    "incoming call",
+    "spam",
+    "overlay"
+  ],
+  "systemBars": "light",
+  "source": {
+    "figma": "7567:125855",
+    "note": "An incoming call with KinShield's card over it. Figma's frame is a photo of an Android call screen; the call screen here is drawn from basic shapes and only the card is KinShield's. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#3b4a5cff",
+    "bottom": "#0b1726ff"
+  },
+  "data": {
+    "verdict": "Possibly Spam"
+  },
+  "body": [
+    {
+      "id": "callLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "avatar",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "width": 80,
+          "height": 80,
+          "background": "#d1d5dbff",
+          "radius": 40,
+          "paddingTop": "spacing.16",
+          "x": 157,
+          "y": 136,
+          "children": [
+            {
+              "id": "person",
+              "use": "Icon",
+              "name": "ic-solid-user",
+              "size": 48,
+              "color": "#ffffffff"
+            }
+          ]
+        },
+        {
+          "id": "alertRow",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 393,
+          "x": 0,
+          "y": 246,
+          "align": "center",
+          "children": [
+            {
+              "id": "alert",
+              "use": "CallAlert",
+              "title": "{verdict}",
+              "note": "Do not pickup or give any information",
+              "mascot": "mascot/high-risk"
+            }
+          ]
+        },
+        {
+          "id": "message",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "gap": "spacing.4",
+          "x": 64,
+          "y": 604,
+          "width": 80,
+          "children": [
+            {
+              "id": "mi",
+              "use": "Icon",
+              "name": "ic-line-chat-bubble",
+              "size": 24,
+              "color": "#ffffffcc"
+            },
+            {
+              "id": "mt",
+              "use": "RawText",
+              "text": "Message",
+              "style": "typography.caption-l",
+              "color": "#ffffffcc"
+            }
+          ]
+        },
+        {
+          "id": "reminder",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "gap": "spacing.4",
+          "x": 249,
+          "y": 604,
+          "width": 80,
+          "children": [
+            {
+              "id": "ri",
+              "use": "Icon",
+              "name": "ic-line-clock",
+              "size": 24,
+              "color": "#ffffffcc"
+            },
+            {
+              "id": "rt",
+              "use": "RawText",
+              "text": "Reminder",
+              "style": "typography.caption-l",
+              "color": "#ffffffcc"
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "width": 72,
+          "height": 72,
+          "radius": 36,
+          "background": "#ef4444ff",
+          "paddingTop": "spacing.20",
+          "x": 72,
+          "y": 688,
+          "children": [
+            {
+              "id": "di",
+              "use": "Icon",
+              "name": "ic-solid-call-end",
+              "size": 32,
+              "color": "#ffffffff"
+            }
+          ]
+        },
+        {
+          "id": "accept",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "width": 72,
+          "height": 72,
+          "radius": 36,
+          "background": "#22c55eff",
+          "paddingTop": "spacing.20",
+          "x": 257,
+          "y": 688,
+          "children": [
+            {
+              "id": "ai",
+              "use": "Icon",
+              "name": "ic-solid-call",
+              "size": 32,
+              "color": "#ffffffff"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

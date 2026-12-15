@@ -1,0 +1,32 @@
+{
+  "name": "CallAlert",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "call identify"
+  },
+  "description": "The orange card KinShield lays over an incoming call: who detected it, the verdict, and advice next to the mascot.",
+  "props": {
+    "eyebrow": {
+      "type": "text",
+      "default": "Detected by KinShield"
+    },
+    "title": {
+      "type": "text"
+    },
+    "note": {
+      "type": "text"
+    },
+    "mascot": {
+      "type": "image",
+      "default": "mascot/high-risk"
+    }
+  },
+  "events": [
+    "tap"
+  ],
+  "children": false
+}

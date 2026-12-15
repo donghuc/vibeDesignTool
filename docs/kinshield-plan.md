@@ -142,6 +142,20 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
 
   Not built: FAQ answers open, the About and T&C pages, account sub-flows (verify email to delete, deleted), rate after a star, Sub management's other states, the family Settings tab and its blocklist flow (7102:129278, 33 frames).
 
+- Web and Call Protection, 2026-12-15: 6 more screens:
+  - web: safari@finish, browser@proceed, protection@enable;
+  - call: identify@spam, report@form;
+  - home@all-clear (the alerts card with no alerts).
+
+  New components and changes:
+  - CallAlert (the orange card over an incoming call).
+  - Dialog `center`.
+  - TopBar's center slot also takes RawText.
+  - Icon ic-kinshield-mark (the brandmark, for the app tile).
+  - Fixed: HeaderCard and PageSheet clipped their blurred ellipse to the ellipse's 509 width, not their own. The family card's blue spilled past its right edge to the screen edge, and every sheet's top-right corner was off screen. The cause: a frame with only `maxWidth: .infinity` still grows to a wider child, so it needs `minWidth: 0`.
+
+  Not built: the VPN page's other 30 frames, the Safari steps in Safari's settings, Default browser's other states, the call log and the reported state. Those are mostly OS or third-party mock-ups: the Vietjet site, Android SMS and the share sheet.
+
 ## Next (for a resumed session)
 
 Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tabs, Divider, Callout, Link, SectionTitle S). Not built yet, most useful first:
@@ -151,7 +165,8 @@ Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tab
 3. **Paywall**: the Targeted paywalls (7493:74521 and others, with a hero picture) and the two-plan state (7863:157794).
 4. **Scam Check's other sections**: upgrade, no internet, T&C. **Alert detail**.
 5. **Settings, the rest**: family Settings tab and blocklist (7102:129278), About/T&C pages, account delete flow, rating follow-ups.
-6. **Web and Call Protection** (Safari extension, Default browser, VPN, Call identify, Call report).
+6. **Web and Call Protection**: the main screens are built; the remaining ones are VPN states and OS mock-ups.
+6b. **Not started**: Alert MEMBER (4458:71158), Subscription OWNER (7493:132103), Update App + AI version (10092:169879), Mode and Permission (1399:87104).
 7. **Dark mode**: tokens-dark.json exists, but no screen was compared in dark; the pictures (background, mascot) have no dark versions.
 
 ## Decided without Hien

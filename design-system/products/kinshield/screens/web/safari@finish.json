@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "screen": "web/safari",
+  "state": "finish",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Safari extension \u00b7 Finish setup",
+  "flow": "Web Protection",
+  "tags": [
+    "web protection",
+    "safari",
+    "extension",
+    "setup"
+  ],
+  "source": {
+    "figma": "6908:87058",
+    "note": "The Safari extension sheet after turning it on. The app tile is drawn from the brandmark (ic-kinshield-mark in the KinShield pack) on sem.surface.brand. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "children": [
+            {
+              "id": "doneRow",
+              "use": "Stack",
+              "axis": "horizontal",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "s",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "done",
+                  "use": "Icon",
+                  "name": "ic-solid-check-circle",
+                  "size": 40,
+                  "color": "sem.icon.info"
+                }
+              ]
+            },
+            {
+              "id": "middle",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "gap": "spacing.24",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "appTile",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "width": 120,
+                  "height": 120,
+                  "background": "sem.surface.brand",
+                  "radius": 28,
+                  "paddingTop": "spacing.20",
+                  "children": [
+                    {
+                      "id": "mark",
+                      "use": "Icon",
+                      "name": "ic-kinshield-mark",
+                      "size": 78,
+                      "color": "sem.icon.primary-ist"
+                    }
+                  ]
+                },
+                {
+                  "id": "t",
+                  "use": "RawText",
+                  "text": "Open KinShield to finish setup",
+                  "style": "typography.subheading-m",
+                  "weight": "semibold",
+                  "color": "sem.text.primary"
+                }
+              ]
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "b",
+                "use": "Stack",
+                "axis": "vertical",
+                "paddingTop": "spacing.12",
+                "paddingLeading": "spacing.20",
+                "paddingTrailing": "spacing.20",
+                "paddingBottom": "spacing.40",
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "open",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "XL",
+                    "label": "Open KinShield",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "open"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -18,6 +18,10 @@
     },
     "picture": {
       "type": "image"
+    },
+    "center": {
+      "type": "boolean",
+      "default": false
     }
   },
   "events": [],

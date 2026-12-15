@@ -12,7 +12,7 @@ enum KinShield {
         "TopBar", "MascotBubble", "HeaderCard", "SingleCard", "DeviceAvatar", "DeviceAvatars",
         "IconBox", "Stat", "BarChart", "AlertItem", "AskBar",
         "PageSheet", "MascotTitle", "ChatBubble", "ScanResult", "RiskGauge", "StatusGlow",
-        "FilterChip", "PlanPrice", "PromoCard", "QuoteBox", "BulletList", "TextField", "Rings", "ChatColumn", "StepDots", "SelectCard", "PermissionRow", "DeviceRow", "MiniStat", "Toast", "Dialog", "ChoiceCard", "Stars", "TagChip",
+        "FilterChip", "PlanPrice", "PromoCard", "QuoteBox", "BulletList", "TextField", "Rings", "ChatColumn", "StepDots", "SelectCard", "PermissionRow", "DeviceRow", "MiniStat", "Toast", "Dialog", "ChoiceCard", "Stars", "TagChip", "CallAlert",
     ]
     /// Components that put "tap" on one part themselves.
     static let ownsTap: Set<String> = ["TopBar", "AskBar"]
@@ -148,8 +148,10 @@ struct KinShieldNode: View {
             KSMiniStat(icon: context.string(node.props, "icon") ?? "ic-solid-call", tone: context.string(node.props, "tone") ?? "yellow", value: context.string(node.props, "value") ?? "", label: context.string(node.props, "label") ?? "")
         case "Toast":
             KSToast(text: context.string(node.props, "text") ?? "", mascot: context.string(node.props, "mascot") ?? "mascot/check")
+        case "CallAlert":
+            KSCallAlert(eyebrow: context.string(node.props, "eyebrow") ?? "Detected by KinShield", title: context.string(node.props, "title") ?? "", note: context.string(node.props, "note") ?? "", mascot: context.string(node.props, "mascot") ?? "mascot/high-risk")
         case "Dialog":
-            KSDialog(title: context.string(node.props, "title") ?? "", text: context.string(node.props, "text") ?? "", picture: context.string(node.props, "picture")) {
+            KSDialog(title: context.string(node.props, "title") ?? "", text: context.string(node.props, "text") ?? "", picture: context.string(node.props, "picture"), center: context.bool(node.props, "center")) {
                 NodeList(nodes: node.slots["buttons"] ?? [], context: context, path: path + "/buttons")
             }
         case "ChoiceCard":
@@ -462,6 +464,9 @@ struct KSHeaderCard<Content: View>: View {
                     .opacity(0.4)
                     .offset(x: tone == "info" ? 192 : 200, y: -10)
             }
+            // Pinned to the card's size before clipping (minWidth 0: a frame with only a max
+            // grows to its child), or the 509 ellipse widens the clip past the card's right edge.
+            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
             .clipShape(shape)
         }
         .overlay(shape.stroke(KinShield.color("sem.border.base"), lineWidth: 1))
@@ -937,6 +942,8 @@ struct KSPageSheet<Content: View, Bottom: View>: View {
                     shape.fill(KinShield.color("sem.surface.base"))
                     Ellipse().fill(mint.opacity(0.2)).frame(width: 509, height: 367).blur(radius: 50).offset(x: -58, y: -234)
                 }
+                // The sheet's size, not the ellipse's (which pushed the right corner off screen).
+                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
                 .clipShape(shape)
                 .shadow(color: .black.opacity(0.05), radius: 3, x: 0, y: -4)
                 .shadow(color: .black.opacity(0.05), radius: 1)
@@ -1770,17 +1777,19 @@ struct KSDialog<Buttons: View>: View {
     let title: String
     let text: String
     let picture: String?
+    /// Centred title and text (the "proceed anyway?" warning on an unsafe site).
+    var center = false
     @ViewBuilder let buttons: Buttons
 
     var body: some View {
         ZStack(alignment: .bottom) {
             KinShield.color("sem.surface.scrim")
             VStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: 8) {
-                    KSLine(text: title, style: "subheading-m", weight: .semibold)
-                    KSLine(text: text, style: "body-m", color: "sem.text.tertiary", lines: nil)
+                VStack(alignment: center ? .center : .leading, spacing: 8) {
+                    Text(title).tokenParagraph(KinShield.style("subheading-m"), weight: .semibold).foregroundStyle(KinShield.color("sem.text.primary")).multilineTextAlignment(center ? .center : .leading)
+                    Text(text).tokenParagraph(KinShield.style("body-m"), weight: .regular).foregroundStyle(KinShield.color("sem.text.tertiary")).multilineTextAlignment(center ? .center : .leading)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: center ? .center : .leading)
                 .padding(EdgeInsets(top: 24, leading: 24, bottom: 0, trailing: 24))
                 if let picture, !picture.isEmpty {
                     KSPicture(name: picture, size: 160).padding(.top, 24)
@@ -1872,6 +1881,45 @@ struct KSTagChip: View {
             .frame(height: 32)
             .background(shape.fill(selected ? KinShield.color("sem.surface.active") : Color.white))
             .overlay(shape.strokeBorder(selected ? KinShield.color("sem.border.brand") : Color.black, lineWidth: 0.5))
+    }
+}
+
+/// call identify: the card KinShield lays over an incoming call. 353 x 208, radius 24, an
+/// orange fade (color.orange.500 to color.orange.400); the eyebrow in caption-l medium white, the
+/// verdict in heading-l semibold white under it, centred; at the bottom a white pill (40 high)
+/// with the mascot (48) hanging off its left end and the advice in caption-m medium primary.
+/// A close cross (20, white at 80%) in the top right corner.
+/// Drawn from the frame; the card's parts were not read one by one.
+struct KSCallAlert: View {
+    let eyebrow: String
+    let title: String
+    let note: String
+    let mascot: String
+
+    var body: some View {
+        VStack(spacing: 4) {
+            KSLine(text: eyebrow, style: "caption-l", weight: .medium, color: "sem.text.primary-ist")
+            KSLine(text: title, style: "heading-l", weight: .semibold, color: "sem.text.primary-ist")
+            Spacer(minLength: 0)
+            HStack(spacing: 4) {
+                KSPicture(name: mascot, size: 48).offset(x: -6)
+                KSLine(text: note, style: "caption-m", weight: .medium)
+                Spacer(minLength: 0)
+            }
+            .frame(height: 40)
+            .background(Capsule().fill(Color.white).padding(.leading, 12))
+        }
+        .padding(EdgeInsets(top: 28, leading: 16, bottom: 32, trailing: 16))
+        .frame(width: 353, height: 208)
+        .overlay(alignment: .topTrailing) {
+            IconView(name: "ic-line-x-mark", size: 20)
+                .foregroundStyle(KinShield.color("sem.icon.primary-ist").opacity(0.8))
+                .padding(16)
+        }
+        .background(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(LinearGradient(colors: [KinShield.color("color.orange.500"), KinShield.color("color.orange.400")], startPoint: .top, endPoint: .bottom))
+        )
     }
 }
 

@@ -1,0 +1,310 @@
+{
+  "schema": 1,
+  "screen": "home/home",
+  "state": "all-clear",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Home \u00b7 Your family, no alerts",
+  "flow": "Home OWNER",
+  "tags": [
+    "home",
+    "owner",
+    "family",
+    "empty",
+    "all clear"
+  ],
+  "source": {
+    "figma": "10085:158975",
+    "note": "Pyffe-home-owner Family with no alerts: the All clear! state (from the VPN page). Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {
+    "greeting": "Hi there!\nEverything is **running well.**",
+    "owner": "Tien Tran",
+    "deviceInitials": "TT, TT, E, TT",
+    "moreDevices": "+2",
+    "protectedTitle": "6 devices protected",
+    "statLabel": "Protected last 7 days",
+    "statValue": "220"
+  },
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glow",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "slots": {
+        "lead": [
+          {
+            "id": "tabs",
+            "use": "Tabs",
+            "items": "Your family, This device",
+            "selected": 1,
+            "width": 248,
+            "on": {
+              "tap2": {
+                "emit": "thisDevice"
+              }
+            }
+          }
+        ],
+        "trail": [
+          {
+            "id": "settings",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-solid-settings-02",
+            "on": {
+              "tap": {
+                "emit": "openSettings"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "padding": "spacing.20",
+      "gap": "spacing.40",
+      "stretch": true,
+      "children": [
+        {
+          "id": "header",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": -20,
+          "stretch": true,
+          "children": [
+            {
+              "id": "mascot",
+              "use": "MascotBubble",
+              "text": "{greeting}",
+              "mascot": "mascot/protected",
+              "tone": "glow"
+            },
+            {
+              "id": "family",
+              "use": "HeaderCard",
+              "tone": "info",
+              "icon": "ic-solid-shield-check",
+              "children": [
+                {
+                  "id": "owner",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "gap": "spacing.10",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "name",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "align": "center",
+                      "gap": "spacing.8",
+                      "children": [
+                        {
+                          "id": "ownerName",
+                          "use": "RawText",
+                          "text": "{owner}",
+                          "style": "typography.body-l",
+                          "weight": "semibold",
+                          "color": "sem.text.primary"
+                        },
+                        {
+                          "id": "plan",
+                          "use": "Image",
+                          "src": "badge/subscription-paid",
+                          "width": 18,
+                          "height": 18
+                        }
+                      ]
+                    },
+                    {
+                      "id": "gap",
+                      "use": "Spacer"
+                    },
+                    {
+                      "id": "manage",
+                      "use": "Button",
+                      "type": "White-Secondary",
+                      "size": "S",
+                      "label": "Manage",
+                      "on": {
+                        "tap": {
+                          "emit": "manageFamily"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "summary",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "gap": "spacing.32",
+                  "paddingTop": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "devices",
+                      "use": "DeviceAvatars",
+                      "initials": "{deviceInitials}",
+                      "more": "{moreDevices}",
+                      "size": "72"
+                    },
+                    {
+                      "id": "protected",
+                      "use": "RawText",
+                      "text": "{protectedTitle}",
+                      "style": "typography.heading-s",
+                      "weight": "semibold",
+                      "color": "sem.text.link-active",
+                      "wrap": true,
+                      "align": "center"
+                    },
+                    {
+                      "id": "statCard",
+                      "use": "SingleCard",
+                      "paddingVertical": "spacing.20",
+                      "children": [
+                        {
+                          "id": "stat",
+                          "use": "Stat",
+                          "label": "{statLabel}",
+                          "value": "{statValue}",
+                          "unit": "times",
+                          "on": {
+                            "tap": {
+                              "emit": "openStatistic"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "paddingSide": "spacing.20"
+            }
+          ]
+        },
+        {
+          "id": "alerts",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "alertsTitle",
+              "use": "RawText",
+              "text": "Alerts",
+              "style": "typography.body-l",
+              "weight": "medium",
+              "color": "sem.text.primary"
+            },
+            {
+              "id": "alertCard",
+              "use": "SingleCard",
+              "shadow": "soft",
+              "children": [
+                {
+                  "id": "clear",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "gap": "spacing.8",
+                  "paddingTop": "spacing.8",
+                  "paddingBottom": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "clearPicture",
+                      "use": "Image",
+                      "src": "mascot/all-clear",
+                      "width": 120,
+                      "height": 120
+                    },
+                    {
+                      "id": "clearTitle",
+                      "use": "RawText",
+                      "text": "All clear!",
+                      "style": "typography.body-l",
+                      "weight": "semibold",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "clearText",
+                      "use": "RawText",
+                      "text": "Alert in the last 30 days will show here when you have it",
+                      "style": "typography.caption-l",
+                      "color": "sem.text.tertiary",
+                      "align": "center",
+                      "wrap": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "askRoom",
+          "use": "Spacer",
+          "size": 88
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "askRow",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 393,
+          "x": 0,
+          "bottom": 0,
+          "children": [
+            {
+              "id": "ask",
+              "use": "AskBar",
+              "placeholder": "Paste a link or message to check",
+              "on": {
+                "tap": {
+                  "emit": "openScamCheck"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -2104,3 +2104,4 @@ The four review reports (app, Player, KChat, docs) were checked again against th
   - Headless Button and ListItem take product overrides; only KinShield sets them.
 
   Checks: KChat 100 screens unchanged; KinSense smoke test 25 of 25. The next steps, most useful first, are in `docs/kinshield-plan.md` under "Next".
+- **2026-12-15, Web and Call Protection.** 6 KinShield screens (web, call, home@all-clear); new component CallAlert. Fixed a clipping bug: HeaderCard and PageSheet clipped to their 509-wide blurred ellipse, not to themselves. Details are in `docs/kinshield-plan.md`.

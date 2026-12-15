@@ -1,0 +1,263 @@
+{
+  "schema": 1,
+  "screen": "call/report",
+  "state": "form",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Call Protection \u00b7 Report and block",
+  "flow": "Call Protection",
+  "tags": [
+    "call protection",
+    "report",
+    "block",
+    "form"
+  ],
+  "source": {
+    "figma": "7567:128008",
+    "note": "Reporting a number from the call log. The radios are the Headless Radio in the brand colour (Figma: blue). Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {
+    "number": "0125647928"
+  },
+  "body": [
+    {
+      "id": "top",
+      "use": "TopBar",
+      "slots": {
+        "lead": [
+          {
+            "id": "close",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-x-mark",
+            "on": {
+              "tap": {
+                "emit": "close"
+              }
+            }
+          }
+        ],
+        "center": [
+          {
+            "id": "brand",
+            "use": "RawText",
+            "text": "KinShield",
+            "style": "typography.body-m",
+            "weight": "semibold",
+            "color": "sem.text.primary"
+          }
+        ],
+        "trail": [
+          {
+            "id": "submit",
+            "use": "Button",
+            "type": "Primary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-check",
+            "on": {
+              "tap": {
+                "emit": "submit"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.32",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "head",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "gap": "spacing.4",
+          "paddingTop": "spacing.48",
+          "stretch": true,
+          "children": [
+            {
+              "id": "rb",
+              "use": "RawText",
+              "text": "Report and Block",
+              "style": "typography.body-m",
+              "weight": "medium",
+              "color": "sem.text.critical"
+            },
+            {
+              "id": "num",
+              "use": "RawText",
+              "text": "{number}",
+              "style": "typography.heading-xl",
+              "weight": "semibold",
+              "color": "sem.text.primary"
+            }
+          ]
+        },
+        {
+          "id": "form",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.12",
+          "stretch": true,
+          "children": [
+            {
+              "id": "formCard",
+              "use": "SingleCard",
+              "gap": "spacing.24",
+              "children": [
+                {
+                  "id": "q1",
+                  "use": "RawText",
+                  "text": "What type of scam is this?",
+                  "style": "typography.body-m",
+                  "weight": "semibold",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "types",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "gap": "spacing.24",
+                  "children": [
+                    {
+                      "id": "type0",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "align": "center",
+                      "gap": "spacing.8",
+                      "children": [
+                        {
+                          "id": "r0",
+                          "use": "Radio",
+                          "selected": true,
+                          "on": {
+                            "tap": {
+                              "emit": "pick"
+                            }
+                          }
+                        },
+                        {
+                          "id": "rl0",
+                          "use": "RawText",
+                          "text": "Scam",
+                          "style": "typography.caption-l",
+                          "color": "sem.text.primary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "type1",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "align": "center",
+                      "gap": "spacing.8",
+                      "children": [
+                        {
+                          "id": "r1",
+                          "use": "Radio",
+                          "selected": false,
+                          "on": {
+                            "tap": {
+                              "emit": "pick"
+                            }
+                          }
+                        },
+                        {
+                          "id": "rl1",
+                          "use": "RawText",
+                          "text": "Spam",
+                          "style": "typography.caption-l",
+                          "color": "sem.text.primary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "type2",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "align": "center",
+                      "gap": "spacing.8",
+                      "children": [
+                        {
+                          "id": "r2",
+                          "use": "Radio",
+                          "selected": false,
+                          "on": {
+                            "tap": {
+                              "emit": "pick"
+                            }
+                          }
+                        },
+                        {
+                          "id": "rl2",
+                          "use": "RawText",
+                          "text": "Other",
+                          "style": "typography.caption-l",
+                          "color": "sem.text.primary"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "q2",
+                  "use": "RawText",
+                  "text": "How do you want to block this?",
+                  "style": "typography.body-m",
+                  "weight": "semibold",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "family",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "ft",
+                      "use": "RawText",
+                      "text": "Also block for all family devices",
+                      "style": "typography.caption-l",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "fs",
+                      "use": "Spacer"
+                    },
+                    {
+                      "id": "fsw",
+                      "use": "Switch",
+                      "value": false
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "terms",
+              "use": "RawText",
+              "text": "By submit this form, you agree for KinShield to this information to protect community.",
+              "style": "typography.caption-s",
+              "color": "sem.text.tertiary",
+              "wrap": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
