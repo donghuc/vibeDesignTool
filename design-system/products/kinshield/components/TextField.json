@@ -36,6 +36,14 @@
     },
     "hint": {
       "type": "text"
+    },
+    "prefix": {
+      "type": "text",
+      "description": "A country code before the value, with a line after it."
+    },
+    "error": {
+      "type": "boolean",
+      "default": false
     }
   },
   "events": [

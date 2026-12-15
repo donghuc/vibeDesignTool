@@ -1,0 +1,500 @@
+{
+  "schema": 1,
+  "screen": "family/block-number",
+  "state": "call-log",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Block number \u00b7 Pick from the call log",
+  "flow": "Family blocklist",
+  "tags": [
+    "family",
+    "blocklist",
+    "add",
+    "call log",
+    "sheet"
+  ],
+  "source": {
+    "figma": "7224:283334",
+    "note": "Get from Call history: recent callers to add. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "align": "top",
+          "children": [
+            {
+              "id": "pickTitle",
+              "use": "RawText",
+              "text": "Select the phone numbers that you want to add to Family Blocklist",
+              "style": "typography.body-l",
+              "weight": "semibold",
+              "color": "sem.text.primary",
+              "wrap": true
+            },
+            {
+              "id": "pickList",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.12",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "pick0",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "pickText0",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.2",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "pickNumber0",
+                          "use": "RawText",
+                          "text": "+84091234567",
+                          "style": "typography.body-m",
+                          "color": "sem.text.primary"
+                        },
+                        {
+                          "id": "pickName0",
+                          "use": "RawText",
+                          "text": "(name from contact)",
+                          "style": "typography.caption-s",
+                          "color": "sem.text.tertiary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "pickSelect0",
+                      "use": "Button",
+                      "type": "Primary",
+                      "size": "XS",
+                      "label": "Select",
+                      "on": {
+                        "tap": {
+                          "emit": "select"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "pickLine1",
+                  "use": "Divider"
+                },
+                {
+                  "id": "pick1",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "pickText1",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.2",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "pickNumber1",
+                          "use": "RawText",
+                          "text": "+84091234567",
+                          "style": "typography.body-m",
+                          "color": "sem.text.primary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "pickSelect1",
+                      "use": "Button",
+                      "type": "Primary",
+                      "size": "XS",
+                      "label": "Select",
+                      "on": {
+                        "tap": {
+                          "emit": "select"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "pickLine2",
+                  "use": "Divider"
+                },
+                {
+                  "id": "pick2",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "pickText2",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.2",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "pickNumber2",
+                          "use": "RawText",
+                          "text": "+84091234567",
+                          "style": "typography.body-m",
+                          "color": "sem.text.primary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "pickSelect2",
+                      "use": "Button",
+                      "type": "Primary",
+                      "size": "XS",
+                      "label": "Select",
+                      "on": {
+                        "tap": {
+                          "emit": "select"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "pickLine3",
+                  "use": "Divider"
+                },
+                {
+                  "id": "pick3",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "pickText3",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.2",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "pickNumber3",
+                          "use": "RawText",
+                          "text": "+84091234567",
+                          "style": "typography.body-m",
+                          "color": "sem.text.primary"
+                        },
+                        {
+                          "id": "pickName3",
+                          "use": "RawText",
+                          "text": "(name from contact)",
+                          "style": "typography.caption-s",
+                          "color": "sem.text.tertiary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "pickSelect3",
+                      "use": "Button",
+                      "type": "Primary",
+                      "size": "XS",
+                      "label": "Select",
+                      "on": {
+                        "tap": {
+                          "emit": "select"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "pickLine4",
+                  "use": "Divider"
+                },
+                {
+                  "id": "pick4",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "pickText4",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.2",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "pickNumber4",
+                          "use": "RawText",
+                          "text": "+84091234567",
+                          "style": "typography.body-m",
+                          "color": "sem.text.primary"
+                        },
+                        {
+                          "id": "pickName4",
+                          "use": "RawText",
+                          "text": "(name from contact)",
+                          "style": "typography.caption-s",
+                          "color": "sem.text.tertiary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "pickSelect4",
+                      "use": "Button",
+                      "type": "Primary",
+                      "size": "XS",
+                      "label": "Select",
+                      "on": {
+                        "tap": {
+                          "emit": "select"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "pickLine5",
+                  "use": "Divider"
+                },
+                {
+                  "id": "pick5",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "pickText5",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.2",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "pickNumber5",
+                          "use": "RawText",
+                          "text": "+84091234567",
+                          "style": "typography.body-m",
+                          "color": "sem.text.primary"
+                        },
+                        {
+                          "id": "pickName5",
+                          "use": "RawText",
+                          "text": "(name from contact)",
+                          "style": "typography.caption-s",
+                          "color": "sem.text.tertiary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "pickSelect5",
+                      "use": "Button",
+                      "type": "Primary",
+                      "size": "XS",
+                      "label": "Select",
+                      "on": {
+                        "tap": {
+                          "emit": "select"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "pickLine6",
+                  "use": "Divider"
+                },
+                {
+                  "id": "pick6",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "pickText6",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.2",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "pickNumber6",
+                          "use": "RawText",
+                          "text": "+84091234567",
+                          "style": "typography.body-m",
+                          "color": "sem.text.primary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "pickSelect6",
+                      "use": "Button",
+                      "type": "Primary",
+                      "size": "XS",
+                      "label": "Select",
+                      "on": {
+                        "tap": {
+                          "emit": "select"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "pickLine7",
+                  "use": "Divider"
+                },
+                {
+                  "id": "pick7",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "pickText7",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.2",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "pickNumber7",
+                          "use": "RawText",
+                          "text": "+84091234567",
+                          "style": "typography.body-m",
+                          "color": "sem.text.primary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "pickSelect7",
+                      "use": "Button",
+                      "type": "Primary",
+                      "size": "XS",
+                      "label": "Select",
+                      "on": {
+                        "tap": {
+                          "emit": "select"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "pickLine8",
+                  "use": "Divider"
+                },
+                {
+                  "id": "pick8",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "pickText8",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.2",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "pickNumber8",
+                          "use": "RawText",
+                          "text": "+84091234567",
+                          "style": "typography.body-m",
+                          "color": "sem.text.primary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "pickSelect8",
+                      "use": "Button",
+                      "type": "Primary",
+                      "size": "XS",
+                      "label": "Select",
+                      "on": {
+                        "tap": {
+                          "emit": "select"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "pickLine9",
+                  "use": "Divider"
+                },
+                {
+                  "id": "pick9",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "pickText9",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.2",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "pickNumber9",
+                          "use": "RawText",
+                          "text": "+84091234567",
+                          "style": "typography.body-m",
+                          "color": "sem.text.primary"
+                        },
+                        {
+                          "id": "pickName9",
+                          "use": "RawText",
+                          "text": "(name from contact)",
+                          "style": "typography.caption-s",
+                          "color": "sem.text.tertiary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "pickSelect9",
+                      "use": "Button",
+                      "type": "Primary",
+                      "size": "XS",
+                      "label": "Select",
+                      "on": {
+                        "tap": {
+                          "emit": "select"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

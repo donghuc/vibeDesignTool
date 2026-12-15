@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "screen": "family/blocklist",
+  "state": "offline",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Blocklist \u00b7 No internet",
+  "flow": "Family blocklist",
+  "tags": [
+    "family",
+    "blocklist",
+    "empty"
+  ],
+  "source": {
+    "figma": "7102:131837",
+    "note": "The list could not load. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glow",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "title": "Phone Family Blocklist",
+      "slots": {
+        "lead": [
+          {
+            "id": "back",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-arrow-left",
+            "on": {
+              "tap": {
+                "emit": "back"
+              }
+            }
+          }
+        ],
+        "trail": [
+          {
+            "id": "blocklistSettings",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-solid-settings-02",
+            "on": {
+              "tap": {
+                "emit": "settings"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.20",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "intro",
+          "use": "RawText",
+          "text": "Blocked numbers will never be able to call you and your family. This list will sync to family devices when they\u2019re online and active.",
+          "style": "typography.caption-l",
+          "color": "sem.text.secondary",
+          "wrap": true
+        },
+        {
+          "id": "search",
+          "use": "TextField",
+          "placeholder": "Search",
+          "leadIcon": "ic-line-search"
+        },
+        {
+          "id": "empty",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "gap": "spacing.24",
+          "paddingTop": "spacing.64",
+          "stretch": true,
+          "children": [
+            {
+              "id": "emptyPicture",
+              "use": "Image",
+              "src": "mascot/no-internet",
+              "width": 140,
+              "height": 140
+            },
+            {
+              "id": "emptyTexts",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "gap": "spacing.4",
+              "paddingLeading": "spacing.20",
+              "paddingTrailing": "spacing.20",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "emptyTitle",
+                  "use": "RawText",
+                  "text": "No internet",
+                  "style": "typography.body-l",
+                  "weight": "semibold",
+                  "color": "sem.text.primary",
+                  "align": "center"
+                },
+                {
+                  "id": "emptyText",
+                  "use": "RawText",
+                  "text": "Check your connection and try again",
+                  "style": "typography.caption-l",
+                  "color": "sem.text.tertiary",
+                  "align": "center",
+                  "wrap": true
+                }
+              ]
+            },
+            {
+              "id": "emptyButtons",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.12",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "retryRow",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "retry",
+                      "use": "Button",
+                      "type": "Primary",
+                      "size": "S",
+                      "label": "Try again",
+                      "on": {
+                        "tap": {
+                          "emit": "retry"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

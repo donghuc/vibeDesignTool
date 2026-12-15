@@ -170,7 +170,7 @@ struct KinShieldNode: View {
         case "Stars":
             KSStars(value: Int(context.number(node.props, "value") ?? 0))
         case "TagChip":
-            KSTagChip(label: context.string(node.props, "label") ?? "", selected: context.bool(node.props, "selected"))
+            KSTagChip(label: context.string(node.props, "label") ?? "", selected: context.bool(node.props, "selected"), small: context.string(node.props, "size") == "XS")
         case "DeviceAvatars":
             KSDeviceAvatars(
                 initials: (context.string(node.props, "initials") ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) },
@@ -270,7 +270,9 @@ struct KinShieldNode: View {
                 focus: context.bool(node.props, "focus"),
                 leadIcon: context.string(node.props, "leadIcon"),
                 select: context.bool(node.props, "select"),
-                hint: context.string(node.props, "hint")
+                hint: context.string(node.props, "hint"),
+                prefix: context.string(node.props, "prefix"),
+                error: context.bool(node.props, "error")
             )
         case "Rings":
             KSRings()
@@ -1536,6 +1538,8 @@ struct KSBulletList: View {
 /// 16 at the sides, 12 apart: an optional 24 lead icon (a flag), the value in body-s primary or
 /// the placeholder in sem.text.quaternary, the caret when focused, a 16 chevron for a "select".
 /// Focused: a 1 sem.border.active edge. The hint under it in caption-s tertiary, 6 apart.
+/// "prefix" (a country code, +84) goes first in body-s medium with a 1 x 20 sem.border.base line
+/// after it; "error" turns the edge (1) and the hint sem.*.critical (Invalid phone number).
 struct KSTextField: View {
     let label: String?
     let required: Bool
@@ -1545,6 +1549,8 @@ struct KSTextField: View {
     let leadIcon: String?
     let select: Bool
     let hint: String?
+    var prefix: String? = nil
+    var error = false
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -1557,6 +1563,10 @@ struct KSTextField: View {
             }
             HStack(spacing: 12) {
                 if let leadIcon, !leadIcon.isEmpty { IconView(name: leadIcon, size: 24) }
+                if let prefix, !prefix.isEmpty {
+                    KSLine(text: prefix, style: "body-s", weight: .medium).fixedSize()
+                    Rectangle().fill(KinShield.color("sem.border.base")).frame(width: 1, height: 20)
+                }
                 HStack(spacing: 0) {
                     if focus { Rectangle().fill(KinShield.color("sem.border.brand")).frame(width: 2, height: 22) }
                     if let value, !value.isEmpty {
@@ -1571,11 +1581,11 @@ struct KSTextField: View {
             .padding(.horizontal, 16)
             .frame(height: 48)
             .background(shape.fill(KinShield.color("comp.input.fill")))
-            .overlay(shape.strokeBorder(focus ? KinShield.color("sem.border.active") : .clear, lineWidth: 1))
+            .overlay(shape.strokeBorder(error ? KinShield.color("sem.border.critical") : (focus ? KinShield.color("sem.border.active") : .clear), lineWidth: 1))
             if let hint, !hint.isEmpty {
                 Text(hint)
                     .tokenParagraph(KinShield.style("caption-s"), weight: .regular)
-                    .foregroundStyle(KinShield.color("sem.text.tertiary"))
+                    .foregroundStyle(KinShield.color(error ? "sem.text.critical" : "sem.text.tertiary"))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1910,19 +1920,21 @@ struct KSStars: View {
 
 /// ds-chip, Size S, square (app feedback topics): 32 high, radius 6, 6 / 16 inside, the label in
 /// caption-m medium primary; white with a 0.5 black edge, or chosen: sem.surface.active with a
-/// sem.border.brand edge.
+/// sem.border.brand edge. Size XS (the recent numbers to block): 28 high, 8 at the sides, the
+/// label in caption-s medium, a 1 sem.border.base edge.
 struct KSTagChip: View {
     let label: String
     let selected: Bool
+    var small = false
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
-        KSLine(text: label, style: "caption-m", weight: .medium)
+        KSLine(text: label, style: small ? "caption-s" : "caption-m", weight: .medium)
             .fixedSize()
-            .padding(.horizontal, 16)
-            .frame(height: 32)
+            .padding(.horizontal, small ? 8 : 16)
+            .frame(height: small ? 28 : 32)
             .background(shape.fill(selected ? KinShield.color("sem.surface.active") : Color.white))
-            .overlay(shape.strokeBorder(selected ? KinShield.color("sem.border.brand") : Color.black, lineWidth: 0.5))
+            .overlay(shape.strokeBorder(selected ? KinShield.color("sem.border.brand") : (small ? KinShield.color("sem.border.base") : Color.black), lineWidth: small ? 1 : 0.5))
     }
 }
 

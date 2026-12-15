@@ -16,6 +16,14 @@
     "selected": {
       "type": "boolean",
       "default": false
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "S",
+        "XS"
+      ],
+      "default": "S"
     }
   },
   "events": [

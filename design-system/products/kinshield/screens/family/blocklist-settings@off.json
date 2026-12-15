@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "screen": "family/blocklist-settings",
+  "state": "off",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Blocklist settings",
+  "flow": "Family blocklist",
+  "tags": [
+    "family",
+    "blocklist",
+    "settings",
+    "switch"
+  ],
+  "source": {
+    "figma": "7102:131953",
+    "note": "Blocking scam and spam calls for the whole family automatically. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glow",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "title": "Family Blocklist Settings",
+      "slots": {
+        "lead": [
+          {
+            "id": "back",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-arrow-left",
+            "on": {
+              "tap": {
+                "emit": "back"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.12",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "settingsIntro",
+          "use": "RawText",
+          "text": "We help protect you from scam and spam automatically",
+          "style": "typography.caption-l",
+          "color": "sem.text.secondary",
+          "wrap": true
+        },
+        {
+          "id": "gap",
+          "use": "Spacer",
+          "size": 8
+        },
+        {
+          "id": "autoCard1",
+          "use": "SingleCard",
+          "paddingVertical": "spacing.16",
+          "children": [
+            {
+              "id": "auto1",
+              "use": "ListItem",
+              "title": "Auto-block scam calls",
+              "padding": false,
+              "overrides": {
+                "titleWeight": "regular"
+              },
+              "slots": {
+                "trail": [
+                  {
+                    "id": "autoSwitch1",
+                    "use": "Switch",
+                    "value": false,
+                    "on": {
+                      "change": {
+                        "emit": "auto1"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "autoCard2",
+          "use": "SingleCard",
+          "paddingVertical": "spacing.16",
+          "children": [
+            {
+              "id": "auto2",
+              "use": "ListItem",
+              "title": "Auto-block spam calls",
+              "padding": false,
+              "overrides": {
+                "titleWeight": "regular"
+              },
+              "slots": {
+                "trail": [
+                  {
+                    "id": "autoSwitch2",
+                    "use": "Switch",
+                    "value": false,
+                    "on": {
+                      "change": {
+                        "emit": "auto2"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -226,6 +226,24 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
   - the Android guides: the same Step pattern with Android screenshots, 20+ frames;
   - the system permission screens.
 
+- Family Settings tab and blocklist, 2026-12-15: 16 screens:
+  - family/settings@tab;
+  - family/blocklist: list, empty, offline, added, deleted, delete-failed, delete-confirm;
+  - family/blocklist-settings: off, scam-on;
+  - family/block-number: empty, recent, typing, invalid, other, call-log.
+
+  Changes:
+  - TextField: `prefix` (+84) and `error`.
+  - TagChip: size XS.
+
+  Picture: mascot/empty.
+
+  Not built:
+  - the iOS call-log permission dialog;
+  - the "already added" and "invalid" toasts over the sheet.
+
+  Figma draws the Switch and Radio in blue; the Headless controls use the product accent (KinShield cyan). Left as is.
+
 ## Next (for a resumed session)
 
 Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tabs, Divider, Callout, Link, SectionTitle S). Not built yet, most useful first:
@@ -236,7 +254,7 @@ Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tab
 4. **Scam Check's other sections**: upgrade, no internet, T&C. **Alert detail**.
 5. **Settings, the rest**: family Settings tab and blocklist (7102:129278), About/T&C pages, account delete flow, rating follow-ups.
 6. **Web and Call Protection**: the main screens are built; the remaining ones are VPN states and OS mock-ups.
-6b. **Not started**: Android permission guides (same Step pattern), Family Settings tab and blocklist (7102:129278), VPN states.
+6b. **Not started**: Android permission guides (same Step pattern), VPN states.
 7. **Dark mode**: tokens-dark.json exists, but no screen was compared in dark; the pictures (background, mascot) have no dark versions.
 
 ## Decided without Hien

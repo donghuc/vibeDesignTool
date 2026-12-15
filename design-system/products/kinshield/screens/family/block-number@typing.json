@@ -1,0 +1,279 @@
+{
+  "schema": 1,
+  "screen": "family/block-number",
+  "state": "typing",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Block number \u00b7 Typing",
+  "flow": "Family blocklist",
+  "tags": [
+    "family",
+    "blocklist",
+    "add",
+    "form",
+    "sheet",
+    "typing"
+  ],
+  "source": {
+    "figma": "7102:152797",
+    "note": "Typing the number with the keypad. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "align": "top",
+          "children": [
+            {
+              "id": "titles",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "gap": "spacing.8",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "title",
+                  "use": "RawText",
+                  "text": "Block number",
+                  "style": "typography.subheading-m",
+                  "weight": "semibold",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "subtitle",
+                  "use": "RawText",
+                  "text": "KinShield will stop calls from this number from reaching your family.",
+                  "style": "typography.caption-l",
+                  "color": "sem.text.secondary",
+                  "align": "center",
+                  "wrap": true
+                }
+              ]
+            },
+            {
+              "id": "numberBlock",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.12",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "phone",
+                  "use": "TextField",
+                  "label": "Phone number",
+                  "required": true,
+                  "prefix": "+84",
+                  "placeholder": "Enter phone number",
+                  "value": "12345678",
+                  "focus": true
+                },
+                {
+                  "id": "recent",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "wrap": true,
+                  "gap": "spacing.8",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "recent0",
+                      "use": "TagChip",
+                      "size": "XS",
+                      "label": "+8412345678"
+                    },
+                    {
+                      "id": "recent1",
+                      "use": "TagChip",
+                      "size": "XS",
+                      "label": "+8412345678"
+                    },
+                    {
+                      "id": "recent2",
+                      "use": "TagChip",
+                      "size": "XS",
+                      "label": "+8412345678"
+                    },
+                    {
+                      "id": "recent3",
+                      "use": "TagChip",
+                      "size": "XS",
+                      "label": "+8412345678"
+                    },
+                    {
+                      "id": "recent4",
+                      "use": "TagChip",
+                      "size": "XS",
+                      "label": "+8412345678"
+                    },
+                    {
+                      "id": "seeAll",
+                      "use": "Link",
+                      "label": "See all",
+                      "on": {
+                        "tap": {
+                          "emit": "seeAll"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ],
+              "paddingTop": "spacing.16"
+            },
+            {
+              "id": "reasonBlock",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.16",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "why",
+                  "use": "RawText",
+                  "text": "Why do you want to block this call?",
+                  "style": "typography.body-m",
+                  "weight": "semibold",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "reasons",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "gap": "spacing.24",
+                  "children": [
+                    {
+                      "id": "reason0",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "align": "center",
+                      "gap": "spacing.8",
+                      "children": [
+                        {
+                          "id": "r0",
+                          "use": "Radio",
+                          "selected": true,
+                          "on": {
+                            "tap": {
+                              "emit": "reason"
+                            }
+                          }
+                        },
+                        {
+                          "id": "rl0",
+                          "use": "RawText",
+                          "text": "Scam",
+                          "style": "typography.caption-l",
+                          "color": "sem.text.primary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "reason1",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "align": "center",
+                      "gap": "spacing.8",
+                      "children": [
+                        {
+                          "id": "r1",
+                          "use": "Radio",
+                          "selected": false,
+                          "on": {
+                            "tap": {
+                              "emit": "reason"
+                            }
+                          }
+                        },
+                        {
+                          "id": "rl1",
+                          "use": "RawText",
+                          "text": "Spam",
+                          "style": "typography.caption-l",
+                          "color": "sem.text.primary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "reason2",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "align": "center",
+                      "gap": "spacing.8",
+                      "children": [
+                        {
+                          "id": "r2",
+                          "use": "Radio",
+                          "selected": false,
+                          "on": {
+                            "tap": {
+                              "emit": "reason"
+                            }
+                          }
+                        },
+                        {
+                          "id": "rl2",
+                          "use": "RawText",
+                          "text": "Other",
+                          "style": "typography.caption-l",
+                          "color": "sem.text.primary"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "paddingTop": "spacing.16"
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "sheetDock",
+                "use": "Stack",
+                "axis": "vertical",
+                "paddingTop": "spacing.12",
+                "paddingLeading": "spacing.20",
+                "paddingTrailing": "spacing.20",
+                "paddingBottom": "spacing.12",
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "done",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "XL",
+                    "label": "Done",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "done"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "bottomInset": 292
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "use": "Keyboard",
+      "src": "system/keyboard-numeric",
+      "height": 292
+    }
+  ]
+}

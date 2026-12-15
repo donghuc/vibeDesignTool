@@ -1,0 +1,201 @@
+{
+  "schema": 1,
+  "screen": "family/settings",
+  "state": "tab",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Family \u00b7 Settings tab",
+  "flow": "Family blocklist",
+  "tags": [
+    "family",
+    "settings",
+    "tab",
+    "blocklist"
+  ],
+  "source": {
+    "figma": "7102:130988",
+    "note": "The family's third tab: the blocklist entry. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {
+    "family": "Tran family",
+    "initials": "HN, HN, HN, HN",
+    "more": "+6",
+    "protected": "10 devices protected",
+    "count": "10",
+    "week": "48/87, 154/146, 173/77, 173/48, 10/125, 67/106, 154/48",
+    "days": "1/10, 2/10, 3/10, 4/10, 5/10, 6/10, 7/10",
+    "calls": "999",
+    "urls": "999"
+  },
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "slots": {
+        "lead": [
+          {
+            "id": "back",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-arrow-left",
+            "on": {
+              "tap": {
+                "emit": "back"
+              }
+            }
+          }
+        ],
+        "center": [
+          {
+            "id": "familyChip",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "label": "{family}",
+            "leadIcon": "ic-line-user-group-alt",
+            "on": {
+              "tap": {
+                "emit": "switchFamily"
+              }
+            }
+          }
+        ],
+        "trail": [
+          {
+            "id": "add",
+            "use": "Button",
+            "type": "Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-plus",
+            "on": {
+              "tap": {
+                "emit": "addDevice"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "summary",
+      "use": "Stack",
+      "axis": "vertical",
+      "align": "center",
+      "gap": "spacing.20",
+      "paddingTop": "spacing.48",
+      "paddingBottom": "spacing.48",
+      "stretch": true,
+      "children": [
+        {
+          "id": "devices",
+          "use": "DeviceAvatars",
+          "initials": "{initials}",
+          "more": "{more}",
+          "size": "56"
+        },
+        {
+          "id": "summaryTitle",
+          "use": "RawText",
+          "text": "{protected}",
+          "style": "typography.subheading-m",
+          "weight": "semibold",
+          "color": "sem.text.link-active"
+        }
+      ]
+    },
+    {
+      "id": "tabs",
+      "use": "Tabs",
+      "type": "Underline",
+      "items": "Statistic, Devices ({count}), Settings",
+      "selected": 3,
+      "on": {
+        "tap1": {
+          "emit": "statistic"
+        },
+        "tap2": {
+          "emit": "devices"
+        },
+        "tap3": {
+          "emit": "settings"
+        }
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.24",
+      "paddingTop": "spacing.24",
+      "paddingLeading": "spacing.20",
+      "paddingTrailing": "spacing.20",
+      "paddingBottom": "spacing.24",
+      "stretch": true,
+      "children": [
+        {
+          "id": "blocklistCard",
+          "use": "SingleCard",
+          "paddingVertical": "spacing.20",
+          "children": [
+            {
+              "id": "blocklistRow",
+              "use": "ListItem",
+              "title": "Phone Family Blocklist",
+              "subtitle": "Numbers blocked across your family",
+              "padding": false,
+              "overrides": {
+                "titleWeight": "medium"
+              },
+              "slots": {
+                "lead": [
+                  {
+                    "id": "blocklistIcon",
+                    "use": "IconBox",
+                    "icon": "ic-line-call-slash",
+                    "tone": "brand"
+                  }
+                ],
+                "trail": [
+                  {
+                    "id": "go",
+                    "use": "Icon",
+                    "name": "ic-line-chevron-right",
+                    "size": 16
+                  }
+                ]
+              },
+              "on": {
+                "tap": {
+                  "emit": "openBlocklist"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
