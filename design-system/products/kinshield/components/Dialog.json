@@ -1,0 +1,33 @@
+{
+  "name": "Dialog",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "Pyffe-modal"
+  },
+  "description": "A card at the bottom over a scrim: a title, text, an optional picture and buttons. Place it in a top-level Free node with over true at x 0, y 0.",
+  "props": {
+    "title": {
+      "type": "text"
+    },
+    "text": {
+      "type": "text"
+    },
+    "picture": {
+      "type": "image"
+    }
+  },
+  "events": [],
+  "children": false,
+  "slots": {
+    "buttons": {
+      "accepts": [
+        "Button"
+      ],
+      "description": "Button XL, full width."
+    }
+  }
+}

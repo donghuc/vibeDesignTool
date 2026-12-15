@@ -21,7 +21,8 @@
     "size": {
       "type": "enum",
       "values": [
-        "72"
+        "72",
+        "56"
       ],
       "default": "72"
     }

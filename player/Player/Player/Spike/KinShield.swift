@@ -12,7 +12,7 @@ enum KinShield {
         "TopBar", "MascotBubble", "HeaderCard", "SingleCard", "DeviceAvatar", "DeviceAvatars",
         "IconBox", "Stat", "BarChart", "AlertItem", "AskBar",
         "PageSheet", "MascotTitle", "ChatBubble", "ScanResult", "RiskGauge", "StatusGlow",
-        "FilterChip", "PlanPrice", "PromoCard", "QuoteBox", "BulletList", "TextField", "Rings", "ChatColumn", "StepDots", "SelectCard", "PermissionRow",
+        "FilterChip", "PlanPrice", "PromoCard", "QuoteBox", "BulletList", "TextField", "Rings", "ChatColumn", "StepDots", "SelectCard", "PermissionRow", "DeviceRow", "MiniStat", "Toast", "Dialog", "ChoiceCard",
     ]
     /// Components that put "tap" on one part themselves.
     static let ownsTap: Set<String> = ["TopBar", "AskBar"]
@@ -86,8 +86,10 @@ struct KinShieldNode: View {
     var body: some View {
         switch node.use {
         case "TopBar":
-            KSTopBar(trailDot: context.bool(node.props, "trailDot"), title: context.string(node.props, "title")) {
+            KSTopBar(trailDot: context.bool(node.props, "trailDot"), title: context.string(node.props, "title"), hasCenter: !(node.slots["center"] ?? []).isEmpty) {
                 NodeList(nodes: node.slots["lead"] ?? [], context: context, path: path + "/lead")
+            } center: {
+                NodeList(nodes: node.slots["center"] ?? [], context: context, path: path + "/center")
             } trail: {
                 NodeList(nodes: node.slots["trail"] ?? [], context: context, path: path + "/trail")
             }
@@ -129,15 +131,34 @@ struct KinShieldNode: View {
         case "DeviceAvatar":
             KSDeviceAvatar(
                 initials: context.string(node.props, "initials") ?? "",
-                size: CGFloat(context.number(node.props, "size") ?? 48),
+                size: Self.size(context, node, 48),
                 state: context.string(node.props, "state") ?? "safe",
                 badge: context.string(node.props, "badge")
             )
+        case "DeviceRow":
+            KSDeviceRow(
+                initials: context.string(node.props, "initials") ?? "",
+                name: context.string(node.props, "name") ?? "",
+                status: context.string(node.props, "status") ?? "",
+                state: context.string(node.props, "state") ?? "safe",
+                tag: context.string(node.props, "tag"),
+                event: node.events["remove"]
+            )
+        case "MiniStat":
+            KSMiniStat(icon: context.string(node.props, "icon") ?? "ic-solid-call", tone: context.string(node.props, "tone") ?? "yellow", value: context.string(node.props, "value") ?? "", label: context.string(node.props, "label") ?? "")
+        case "Toast":
+            KSToast(text: context.string(node.props, "text") ?? "", mascot: context.string(node.props, "mascot") ?? "mascot/check")
+        case "Dialog":
+            KSDialog(title: context.string(node.props, "title") ?? "", text: context.string(node.props, "text") ?? "", picture: context.string(node.props, "picture")) {
+                NodeList(nodes: node.slots["buttons"] ?? [], context: context, path: path + "/buttons")
+            }
+        case "ChoiceCard":
+            KSChoiceCard(title: context.string(node.props, "title") ?? "", note: context.string(node.props, "note"), initials: context.string(node.props, "initials"), selected: context.bool(node.props, "selected"), disabled: context.bool(node.props, "disabled"))
         case "DeviceAvatars":
             KSDeviceAvatars(
                 initials: (context.string(node.props, "initials") ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) },
                 more: context.string(node.props, "more"),
-                size: CGFloat(context.number(node.props, "size") ?? 72)
+                size: Self.size(context, node, 72)
             )
         case "IconBox":
             KSIconBox(icon: context.string(node.props, "icon") ?? "ic-solid-call", tone: context.string(node.props, "tone") ?? "brand")
@@ -273,6 +294,13 @@ struct KinShieldNode: View {
         }
     }
 
+    /// A size given as an enum ("56") or a number (56).
+    private static func size(_ context: RenderContext, _ node: ScreenNode, _ fallback: CGFloat) -> CGFloat {
+        if let number = context.number(node.props, "size") { return CGFloat(number) }
+        if let text = context.string(node.props, "size"), let number = Double(text) { return CGFloat(number) }
+        return fallback
+    }
+
     /// A list prop: one item per line.
     private static func lines(_ text: String?) -> [String] {
         (text ?? "").split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
@@ -282,11 +310,14 @@ struct KinShieldNode: View {
 /// .top nav/Default: the 40 status bar, then a 76 row (24 above, 12 below, 20 at the sides) with
 /// the lead slot (the home tabs) and the trail slot (the settings button). "trailDot" puts the
 /// critical 8 dot over the trail's top-right corner, 6 in.
-struct KSTopBar<Lead: View, Trail: View>: View {
+struct KSTopBar<Lead: View, Center: View, Trail: View>: View {
     let trailDot: Bool
     /// kinshield-header-title, S, left: after the lead, in body-m semibold (the Alert screen).
     var title: String? = nil
+    /// The center slot (family management's family chip) sits in the middle of the bar.
+    var hasCenter = false
     @ViewBuilder let lead: Lead
+    @ViewBuilder let center: Center
     @ViewBuilder let trail: Trail
 
     var body: some View {
@@ -304,6 +335,9 @@ struct KSTopBar<Lead: View, Trail: View>: View {
                     }
             }
             .padding(EdgeInsets(top: 24, leading: 20, bottom: 12, trailing: 20))
+            .overlay(alignment: .center) {
+                if hasCenter { center.padding(.top, 12) }
+            }
         }
         .frame(maxWidth: .infinity)
     }
@@ -473,28 +507,29 @@ struct KSDeviceAvatar: View {
     let badge: String?
 
     var body: some View {
-        let big = size >= 72
+        let big = size >= 56
+        let tone = Self.tone(state)
         ZStack(alignment: .topLeading) {
             Circle()
-                .fill(KinShield.color(state == "more" ? "sem.surface.base" : "sem.surface.info"))
+                .fill(KinShield.color(state == "more" ? "sem.surface.base" : tone.fill))
                 .overlay(Circle().strokeBorder(state == "more" ? .clear : KinShield.color("sem.border.white"), lineWidth: big ? 2 : 1))
                 .overlay(
                     Group {
                         if state == "more" {
                             KSLine(text: initials, style: "body-m", weight: .bold, color: "sem.text.secondary")
                         } else if big {
-                            KSLine(text: initials, style: "body-l", weight: .semibold, color: "sem.text.link-active")
+                            KSLine(text: initials, style: "body-l", weight: size >= 72 ? .semibold : .medium, color: tone.text)
                         } else if size <= 24 {
-                            KSLine(text: initials, style: "hint-m", weight: .semibold, color: "sem.text.link-active")
+                            KSLine(text: initials, style: "hint-m", weight: .semibold, color: tone.text)
                         } else {
-                            KSLine(text: initials, style: "caption-l", weight: .medium, color: "sem.text.link-active")
+                            KSLine(text: initials, style: "caption-l", weight: .medium, color: tone.text)
                         }
                     }
                 )
                 .frame(width: size, height: size)
-            if let badge, !badge.isEmpty {
+            if let badge = badge ?? tone.badge, !badge.isEmpty {
                 Circle()
-                    .fill(KinShield.color("sem.surface.info-alt"))
+                    .fill(KinShield.color(tone.badgeFill))
                     .overlay(Circle().strokeBorder(KinShield.color("sem.border.outer-primary"), lineWidth: 2))
                     .overlay(IconView(name: badge, size: 12).foregroundStyle(KinShield.color("sem.icon.primary-inv")))
                     .frame(width: 24, height: 24)
@@ -502,6 +537,17 @@ struct KSDeviceAvatar: View {
             }
         }
         .frame(width: size, height: size, alignment: .topLeading)
+    }
+
+    /// Pyffe-device-ava states: safe (info), critical (not protected: critical surface and text,
+    /// a red alert-circle badge), warning (needs action: warning surface and text, an amber
+    /// alert-triangle badge).
+    static func tone(_ state: String) -> (fill: String, text: String, badge: String?, badgeFill: String) {
+        switch state {
+        case "critical": return ("sem.surface.critical", "sem.text.critical", "ic-solid-alert-circle", "sem.surface.critical-alt")
+        case "warning": return ("sem.surface.warning", "sem.text.warning", "ic-solid-alert-triangle", "sem.surface.warning-alt")
+        default: return ("sem.surface.info", "sem.text.link-active", nil, "sem.surface.info-alt")
+        }
     }
 }
 
@@ -512,7 +558,7 @@ struct KSDeviceAvatars: View {
     let size: CGFloat
 
     var body: some View {
-        HStack(spacing: -size / 3) {
+        HStack(spacing: size == 56 ? -16 : -size / 3) {
             ForEach(Array(initials.enumerated()), id: \.offset) { _, text in
                 KSDeviceAvatar(initials: text, size: size, state: "safe", badge: nil)
             }
@@ -557,7 +603,14 @@ struct KSStat: View {
     let chevron: Bool
 
     var body: some View {
-        if layout == "total" {
+        if layout == "start" {
+            // overall_numbers, Select device=Yes: the total at the start (statistics page).
+            VStack(alignment: .leading, spacing: 2) {
+                KSLine(text: value, style: "heading-xl", weight: .medium)
+                KSLine(text: label, style: "caption-s", color: "sem.text.secondary")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else if layout == "total" {
             VStack(spacing: 2) {
                 KSLine(text: value, style: "heading-xl", weight: .medium)
                 HStack(spacing: 4) {
@@ -1613,6 +1666,167 @@ struct KSPermissionRow: View {
     }
 }
 
+/// A device in the family list (KS_single_card with ds-list-item): a 48 device avatar (its state
+/// gives the tone), an optional tag above the name ("This device": ds-badge Label, Brand,
+/// sem.surface.active, radius 4, the text in caption-s semibold sem.accent.brand.base), the name in
+/// body-m medium, the status in caption-m tertiary; a 32 round Secondary button with a 16 trash
+/// at the end. Put it in a SingleCard (20 above, 24 around).
+struct KSDeviceRow: View {
+    let initials: String
+    let name: String
+    let status: String
+    let state: String
+    let tag: String?
+    let event: String?
+
+    var body: some View {
+        HStack(spacing: 16) {
+            KSDeviceAvatar(initials: initials, size: 48, state: state, badge: nil)
+            VStack(alignment: .leading, spacing: 2) {
+                if let tag, !tag.isEmpty {
+                    KSLine(text: tag, style: "caption-s", weight: .semibold, color: "sem.accent.brand.base")
+                        .fixedSize()
+                        .padding(.horizontal, 8)
+                        .frame(height: 20)
+                        .background(RoundedRectangle(cornerRadius: 4, style: .continuous).fill(KinShield.color("sem.surface.active")))
+                }
+                KSLine(text: name, style: "body-m", weight: .medium).padding(.vertical, 2)
+                KSLine(text: status, style: "caption-m", color: "sem.text.tertiary")
+            }
+            Spacer(minLength: 0)
+            IconView(name: "ic-solid-trash", size: 16)
+                .foregroundStyle(KinShield.color("sem.icon.primary"))
+                .frame(width: 32, height: 32)
+                .background(Circle().fill(KinShield.color("comp.button.secondary.fill")))
+                .modifier(TapEmit(event: event))
+        }
+    }
+}
+
+/// vetor_details.card: a small count under the chart: sem.surface.primary, a 0.5 sem.border.base
+/// edge, radius 16, 16 inside; a 24 circle in color.yellow.500 (calls) or color.indigo.500 (web)
+/// with a 12 white icon, 16 before the value (body-m) and its label (hint-m tertiary).
+struct KSMiniStat: View {
+    let icon: String
+    let tone: String
+    let value: String
+    let label: String
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Circle().fill(KinShield.color(tone == "indigo" ? "color.indigo.500" : "color.yellow.500"))
+                .overlay(IconView(name: icon, size: 12).foregroundStyle(Color.white))
+                .frame(width: 24, height: 24)
+            VStack(alignment: .leading, spacing: 0) {
+                KSLine(text: value, style: "body-m")
+                KSLine(text: label, style: "hint-m", color: "sem.text.tertiary")
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(KinShield.color("sem.surface.primary")))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(KinShield.color("sem.border.base"), lineWidth: 0.5))
+    }
+}
+
+/// Pyffe - snackbar, Success: at the top of the screen (64 down, 20 at the sides) a 48 pill,
+/// sem.surface.success with a 0.5 sem.border.success edge; the text in caption-l primary 84 in;
+/// the 72 mascot hangs off its left end at (16, 37) of the screen. Place it in a top-level Free
+/// node at x 0, y 0.
+struct KSToast: View {
+    let text: String
+    let mascot: String
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            HStack {
+                KSLine(text: text, style: "caption-l").padding(.leading, 64)
+                Spacer(minLength: 0)
+            }
+            .frame(height: 48)
+            .background(Capsule().fill(KinShield.color("sem.surface.success")))
+            .overlay(Capsule().strokeBorder(KinShield.color("sem.border.success"), lineWidth: 0.5))
+            .padding(EdgeInsets(top: 64, leading: 20, bottom: 0, trailing: 20))
+            KSPicture(name: mascot, size: 72).offset(x: 16, y: 37)
+        }
+        .frame(width: 393, alignment: .topLeading)
+    }
+}
+
+/// Pyffe-modal: the scrim (sem.surface.scrim) over the screen and, 16 from the sides and 24 from
+/// the bottom, a white card (sem.surface.cont, radius 32): the title in subheading-m semibold and
+/// the text in body-m tertiary, 8 apart, 24 inside; an optional 160 picture centred, 24 under;
+/// the buttons slot stacked 12 apart with 24 around. Place it in a top-level Free node with
+/// "over": true at x 0, y 0.
+struct KSDialog<Buttons: View>: View {
+    let title: String
+    let text: String
+    let picture: String?
+    @ViewBuilder let buttons: Buttons
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            KinShield.color("sem.surface.scrim")
+            VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 8) {
+                    KSLine(text: title, style: "subheading-m", weight: .semibold)
+                    KSLine(text: text, style: "body-m", color: "sem.text.tertiary", lines: nil)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(EdgeInsets(top: 24, leading: 24, bottom: 0, trailing: 24))
+                if let picture, !picture.isEmpty {
+                    KSPicture(name: picture, size: 160).padding(.top, 24)
+                }
+                VStack(spacing: 12) { buttons }.padding(24)
+            }
+            .background(RoundedRectangle(cornerRadius: 32, style: .continuous).fill(KinShield.color("sem.surface.cont")))
+            .padding(EdgeInsets(top: 0, leading: 16, bottom: 24, trailing: 16))
+        }
+        .frame(width: 393, height: 852)
+    }
+}
+
+/// A choice in a "View by" sheet (KS_single_card with ds-list-item and ds-radio M): white at
+/// 80%, radius 20, 24 inside; an optional 48 device avatar, 16 to the title (body-m) and a note
+/// under it (an info icon 12 and caption-s tertiary); a 24 radio at the end (chosen: a 1.5
+/// sem.border.info ring with an 12 sem.icon.info dot; not chosen: a 1.5 sem.border.bolder ring;
+/// disabled: at 40%). The chosen card has a 1.5 sem.border.info edge.
+struct KSChoiceCard: View {
+    let title: String
+    let note: String?
+    let initials: String?
+    let selected: Bool
+    let disabled: Bool
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        HStack(spacing: 16) {
+            if let initials, !initials.isEmpty { KSDeviceAvatar(initials: initials, size: 48, state: "safe", badge: nil) }
+            VStack(alignment: .leading, spacing: 2) {
+                KSLine(text: title, style: "body-m")
+                if let note, !note.isEmpty {
+                    HStack(spacing: 4) {
+                        IconView(name: "ic-line-info-circle", size: 12).foregroundStyle(KinShield.color("sem.icon.secondary"))
+                        KSLine(text: note, style: "caption-s", color: "sem.text.tertiary")
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+            ZStack {
+                Circle().strokeBorder(KinShield.color(selected ? "sem.border.info" : "sem.border.bolder"), lineWidth: 1.5)
+                if selected { Circle().fill(KinShield.color("sem.icon.info")).frame(width: 12, height: 12) }
+            }
+            .frame(width: 24, height: 24)
+            .opacity(disabled ? 0.4 : 1)
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(shape.fill(Color.white.opacity(0.8)))
+        .overlay(shape.strokeBorder(KinShield.color(selected ? "sem.border.info" : "sem.border.base"), lineWidth: selected ? 1.5 : 1))
+    }
+}
+
 // MARK: - Headless components first needed by KinShield
 
 /// ds-tabs, Type Pills: sem.surface.alpha, radius full, 4 inside; each item 32 high, 12 at the
@@ -1629,8 +1843,35 @@ struct DSTabs: View {
     /// "S" (the paywall's Monthly / Annual): items 30 high, radius 12 around and 8 on the
     /// selected item, labels body-s semibold in primary or secondary.
     var size = "M"
+    /// "Underline" (ds-tabs Type=Tabs, family management): items share the width, 42 high with
+    /// 8 above; labels body-s semibold, primary when selected and tertiary otherwise; a 2
+    /// sem.surface.brand bar under the selected one; a 1 sem.border.subtle line under all.
+    var type = "Pills"
 
     var body: some View {
+        if type == "Underline" { underline } else { pills }
+    }
+
+    @ViewBuilder private var underline: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                let active = index + 1 == selected
+                KSLine(text: item, style: "body-s", weight: .semibold, color: active ? "sem.text.primary" : "sem.text.tertiary")
+                    .fixedSize()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 34, alignment: .top)
+                    .overlay(alignment: .bottom) {
+                        if active { Capsule().fill(KinShield.color("sem.surface.brand")).frame(height: 2) }
+                    }
+                    .modifier(TapEmit(event: events["tap\(index + 1)"]))
+            }
+        }
+        .padding(.top, 8)
+        .frame(maxWidth: .infinity)
+        .overlay(alignment: .bottom) { Rectangle().fill(KinShield.color("sem.border.subtle")).frame(height: 1) }
+    }
+
+    @ViewBuilder private var pills: some View {
         let itemWidth = width.map { ($0 - 8) / CGFloat(max(items.count, 1)) }
         let small = size == "S"
         HStack(spacing: 0) {
@@ -1675,10 +1916,13 @@ struct DSDivider: View {
 struct DSCallout: View {
     let text: String
     let icon: String
+    /// "Warning": sem.surface.warning with the warning icon in sem.icon.warning.
+    var style = "Neutral"
 
     var body: some View {
+        let warning = style == "Warning"
         HStack(alignment: .top, spacing: 8) {
-            IconView(name: icon, size: 20).foregroundStyle(KinShield.color("sem.icon.secondary"))
+            IconView(name: warning ? "ic-line-alert-triangle" : icon, size: 20).foregroundStyle(KinShield.color(warning ? "sem.icon.warning" : "sem.icon.secondary"))
             KSLine(text: text, style: "caption-l", lines: nil)
             Spacer(minLength: 0)
         }
@@ -1686,7 +1930,7 @@ struct DSCallout: View {
         .padding(.vertical, 8)
         .padding(.horizontal, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(KinShield.color("sem.surface.alpha")))
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(KinShield.color(warning ? "sem.surface.warning" : "sem.surface.alpha")))
     }
 }
 

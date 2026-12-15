@@ -35,6 +35,15 @@
       ],
       "default": "M",
       "description": "S: items 30 high with radius 8, labels body-s semibold (the paywall)."
+    },
+    "type": {
+      "type": "enum",
+      "values": [
+        "Pills",
+        "Underline"
+      ],
+      "default": "Pills",
+      "description": "Underline: ds-tabs Type=Tabs, items share the width with a brand bar under the chosen one."
     }
   },
   "events": [

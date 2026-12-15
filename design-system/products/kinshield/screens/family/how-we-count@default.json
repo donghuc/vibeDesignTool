@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "screen": "family/how-we-count",
+  "state": "default",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Family \u00b7 How we count this",
+  "flow": "Family management",
+  "tags": [
+    "family",
+    "statistic",
+    "help",
+    "sheet"
+  ],
+  "source": {
+    "figma": "1989:201912",
+    "note": "The explanation sheet; its drawing is one picture cropped from Figma at 3x. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "children": [
+            {
+              "id": "sheetTitle",
+              "use": "RawText",
+              "text": "How we count this",
+              "style": "typography.subheading-m",
+              "weight": "semibold",
+              "color": "sem.text.primary"
+            },
+            {
+              "id": "para1",
+              "use": "RawText",
+              "text": "This counts the number of times KinShield blocked or flagged a scam threat, on every device in your family, in the last 7 days. Updates can take up to 15 minutes to appear",
+              "style": "typography.body-m",
+              "color": "sem.text.primary",
+              "wrap": true
+            },
+            {
+              "id": "para2",
+              "use": "RawText",
+              "text": "A higher number doesn\u2019t always mean more risk\u2014it may increase when you add devices or KinShield improves its protection. Usually, it simply means KinShield is working to keep your family safe.",
+              "style": "typography.body-m",
+              "color": "sem.text.primary",
+              "wrap": true
+            },
+            {
+              "id": "howPicture",
+              "use": "Image",
+              "src": "illustration/how-we-count",
+              "width": 353,
+              "height": 308
+            },
+            {
+              "id": "disclaimer",
+              "use": "RawText",
+              "text": "Some activity may not be counted due to device restrictions. Devices that leave your family remain included for the days they were protected.",
+              "style": "typography.caption-s",
+              "color": "sem.text.tertiary",
+              "wrap": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

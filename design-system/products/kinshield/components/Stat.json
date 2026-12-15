@@ -23,7 +23,8 @@
       "type": "enum",
       "values": [
         "row",
-        "total"
+        "total",
+        "start"
       ],
       "default": "row"
     },

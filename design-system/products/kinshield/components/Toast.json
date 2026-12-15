@@ -1,0 +1,23 @@
+{
+  "name": "Toast",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "Pyffe - snackbar (Success)"
+  },
+  "description": "A green message pill at the top of the screen with the mascot at its left end. Place it in a top-level Free node with over true at x 0, y 0.",
+  "props": {
+    "text": {
+      "type": "text"
+    },
+    "mascot": {
+      "type": "image",
+      "default": "mascot/check"
+    }
+  },
+  "events": [],
+  "children": false
+}

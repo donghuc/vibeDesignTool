@@ -106,12 +106,30 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
 
   Not built: the dimmed transition frames, the simulated-call demo (7582:44043 and others, all dimmed in Figma), resend email, the error and code-expired states, Apple/Google sign-in sheets, the T&C sheets, and the device-setup sheets (7908:*).
 
+- Family management (Statistic 1709:52508, Device 1709:134346), 2026-12-15: 14 screens in `family/`:
+  - statistic: all, device, upgrade, error;
+  - view-by: all, device;
+  - how-we-count;
+  - devices: list, this-device, empty-left, not-protected, limit;
+  - add-device: start, added.
+
+  New components and changes:
+  - DeviceRow, MiniStat, Toast, Dialog, ChoiceCard.
+  - TopBar center slot; Stat layout start; DeviceAvatar 56 and the critical / warning tones; DeviceAvatars 56 (16 overlap).
+  - Headless Tabs Underline and Callout Warning.
+  - Fixed: a DeviceAvatar `size` given as the enum string ("56") was ignored, and every avatar drew at its default size.
+  - pick-picture.py keeps proportions (no-devices is 3:2).
+
+  Pictures: mascot fail, no-devices, check, upgrade; illustration statistics-upgrade and how-we-count (both cropped from 3x exports).
+
+  Every frame checked on statistic@all matches Figma (centring within 1).
+
 ## Next (for a resumed session)
 
 Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tabs, Divider, Callout, Link, SectionTitle S). Not built yet, most useful first:
 
 1. **Onboarding, the rest**: resend email, errors, code expired, Apple/Google sheets, T&C.
-2. **Statistic** (1709:52508) and **Device** (1709:134346): family management; BarChart and DeviceAvatar exist.
+2. **Family management, the rest**: remove-device flow, member home with the chart (1989:213829), family Settings tab (7102:129278).
 3. **Paywall**: the Targeted paywalls (7493:74521 and others, with a hero picture) and the two-plan state (7863:157794).
 4. **Scam Check's other sections**: upgrade, no internet, T&C. **Alert detail**.
 5. **Settings sub-pages** (Account, Notification, Scam detection, Language, SMS, About, Leave family, App feedback, Rate): mostly ListItem rows, Switch and sheets.

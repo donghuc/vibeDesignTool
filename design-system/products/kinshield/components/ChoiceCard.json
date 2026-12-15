@@ -1,0 +1,35 @@
+{
+  "name": "ChoiceCard",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "KS_single_card with ds-list-item and ds-radio"
+  },
+  "description": "One choice in a View by sheet: an optional device avatar, the title, a note, and a radio; the chosen card has a blue edge.",
+  "props": {
+    "title": {
+      "type": "text"
+    },
+    "note": {
+      "type": "text"
+    },
+    "initials": {
+      "type": "text"
+    },
+    "selected": {
+      "type": "boolean",
+      "default": false
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "events": [
+    "tap"
+  ],
+  "children": false
+}

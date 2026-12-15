@@ -1,0 +1,33 @@
+{
+  "name": "MiniStat",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "vetor_details.card"
+  },
+  "description": "A small count under the chart: a coloured icon circle, the number and what it counts.",
+  "props": {
+    "icon": {
+      "type": "icon"
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "yellow",
+        "indigo"
+      ],
+      "default": "yellow"
+    },
+    "value": {
+      "type": "text"
+    },
+    "label": {
+      "type": "text"
+    }
+  },
+  "events": [],
+  "children": false
+}

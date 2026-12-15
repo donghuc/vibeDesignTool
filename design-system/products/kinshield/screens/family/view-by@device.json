@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "screen": "family/view-by",
+  "state": "device",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Family \u00b7 View by, one device",
+  "flow": "Family management",
+  "tags": [
+    "family",
+    "statistic",
+    "filter",
+    "sheet"
+  ],
+  "source": {
+    "figma": "9618:219202",
+    "note": "One device chosen. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "children": [
+            {
+              "id": "sheetTitle",
+              "use": "RawText",
+              "text": "View by",
+              "style": "typography.subheading-m",
+              "weight": "semibold",
+              "color": "sem.text.primary"
+            },
+            {
+              "id": "choices",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.16",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "allDevices",
+                  "use": "ChoiceCard",
+                  "title": "All devices",
+                  "selected": false,
+                  "on": {
+                    "tap": {
+                      "emit": "pickAll"
+                    }
+                  }
+                },
+                {
+                  "id": "kinshieldDevice",
+                  "use": "ChoiceCard",
+                  "title": "KinShield device",
+                  "initials": "HN",
+                  "note": "Not supported on iOS devices",
+                  "disabled": true
+                },
+                {
+                  "id": "mito",
+                  "use": "ChoiceCard",
+                  "title": "Mito phone",
+                  "initials": "MP",
+                  "selected": true,
+                  "on": {
+                    "tap": {
+                      "emit": "pickMito"
+                    }
+                  }
+                },
+                {
+                  "id": "dad",
+                  "use": "ChoiceCard",
+                  "title": "Dad\u2019s iPad",
+                  "initials": "DI",
+                  "on": {
+                    "tap": {
+                      "emit": "pickDad"
+                    }
+                  }
+                },
+                {
+                  "id": "mom",
+                  "use": "ChoiceCard",
+                  "title": "Mom\u2019s phone",
+                  "initials": "MP",
+                  "on": {
+                    "tap": {
+                      "emit": "pickMom"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "note",
+              "use": "Callout",
+              "text": "Devices that are no longer protected won't appear in this list."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

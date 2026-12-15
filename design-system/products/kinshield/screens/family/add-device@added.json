@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "screen": "family/add-device",
+  "state": "added",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Family \u00b7 Device added",
+  "flow": "Family management",
+  "tags": [
+    "family",
+    "add device",
+    "chat",
+    "sheet"
+  ],
+  "source": {
+    "figma": "6603:207005",
+    "note": "The device is added; enable its protection. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {
+    "family": "Tran family",
+    "device": "Mom\u2019s phone"
+  },
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "children": [
+            {
+              "id": "header",
+              "use": "MascotTitle",
+              "title": "Add new device",
+              "mascot": "mascot/investigating"
+            },
+            {
+              "id": "hi",
+              "use": "ChatBubble",
+              "role": "app",
+              "textColor": "primary",
+              "text": "Hi! I\u2019m here to help you add a new device to **{family}**"
+            },
+            {
+              "id": "which",
+              "use": "ChatBubble",
+              "role": "app",
+              "textColor": "primary",
+              "text": "Which device do you want to add?"
+            },
+            {
+              "id": "added",
+              "use": "ChatBubble",
+              "role": "user",
+              "text": "I added a device",
+              "children": [
+                {
+                  "id": "addedBox",
+                  "use": "QuoteBox",
+                  "text": "Device name: {device}\nProtection:\n**Web Protection**"
+                }
+              ]
+            },
+            {
+              "id": "need",
+              "use": "ChatBubble",
+              "role": "app",
+              "textColor": "primary",
+              "text": "You need to **enable protection** so KinShield can protect this device"
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "sheetButtons",
+                "use": "Stack",
+                "axis": "vertical",
+                "gap": "spacing.12",
+                "paddingTop": "spacing.12",
+                "paddingLeading": "spacing.20",
+                "paddingTrailing": "spacing.20",
+                "paddingBottom": "spacing.40",
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "enableNow",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "XL",
+                    "label": "Enable now",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "enableNow"
+                      }
+                    }
+                  },
+                  {
+                    "id": "later",
+                    "use": "Button",
+                    "type": "Outline-Primary",
+                    "size": "XL",
+                    "label": "Later",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "later"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

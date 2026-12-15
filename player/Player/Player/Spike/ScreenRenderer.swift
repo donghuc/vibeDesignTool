@@ -490,14 +490,15 @@ struct NodeView: View {
                 dots: Set((context.string(node.props, "dots") ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }),
                 width: node.props["width"].map { resolveLength(context.resolved($0)) },
                 events: node.events,
-                size: context.string(node.props, "size") ?? "M"
+                size: context.string(node.props, "size") ?? "M",
+                type: context.string(node.props, "type") ?? "Pills"
             )
         case "Divider":
             DSDivider()
         case "Link":
             DSLink(label: context.string(node.props, "label") ?? "", event: node.events["tap"])
         case "Callout":
-            DSCallout(text: context.string(node.props, "text") ?? "", icon: context.string(node.props, "icon") ?? "ic-line-info-circle")
+            DSCallout(text: context.string(node.props, "text") ?? "", icon: context.string(node.props, "icon") ?? "ic-line-info-circle", style: context.string(node.props, "style") ?? "Neutral")
         case "MapPin":
             KSMapPin(
                 initials: context.string(node.props, "initials") ?? "",

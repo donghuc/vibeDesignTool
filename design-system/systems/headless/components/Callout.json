@@ -16,6 +16,14 @@
     "icon": {
       "type": "icon",
       "default": "ic-line-info-circle"
+    },
+    "style": {
+      "type": "enum",
+      "values": [
+        "Neutral",
+        "Warning"
+      ],
+      "default": "Neutral"
     }
   },
   "events": [],

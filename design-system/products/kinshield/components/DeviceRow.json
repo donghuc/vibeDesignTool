@@ -1,0 +1,39 @@
+{
+  "name": "DeviceRow",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "KS_single_card with ds-list-item (family devices)"
+  },
+  "description": "A device in the family list: its avatar (tone by state), an optional tag such as This device, the name and status, and a delete button. Put it in a SingleCard.",
+  "props": {
+    "initials": {
+      "type": "text"
+    },
+    "name": {
+      "type": "text"
+    },
+    "status": {
+      "type": "text"
+    },
+    "state": {
+      "type": "enum",
+      "values": [
+        "safe",
+        "critical",
+        "warning"
+      ],
+      "default": "safe"
+    },
+    "tag": {
+      "type": "text"
+    }
+  },
+  "events": [
+    "remove"
+  ],
+  "children": false
+}
