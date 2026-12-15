@@ -334,6 +334,14 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
   - the Vietjet site;
   - repeats of the enable sheet and of home.
 
+- Scam Check character limits, 2026-12-15: 3 screens:
+  - check/scam-check: typing-long (200/200 and Upgrade, Basic), typing-standard (180/1000), too-long (2000/200, red).
+
+  AskBar changes:
+  - a long value wraps and shows its last five lines, with the caret after the text;
+  - `error`;
+  - the send button turns on when there is text to send.
+
 ## Next (for a resumed session)
 
 Built so far (2026-12-15):
@@ -344,7 +352,6 @@ Built so far (2026-12-15):
 Not built yet, most useful first:
 
 4. **Android permission guides** (Mode and Permission, the Android column): the same Step pattern, with Android screenshots to crop.
-5. **Scam Check character-limit typing states** (200/200, 2000/2000 with Upgrade).
 6. **Dark mode**: tokens-dark.json exists, but no screen was compared in dark; the pictures (background, mascot) have no dark versions.
 
 ## Decided by Hien

@@ -2118,3 +2118,4 @@ The four review reports (app, Player, KChat, docs) were checked again against th
 - **2026-12-15, Device page and Paywall OWNER.** 13 KinShield screens (remove and leave, removed notice, no family, family picker, three targeted paywalls). Dialog icon and bullets.
 - **2026-12-15, Settings, the rest.** 20 KinShield screens (About, the terms update, account deletion and sign out, rating follow-ups, plan details).
 - **2026-12-15, VPN.** 6 KinShield screens (Web Protection on, pause, paused, reconnecting, the VPN explanation). Toast neutral tone.
+- **2026-12-15, Scam Check limits.** 3 KinShield typing states; AskBar wraps long text, error state, live send button.

@@ -39,6 +39,11 @@
       "type": "boolean",
       "default": false,
       "description": "The keyboard under the field instead of the home indicator space."
+    },
+    "error": {
+      "type": "boolean",
+      "default": false,
+      "description": "Over the character limit: red edge and count, send off."
     }
   },
   "events": [

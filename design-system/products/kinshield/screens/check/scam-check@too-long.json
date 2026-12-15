@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "screen": "check/scam-check",
+  "state": "too-long",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Scam Check \u00b7 Message too long",
+  "flow": "Scam Check",
+  "tags": [
+    "characters",
+    "chat",
+    "keyboard",
+    "limit",
+    "scam check",
+    "upgrade"
+  ],
+  "systemBars": "light",
+  "source": {
+    "figma": "7567:27902",
+    "note": "Past the limit: the field turns red and the message can't be sent. Built 2026-12-15."
+  },
+  "data": {
+    "used": "2000/200"
+  },
+  "body": [
+    {
+      "id": "chat",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "children": [
+            {
+              "id": "header",
+              "use": "MascotTitle",
+              "title": "Scam Check",
+              "mascot": "mascot/investigating"
+            },
+            {
+              "id": "question",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "What do you want to check?"
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "ask",
+                "use": "AskBar",
+                "state": "focus",
+                "keyboard": true,
+                "hint": "{used}",
+                "link": "Upgrade",
+                "placeholder": "Paste a link or message to check",
+                "on": {
+                  "link": {
+                    "emit": "upgrade"
+                  },
+                  "send": {
+                    "emit": "send"
+                  }
+                },
+                "value": "Send Pyffe any suspicious message, from a new friend or an unknown number, and get a calm, plain answer. Talk to Pyffe the way you would with a friend, or use its built-in scam check. Either way, you get the same direct answer. Send Pyffe any suspicious message, from a new friend or an unknown number, and get a calm, plain answer. Talk to Pyffe the way you would with a friend, or use its built-in scam check. Either way, you get the same direct answer.",
+                "error": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

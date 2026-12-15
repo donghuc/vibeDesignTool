@@ -232,6 +232,7 @@ struct KinShieldNode: View {
                 hint: context.string(node.props, "hint"),
                 link: context.string(node.props, "link"),
                 keyboard: context.bool(node.props, "keyboard"),
+                error: context.bool(node.props, "error"),
                 event: node.events["tap"],
                 sendEvent: node.events["send"],
                 linkEvent: node.events["link"]
@@ -866,6 +867,9 @@ struct KSAskBar: View {
     let hint: String?
     let link: String?
     let keyboard: Bool
+    /// Over the character limit: a sem.border.critical edge, the count in sem.text.critical and the
+    /// send button off.
+    var error = false
     let event: String?
     let sendEvent: String?
     let linkEvent: String?
@@ -874,15 +878,30 @@ struct KSAskBar: View {
         let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         let edge = state == "home" || state == "focus"
         let send = state != "home"
+        // Focused with text to send: the send button turns on (sem.surface.brand, a white arrow).
+        let sendOn = state == "focus" && !(value ?? "").isEmpty && !error
         VStack(spacing: 0) {
             ZStack(alignment: .bottomTrailing) {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 0) {
-                        if state == "focus" {
+                        if state == "focus" && (value ?? "").isEmpty {
                             Rectangle().fill(KinShield.color("sem.border.brand")).frame(width: 2, height: 22)
                         }
                         if let value, !value.isEmpty {
-                            KSLine(text: value, style: "body-s")
+                            // A long message wraps; the field shows its last five lines with the
+                            // caret after the end, cut at the top as Figma crops it.
+                            let style = KinShield.style("body-s")
+                            let line = style.lineHeight ?? style.size * 1.3
+                            Color.clear
+                                .frame(height: min(5, max(1, ceil(Double(value.count) / 44))) * line)
+                                .frame(maxWidth: .infinity)
+                                .overlay(alignment: .bottomLeading) {
+                                    (Text(value) + Text(state == "focus" ? "|" : "").foregroundColor(KinShield.color("sem.border.brand")))
+                                        .tokenParagraph(style, weight: .regular)
+                                        .foregroundStyle(KinShield.color("sem.text.primary"))
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                .clipped()
                         } else {
                             KSLine(text: placeholder, style: "body-s", color: "sem.text.tertiary")
                         }
@@ -890,7 +909,7 @@ struct KSAskBar: View {
                     }
                     if state == "focus", hint != nil || link != nil {
                         HStack(spacing: 8) {
-                            if let hint { KSLine(text: hint, style: "caption-s", color: "sem.text.tertiary").fixedSize() }
+                            if let hint { KSLine(text: hint, style: "caption-s", color: error ? "sem.text.critical" : "sem.text.tertiary").fixedSize() }
                             if let link {
                                 KSLine(text: link, style: "caption-s", weight: .semibold, color: "sem.text.brand")
                                     .underline()
@@ -907,16 +926,16 @@ struct KSAskBar: View {
                 .modifier(TapEmit(event: event))
                 if send {
                     IconView(name: "ic-line-arrow-up", size: 24)
-                        .foregroundStyle(KinShield.color("sem.icon.primary"))
-                        .opacity(0.3)
+                        .foregroundStyle(KinShield.color(sendOn ? "sem.icon.primary-ist" : "sem.icon.primary"))
+                        .opacity(sendOn ? 1 : 0.3)
                         .frame(width: 40, height: 40)
-                        .background(Circle().fill(KinShield.color("comp.button.secondary.fill")))
+                        .background(Circle().fill(KinShield.color(sendOn ? "sem.surface.brand" : "comp.button.secondary.fill")))
                         .padding(8)
                         .modifier(TapEmit(event: sendEvent))
                 }
             }
             .background(shape.fill(KinShield.color("sem.surface.primary")))
-            .overlay(shape.strokeBorder(edge ? KinShield.color("sem.border.brand") : .clear, lineWidth: 2))
+            .overlay(shape.strokeBorder(error ? KinShield.color("sem.border.critical") : (edge ? KinShield.color("sem.border.brand") : .clear), lineWidth: 2))
             .modifier(KSShadow(kind: "raised"))
             .padding(EdgeInsets(top: 12, leading: 20, bottom: 20, trailing: 20))
             if keyboard {
