@@ -144,6 +144,7 @@ The Add button is part of the content here, not the dock, so it follows the fiel
 Where these disagree with this spec:
 - The manifest's note says Full Screen and the header's lead are not built. The code and 10 KinSense screens use them, and its own later sentences say so. The note is stale.
 - The manifest's `header`, `buttonDock` and `scrollbar` props change nothing in the drawing. A modal header appears when there is a title. The dock appears when the `buttons` slot has buttons. There is no scrollbar. They are left out of Props.
+- The manifest's `scrollY` is Player-only: how far a pulled-up sheet's content is scrolled in one drawn state. It is described under States, not as a prop.
 - The manifest lists `dismiss` as an event. The sheet emits `tapScrim` and `tapLead`, which fall back to "dismiss" and "back".
 - The Player draws the shadows with SwiftUI radii (modal 3 at −4 and 1; inline 6 at −8 and 1). Those match `effect.shadow.up.200` and `.up.400` in the token repo's `effect.json` (blur 6 at −4 and 2; blur 12 at −8 and 2).
 - headless-design-system's old `Sheet.jsx` agrees on the handle (52 × 4) and the corners (24). It has a fixed numeric height and a trailing header slot that this spec lists as not measured.

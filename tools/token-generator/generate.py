@@ -3,6 +3,7 @@
 
 Usage (from the repo root):
     python3 tools/token-generator/generate.py [product] [token folder] [--mode dark]
+    python3 tools/token-generator/generate.py --brand brand/skytrack-brand-tokens.json --out <file> [--mode dark]
 
 The product (default kinsense) names its token stack in its product.json, under "tokenSource":
 the folder under "../DS Token repo", the brand file, and override files delivered there. Light
@@ -27,15 +28,33 @@ if "--mode" in _args:
     _i = _args.index("--mode")
     _MODE_ARG = _args[_i + 1]
     del _args[_i:_i + 2]
+# --brand <file> resolves a brand of the token repo that no product here uses (default, skytrack,
+# shieldnet), with no overrides, and writes only to --out <file>: no product folder, no Swift, no
+# report. Used by export-specs.py for the specs published to headless-design-system.
+_BRAND_ARG = _OUT_ARG = None
+for _flag in ("--brand", "--out"):
+    if _flag in _args:
+        _i = _args.index(_flag)
+        if _flag == "--brand":
+            _BRAND_ARG = _args[_i + 1]
+        else:
+            _OUT_ARG = _args[_i + 1]
+        del _args[_i:_i + 2]
+if _BRAND_ARG and not _OUT_ARG:
+    sys.exit("--brand needs --out <file>")
 PRODUCT = _args[0] if _args and not os.path.isdir(_args[0]) else "kinsense"
 _folder = [a for a in _args if os.path.isdir(a)]
-SOURCE = json.load(open(os.path.join(REPO, "design-system", "products", PRODUCT, "product.json"))).get("tokenSource", {})
+if _BRAND_ARG:
+    PRODUCT = "brand"
+    SOURCE = {"repo": "headless", "brand": _BRAND_ARG, "overrides": []}
+else:
+    SOURCE = json.load(open(os.path.join(REPO, "design-system", "products", PRODUCT, "product.json"))).get("tokenSource", {})
 ROOT = _folder[0] if _folder else os.path.join(REPO, "..", "DS Token repo", SOURCE.get("repo", "headless"))
 
 # The product's stack. DS files are locked; overrides belong to the product.
 BRAND = SOURCE.get("brand", "brand/strazee-brand-tokens.json")
 OVERRIDES = SOURCE.get("overrides", [])                 # delivered in the token repo, belong to the product
-PRODUCT_OVERRIDES = [f"design-system/products/{PRODUCT}/overrides/tokens.json"]   # in this repo
+PRODUCT_OVERRIDES = [] if _BRAND_ARG else [f"design-system/products/{PRODUCT}/overrides/tokens.json"]   # in this repo
 MODE = _MODE_ARG or SOURCE.get("mode", "light")
 
 # Rules for references the token repo leaves undefined.
@@ -360,6 +379,20 @@ for index, key in enumerate(styles):
     L.append(f"    static var {ident(*key.split('.'))}: TokenTextStyle {{ TokenStore.textStyle(\"{key}\") ?? defaults[{index}].style }}")
 L.append("}")
 L.append("")
+
+if _BRAND_ARG:
+    out = {
+        "sem": {k: hex8(v) for k, v in sorted(sem.items())},
+        "ramps": {k: hex8(v) for k, v in sorted(ramps.items())},
+        "palette": {k: hex8(v) for k, v in sorted(palette.items())},
+        "comp": {k: hex8(v) for k, v in sorted(comp.items())},
+        "spacing": spacing, "radius": radius, "textStyles": styles,
+    }
+    json.dump(out, open(_OUT_ARG, "w"), indent=2)
+    print(f"{_BRAND_ARG} {MODE}: sem {len(sem)}, ramps {len(ramps)}, styles {len(styles)}; problems: {len(set(problems))}")
+    for p in sorted(set(problems)):
+        print("  " + p)
+    sys.exit(0)
 
 os.makedirs(OUT_DIR, exist_ok=True)
 if PRODUCT == "kinsense" and MODE == "light":

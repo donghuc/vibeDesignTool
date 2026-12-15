@@ -253,6 +253,21 @@ Most of the work is in this repo, because the specs are written from its manifes
    - New `tools/token-generator/export-specs.py`: writes `specs/tokens/*.json` and fills the README's tables.
    - Dark for strazee only if KinSense has a dark design (it has none today).
    - Export the effect tokens too. Specs name shadows as `effect.shadow.up.200` and so on, but the generator does not output `effect.json` today (found while writing Sheet).
+2b. **Done 2026-12-15 (steps 2 to 4):**
+   - **Tokens.** `generate.py --brand <file> --out <file>`. Product output is byte-identical before and after (checked with shasum on all 16 generated files). `tools/token-generator/export-specs.py` writes `design-system/specs/tokens/`: 11 files (pyffe light/dark, kinsense light, kchat light/dark brand only, default, shieldnet-360 and skytrack light/dark) with `effects` and `fonts`, plus a README.
+   - **Specs.** All 27 core specs are in `design-system/specs/components/`, plus `specs/README.md` (the index) and `specs/recipes.md` (text, text with bold or linked words, the system alert).
+   - **Checker.** `tools/specs/check.py`: 27 of 27 pass.
+   - **Screen catalogue script.** `tools/specs/screens-catalogue.py` (for steps 8 and 10) writes `specs/products/pyffe/screens.md` (224 screens) and `specs/products/kinsense/screens.md` (273).
+   - **The main finding: many "library" values are one product's.** Writing the specs confirmed the risk in section 4. The core components were drawn first for KinSense, and many defaults are KinSense's values or literals. The specs say so value by value. The ones that most need a read of Headless Figma:
+     - Button: the Primary fill default is KinSense's older green; the Secondary, Critical and Primary-Alt fills are literals equal to KinSense's `comp.button.*`.
+     - Badge, Chip, Radio and Switch: the colours are KinSense's.
+     - Avatar: the initials font is hard-coded to Brygada 1918, and which fill is the library's is unclear.
+     - SectionTitle: two different looks are both called Size=S (KinSense subheading-m vs KinShield caption-m).
+     - Radio: Pyffe's design uses blue, as with Checkbox (a decision like decision 7 may be needed).
+     - Tabs and Link: measured on KinShield only.
+     - Many props are in manifests but not drawn. Each spec names them under Source.
+
+   These are Player and manifest issues as much as spec issues. Fixing the Player's defaults (KinSense values into KinSense's overrides) is a separate task here.
 3. **Specs, here,** in `design-system/specs/` (decision 4), most used first:
    1. Sheet, Modal, Button, ListItem, NavTop, ButtonDock
    2. Badge, Chip, Tabs, Callout, Divider, Card
