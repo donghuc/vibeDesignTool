@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "screen": "check/scam-check",
+  "state": "language-not-supported",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Scam Check \u00b7 Language not supported",
+  "flow": "Scam Check",
+  "tags": [
+    "scam check",
+    "chat",
+    "error",
+    "language"
+  ],
+  "systemBars": "light",
+  "source": {
+    "figma": "8131:28110",
+    "note": "A language Scam Check cannot read at all. Built 2026-12-15."
+  },
+  "data": {
+    "message": "0915679976    30    2569\nMyVNPT    180"
+  },
+  "body": [
+    {
+      "id": "chat",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "children": [
+            {
+              "id": "header",
+              "use": "MascotTitle",
+              "title": "Scam Check",
+              "mascot": "mascot/investigating"
+            },
+            {
+              "id": "question",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "What do you want to check?"
+            },
+            {
+              "id": "message",
+              "use": "ChatBubble",
+              "role": "user",
+              "text": "{message}",
+              "failed": "Can not check"
+            },
+            {
+              "id": "reply",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "**Language not supported!** Scam-checking tools only support the following list of languages:",
+              "full": true,
+              "children": [
+                {
+                  "id": "languages",
+                  "use": "BulletList",
+                  "items": "English\nVietnamese\nFrench\nSpanish\nPortuguese\nPhilippines"
+                }
+              ]
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "ask",
+                "use": "AskBar",
+                "state": "idle",
+                "placeholder": "Paste a link or message to check",
+                "on": {
+                  "tap": {
+                    "emit": "focusField"
+                  },
+                  "send": {
+                    "emit": "send"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

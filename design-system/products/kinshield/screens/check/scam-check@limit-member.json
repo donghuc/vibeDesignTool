@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "screen": "check/scam-check",
+  "state": "limit-member",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Scam Check \u00b7 Limit reached (member)",
+  "flow": "Scam Check",
+  "tags": [
+    "scam check",
+    "chat",
+    "error",
+    "limit",
+    "member"
+  ],
+  "systemBars": "light",
+  "source": {
+    "figma": "8131:28665",
+    "note": "A member whose family used up the free checks: only the owner can upgrade. Built 2026-12-15."
+  },
+  "data": {
+    "message": "Nh\u1edd con g\u1edfi cho m\u1eb9 50.000 \u0111\u1ec3 s\u1ed1 \u0111i\u1ec7n tho\u1ea1i 0903456789. D\u00ec ba c\u1ea7n g\u1ea5p \u0111\u1ec3 \u0111\u0103ng k\u00fd tien_tran@email.com cho con."
+  },
+  "body": [
+    {
+      "id": "chat",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "children": [
+            {
+              "id": "header",
+              "use": "MascotTitle",
+              "title": "Scam Check",
+              "mascot": "mascot/investigating"
+            },
+            {
+              "id": "question",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "What do you want to check?"
+            },
+            {
+              "id": "message",
+              "use": "ChatBubble",
+              "role": "user",
+              "text": "{message}",
+              "failed": "Can not check"
+            },
+            {
+              "id": "reply",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "You have used up your 5 free checks for this month. Please contact your family owner to upgrade your current plan and continue using it.",
+              "full": true
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "ask",
+                "use": "AskBar",
+                "state": "idle",
+                "placeholder": "Paste a link or message to check",
+                "on": {
+                  "tap": {
+                    "emit": "focusField"
+                  },
+                  "send": {
+                    "emit": "send"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

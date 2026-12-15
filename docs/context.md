@@ -2110,3 +2110,4 @@ The four review reports (app, Player, KChat, docs) were checked again against th
 - **2026-12-15, Update App + AI version.** 13 KinShield screens (force update, offline, maintenance, the model update flow, home during a model update). New component ProgressRing; MascotBubble icon.
 - **2026-12-15, Mode and Permission.** 4 iOS permission guides and the call-protection incomplete state. New component Step; PageSheet align top; fixed Callout text wrapping at half width.
 - **2026-12-15, Family blocklist.** 16 KinShield screens: the family Settings tab, the blocklist and its states, blocklist settings, and the Block number sheet. TextField prefix and error; TagChip XS.
+- **2026-12-15, Scam Check errors.** 7 KinShield chat states (limits, suspended device, languages, no connection). ChatBubble failed state.

@@ -283,7 +283,10 @@ struct KinShieldNode: View {
                 mascot: context.string(node.props, "mascot"),
                 hasContent: !node.children.isEmpty,
                 textColor: context.string(node.props, "textColor"),
-                full: context.bool(node.props, "full")
+                full: context.bool(node.props, "full"),
+                failed: context.string(node.props, "failed"),
+                failIcon: context.string(node.props, "failIcon") ?? "ic-solid-alert-circle",
+                retry: context.string(node.props, "retry")
             ) {
                 NodeList(nodes: node.children, context: context, path: path)
             }
@@ -1039,6 +1042,12 @@ struct KSChatBubble<Content: View>: View {
     var textColor: String? = nil
     /// The app bubble fills the row (Figma's Full size=ON).
     var full = false
+    /// A user message that could not be checked: the bubble turns sem.surface.critical with a 1
+    /// sem.border.critical edge, and under it, at the end, 8 apart: a 12 icon (failIcon, in
+    /// sem.icon.critical) and this note in caption-s tertiary, then "retry" in caption-s semibold.
+    var failed: String? = nil
+    var failIcon = "ic-solid-alert-circle"
+    var retry: String? = nil
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -1055,11 +1064,28 @@ struct KSChatBubble<Content: View>: View {
                 }
                     .padding(.vertical, 16)
                     .padding(.horizontal, 24)
-                    .background(UnevenRoundedRectangle(topLeadingRadius: 24, bottomLeadingRadius: 24, bottomTrailingRadius: 4, topTrailingRadius: 24, style: .continuous).fill(KinShield.color("sem.surface.info")))
+                    .background(UnevenRoundedRectangle(topLeadingRadius: 24, bottomLeadingRadius: 24, bottomTrailingRadius: 4, topTrailingRadius: 24, style: .continuous).fill(KinShield.color(failed == nil ? "sem.surface.info" : "sem.surface.critical")))
+                    .overlay {
+                        if failed != nil {
+                            UnevenRoundedRectangle(topLeadingRadius: 24, bottomLeadingRadius: 24, bottomTrailingRadius: 4, topTrailingRadius: 24, style: .continuous)
+                                .strokeBorder(KinShield.color("sem.border.critical"), lineWidth: 1)
+                        }
+                    }
                     .shadow(color: .black.opacity(0.05), radius: 6)
                     .shadow(color: .black.opacity(0.05), radius: 3)
             }
             .frame(maxWidth: .infinity)
+            if let failed {
+                HStack(spacing: 4) {
+                    IconView(name: failIcon, size: 12).foregroundStyle(KinShield.color("sem.icon.critical"))
+                    KSLine(text: failed, style: "caption-s", color: "sem.text.tertiary").fixedSize()
+                    if let retry, !retry.isEmpty {
+                        KSLine(text: retry, style: "caption-s", weight: .semibold).fixedSize().padding(.leading, 4)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.top, -16)
+            }
         case "typing":
             HStack(spacing: 12) {
                 Circle().fill(KinShield.color("sem.surface.brand")).frame(width: 9, height: 9)

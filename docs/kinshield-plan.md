@@ -244,6 +244,20 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
 
   Figma draws the Switch and Radio in blue; the Headless controls use the product accent (KinShield cyan). Left as is.
 
+- Scam Check, other sections, 2026-12-15: 7 screens in check/scam-check:
+  - limit, limit-member;
+  - suspended;
+  - unsupported-language, unsupported-language-member;
+  - language-not-supported;
+  - no-connection.
+
+  Change: ChatBubble `failed`, `failIcon`, `retry` (the red user message and the note under it).
+
+  Not built:
+  - the character-limit typing states;
+  - the three targeted paywalls ("Check more, worry less", languages, longer messages), which need their hero pictures;
+  - the T&C sheet (same as legal/privacy@policy).
+
 ## Next (for a resumed session)
 
 Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tabs, Divider, Callout, Link, SectionTitle S). Not built yet, most useful first:
