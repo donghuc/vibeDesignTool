@@ -255,8 +255,12 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
 
   Not built:
   - the character-limit typing states;
-  - the three targeted paywalls ("Check more, worry less", languages, longer messages), which need their hero pictures;
   - the T&C sheet (same as legal/privacy@policy).
+
+- Targeted paywalls, 2026-12-15: 3 screens:
+  - subscription/paywall: check-more, check-languages, check-longer (opened from Scam Check's limits).
+
+  Pictures: illustration check-more, check-languages, check-longer (Figma's images).
 
 ## Next (for a resumed session)
 
@@ -264,7 +268,7 @@ Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tab
 
 1. **Onboarding, the rest**: resend email, errors, code expired, Apple/Google sheets, T&C.
 2. **Family management, the rest**: remove-device flow, member home with the chart (1989:213829), family Settings tab (7102:129278).
-3. **Paywall**: the Targeted paywalls (7493:74521 and others, with a hero picture) and the two-plan state (7863:157794).
+3. **Paywall**: the Scam Check targeted paywalls are built; the Paywall OWNER page's own targeted set (7493:74521) and the two-plan state (7863:157794) are not.
 4. **Scam Check's other sections**: upgrade, no internet, T&C. **Alert detail**.
 5. **Settings, the rest**: family Settings tab and blocklist (7102:129278), About/T&C pages, account delete flow, rating follow-ups.
 6. **Web and Call Protection**: the main screens are built; the remaining ones are VPN states and OS mock-ups.
