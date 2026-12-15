@@ -164,6 +164,30 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
 
   The page's other 2 frames repeat these.
 
+- Subscription OWNER, 2026-12-15: 13 screens:
+  - home: expired, plan-ending, upgraded, restored;
+  - subscription: paywall active-elsewhere, subscription-found, restoring, restore-failed; welcome@pro; compare@features;
+  - settings: expired, plan-ending;
+  - legal/privacy@policy.
+
+  New component options:
+  - MascotBubble: `eyebrow`, `chevron`, and the tap event.
+  - Toast: `tone` critical.
+  - DeviceAvatars: `state` critical.
+
+  Pictures:
+  - mascot/upgrade-done and mascot/sand-clock;
+  - illustration/confetti (Figma's own images).
+
+  Not built:
+  - the App Store purchase sheet (an OS mock-up);
+  - the deeplink splash;
+  - repeats of the paywall, and the targeted paywalls.
+
+  Known differences:
+  - On the expired card, the red badges sit at each avatar's bottom right; Figma centres smaller ones under the avatar.
+  - Compare features leaves out its last row (see the screen's note).
+
 ## Next (for a resumed session)
 
 Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tabs, Divider, Callout, Link, SectionTitle S). Not built yet, most useful first:
@@ -174,7 +198,7 @@ Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tab
 4. **Scam Check's other sections**: upgrade, no internet, T&C. **Alert detail**.
 5. **Settings, the rest**: family Settings tab and blocklist (7102:129278), About/T&C pages, account delete flow, rating follow-ups.
 6. **Web and Call Protection**: the main screens are built; the remaining ones are VPN states and OS mock-ups.
-6b. **Not started**: Subscription OWNER (7493:132103), Update App + AI version (10092:169879), Mode and Permission (1399:87104).
+6b. **Not started**: Update App + AI version (10092:169879), Mode and Permission (1399:87104).
 7. **Dark mode**: tokens-dark.json exists, but no screen was compared in dark; the pictures (background, mascot) have no dark versions.
 
 ## Decided without Hien

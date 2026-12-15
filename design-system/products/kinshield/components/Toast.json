@@ -16,6 +16,14 @@
     "mascot": {
       "type": "image",
       "default": "mascot/check"
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "success",
+        "critical"
+      ],
+      "default": "success"
     }
   },
   "events": [],

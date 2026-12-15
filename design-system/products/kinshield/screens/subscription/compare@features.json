@@ -1,0 +1,551 @@
+{
+  "schema": 1,
+  "screen": "subscription/compare",
+  "state": "features",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Compare features",
+  "flow": "Subscription OWNER",
+  "tags": [
+    "subscription",
+    "compare",
+    "plans",
+    "table",
+    "sheet"
+  ],
+  "systemBars": "light",
+  "source": {
+    "figma": "7493:135337",
+    "note": "Compare features, opened from the paywall: Basic against Standard. The frame is 980 high; the last row (Auto web protection: Basic / Advanced) falls below the screen and is left out, since the sheet keeps its bottom when its content is too tall. Built 2026-12-15."
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 70,
+          "children": [
+            {
+              "id": "cfTitle",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "cft",
+                  "use": "RawText",
+                  "text": "Compare features",
+                  "style": "typography.body-l",
+                  "weight": "semibold",
+                  "color": "sem.text.primary"
+                }
+              ],
+              "paddingTop": "spacing.20"
+            },
+            {
+              "id": "cols",
+              "use": "Stack",
+              "axis": "horizontal",
+              "gap": "spacing.8",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "colGap",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "col1",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "gap": "spacing.4",
+                  "width": 64,
+                  "children": [
+                    {
+                      "id": "coli1",
+                      "use": "Icon",
+                      "name": "ic-solid-shield-check",
+                      "size": 16,
+                      "color": "sem.icon.tertiary"
+                    },
+                    {
+                      "id": "colt1",
+                      "use": "RawText",
+                      "text": "Basic",
+                      "style": "typography.caption-s",
+                      "weight": "semibold",
+                      "color": "sem.text.primary"
+                    }
+                  ]
+                },
+                {
+                  "id": "col2",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "gap": "spacing.4",
+                  "width": 64,
+                  "children": [
+                    {
+                      "id": "coli2",
+                      "use": "Icon",
+                      "name": "ic-solid-shield-check",
+                      "size": 16,
+                      "color": "sem.icon.brand"
+                    },
+                    {
+                      "id": "colt2",
+                      "use": "RawText",
+                      "text": "Standard",
+                      "style": "typography.caption-s",
+                      "weight": "semibold",
+                      "color": "sem.text.brand"
+                    }
+                  ]
+                }
+              ],
+              "paddingTop": "spacing.8"
+            },
+            {
+              "id": "table",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.20",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "group1",
+                  "use": "RawText",
+                  "text": "Family management",
+                  "style": "typography.caption-s",
+                  "color": "sem.text.tertiary"
+                },
+                {
+                  "id": "row2",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "gap": "spacing.8",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "rt2",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.2",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "rtt2",
+                          "use": "RawText",
+                          "text": "Devices per family",
+                          "style": "typography.body-m",
+                          "color": "sem.text.primary",
+                          "wrap": true
+                        },
+                        {
+                          "id": "rts2",
+                          "use": "RawText",
+                          "text": "Phones you can protect in one family",
+                          "style": "typography.caption-s",
+                          "color": "sem.text.tertiary",
+                          "wrap": true
+                        }
+                      ]
+                    },
+                    {
+                      "id": "cell2a",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 64,
+                      "children": [
+                        {
+                          "id": "c2a",
+                          "use": "RawText",
+                          "text": "2",
+                          "style": "typography.caption-l",
+                          "color": "sem.text.secondary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "cell2b",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 64,
+                      "children": [
+                        {
+                          "id": "c2b",
+                          "use": "RawText",
+                          "text": "10",
+                          "style": "typography.caption-l",
+                          "color": "sem.text.brand"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "row3",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "gap": "spacing.8",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "rt3",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.2",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "rtt3",
+                          "use": "RawText",
+                          "text": "Scam alert history",
+                          "style": "typography.body-m",
+                          "color": "sem.text.primary",
+                          "wrap": true
+                        },
+                        {
+                          "id": "rts3",
+                          "use": "RawText",
+                          "text": "Alerts from every phone in your family",
+                          "style": "typography.caption-s",
+                          "color": "sem.text.tertiary",
+                          "wrap": true
+                        }
+                      ]
+                    },
+                    {
+                      "id": "cell3a",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 64,
+                      "children": [
+                        {
+                          "id": "c3a",
+                          "use": "RawText",
+                          "text": "Limited",
+                          "style": "typography.caption-l",
+                          "color": "sem.text.secondary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "cell3b",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 64,
+                      "children": [
+                        {
+                          "id": "c3b",
+                          "use": "RawText",
+                          "text": "Full",
+                          "style": "typography.caption-l",
+                          "color": "sem.text.brand"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "row4",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "gap": "spacing.8",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "rt4",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.2",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "rtt4",
+                          "use": "RawText",
+                          "text": "Protection statistics",
+                          "style": "typography.body-m",
+                          "color": "sem.text.primary",
+                          "wrap": true
+                        },
+                        {
+                          "id": "rts4",
+                          "use": "RawText",
+                          "text": "How KinShield protects each phone, by threat and risk",
+                          "style": "typography.caption-s",
+                          "color": "sem.text.tertiary",
+                          "wrap": true
+                        }
+                      ]
+                    },
+                    {
+                      "id": "cell4a",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 64,
+                      "children": [
+                        {
+                          "id": "c4a",
+                          "use": "RawText",
+                          "text": "Limited",
+                          "style": "typography.caption-l",
+                          "color": "sem.text.secondary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "cell4b",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 64,
+                      "children": [
+                        {
+                          "id": "c4b",
+                          "use": "RawText",
+                          "text": "Details",
+                          "style": "typography.caption-l",
+                          "color": "sem.text.brand"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "groupLine",
+                  "use": "Divider"
+                },
+                {
+                  "id": "group5",
+                  "use": "RawText",
+                  "text": "KinShield Protection",
+                  "style": "typography.caption-s",
+                  "color": "sem.text.tertiary"
+                },
+                {
+                  "id": "row6",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "gap": "spacing.8",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "rt6",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.2",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "rtt6",
+                          "use": "RawText",
+                          "text": "On-device only mode",
+                          "style": "typography.body-m",
+                          "color": "sem.text.primary",
+                          "wrap": true
+                        },
+                        {
+                          "id": "rts6",
+                          "use": "RawText",
+                          "text": "Works offline, your data never leaves the phone. On supported phones",
+                          "style": "typography.caption-s",
+                          "color": "sem.text.tertiary",
+                          "wrap": true
+                        }
+                      ]
+                    },
+                    {
+                      "id": "cell6a",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 64,
+                      "children": [
+                        {
+                          "id": "c6a",
+                          "use": "RawText",
+                          "text": "\u2014",
+                          "style": "typography.caption-l",
+                          "color": "sem.text.tertiary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "cell6b",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 64,
+                      "children": [
+                        {
+                          "id": "c6b",
+                          "use": "Icon",
+                          "name": "ic-line-check",
+                          "size": 20,
+                          "color": "sem.icon.brand"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "row7",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "gap": "spacing.8",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "rt7",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.2",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "rtt7",
+                          "use": "RawText",
+                          "text": "Manual Scam Check",
+                          "style": "typography.body-m",
+                          "color": "sem.text.primary",
+                          "wrap": true
+                        },
+                        {
+                          "id": "rts7",
+                          "use": "RawText",
+                          "text": "Checks per phone each month, longer messages on Standard",
+                          "style": "typography.caption-s",
+                          "color": "sem.text.tertiary",
+                          "wrap": true
+                        }
+                      ]
+                    },
+                    {
+                      "id": "cell7a",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 64,
+                      "children": [
+                        {
+                          "id": "c7a",
+                          "use": "RawText",
+                          "text": "5",
+                          "style": "typography.caption-l",
+                          "color": "sem.text.secondary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "cell7b",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 64,
+                      "children": [
+                        {
+                          "id": "c7b",
+                          "use": "RawText",
+                          "text": "30",
+                          "style": "typography.caption-l",
+                          "color": "sem.text.brand"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "row8",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "gap": "spacing.8",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "rt8",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "gap": "spacing.2",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "rtt8",
+                          "use": "RawText",
+                          "text": "Auto block scam/spam calls",
+                          "style": "typography.body-m",
+                          "color": "sem.text.primary",
+                          "wrap": true
+                        },
+                        {
+                          "id": "rts8",
+                          "use": "RawText",
+                          "text": "Automatically block calls marked as scam or spam",
+                          "style": "typography.caption-s",
+                          "color": "sem.text.tertiary",
+                          "wrap": true
+                        }
+                      ]
+                    },
+                    {
+                      "id": "cell8a",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 64,
+                      "children": [
+                        {
+                          "id": "c8a",
+                          "use": "Icon",
+                          "name": "ic-line-check",
+                          "size": 20,
+                          "color": "sem.icon.brand"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "cell8b",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 64,
+                      "children": [
+                        {
+                          "id": "c8b",
+                          "use": "Icon",
+                          "name": "ic-line-check",
+                          "size": 20,
+                          "color": "sem.icon.brand"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

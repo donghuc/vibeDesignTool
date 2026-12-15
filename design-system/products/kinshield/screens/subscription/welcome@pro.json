@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "screen": "subscription/welcome",
+  "state": "pro",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Welcome to KinShield Pro",
+  "flow": "Subscription OWNER",
+  "tags": [
+    "subscription",
+    "welcome",
+    "celebration",
+    "upgraded"
+  ],
+  "source": {
+    "figma": "7493:134381",
+    "note": "After buying a plan. The confetti (images/illustration/confetti) and the mascot (images/mascot/upgrade-done) are Figma's pictures. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {
+    "plan": "Pro"
+  },
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glow",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        },
+        {
+          "id": "confetti",
+          "use": "Image",
+          "src": "illustration/confetti",
+          "x": -78,
+          "y": 40,
+          "width": 549,
+          "height": 549
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "align": "center",
+      "gap": "spacing.24",
+      "paddingTop": "spacing.120",
+      "paddingLeading": "spacing.20",
+      "paddingTrailing": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "titles",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "gap": "spacing.8",
+          "stretch": true,
+          "children": [
+            {
+              "id": "title",
+              "use": "RawText",
+              "text": "Welcome to\nKinShield {plan}",
+              "style": "typography.heading-s",
+              "weight": "semibold",
+              "color": "sem.text.primary",
+              "align": "center",
+              "wrap": true
+            },
+            {
+              "id": "subtitle",
+              "use": "RawText",
+              "text": "Enjoy more protection with the features\nincluded in your plan",
+              "style": "typography.caption-s",
+              "color": "sem.text.secondary",
+              "align": "center",
+              "wrap": true
+            }
+          ]
+        },
+        {
+          "id": "mascot",
+          "use": "Image",
+          "src": "mascot/upgrade-done",
+          "width": 240,
+          "height": 240
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "buttons",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.12",
+          "x": 0,
+          "bottom": 0,
+          "width": 393,
+          "paddingTop": "spacing.24",
+          "paddingLeading": "spacing.20",
+          "paddingTrailing": "spacing.20",
+          "paddingBottom": "spacing.40",
+          "children": [
+            {
+              "id": "explore",
+              "use": "Button",
+              "type": "Primary",
+              "size": "XL",
+              "label": "Explore exclusive features",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "explore"
+                }
+              }
+            },
+            {
+              "id": "done",
+              "use": "Button",
+              "type": "Secondary",
+              "size": "XL",
+              "label": "Done",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "done"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

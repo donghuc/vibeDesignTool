@@ -26,9 +26,19 @@
       ],
       "default": "glow",
       "description": "glow: blue edge and mint glow, 20 at the sides (Family tab). plain: soft shadows, 16 at the sides (This device tab)."
+    },
+    "eyebrow": {
+      "type": "text",
+      "description": "A small line above the text (Your plan ends on ...)."
+    },
+    "chevron": {
+      "type": "boolean",
+      "default": false
     }
   },
-  "events": [],
+  "events": [
+    "tap"
+  ],
   "children": false,
   "slots": {
     "action": {

@@ -26,6 +26,14 @@
         "24"
       ],
       "default": "72"
+    },
+    "state": {
+      "type": "enum",
+      "values": [
+        "safe",
+        "critical"
+      ],
+      "default": "safe"
     }
   },
   "events": [],

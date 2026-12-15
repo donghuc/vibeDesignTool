@@ -1,0 +1,256 @@
+{
+  "schema": 1,
+  "screen": "subscription/paywall",
+  "state": "subscription-found",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Paywall \u00b7 Active subscription found",
+  "flow": "Subscription OWNER",
+  "tags": [
+    "paywall",
+    "subscription",
+    "subscription-found"
+  ],
+  "systemBars": "light",
+  "source": {
+    "figma": "7866:200561",
+    "note": "The store account already pays for another KinShield account. Built 2026-12-15."
+  },
+  "data": {
+    "title": "Protect more with\nKinShield Pro",
+    "subtitle": "Protect more devices across your family with full KinShield protection.",
+    "period": 1,
+    "plan": {
+      "name": "Standard plan",
+      "note": "Complete protection for one family, with more devices and advanced features.",
+      "price": "$7.99/month",
+      "perMonth": "",
+      "was": "",
+      "save": ""
+    }
+  },
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 113,
+          "mascot": "mascot/sheet",
+          "children": [
+            {
+              "id": "paywall",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.32",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "titles",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "gap": "spacing.4",
+                  "paddingLeading": "spacing.24",
+                  "paddingTrailing": "spacing.24",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "title",
+                      "use": "RawText",
+                      "text": "{title}",
+                      "style": "typography.subheading-m",
+                      "weight": "semibold",
+                      "color": "sem.text.primary",
+                      "wrap": true,
+                      "align": "center"
+                    },
+                    {
+                      "id": "subtitle",
+                      "use": "RawText",
+                      "text": "{subtitle}",
+                      "style": "typography.caption-m",
+                      "color": "sem.text.tertiary",
+                      "wrap": true,
+                      "align": "center"
+                    }
+                  ]
+                },
+                {
+                  "id": "price",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "gap": "spacing.24",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "period",
+                      "use": "Tabs",
+                      "size": "S",
+                      "items": "Monthly, Annual",
+                      "selected": "{period}",
+                      "on": {
+                        "tap1": {
+                          "emit": "monthly"
+                        },
+                        "tap2": {
+                          "emit": "annual"
+                        }
+                      }
+                    },
+                    {
+                      "id": "plan",
+                      "use": "SingleCard",
+                      "children": [
+                        {
+                          "id": "planText",
+                          "use": "Stack",
+                          "axis": "vertical",
+                          "gap": "spacing.4",
+                          "stretch": true,
+                          "children": [
+                            {
+                              "id": "planName",
+                              "use": "RawText",
+                              "text": "{plan.name}",
+                              "style": "typography.body-l",
+                              "weight": "medium",
+                              "color": "sem.text.primary"
+                            },
+                            {
+                              "id": "planNote",
+                              "use": "RawText",
+                              "text": "{plan.note}",
+                              "style": "typography.caption-m",
+                              "color": "sem.text.tertiary",
+                              "wrap": true
+                            }
+                          ]
+                        },
+                        {
+                          "id": "planPrice",
+                          "use": "PlanPrice",
+                          "price": "{plan.price}",
+                          "perMonth": "{plan.perMonth}",
+                          "was": "{plan.was}",
+                          "save": "{plan.save}"
+                        }
+                      ],
+                      "slots": {
+                        "action": [
+                          {
+                            "id": "buttons",
+                            "use": "Stack",
+                            "axis": "vertical",
+                            "gap": "spacing.16",
+                            "stretch": true,
+                            "children": [
+                              {
+                                "id": "buy",
+                                "use": "Button",
+                                "type": "Primary",
+                                "size": "L",
+                                "label": "Get Standard",
+                                "fullWidth": true,
+                                "on": {
+                                  "tap": {
+                                    "emit": "buy"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "compare",
+                                "use": "Button",
+                                "type": "Secondary",
+                                "size": "L",
+                                "label": "Compare features",
+                                "fullWidth": true,
+                                "on": {
+                                  "tap": {
+                                    "emit": "compare"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "restore",
+                      "use": "Link",
+                      "label": "Restore your plan",
+                      "on": {
+                        "tap": {
+                          "emit": "restore"
+                        }
+                      }
+                    },
+                    {
+                      "id": "termsBox",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 226,
+                      "children": [
+                        {
+                          "id": "terms",
+                          "use": "RawText",
+                          "text": "By continuing, you agree to our [[Terms and Conditions]] and [[Privacy Policy]]",
+                          "style": "typography.caption-s",
+                          "color": "sem.text.secondary",
+                          "linkColor": "sem.text.info",
+                          "wrap": true,
+                          "align": "center"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogLayer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "notice",
+          "use": "Dialog",
+          "x": 0,
+          "y": 0,
+          "center": true,
+          "title": "Active subscription found",
+          "text": "Your store account already has an active subscription linked to a different KinShield account. Sign in to the original KinShield account to manage your subscription.",
+          "slots": {
+            "buttons": [
+              {
+                "id": "done",
+                "use": "Button",
+                "type": "Primary",
+                "size": "XL",
+                "label": "Done",
+                "fullWidth": true,
+                "on": {
+                  "tap": {
+                    "emit": "done"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

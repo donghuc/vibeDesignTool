@@ -97,7 +97,9 @@ struct KinShieldNode: View {
             KSMascotBubble(
                 text: context.string(node.props, "text") ?? "",
                 mascot: context.string(node.props, "mascot") ?? "mascot/protected",
-                tone: context.string(node.props, "tone") ?? "glow"
+                tone: context.string(node.props, "tone") ?? "glow",
+                eyebrow: context.string(node.props, "eyebrow"),
+                chevron: context.bool(node.props, "chevron")
             ) {
                 NodeList(nodes: node.slots["action"] ?? [], context: context, path: path + "/action")
             }
@@ -147,7 +149,7 @@ struct KinShieldNode: View {
         case "MiniStat":
             KSMiniStat(icon: context.string(node.props, "icon") ?? "ic-solid-call", tone: context.string(node.props, "tone") ?? "yellow", value: context.string(node.props, "value") ?? "", label: context.string(node.props, "label") ?? "")
         case "Toast":
-            KSToast(text: context.string(node.props, "text") ?? "", mascot: context.string(node.props, "mascot") ?? "mascot/check")
+            KSToast(text: context.string(node.props, "text") ?? "", mascot: context.string(node.props, "mascot") ?? "mascot/check", tone: context.string(node.props, "tone") ?? "success")
         case "CallAlert":
             KSCallAlert(eyebrow: context.string(node.props, "eyebrow") ?? "Detected by KinShield", title: context.string(node.props, "title") ?? "", note: context.string(node.props, "note") ?? "", mascot: context.string(node.props, "mascot") ?? "mascot/high-risk")
         case "Dialog":
@@ -165,7 +167,8 @@ struct KinShieldNode: View {
             KSDeviceAvatars(
                 initials: (context.string(node.props, "initials") ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) },
                 more: context.string(node.props, "more"),
-                size: Self.size(context, node, 72)
+                size: Self.size(context, node, 72),
+                state: context.string(node.props, "state") ?? "safe"
             )
         case "IconBox":
             KSIconBox(icon: context.string(node.props, "icon") ?? "ic-solid-call", tone: context.string(node.props, "tone") ?? "brand")
@@ -354,11 +357,15 @@ struct KSTopBar<Lead: View, Center: View, Trail: View>: View {
 /// 24, the corner towards the mascot 4) fills the row less the 100 mascot and 8 between, with 32
 /// under it; the mascot sits at the bottom. Tone "glow": white with mint glows (its blue edge is
 /// hidden in Figma), 16 / 20 inside. Tone "plain": white with two soft shadows, 16 inside. The action
-/// slot (a Button) sits under the text, 8 apart.
+/// slot (a Button) sits under the text, 8 apart. With an "eyebrow" (the plan reminders: "Your
+/// plan ends on ..."), it goes above the text in caption-s secondary, 2 apart; "chevron" puts a
+/// 16 chevron at the end, centred.
 struct KSMascotBubble<Action: View>: View {
     let text: String
     let mascot: String
     let tone: String
+    var eyebrow: String? = nil
+    var chevron = false
     @ViewBuilder let action: Action
     @Environment(\.productFolder) private var productFolder
 
@@ -366,11 +373,22 @@ struct KSMascotBubble<Action: View>: View {
         let shape = UnevenRoundedRectangle(topLeadingRadius: 24, bottomLeadingRadius: 24, bottomTrailingRadius: 4, topTrailingRadius: 24, style: .continuous)
         let style = KinShield.style("caption-l")
         HStack(alignment: .bottom, spacing: 8) {
-            VStack(alignment: .leading, spacing: 8) {
-                richText(text, style: style, boldColor: nil)
-                    .tokenParagraph(style, weight: .regular)
-                    .foregroundStyle(KinShield.color("sem.text.primary"))
-                action
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        if let eyebrow, !eyebrow.isEmpty {
+                            KSLine(text: eyebrow, style: "caption-s", color: "sem.text.secondary")
+                        }
+                        richText(text, style: style, boldColor: nil)
+                            .tokenParagraph(style, weight: .regular)
+                            .foregroundStyle(KinShield.color("sem.text.primary"))
+                    }
+                    action
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if chevron {
+                    IconView(name: "ic-line-chevron-right", size: 16).foregroundStyle(KinShield.color("sem.icon.primary"))
+                }
             }
             .padding(EdgeInsets(top: 16, leading: tone == "glow" ? 20 : 16, bottom: 16, trailing: tone == "glow" ? 20 : 16))
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -566,11 +584,13 @@ struct KSDeviceAvatars: View {
     let initials: [String]
     let more: String?
     let size: CGFloat
+    /// Every avatar's state: safe, or critical (the family whose plan expired).
+    var state = "safe"
 
     var body: some View {
         HStack(spacing: size == 56 ? -16 : -size / 3) {
             ForEach(Array(initials.enumerated()), id: \.offset) { _, text in
-                KSDeviceAvatar(initials: text, size: size, state: "safe", badge: nil)
+                KSDeviceAvatar(initials: text, size: size, state: state, badge: nil)
             }
             if let more, !more.isEmpty {
                 KSDeviceAvatar(initials: more, size: size, state: "more", badge: nil)
@@ -1751,6 +1771,8 @@ struct KSMiniStat: View {
 struct KSToast: View {
     let text: String
     let mascot: String
+    /// "success" (green) or "critical" (red: "Failed to restore").
+    var tone = "success"
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -1759,8 +1781,8 @@ struct KSToast: View {
                 Spacer(minLength: 0)
             }
             .frame(height: 48)
-            .background(Capsule().fill(KinShield.color("sem.surface.success")))
-            .overlay(Capsule().strokeBorder(KinShield.color("sem.border.success"), lineWidth: 0.5))
+            .background(Capsule().fill(KinShield.color("sem.surface.\(tone)")))
+            .overlay(Capsule().strokeBorder(KinShield.color("sem.border.\(tone)"), lineWidth: 0.5))
             .padding(EdgeInsets(top: 64, leading: 20, bottom: 0, trailing: 20))
             KSPicture(name: mascot, size: 72).offset(x: 16, y: 37)
         }

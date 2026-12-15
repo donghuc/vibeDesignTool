@@ -2106,3 +2106,4 @@ The four review reports (app, Player, KChat, docs) were checked again against th
   Checks: KChat 100 screens unchanged; KinSense smoke test 25 of 25. The next steps, most useful first, are in `docs/kinshield-plan.md` under "Next".
 - **2026-12-15, Web and Call Protection.** 6 KinShield screens (web, call, home@all-clear); new component CallAlert. Fixed a clipping bug: HeaderCard and PageSheet clipped to their 509-wide blurred ellipse, not to themselves. Details are in `docs/kinshield-plan.md`.
 - **2026-12-15, Alert MEMBER.** 5 KinShield screens (member alerts: list, empty, expired, Basic plan; home@member). Headless Callout gained the Critical style.
+- **2026-12-15, Subscription OWNER.** 13 KinShield screens: plan expired and ending, upgraded, restore states, paywall notices, welcome, compare features, privacy policy. New options: MascotBubble eyebrow and chevron, Toast critical, DeviceAvatars critical.
