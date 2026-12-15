@@ -129,6 +129,8 @@ struct ScreenFile {
     let mode: String
     /// "light" on a dark screen: the status bar and the home indicator are drawn white.
     let systemBars: String?
+    /// "ios" (the default) or "android": an Android screen draws Android's status bar itself.
+    let platform: String
     /// "dark": the product's dark tokens (generated/tokens-dark.json), with white system bars.
     /// "light" otherwise. A serve request may set it for any screen ("appearance").
     var appearance: String
@@ -177,6 +179,7 @@ struct ScreenFile {
         product = object["product"]?.stringValue ?? ""
         mode = object["mode"]?.stringValue ?? "system"
         systemBars = object["systemBars"]?.stringValue
+        platform = object["platform"]?.stringValue ?? "ios"
         appearance = object["appearance"]?.stringValue ?? "light"
         data = object["data"] ?? .object([:])
         background = object["background"]

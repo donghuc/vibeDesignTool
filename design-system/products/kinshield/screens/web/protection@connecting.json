@@ -136,10 +136,6 @@
                               "emit": "enable2"
                             }
                           }
-                        },
-                        {
-                          "id": "line2",
-                          "use": "Divider"
                         }
                       ]
                     }

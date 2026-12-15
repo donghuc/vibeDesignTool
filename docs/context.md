@@ -2120,3 +2120,4 @@ The four review reports (app, Player, KChat, docs) were checked again against th
 - **2026-12-15, VPN.** 6 KinShield screens (Web Protection on, pause, paused, reconnecting, the VPN explanation). Toast neutral tone.
 - **2026-12-15, Scam Check limits.** 3 KinShield typing states; AskBar wraps long text, error state, live send button.
 - **2026-12-15, KinShield build finished.** 206 screens, 38 components. Left: the Android guides (no Android platform in the Player) and dark mode (KinShield's cards are hard-coded white; no dark design in Figma). See "Next" in `docs/kinshield-plan.md`.
+- **2026-12-15, KinShield on Android.** KinShield now lists Android; the Player draws Android's status bar for Android screens. 7 Android screens (5 permission guides, 2 enable sheets). 213 KinShield screens in all. Dark mode skipped (Hien).

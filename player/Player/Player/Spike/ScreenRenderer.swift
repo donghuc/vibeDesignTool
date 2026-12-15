@@ -76,6 +76,13 @@ struct ScreenView: View {
             }
         }
         .background(ScreenBackground(spec: file.background).ignoresSafeArea())
+        // Android screens (KinShield): Android's status bar in place of the iOS one.
+        .overlay(alignment: .top) {
+            if file.platform == "android" {
+                AndroidStatusBar(light: file.systemBars == "light" || file.appearance == "dark").ignoresSafeArea()
+            }
+        }
+        .statusBarHidden(file.platform == "android")
         .ignoresSafeArea(edges: .bottom)
         // "systemBars": "light" — a dark screen asks for the white status bar and home indicator.
         .preferredColorScheme(file.systemBars == "light" || file.appearance == "dark" ? .dark : nil)
@@ -109,6 +116,13 @@ struct SnapshotScreen: View {
         }
         .clipped()
         .background(ScreenBackground(spec: file.background).ignoresSafeArea())
+        // Android screens (KinShield): Android's status bar in place of the iOS one.
+        .overlay(alignment: .top) {
+            if file.platform == "android" {
+                AndroidStatusBar(light: file.systemBars == "light" || file.appearance == "dark").ignoresSafeArea()
+            }
+        }
+        .statusBarHidden(file.platform == "android")
         .environment(\.iconPack, file.icons)
         .environment(\.productFolder, file.productFolder)
         .environment(\.componentOverrides, ComponentOverrides.of(file.productFolder))
@@ -1075,5 +1089,42 @@ extension View {
     /// Clips to the shape unless disabled (a stack's "clip" prop).
     @ViewBuilder func clipShape<S: Shape>(_ shape: S, disabled: Bool) -> some View {
         if disabled { self } else { self.clipShape(shape) }
+    }
+}
+
+/// Android's status bar as Figma's u-status-bar (Platform=Android) draws it: 40 high, the time
+/// "9:30" in 14 at (24, 10), and at x 323 a 46 x 17 group: wifi (faint), signal, a half-full
+/// battery. Black, or white over a dark screen ("systemBars": "light").
+struct AndroidStatusBar: View {
+    let light: Bool
+
+    var body: some View {
+        let ink = light ? Color.white : Color.black
+        ZStack(alignment: .topLeading) {
+            Text("9:30").font(.system(size: 14)).foregroundStyle(ink).offset(x: 24, y: 10)
+            Canvas { g, _ in
+                var wifi = Path()
+                wifi.move(to: CGPoint(x: 8.5, y: 1.42))
+                wifi.addCurve(to: CGPoint(x: 0, y: 5.24), control1: CGPoint(x: 5.1, y: 1.42), control2: CGPoint(x: 2.125, y: 2.9))
+                wifi.addLine(to: CGPoint(x: 8.5, y: 15.58))
+                wifi.addLine(to: CGPoint(x: 17, y: 5.24))
+                wifi.addCurve(to: CGPoint(x: 8.5, y: 1.42), control1: CGPoint(x: 14.875, y: 2.9), control2: CGPoint(x: 11.9, y: 1.42))
+                g.fill(wifi, with: .color(ink.opacity(0.1)))
+                var signal = Path()
+                signal.move(to: CGPoint(x: 31.58, y: 1.42))
+                signal.addLine(to: CGPoint(x: 17.42, y: 15.58))
+                signal.addLine(to: CGPoint(x: 31.58, y: 15.58))
+                signal.closeSubpath()
+                g.fill(signal, with: .color(ink))
+                g.fill(Path(CGRect(x: 40.5, y: 1, width: 3, height: 1.5)), with: .color(ink.opacity(0.3)))
+                g.fill(Path(roundedRect: CGRect(x: 38, y: 2.5, width: 8, height: 13.5), cornerRadius: 1), with: .color(ink.opacity(0.3)))
+                g.fill(Path(roundedRect: CGRect(x: 38, y: 9, width: 8, height: 7), cornerRadius: 1), with: .color(ink))
+            }
+            .frame(width: 46, height: 17)
+            .offset(x: 323, y: 13)
+        }
+        .frame(width: 393, height: 40, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .allowsHitTesting(false)
     }
 }

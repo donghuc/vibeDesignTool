@@ -6,7 +6,8 @@
     "headless"
   ],
   "platforms": [
-    "ios"
+    "ios",
+    "android"
   ],
   "figma": {
     "designSystem": "HopREkS8bhWTD5FZ9OH0cj",

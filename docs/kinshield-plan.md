@@ -342,27 +342,40 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
   - `error`;
   - the send button turns on when there is text to send.
 
+- Android, 2026-12-15: 7 screens with "platform": "android":
+  - permission/guide: android-manage-calls, android-caller-id, android-browser, android-contacts, android-call-logs;
+  - onboarding/protection@call-android;
+  - web/protection@enable-android.
+
+  Platform support:
+  - KinShield lists "android" in product.json.
+  - The Player reads `platform`. On Android it hides the iOS status bar and draws Android's (AndroidStatusBar in ScreenRenderer.swift: 9:30, wifi, signal, battery, as Figma's u-status-bar Platform=Android). The bottom bar stays the iOS-style indicator, as in Figma.
+  - Android added to the platforms of only the components these screens use:
+    - primitives Stack, RawText, Image, Icon, Shape, Spacer, Scroll;
+    - Headless Button and Divider;
+    - KinShield PageSheet, PermissionRow, SingleCard, Step, StepDots.
+  - A component used on an Android screen later must have "android" added to its manifest (the validator says which).
+
+  Not built: the DNS profile guides and Call Redirection, which Figma greys out.
+
+  Fixed: an empty divider was left in Web Protection's connecting sheet.
+
+  KChat regression: 100 of 100 unchanged.
+
 ## Next (for a resumed session)
 
-Built (2026-12-15): 206 KinShield screens, 38 KinShield components, plus the Headless additions listed in the log above.
+Built (2026-12-15): 213 KinShield screens (7 of them Android). Every R2d page in the Figma file is covered.
 
-Every R2d page in the Figma file is covered. What is left is outside the iOS screens or needs a decision:
-
-1. **Android permission guides** (Mode and Permission, the Android column). Not built: the Player draws iOS only, and no screen in the repo targets Android. To do them, the repo first needs Android as a platform (the same Step pattern would fit).
-2. **Dark mode**, checked 2026-12-15 by drawing home, settings and the chat with "appearance": "dark". Not usable:
-   - KinShield's cards are hard-coded white (HeaderCard, SingleCard, MascotBubble), so their text comes out white on white;
-   - the background picture and the mascot glow are light-only.
-   No Figma page read so far has dark frames. Needs a dark design (or a decision to derive one from tokens-dark.json) before it is built.
-3. **OS and third-party mock-ups** deliberately skipped:
-   - lock-screen and Android notifications;
-   - Apple and Google sign-in sheets;
-   - the App Store purchase sheet;
-   - the iOS call-log dialog;
-   - the Vietjet site;
-   - splash repeats.
+Left out on purpose:
+- dark mode (Hien, 2026-12-15: skip);
+- the Android DNS and Call Redirection guides (greyed out in Figma);
+- the four dimmed targeted paywalls;
+- OS and third-party mock-ups (notifications, Apple/Google sign-in, App Store sheet, call-log dialog, the Vietjet site, splash repeats).
 
 ## Decided by Hien
 
+- 2026-12-15: skip dark mode.
+- 2026-12-15: add Android to KinShield for the Android permission guides.
 - 2026-12-15: Switch and Radio stay in KinShield's cyan (the Headless controls with the product accent), although Figma draws them blue.
 
 ## Decided without Hien

@@ -2,7 +2,8 @@
   "name": "SingleCard",
   "product": "kinshield",
   "platforms": [
-    "ios"
+    "ios",
+    "android"
   ],
   "status": "draft",
   "figma": {

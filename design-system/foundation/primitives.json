@@ -7,7 +7,8 @@
       "platforms": [
         "ios",
         "macos",
-        "web"
+        "web",
+        "android"
       ],
       "description": "Lays children out in a row or a column. A horizontal Stack with \"wrap\": true continues on the next line when a child does not fit, with the same gap between lines (for groups of chips).",
       "props": {
@@ -110,7 +111,8 @@
       "platforms": [
         "ios",
         "macos",
-        "web"
+        "web",
+        "android"
       ],
       "description": "Text with a text style token. \"**...**\" marks a semibold part (in boldColor when given); \"[[...]]\" marks a part in linkColor with the weight unchanged.",
       "props": {
@@ -168,7 +170,8 @@
       "platforms": [
         "ios",
         "macos",
-        "web"
+        "web",
+        "android"
       ],
       "description": "An image from the project's or product's assets.",
       "props": {
@@ -194,7 +197,8 @@
       "platforms": [
         "ios",
         "macos",
-        "web"
+        "web",
+        "android"
       ],
       "description": "An icon from the product's icon sources, by its Figma name.",
       "props": {
@@ -218,7 +222,8 @@
       "platforms": [
         "ios",
         "macos",
-        "web"
+        "web",
+        "android"
       ],
       "description": "A rectangle or ellipse with a fill.",
       "props": {
@@ -252,7 +257,8 @@
       "platforms": [
         "ios",
         "macos",
-        "web"
+        "web",
+        "android"
       ],
       "description": "Flexible empty space.",
       "props": {
@@ -269,7 +275,8 @@
       "platforms": [
         "ios",
         "macos",
-        "web"
+        "web",
+        "android"
       ],
       "description": "Scrolls its children.",
       "props": {
