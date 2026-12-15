@@ -32,7 +32,7 @@ def sha(path):
     return hashlib.sha256(open(path, "rb").read()).hexdigest()
 
 
-def plan(target):
+def plan(target, record):
     """[(source, destination relative to target)]"""
     pairs = []
 
@@ -66,7 +66,7 @@ def plan(target):
             if not style_dir:
                 continue
             dst = os.path.join("core", "assets", "icons", "svg", style_dir, name)
-            if not os.path.exists(os.path.join(target, dst)):
+            if not os.path.exists(os.path.join(target, dst)) or dst in record:  # ours to keep in step
                 pairs.append((os.path.join(root, name), dst))
     return pairs
 
@@ -90,7 +90,7 @@ def main():
         print("Move the change into vibeDesignTool, or restore the file there, then publish again.")
         sys.exit(1)
 
-    pairs = plan(target)
+    pairs = plan(target, record)
     new, changed, same = [], [], 0
     for src, dst in pairs:
         full = os.path.join(target, dst)
