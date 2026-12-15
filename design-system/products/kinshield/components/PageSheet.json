@@ -18,6 +18,16 @@
     "mascot": {
       "type": "image",
       "description": "A 120 mascot at (40, 20), its lower part behind the sheet (general paywall)."
+    },
+    "bottomInset": {
+      "type": "length",
+      "default": 0,
+      "description": "Room kept at the bottom for a keyboard (a top-level Keyboard node)."
+    },
+    "backdrop": {
+      "type": "boolean",
+      "default": true,
+      "description": "false: only the scrim, so the screen under it shows. Place the sheet in a Free node with over true then."
     }
   },
   "events": [],
@@ -25,7 +35,9 @@
   "slots": {
     "bottom": {
       "accepts": [
-        "AskBar"
+        "AskBar",
+        "Stack",
+        "Button"
       ],
       "description": "The AI field at the bottom."
     }

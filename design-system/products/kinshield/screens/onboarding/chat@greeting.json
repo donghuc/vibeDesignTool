@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "screen": "onboarding/chat",
+  "state": "greeting",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Onboarding \u00b7 Greeting",
+  "flow": "Onboarding",
+  "tags": [
+    "onboarding",
+    "chat",
+    "mascot",
+    "typing"
+  ],
+  "source": {
+    "figma": "1690:13729",
+    "note": "The mascot says Hello! and starts typing. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "slots": {
+        "trail": [
+          {
+            "id": "skip",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "label": "Skip",
+            "on": {
+              "tap": {
+                "emit": "skip"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.24",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "hello",
+          "use": "MascotTitle",
+          "title": "Hello!",
+          "mascot": "mascot/protected"
+        },
+        {
+          "id": "typing0",
+          "use": "ChatBubble",
+          "role": "typing"
+        }
+      ]
+    }
+  ]
+}

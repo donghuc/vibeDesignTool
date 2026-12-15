@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "screen": "onboarding/setup",
+  "state": "signed-in",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Onboarding \u00b7 Signed in",
+  "flow": "Onboarding",
+  "tags": [
+    "onboarding",
+    "setup",
+    "signed in",
+    "create family"
+  ],
+  "source": {
+    "figma": "1189:24833",
+    "note": "Signed in with email; next, create the family. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {
+    "email": "abc***@email.com"
+  },
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "slots": {
+        "lead": [
+          {
+            "id": "avatar",
+            "use": "Image",
+            "src": "mascot/protected",
+            "width": 40,
+            "height": 40
+          }
+        ]
+      },
+      "title": "Pyffe"
+    },
+    {
+      "id": "chat",
+      "use": "Free",
+      "children": [
+        {
+          "id": "conversation",
+          "use": "ChatColumn",
+          "x": 0,
+          "y": 116,
+          "height": 628,
+          "children": [
+            {
+              "id": "app1",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "Who are you setting up KinShield for?",
+              "textColor": "primary"
+            },
+            {
+              "id": "app2",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "Depending on how you use KinShield, setup is a little different.",
+              "textColor": "primary",
+              "full": true
+            },
+            {
+              "id": "user3",
+              "use": "ChatBubble",
+              "role": "user",
+              "text": "I want to **protect my family**"
+            },
+            {
+              "id": "app4",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "Wonderful! I'll guide you step by step. First, **log in**. If you don't have an account yet, I'll create one for you.",
+              "textColor": "primary"
+            },
+            {
+              "id": "user5",
+              "use": "ChatBubble",
+              "role": "user",
+              "text": "Sign up with **email**",
+              "children": [
+                {
+                  "id": "emailBox",
+                  "use": "QuoteBox",
+                  "text": "{email}"
+                }
+              ]
+            },
+            {
+              "id": "app6",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "**You're signed in!** We only keep your email hidden, like above, to keep your personal information safe.",
+              "textColor": "primary"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "dockButtons",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.12",
+          "width": 393,
+          "x": 0,
+          "bottom": 0,
+          "paddingTop": "spacing.12",
+          "paddingLeading": "spacing.20",
+          "paddingTrailing": "spacing.20",
+          "paddingBottom": "spacing.40",
+          "children": [
+            {
+              "id": "button1",
+              "use": "Button",
+              "type": "Primary",
+              "size": "XL",
+              "label": "Create family",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "createFamily"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

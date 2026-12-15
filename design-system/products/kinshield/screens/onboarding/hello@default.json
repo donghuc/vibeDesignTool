@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "screen": "onboarding/hello",
+  "state": "default",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Onboarding \u00b7 Hello",
+  "flow": "Onboarding",
+  "tags": [
+    "onboarding",
+    "hello",
+    "mascot"
+  ],
+  "source": {
+    "figma": "1331:28701",
+    "note": "The big Hello! mascot on soft rings (chatbot-header-mascot XL). Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "ringsLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "rings",
+          "use": "Rings",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "helloRow",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 393,
+          "x": 0,
+          "y": 324,
+          "children": [
+            {
+              "id": "hello",
+              "use": "MascotTitle",
+              "size": "XL",
+              "title": "Hello!",
+              "mascot": "mascot/protected"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "schema": 1,
+  "screen": "onboarding/chat",
+  "state": "intro",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Onboarding \u00b7 Intro",
+  "flow": "Onboarding",
+  "tags": [
+    "onboarding",
+    "chat",
+    "intro"
+  ],
+  "source": {
+    "figma": "1187:90611",
+    "note": "The welcome messages and what Pyffe can do (936 high in Figma). Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "slots": {
+        "trail": [
+          {
+            "id": "skip",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "label": "Skip",
+            "on": {
+              "tap": {
+                "emit": "skip"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.24",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "hello",
+          "use": "MascotTitle",
+          "title": "Hello!",
+          "mascot": "mascot/protected"
+        },
+        {
+          "id": "app1",
+          "use": "ChatBubble",
+          "role": "app",
+          "text": "Welcome to KinShield, the app that helps protect you and your family from scams.",
+          "textColor": "primary",
+          "full": true
+        },
+        {
+          "id": "app2",
+          "use": "ChatBubble",
+          "role": "app",
+          "text": "I\u2019m Pyffe, your scam-check assistant.",
+          "textColor": "primary"
+        },
+        {
+          "id": "app3",
+          "use": "ChatBubble",
+          "role": "app",
+          "text": "I can help you:",
+          "textColor": "primary",
+          "children": [
+            {
+              "id": "helps",
+              "use": "BulletList",
+              "items": "**Check** messages, links and phone numbers before you trust them\n**Know what to do** when something looks risky\n**Get help** from your family when something feels wrong"
+            }
+          ]
+        },
+        {
+          "id": "app4",
+          "use": "ChatBubble",
+          "role": "app",
+          "text": "I\u2019m always here in KinShield to help you use the app. First, let me show you how I spot a scam.",
+          "textColor": "primary",
+          "full": true
+        },
+        {
+          "id": "dockRoom",
+          "use": "Spacer",
+          "size": 88
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "dockButtons",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.12",
+          "width": 393,
+          "x": 0,
+          "bottom": 0,
+          "paddingTop": "spacing.12",
+          "paddingLeading": "spacing.20",
+          "paddingTrailing": "spacing.20",
+          "paddingBottom": "spacing.40",
+          "children": [
+            {
+              "id": "button1",
+              "use": "Button",
+              "type": "Primary",
+              "size": "XL",
+              "label": "Let\u2019s start",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "start"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

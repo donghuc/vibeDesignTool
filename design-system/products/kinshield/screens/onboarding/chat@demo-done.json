@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "screen": "onboarding/chat",
+  "state": "demo-done",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Onboarding \u00b7 Demo, done",
+  "flow": "Onboarding",
+  "tags": [
+    "onboarding",
+    "chat",
+    "demo",
+    "get started"
+  ],
+  "source": {
+    "figma": "7582:44101",
+    "note": "After the demo: why it matters, and Get started. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "slots": {
+        "lead": [
+          {
+            "id": "avatar",
+            "use": "Image",
+            "src": "mascot/protected",
+            "width": 40,
+            "height": 40
+          }
+        ],
+        "trail": [
+          {
+            "id": "skip",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "label": "Skip",
+            "on": {
+              "tap": {
+                "emit": "skip"
+              }
+            }
+          }
+        ]
+      },
+      "title": "Pyffe"
+    },
+    {
+      "id": "chat",
+      "use": "Free",
+      "children": [
+        {
+          "id": "conversation",
+          "use": "ChatColumn",
+          "x": 0,
+          "y": 116,
+          "height": 628,
+          "children": [
+            {
+              "id": "app2",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "",
+              "textColor": "primary",
+              "full": true,
+              "children": [
+                {
+                  "id": "sample",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "sampleMessage",
+                      "use": "QuoteBox",
+                      "title": "Bank name",
+                      "text": "Your account is locked due to unusual activity. Verify within 24h to avoid suspension: bank-secure-verify.co/login"
+                    },
+                    {
+                      "id": "sampleNote",
+                      "use": "RawText",
+                      "text": "A message just arrived. Take a look.",
+                      "style": "typography.body-m",
+                      "color": "sem.text.primary",
+                      "wrap": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "app3",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "Do you think this is a scam?",
+              "textColor": "primary"
+            },
+            {
+              "id": "user1",
+              "use": "ChatBubble",
+              "role": "user",
+              "text": "It\u2019s a scam"
+            },
+            {
+              "id": "app5",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "Done!\nThis is what I found:",
+              "textColor": "primary",
+              "mascot": "mascot/high-risk",
+              "children": [
+                {
+                  "id": "demoResult",
+                  "use": "ScanResult",
+                  "state": "risk",
+                  "title": "High-Risk",
+                  "score": "Risk score 90/100",
+                  "listTitle": "What KinShield found",
+                  "findings": "Domain can be a phishing attempt\nURL is no longer accessible\nSuspicious message",
+                  "next": "Don't click links, call numbers, or share information until verified"
+                }
+              ]
+            },
+            {
+              "id": "app6",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "Not everyone spots these.",
+              "textColor": "primary"
+            },
+            {
+              "id": "app7",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "Parents and grandparents often tap before they think.",
+              "textColor": "primary",
+              "full": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "dockButtons",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.12",
+          "width": 393,
+          "x": 0,
+          "bottom": 0,
+          "paddingTop": "spacing.12",
+          "paddingLeading": "spacing.20",
+          "paddingTrailing": "spacing.20",
+          "paddingBottom": "spacing.40",
+          "children": [
+            {
+              "id": "button1",
+              "use": "Button",
+              "type": "Primary",
+              "size": "XL",
+              "label": "Get started",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "getStarted"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

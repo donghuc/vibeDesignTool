@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "screen": "onboarding/setup",
+  "state": "family-ready",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Onboarding \u00b7 Family ready",
+  "flow": "Onboarding",
+  "tags": [
+    "onboarding",
+    "setup",
+    "family",
+    "add device"
+  ],
+  "source": {
+    "figma": "1202:30335",
+    "note": "The family is made; add this device or another one. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {
+    "email": "abc***@email.com",
+    "country": "Vietnam",
+    "family": "Tran family"
+  },
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "slots": {
+        "lead": [
+          {
+            "id": "avatar",
+            "use": "Image",
+            "src": "mascot/protected",
+            "width": 40,
+            "height": 40
+          }
+        ]
+      },
+      "title": "Pyffe"
+    },
+    {
+      "id": "chat",
+      "use": "Free",
+      "children": [
+        {
+          "id": "conversation",
+          "use": "ChatColumn",
+          "x": 0,
+          "y": 116,
+          "height": 560,
+          "children": [
+            {
+              "id": "app1",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "Who are you setting up KinShield for?",
+              "textColor": "primary"
+            },
+            {
+              "id": "app2",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "Depending on how you use KinShield, setup is a little different.",
+              "textColor": "primary",
+              "full": true
+            },
+            {
+              "id": "user3",
+              "use": "ChatBubble",
+              "role": "user",
+              "text": "I want to **protect my family**"
+            },
+            {
+              "id": "app4",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "Wonderful! I'll guide you step by step. First, **log in**. If you don't have an account yet, I'll create one for you.",
+              "textColor": "primary"
+            },
+            {
+              "id": "user5",
+              "use": "ChatBubble",
+              "role": "user",
+              "text": "Sign up with **email**",
+              "children": [
+                {
+                  "id": "emailBox",
+                  "use": "QuoteBox",
+                  "text": "{email}"
+                }
+              ]
+            },
+            {
+              "id": "app6",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "**You're signed in!** We only keep your email hidden, like above, to keep your personal information safe.",
+              "textColor": "primary"
+            },
+            {
+              "id": "user7",
+              "use": "ChatBubble",
+              "role": "user",
+              "text": "Here is my family information",
+              "children": [
+                {
+                  "id": "familyBox",
+                  "use": "QuoteBox",
+                  "text": "Country: {country}\nName: {family}"
+                }
+              ]
+            },
+            {
+              "id": "app8",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "Your family is ready. Now **add a device** so it can be protected.",
+              "textColor": "primary"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "dockButtons",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.12",
+          "width": 393,
+          "x": 0,
+          "bottom": 0,
+          "paddingTop": "spacing.12",
+          "paddingLeading": "spacing.20",
+          "paddingTrailing": "spacing.20",
+          "paddingBottom": "spacing.40",
+          "children": [
+            {
+              "id": "button1",
+              "use": "Button",
+              "type": "Primary",
+              "size": "XL",
+              "label": "Add this device",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "addThisDevice"
+                }
+              }
+            },
+            {
+              "id": "button2",
+              "use": "Button",
+              "type": "Outline-Primary",
+              "size": "XL",
+              "label": "Add other device",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "addOtherDevice"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

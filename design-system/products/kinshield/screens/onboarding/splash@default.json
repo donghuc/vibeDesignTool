@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "screen": "onboarding/splash",
+  "state": "default",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Onboarding \u00b7 Splash",
+  "flow": "Onboarding",
+  "tags": [
+    "onboarding",
+    "splash",
+    "logo"
+  ],
+  "source": {
+    "figma": "4633:135111",
+    "note": "The splash: the KinShield lockup in the middle. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "logoLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "logo",
+          "use": "Image",
+          "src": "brand/lockup",
+          "x": 57,
+          "y": 405,
+          "width": 280,
+          "height": 61
+        }
+      ]
+    }
+  ]
+}

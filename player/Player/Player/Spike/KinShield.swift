@@ -12,7 +12,7 @@ enum KinShield {
         "TopBar", "MascotBubble", "HeaderCard", "SingleCard", "DeviceAvatar", "DeviceAvatars",
         "IconBox", "Stat", "BarChart", "AlertItem", "AskBar",
         "PageSheet", "MascotTitle", "ChatBubble", "ScanResult", "RiskGauge", "StatusGlow",
-        "FilterChip", "PlanPrice", "PromoCard",
+        "FilterChip", "PlanPrice", "PromoCard", "QuoteBox", "BulletList", "TextField", "Rings", "ChatColumn",
     ]
     /// Components that put "tap" on one part themselves.
     static let ownsTap: Set<String> = ["TopBar", "AskBar"]
@@ -194,23 +194,48 @@ struct KinShieldNode: View {
                 sendEvent: node.events["send"],
                 linkEvent: node.events["link"]
             )
+        case "ChatColumn":
+            KSChatColumn(height: node.props["height"].map { resolveLength(context.resolved($0)) } ?? 628) {
+                NodeList(nodes: node.children, context: context, path: path)
+            }
         case "PageSheet":
             KSPageSheet(
                 top: node.props["top"].map { resolveLength(context.resolved($0)) } ?? 80,
-                mascot: context.string(node.props, "mascot")
+                mascot: context.string(node.props, "mascot"),
+                bottomInset: node.props["bottomInset"].map { resolveLength(context.resolved($0)) } ?? 0,
+                backdrop: context.bool(node.props, "backdrop", default: true)
             ) {
                 NodeList(nodes: node.children, context: context, path: path)
             } bottom: {
                 NodeList(nodes: node.slots["bottom"] ?? [], context: context, path: path + "/bottom")
             }
         case "MascotTitle":
-            KSMascotTitle(title: context.string(node.props, "title") ?? "", mascot: context.string(node.props, "mascot") ?? "mascot/investigating")
+            KSMascotTitle(title: context.string(node.props, "title") ?? "", mascot: context.string(node.props, "mascot") ?? "mascot/investigating", size: context.string(node.props, "size") ?? "M")
+        case "QuoteBox":
+            KSQuoteBox(title: context.string(node.props, "title"), text: context.string(node.props, "text") ?? "")
+        case "BulletList":
+            KSBulletList(items: Self.lines(context.string(node.props, "items")))
+        case "TextField":
+            KSTextField(
+                label: context.string(node.props, "label"),
+                required: context.bool(node.props, "required"),
+                placeholder: context.string(node.props, "placeholder") ?? "",
+                value: context.string(node.props, "value"),
+                focus: context.bool(node.props, "focus"),
+                leadIcon: context.string(node.props, "leadIcon"),
+                select: context.bool(node.props, "select"),
+                hint: context.string(node.props, "hint")
+            )
+        case "Rings":
+            KSRings()
         case "ChatBubble":
             KSChatBubble(
                 role: context.string(node.props, "role") ?? "app",
                 text: context.string(node.props, "text") ?? "",
                 mascot: context.string(node.props, "mascot"),
-                hasContent: !node.children.isEmpty
+                hasContent: !node.children.isEmpty,
+                textColor: context.string(node.props, "textColor"),
+                full: context.bool(node.props, "full")
             ) {
                 NodeList(nodes: node.children, context: context, path: path)
             }
@@ -796,8 +821,8 @@ struct KSAskBar: View {
 
 /// KS-sheet: the chat, the paywall and other sheets over the screen. The whole 393 x 852 frame
 /// is the scrim (sem.surface.scrim over black, as Figma's frames show it); from "top" down (80;
-/// the paywall's Hug sheet 113) the sheet. "mascot": a 120 picture at (40, 20), behind the sheet's
-/// top edge (the general paywall). The sheet:
+/// the paywall's Hug sheet 113) the sheet. "mascot": a 120 picture at x 40, 93 above the sheet's
+/// top and behind its edge (paywall, login, verify, family setup). The sheet:
 /// sem.surface.base, radius 32 at the top, shadows 6 (up 4) and 2; a mint glow (#b6f7ee at 20%,
 /// 509 x 367 at -58, -234, blurred 100) behind its content; the 20 handle (52 x 4,
 /// sem.surface.alpha-bolder). Children stack 24 apart with 20 / 20 / 32 around them; when they
@@ -806,6 +831,10 @@ struct KSAskBar: View {
 struct KSPageSheet<Content: View, Bottom: View>: View {
     var top: CGFloat = 80
     var mascot: String? = nil
+    /// Room kept free at the bottom for a keyboard drawn over the sheet (a top-level Keyboard).
+    var bottomInset: CGFloat = 0
+    /// false: only the scrim, so the screen under it shows (the family setup over the chat).
+    var backdrop = true
     @ViewBuilder let content: Content
     @ViewBuilder let bottom: Bottom
 
@@ -813,14 +842,14 @@ struct KSPageSheet<Content: View, Bottom: View>: View {
         let shape = UnevenRoundedRectangle(topLeadingRadius: 32, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 32, style: .continuous)
         let mint = Color(.sRGB, red: 0xb6 / 255, green: 0xf7 / 255, blue: 0xee / 255, opacity: 1)
         ZStack(alignment: .top) {
-            Color.black
+            if backdrop { Color.black }
             KinShield.color("sem.surface.scrim")
             if let mascot, !mascot.isEmpty {
                 // Pyffe-illus "sheet": the picture is about 95 wide inside the 120 box.
                 KSPicture(name: mascot, size: 120, inset: EdgeInsets(top: 22, leading: 15, bottom: 3, trailing: 10))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.leading, 40)
-                    .padding(.top, 20)
+                    .padding(.top, max(0, top - 93))   // the 120 box sits 93 above the sheet in every frame
             }
             VStack(spacing: 0) {
                 Capsule().fill(KinShield.color("sem.surface.alpha-bolder")).frame(width: 52, height: 4).padding(.vertical, 8)
@@ -835,6 +864,7 @@ struct KSPageSheet<Content: View, Bottom: View>: View {
                 bottom
                     .fixedSize(horizontal: false, vertical: true)
                     .layoutPriority(1)
+                Color.clear.frame(height: bottomInset)
             }
             .background(alignment: .topLeading) {
                 ZStack(alignment: .topLeading) {
@@ -857,15 +887,19 @@ struct KSPageSheet<Content: View, Bottom: View>: View {
 struct KSMascotTitle: View {
     let title: String
     let mascot: String
+    /// "XL" (onboarding's Hello!): a 200 mascot, the pill 42 up into it, 12 / 40 inside, the title
+    /// in heading-xl medium.
+    var size = "M"
 
     var body: some View {
+        let xl = size == "XL"
         // The pill's top is 77 down the 96 mascot (Figma's gap says -24; the frames measure -19).
-        VStack(spacing: -19) {
-            KSPicture(name: mascot, size: 96, inset: EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
-            KSLine(text: title, style: "body-l", weight: .medium, color: "sem.text.info")
+        VStack(spacing: xl ? -42 : -19) {
+            KSPicture(name: mascot, size: xl ? 200 : 96, inset: xl ? EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8) : EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
+            KSLine(text: title, style: xl ? "heading-xl" : "body-l", weight: .medium, color: "sem.text.info")
                 .fixedSize()
-                .padding(.vertical, 8)
-                .padding(.horizontal, 20)
+                .padding(.vertical, xl ? 12 : 8)
+                .padding(.horizontal, xl ? 40 : 20)
                 .background(Capsule().fill(KinShield.color("sem.surface.info")))
                 .overlay(Capsule().strokeBorder(KinShield.color("sem.border.info"), lineWidth: 1))
         }
@@ -886,6 +920,10 @@ struct KSChatBubble<Content: View>: View {
     let text: String
     let mascot: String?
     let hasContent: Bool
+    /// "primary": the app's text in the primary colour (onboarding); secondary otherwise.
+    var textColor: String? = nil
+    /// The app bubble fills the row (Figma's Full size=ON).
+    var full = false
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -894,9 +932,12 @@ struct KSChatBubble<Content: View>: View {
         case "user":
             HStack {
                 Spacer(minLength: 0)
-                Text(text)
-                    .tokenParagraph(style, weight: .regular)
-                    .foregroundStyle(KinShield.color("sem.text.primary"))
+                VStack(alignment: .leading, spacing: 8) {
+                    richText(text, style: style, boldColor: nil)
+                        .tokenParagraph(style, weight: .regular)
+                        .foregroundStyle(KinShield.color("sem.text.primary"))
+                    if hasContent { content }
+                }
                     .padding(.vertical, 16)
                     .padding(.horizontal, 24)
                     .background(UnevenRoundedRectangle(topLeadingRadius: 24, bottomLeadingRadius: 24, bottomTrailingRadius: 4, topTrailingRadius: 24, style: .continuous).fill(KinShield.color("sem.surface.info")))
@@ -915,9 +956,20 @@ struct KSChatBubble<Content: View>: View {
             .background(Self.appShape.fill(KinShield.color("color.black.a5")))
             .frame(maxWidth: .infinity, alignment: .leading)
         default:
-            let full = mascot != nil || hasContent
+            let withMascot = mascot != nil
             Group {
-                if full {
+                if !withMascot && hasContent {
+                    // Text, then what the bubble holds (a quote of a message, a list), 8 apart.
+                    VStack(alignment: .leading, spacing: 8) {
+                        if !text.isEmpty {
+                            richText(text, style: style, boldColor: nil)
+                                .tokenParagraph(style, weight: .regular)
+                                .foregroundStyle(KinShield.color(textColor == "primary" ? "sem.text.primary" : "sem.text.secondary"))
+                        }
+                        content
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else if withMascot {
                     VStack(alignment: .leading, spacing: -8) {
                         HStack(alignment: .top, spacing: 8) {
                             richText(text, style: style, boldColor: nil)
@@ -932,9 +984,10 @@ struct KSChatBubble<Content: View>: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
-                    Text(text)
+                    richText(text, style: style, boldColor: nil)
                         .tokenParagraph(style, weight: .regular)
-                        .foregroundStyle(KinShield.color("sem.text.secondary"))
+                        .foregroundStyle(KinShield.color(textColor == "primary" ? "sem.text.primary" : "sem.text.secondary"))
+                        .frame(maxWidth: full ? .infinity : nil, alignment: .leading)
                 }
             }
             .padding(.vertical, 16)
@@ -1314,6 +1367,135 @@ struct KSPromoCard<Action: View>: View {
             .clipShape(shape)
         }
         .overlay(shape.strokeBorder(KinShield.color("sem.border.active"), lineWidth: 0.5))
+    }
+}
+
+/// content_inside_bubble: a white box (sem.surface.primary, a 0.5 sem.border.base edge, radius
+/// 8, 20 inside, 8 apart) quoting a message in a bubble: the sender in caption-l bold, the text
+/// in body-s.
+struct KSQuoteBox: View {
+    let title: String?
+    let text: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let title, !title.isEmpty { KSLine(text: title, style: "caption-l", weight: .bold) }
+            Text(text)
+                .tokenParagraph(KinShield.style("body-s"), weight: .regular)
+                .foregroundStyle(KinShield.color("sem.text.primary"))
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(KinShield.color("sem.surface.primary")))
+        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(KinShield.color("sem.border.base"), lineWidth: 0.5))
+    }
+}
+
+/// A bulleted list in a bubble: one item per line, body-m primary, the bullet in a 16 column,
+/// **…** semibold.
+struct KSBulletList: View {
+    let items: [String]
+
+    var body: some View {
+        let style = KinShield.style("body-m")
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                HStack(alignment: .top, spacing: 0) {
+                    KSLine(text: "•", style: "body-m").frame(width: 16)
+                    richText(item, style: style, boldColor: nil)
+                        .tokenParagraph(style, weight: .regular)
+                        .foregroundStyle(KinShield.color("sem.text.primary"))
+                }
+            }
+        }
+    }
+}
+
+/// ds-input-inline as KinShield draws it (Size L): the label in caption-m medium tertiary with a
+/// critical "*" when required, 6 above the field; the field 48 high, comp.input.fill, radius 8,
+/// 16 at the sides, 12 apart: an optional 24 lead icon (a flag), the value in body-s primary or
+/// the placeholder in sem.text.quaternary, the caret when focused, a 16 chevron for a "select".
+/// Focused: a 1 sem.border.active edge. The hint under it in caption-s tertiary, 6 apart.
+struct KSTextField: View {
+    let label: String?
+    let required: Bool
+    let placeholder: String
+    let value: String?
+    let focus: Bool
+    let leadIcon: String?
+    let select: Bool
+    let hint: String?
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        VStack(alignment: .leading, spacing: 6) {
+            if let label, !label.isEmpty {
+                HStack(spacing: 0) {
+                    KSLine(text: label, style: "caption-m", weight: .medium, color: "sem.text.tertiary").fixedSize()
+                    if required { KSLine(text: "*", style: "caption-m", weight: .medium, color: "sem.text.critical").fixedSize() }
+                }
+            }
+            HStack(spacing: 12) {
+                if let leadIcon, !leadIcon.isEmpty { IconView(name: leadIcon, size: 24) }
+                HStack(spacing: 0) {
+                    if focus { Rectangle().fill(KinShield.color("sem.border.brand")).frame(width: 2, height: 22) }
+                    if let value, !value.isEmpty {
+                        KSLine(text: value, style: "body-s")
+                    } else {
+                        KSLine(text: placeholder, style: "body-s", color: "sem.text.quaternary")
+                    }
+                    Spacer(minLength: 0)
+                }
+                if select { IconView(name: "ic-line-chevron-down", size: 16).foregroundStyle(KinShield.color("sem.icon.secondary")) }
+            }
+            .padding(.horizontal, 16)
+            .frame(height: 48)
+            .background(shape.fill(KinShield.color("comp.input.fill")))
+            .overlay(shape.strokeBorder(focus ? KinShield.color("sem.border.active") : .clear, lineWidth: 1))
+            if let hint, !hint.isEmpty {
+                Text(hint)
+                    .tokenParagraph(KinShield.style("caption-s"), weight: .regular)
+                    .foregroundStyle(KinShield.color("sem.text.tertiary"))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The rings behind onboarding's Hello!: three circles centred 197 across and 478 down the
+/// screen, each a radial fade from clear: 650 (to white), 361 (to white at 70%), 505 (#eae9e1
+/// to white at 60%), drawn in that order. Place it in a top-level Free node at x 0, y 0.
+struct KSRings: View {
+    var body: some View {
+        let sand = Color(.sRGB, red: 0xea / 255, green: 0xe9 / 255, blue: 0xe1 / 255, opacity: 1)
+        ZStack {
+            Circle().fill(RadialGradient(colors: [Color.white.opacity(0), Color.white], center: .center, startRadius: 0, endRadius: 325)).frame(width: 650, height: 650)
+            Circle().fill(RadialGradient(colors: [Color.white.opacity(0), Color.white.opacity(0.7)], center: .center, startRadius: 0, endRadius: 180)).frame(width: 361, height: 361)
+            Circle().fill(RadialGradient(colors: [sand.opacity(0), Color.white.opacity(0.6)], center: .center, startRadius: 0, endRadius: 252)).frame(width: 505, height: 505)
+        }
+        .frame(width: 393, height: 852)
+        .position(x: 197, y: 478)
+        .frame(width: 393, height: 852)
+        .allowsHitTesting(false)
+    }
+}
+
+/// A chat that has run past the screen (onboarding): children stacked 24 apart with 20 at the
+/// sides and above, in a box "height" high; when they are taller, the newest (the bottom) shows,
+/// as a chat scrolled to its end. Place it in a Free node at y 116 (under the top bar).
+struct KSChatColumn<Content: View>: View {
+    let height: CGFloat
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        let column = VStack(alignment: .leading, spacing: 24) { content }
+            .padding(EdgeInsets(top: 20, leading: 20, bottom: 20, trailing: 20))
+            .frame(width: 393, alignment: .leading)
+        ViewThatFits(in: .vertical) {
+            column.frame(maxHeight: .infinity, alignment: .top)
+            Color.clear.overlay(alignment: .bottom) { column.fixedSize(horizontal: false, vertical: true) }.clipped()
+        }
+        .frame(width: 393, height: height)
     }
 }
 

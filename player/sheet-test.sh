@@ -25,6 +25,9 @@ if command -v python3 > /dev/null 2>&1; then
   if [ -d design-system/products/kchat/icons/svg ]; then
     python3 tools/icon-pack/build.py design-system/products/kchat/icons --tokens tools/token-generator/out/resolved-kchat-light.json || { echo "FAILED: icon pack kchat"; exit 1; }
   fi
+  if [ -d design-system/products/kinshield/icons/svg ]; then
+    python3 tools/icon-pack/build.py design-system/products/kinshield/icons --tokens tools/token-generator/out/resolved-kinshield-light.json || { echo "FAILED: icon pack kinshield"; exit 1; }
+  fi
 else
   echo "python3 not found; using the icon packs as they are"
 fi

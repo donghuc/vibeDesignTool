@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "screen": "onboarding/chat",
+  "state": "first-message",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Onboarding \u00b7 First message",
+  "flow": "Onboarding",
+  "tags": [
+    "onboarding",
+    "chat",
+    "typing"
+  ],
+  "source": {
+    "figma": "1187:90766",
+    "note": "The chat header with Pyffe; the first message and typing. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "slots": {
+        "lead": [
+          {
+            "id": "avatar",
+            "use": "Image",
+            "src": "mascot/protected",
+            "width": 40,
+            "height": 40
+          }
+        ],
+        "trail": [
+          {
+            "id": "skip",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "label": "Skip",
+            "on": {
+              "tap": {
+                "emit": "skip"
+              }
+            }
+          }
+        ]
+      },
+      "title": "Pyffe"
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.24",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "app1",
+          "use": "ChatBubble",
+          "role": "app",
+          "text": "Hi, I'm here to help **keep your family safe from scams**.",
+          "textColor": "primary"
+        },
+        {
+          "id": "typing0",
+          "use": "ChatBubble",
+          "role": "typing"
+        }
+      ]
+    }
+  ]
+}

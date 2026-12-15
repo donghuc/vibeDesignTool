@@ -8,7 +8,11 @@
       "fillWhiteSecondary": "comp.button.white.fill",
       "fillWhitePrimary": "comp.button.white.fill",
       "smallSizes": "library",
-      "whiteEdge": false
+      "whiteEdge": false,
+      "fillOutlinePrimary": "comp.button.outline-primary.fill",
+      "strokeOutlinePrimary": "comp.button.outline-primary.border",
+      "contentOutlinePrimary": "sem.text.brand",
+      "contentGhostPrimary": "sem.text.brand"
     },
     "ListItem": {
       "trailGap": 16,

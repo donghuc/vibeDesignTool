@@ -165,6 +165,22 @@
     "whiteEdge": {
       "type": "boolean",
       "description": "false: White buttons without their edge and shadow (KinShield)."
+    },
+    "fillOutlinePrimary": {
+      "type": "token",
+      "description": "A product's fill for this button type."
+    },
+    "strokeOutlinePrimary": {
+      "type": "token",
+      "description": "A product's edge colour for Outline-Primary (KinShield: comp.button.outline-primary.border). Any type can take stroke<Type>."
+    },
+    "contentOutlinePrimary": {
+      "type": "token",
+      "description": "A product's label colour for Outline-Primary."
+    },
+    "contentGhostPrimary": {
+      "type": "token",
+      "description": "A product's label colour for Ghost-Primary."
     }
   },
   "note": "Built: Primary, Secondary, Critical, the White, Ghost and Outline families; sizes XS to XL. \"radiusLarge\" is a product-level override for sizes L and XL."

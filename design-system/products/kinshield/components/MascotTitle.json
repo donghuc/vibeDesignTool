@@ -16,6 +16,14 @@
     "mascot": {
       "type": "image",
       "default": "mascot/investigating"
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "M",
+        "XL"
+      ],
+      "default": "M"
     }
   },
   "events": [],

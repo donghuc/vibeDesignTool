@@ -1,0 +1,15 @@
+{
+  "name": "Rings",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "Circles (onboarding Hello)"
+  },
+  "description": "The soft rings behind the big Hello! mascot. Place it in a top-level Free node at x 0, y 0.",
+  "props": {},
+  "events": [],
+  "children": false
+}

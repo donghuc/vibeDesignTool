@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "screen": "onboarding/setup",
+  "state": "who",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Onboarding \u00b7 Who is it for",
+  "flow": "Onboarding",
+  "tags": [
+    "onboarding",
+    "setup",
+    "role",
+    "choice"
+  ],
+  "source": {
+    "figma": "1205:43106",
+    "note": "Choosing the role: protect a family or be protected. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "slots": {
+        "lead": [
+          {
+            "id": "avatar",
+            "use": "Image",
+            "src": "mascot/protected",
+            "width": 40,
+            "height": 40
+          }
+        ]
+      },
+      "title": "Pyffe"
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.24",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "app1",
+          "use": "ChatBubble",
+          "role": "app",
+          "text": "Who are you setting up KinShield for?",
+          "textColor": "primary"
+        },
+        {
+          "id": "app2",
+          "use": "ChatBubble",
+          "role": "app",
+          "text": "Depending on how you use KinShield, setup is a little different.",
+          "textColor": "primary",
+          "full": true
+        },
+        {
+          "id": "dockRoom",
+          "use": "Spacer",
+          "size": 156
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "dockButtons",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.12",
+          "width": 393,
+          "x": 0,
+          "bottom": 0,
+          "paddingTop": "spacing.12",
+          "paddingLeading": "spacing.20",
+          "paddingTrailing": "spacing.20",
+          "paddingBottom": "spacing.40",
+          "children": [
+            {
+              "id": "button1",
+              "use": "Button",
+              "type": "Primary",
+              "size": "XL",
+              "label": "I want to protect my family",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "protectFamily"
+                }
+              }
+            },
+            {
+              "id": "button2",
+              "use": "Button",
+              "type": "Outline-Primary",
+              "size": "XL",
+              "label": "I want to be protected",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "beProtected"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

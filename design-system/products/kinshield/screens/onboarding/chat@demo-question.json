@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "screen": "onboarding/chat",
+  "state": "demo-question",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Onboarding \u00b7 Demo, is it a scam?",
+  "flow": "Onboarding",
+  "tags": [
+    "onboarding",
+    "chat",
+    "demo",
+    "choice"
+  ],
+  "source": {
+    "figma": "1187:90899",
+    "note": "A sample scam message and two answers. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "slots": {
+        "lead": [
+          {
+            "id": "avatar",
+            "use": "Image",
+            "src": "mascot/protected",
+            "width": 40,
+            "height": 40
+          }
+        ],
+        "trail": [
+          {
+            "id": "skip",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "label": "Skip",
+            "on": {
+              "tap": {
+                "emit": "skip"
+              }
+            }
+          }
+        ]
+      },
+      "title": "Pyffe"
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.24",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "app1",
+          "use": "ChatBubble",
+          "role": "app",
+          "text": "Hi, I'm here to help **keep your family safe from scams**.",
+          "textColor": "primary"
+        },
+        {
+          "id": "app2",
+          "use": "ChatBubble",
+          "role": "app",
+          "text": "",
+          "textColor": "primary",
+          "full": true,
+          "children": [
+            {
+              "id": "sample",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.16",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "sampleMessage",
+                  "use": "QuoteBox",
+                  "title": "Bank name",
+                  "text": "Your account is locked due to unusual activity. Verify within 24h to avoid suspension: bank-secure-verify.co/login"
+                },
+                {
+                  "id": "sampleNote",
+                  "use": "RawText",
+                  "text": "A message just arrived. Take a look.",
+                  "style": "typography.body-m",
+                  "color": "sem.text.primary",
+                  "wrap": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "app3",
+          "use": "ChatBubble",
+          "role": "app",
+          "text": "Do you think this is a scam?",
+          "textColor": "primary"
+        },
+        {
+          "id": "dockRoom",
+          "use": "Spacer",
+          "size": 156
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "dockButtons",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.12",
+          "width": 393,
+          "x": 0,
+          "bottom": 0,
+          "paddingTop": "spacing.12",
+          "paddingLeading": "spacing.20",
+          "paddingTrailing": "spacing.20",
+          "paddingBottom": "spacing.40",
+          "children": [
+            {
+              "id": "button1",
+              "use": "Button",
+              "type": "Outline-Primary",
+              "size": "XL",
+              "label": "Yes, it's a scam",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "answerScam"
+                }
+              }
+            },
+            {
+              "id": "button2",
+              "use": "Button",
+              "type": "Outline-Primary",
+              "size": "XL",
+              "label": "Looks ok to me",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "answerOk"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

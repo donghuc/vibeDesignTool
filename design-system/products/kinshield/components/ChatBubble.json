@@ -25,6 +25,20 @@
     "mascot": {
       "type": "image",
       "description": "A 72 mascot picture beside the text (app only)."
+    },
+    "textColor": {
+      "type": "enum",
+      "values": [
+        "secondary",
+        "primary"
+      ],
+      "default": "secondary",
+      "description": "The app's text colour (primary in onboarding)."
+    },
+    "full": {
+      "type": "boolean",
+      "default": false,
+      "description": "The app bubble fills the row (Figma Full size=ON)."
     }
   },
   "events": [],

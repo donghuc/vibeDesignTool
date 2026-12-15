@@ -1,0 +1,19 @@
+{
+  "name": "BulletList",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "bullets in bubble_chat"
+  },
+  "description": "A bulleted list in a chat bubble, one item per line; **\u2026** is bold.",
+  "props": {
+    "items": {
+      "type": "text"
+    }
+  },
+  "events": [],
+  "children": false
+}

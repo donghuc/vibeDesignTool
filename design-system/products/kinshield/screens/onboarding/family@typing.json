@@ -1,0 +1,237 @@
+{
+  "schema": 1,
+  "screen": "onboarding/family",
+  "state": "typing",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Family setup \u00b7 Typing",
+  "flow": "Onboarding",
+  "tags": [
+    "onboarding",
+    "family",
+    "keyboard"
+  ],
+  "source": {
+    "figma": "7006:120293",
+    "note": "The name field focused with the keyboard. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {
+    "email": "abc***@email.com"
+  },
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "slots": {
+        "lead": [
+          {
+            "id": "avatar",
+            "use": "Image",
+            "src": "mascot/protected",
+            "width": 40,
+            "height": 40
+          }
+        ]
+      },
+      "title": "Pyffe"
+    },
+    {
+      "id": "chat",
+      "use": "Free",
+      "children": [
+        {
+          "id": "conversation",
+          "use": "ChatColumn",
+          "x": 0,
+          "y": 116,
+          "height": 628,
+          "children": [
+            {
+              "id": "app1",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "Who are you setting up KinShield for?",
+              "textColor": "primary"
+            },
+            {
+              "id": "app2",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "Depending on how you use KinShield, setup is a little different.",
+              "textColor": "primary",
+              "full": true
+            },
+            {
+              "id": "user3",
+              "use": "ChatBubble",
+              "role": "user",
+              "text": "I want to **protect my family**"
+            },
+            {
+              "id": "app4",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "Wonderful! I'll guide you step by step. First, **log in**. If you don't have an account yet, I'll create one for you.",
+              "textColor": "primary"
+            },
+            {
+              "id": "user5",
+              "use": "ChatBubble",
+              "role": "user",
+              "text": "Sign up with **email**",
+              "children": [
+                {
+                  "id": "emailBox",
+                  "use": "QuoteBox",
+                  "text": "{email}"
+                }
+              ]
+            },
+            {
+              "id": "app6",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "You\u2019re in! Now let\u2019s create your first family.",
+              "textColor": "primary"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "dockButtons",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.12",
+          "width": 393,
+          "x": 0,
+          "bottom": 0,
+          "paddingTop": "spacing.12",
+          "paddingLeading": "spacing.20",
+          "paddingTrailing": "spacing.20",
+          "paddingBottom": "spacing.40",
+          "children": [
+            {
+              "id": "button1",
+              "use": "Button",
+              "type": "Primary",
+              "size": "XL",
+              "label": "Create family",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "createFamily"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 170,
+          "mascot": "mascot/sheet",
+          "children": [
+            {
+              "id": "familyHeader",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "gap": "spacing.8",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "familyTitle",
+                  "use": "RawText",
+                  "text": "Let\u2019s set up your family",
+                  "style": "typography.subheading-m",
+                  "weight": "semibold",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "familySub",
+                  "use": "RawText",
+                  "text": "Give your family a name easy to remember.",
+                  "style": "typography.caption-l",
+                  "color": "sem.text.secondary",
+                  "align": "center",
+                  "wrap": true
+                }
+              ]
+            },
+            {
+              "id": "fields",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.24",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "familyName",
+                  "use": "TextField",
+                  "label": "Input family name",
+                  "required": true,
+                  "placeholder": "Alex family",
+                  "value": "",
+                  "focus": true
+                },
+                {
+                  "id": "country",
+                  "use": "TextField",
+                  "label": "Family country",
+                  "required": true,
+                  "value": "Vietnam",
+                  "leadIcon": "icc-flag-vietnam",
+                  "select": true,
+                  "hint": "KinShield uses your country to detect local scams and set right protection."
+                }
+              ]
+            }
+          ],
+          "bottomInset": 336,
+          "backdrop": false
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "use": "Keyboard",
+      "src": "system/keyboard-alphabetic",
+      "height": 336
+    }
+  ]
+}

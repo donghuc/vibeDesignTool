@@ -1,0 +1,23 @@
+{
+  "name": "QuoteBox",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "content_inside_bubble"
+  },
+  "description": "A white box quoting a message (or the email signed up with) inside a chat bubble.",
+  "props": {
+    "title": {
+      "type": "text",
+      "description": "The sender, in bold."
+    },
+    "text": {
+      "type": "text"
+    }
+  },
+  "events": [],
+  "children": false
+}

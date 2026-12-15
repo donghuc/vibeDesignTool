@@ -1,0 +1,20 @@
+{
+  "name": "ChatColumn",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "onboarding chat content"
+  },
+  "description": "A chat that shows its newest messages when it runs past the room: children 24 apart, bottom-anchored when they do not fit. Place it in a Free node at x 0, y 116.",
+  "props": {
+    "height": {
+      "type": "length",
+      "default": 628
+    }
+  },
+  "events": [],
+  "children": true
+}

@@ -1,0 +1,45 @@
+{
+  "name": "TextField",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "ds-input-inline (Size=L, as KinShield draws it)"
+  },
+  "description": "A filled input with a label above (and a red * when required), an optional flag or icon before the value, a chevron when it opens a list, and a hint under it.",
+  "props": {
+    "label": {
+      "type": "text"
+    },
+    "required": {
+      "type": "boolean",
+      "default": false
+    },
+    "placeholder": {
+      "type": "text"
+    },
+    "value": {
+      "type": "text"
+    },
+    "focus": {
+      "type": "boolean",
+      "default": false
+    },
+    "leadIcon": {
+      "type": "icon"
+    },
+    "select": {
+      "type": "boolean",
+      "default": false
+    },
+    "hint": {
+      "type": "text"
+    }
+  },
+  "events": [
+    "tap"
+  ],
+  "children": false
+}

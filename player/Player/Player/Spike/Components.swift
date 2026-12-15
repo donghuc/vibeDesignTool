@@ -184,7 +184,7 @@ struct DSButton: View {
         .clipShape(RoundedRectangle(cornerRadius: radius))
         .overlay(
             RoundedRectangle(cornerRadius: radius)
-                .stroke(strokeOverride ?? SemColor.borderBase, lineWidth: strokeOverride != nil || whiteEdge || isOutline ? 1 : 0)
+                .stroke(strokeOverride ?? overrides.color("Button", "stroke" + type.replacingOccurrences(of: "-", with: "")) ?? SemColor.borderBase, lineWidth: strokeOverride != nil || whiteEdge || isOutline ? 1 : 0)
         )
         .modifier(ShadowIf(active: whiteEdge))
         .opacity(opacityOverride ?? 1)
@@ -1127,6 +1127,10 @@ struct DSInputVerify: View {
                         .overlay {
                             if !underline && invalid {
                                 RoundedRectangle(cornerRadius: Radius.r8).strokeBorder(SemColor.borderCritical, lineWidth: 1)
+                            } else if !underline && focused {
+                                // Figma (KinShield verify email): the cell waiting for a digit has a 1.5
+                                // sem.border.active edge.
+                                RoundedRectangle(cornerRadius: Radius.r8).strokeBorder(TokenStore.color("sem.border.active") ?? SemColor.borderBrand, lineWidth: 1.5)
                             }
                         }
                         .overlay(alignment: .bottom) {

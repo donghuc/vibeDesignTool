@@ -80,11 +80,29 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
   - ListItem product overrides `trailGap` 16 and `trailSpacing` 8 (KinShield only; KinSense unchanged). The trail also takes a Shape (the red dot).
   - Screen `settings/settings@owner` (4562:123924). Every frame matches Figma to the point except the last card: Figma's four one-line rows there are 24, 32, 32 and 24 high, which looks like a slip in the file, so the Player draws them all alike, 16 shorter in total.
 
+- Onboarding (page 0:1), 2026-12-15: 20 screens in `onboarding/`:
+  - splash, hello;
+  - the chat: greeting, intro, first message, and the demo (question, scanning, result, done);
+  - setup: who, login, signed-in, family-ready;
+  - login: methods, email;
+  - verify: empty, typing;
+  - family: empty, typing, filled.
+
+  New components and changes:
+  - QuoteBox, BulletList, TextField, Rings, ChatColumn.
+  - MascotTitle XL; ChatBubble `textColor` and `full`, and content in user bubbles.
+  - PageSheet: `bottomInset`, `backdrop`, the mascot 93 above the sheet, the bottom slot takes buttons.
+  - KinShield icon pack: icc-brand-apple, icc-brand-google, icc-flag-vietnam.
+  - Button: `stroke<Type>` overrides (Outline-Primary in brand cyan).
+  - Headless InputVerify: a focused boxed cell gets a 1.5 sem.border.active edge.
+
+  Not built: the dimmed transition frames, the simulated-call demo (7582:44043 and others, all dimmed in Figma), resend email, the error and code-expired states, Apple/Google sign-in sheets, the T&C sheets, and the device-setup sheets (7908:*).
+
 ## Next (for a resumed session)
 
 Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tabs, Divider, Callout, Link, SectionTitle S). Not built yet, most useful first:
 
-1. **Onboarding** (page 0:1, 104 frames). A chat with the mascot ("Pyffe" header with Skip, bubbles, two buttons at the bottom), then login with email (KS-sheet Hug, 7911:21151). Start with 7582:44004 and 1331:28701. It will need a chat header and the "Phone Call" demo frames.
+1. **Onboarding, the rest**: device setup sheets (7908:*), resend email, errors, code expired.
 2. **Statistic** (1709:52508) and **Device** (1709:134346): family management; BarChart and DeviceAvatar exist.
 3. **Paywall**: the Targeted paywalls (7493:74521 and others, with a hero picture) and the two-plan state (7863:157794).
 4. **Scam Check's other sections**: upgrade, no internet, T&C. **Alert detail**.
