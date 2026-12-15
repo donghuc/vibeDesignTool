@@ -29,9 +29,9 @@ MANIFESTS = {
 TOKEN_RE = re.compile(r"(?<![\w./-])((?:sem|comp|color|effect)\.[a-z0-9][a-z0-9.-]*[a-z0-9]|spacing\.\d+|radius\.[a-z0-9]+)(?:@\d+)?")
 
 
-def token_names():
+def token_names(mode="*"):
     names = set()
-    for path in glob.glob(os.path.join(SPECS, "tokens", "*.json")):
+    for path in glob.glob(os.path.join(SPECS, "tokens", f"{mode}-*.json")):
         data = json.load(open(path))
         for group in ("sem", "comp", "ramps", "palette", "effects"):
             names.update(data.get(group, {}))
@@ -115,11 +115,16 @@ def check(path, tokens):
 def main():
     paths = sys.argv[1:] or sorted(glob.glob(os.path.join(SPECS, "**", "components", "*.md"), recursive=True))
     tokens = token_names()
+    by_product = {}
     if not tokens:
         sys.exit("no tokens: run tools/token-generator/export-specs.py first")
     failed = 0
     for path in paths:
-        errors = check(path, tokens)
+        # A product's pattern may only name its own product's tokens.
+        m = re.search(r"/specs/products/([^/]+)/", path)
+        if m and m.group(1) not in by_product:
+            by_product[m.group(1)] = token_names(m.group(1)) or tokens
+        errors = check(path, by_product[m.group(1)] if m else tokens)
         rel = os.path.relpath(path, REPO)
         if errors:
             failed += 1

@@ -263,7 +263,7 @@ Most of the work is in this repo, because the specs are written from its manifes
      - Badge, Chip, Radio and Switch: the colours are KinSense's.
      - Avatar: the initials font is hard-coded to Brygada 1918, and which fill is the library's is unclear.
      - SectionTitle: two different looks are both called Size=S (KinSense subheading-m vs KinShield caption-m).
-     - Radio: Pyffe's design uses blue, as with Checkbox (a decision like decision 7 may be needed).
+     - Radio and Switch: Pyffe's Figma draws them blue. Already decided (Hien, 2026-12-15, `docs/kinshield-plan.md`): they stay in the product's cyan.
      - Tabs and Link: measured on KinShield only.
      - Many props are in manifests but not drawn. Each spec names them under Source.
 
@@ -289,7 +289,16 @@ Most of the work is in this repo, because the specs are written from its manifes
    - The `kinsense` mode in `brand-modes.css` becomes the Strazee ramp and fonts (Brygada 1918, Hanken Grotesk) from `specs/tokens/`.
    - Core components first built for KinSense 1 (AvatarLocation, AvatarStack, BadgeStatus, GridItem, Indicator, SettingsList, IntroLayout, PlanPicker, ProgressBar, Chart) stay in core. Several are in no spec yet; they wait for the JSX rebuild (step 12).
    - `CHANGELOG.md` notes that `products/kinsense/` now means KinSense 2.0 (step 10).
-8. **Product specs for Pyffe, here** (decision 9), in `design-system/specs/products/pyffe/`:
+8. **Product specs for Pyffe, here** (decision 9). **Done 2026-12-15:** `README.md` (with the pattern index and Pyffe's choices for core components), 38 pattern specs, `overrides.md` (from `tools/specs/overrides.py`) and `screens.md`. 65 of 65 specs pass `check.py`; it now limits a product's specs to that product's tokens. Every link and `assets/` path resolves. Bugs and loose ends found here, outside the specs:
+   - QuoteBox: the `**…**` markup eats the masked email "abc***@email.com" on 5 screens.
+   - PermissionRow: "Enable" and "Enabled" are fixed English in Swift.
+   - ScanResult: the copy says "What KinShield found", and CallAlert's eyebrow says "Detected by KinShield". The app is called Pyffe.
+   - DeviceAvatars critical: every avatar draws a red badge that the next avatar covers.
+   - TextField: the caret is drawn before the typed value.
+   - BarChart: indigo means SMS in the chart but web in the MiniStat under it.
+   - Two slips in screen copy: "Before your turn this on", and a double space in the Caller ID guide.
+
+   The original outline for this step:
    - `README.md` from `context.md`
    - 38 pattern specs, most used first (SingleCard, TopBar, PageSheet, AskBar, ChatBubble, AlertItem, MascotTitle, Stat, IconBox, TextField …), Rings last
    - `overrides.md`, generated
