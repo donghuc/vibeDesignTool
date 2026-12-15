@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "screen": "onboarding/device",
+  "state": "name-filled",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Device setup \u00b7 Name filled",
+  "flow": "Onboarding",
+  "tags": [
+    "onboarding",
+    "device",
+    "name"
+  ],
+  "source": {
+    "figma": "7908:234161",
+    "note": "Step 1 with a name: Next. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "children": [
+            {
+              "id": "stepRow",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "noBack",
+                  "use": "Spacer",
+                  "size": 40
+                },
+                {
+                  "id": "s1",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "steps",
+                  "use": "StepDots",
+                  "count": 2,
+                  "current": 1
+                },
+                {
+                  "id": "s2",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "balance",
+                  "use": "Spacer",
+                  "size": 40
+                }
+              ]
+            },
+            {
+              "id": "nameBlock",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.40",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "titles",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "gap": "spacing.8",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "title",
+                      "use": "RawText",
+                      "text": "Give device a name",
+                      "style": "typography.subheading-m",
+                      "weight": "semibold",
+                      "color": "sem.text.primary",
+                      "align": "center",
+                      "wrap": true
+                    },
+                    {
+                      "id": "why",
+                      "use": "Button",
+                      "type": "Outline-Secondary",
+                      "size": "S",
+                      "label": "Why device name matters",
+                      "leadIcon": "ic-line-help-circle",
+                      "on": {
+                        "tap": {
+                          "emit": "why"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "deviceName",
+                  "use": "TextField",
+                  "label": "Device name",
+                  "required": true,
+                  "placeholder": "Ex: Mom\u2019s phone, Dad\u2019s tablet",
+                  "value": "Mom\u2019s phone",
+                  "focus": false
+                }
+              ]
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "sheetButtons",
+                "use": "Stack",
+                "axis": "vertical",
+                "gap": "spacing.12",
+                "paddingTop": "spacing.12",
+                "paddingLeading": "spacing.20",
+                "paddingTrailing": "spacing.20",
+                "paddingBottom": "spacing.40",
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "button1",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "XL",
+                    "label": "Next",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "next"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

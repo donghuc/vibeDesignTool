@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "screen": "onboarding/permission",
+  "state": "notifications",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Onboarding \u00b7 Notifications",
+  "flow": "Onboarding",
+  "tags": [
+    "onboarding",
+    "permission",
+    "notifications"
+  ],
+  "source": {
+    "figma": "1465:15816",
+    "note": "Asking for notifications: the mascot and two sample notifications are one picture (cropped from Figma at 3x). Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "align": "center",
+      "gap": "spacing.0",
+      "paddingTop": 91,
+      "stretch": true,
+      "children": [
+        {
+          "id": "notifTitle",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 244,
+          "children": [
+            {
+              "id": "notifTitleText",
+              "use": "RawText",
+              "text": "KinShield can protect you way better with notifications",
+              "style": "typography.heading-s",
+              "weight": "semibold",
+              "color": "sem.text.primary",
+              "align": "center",
+              "wrap": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "previewLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "preview",
+          "use": "Image",
+          "src": "illustration/notifications-preview",
+          "x": 20,
+          "y": 227,
+          "width": 353,
+          "height": 359
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "dockButtons",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.12",
+          "width": 393,
+          "x": 0,
+          "bottom": 0,
+          "paddingTop": "spacing.12",
+          "paddingLeading": "spacing.20",
+          "paddingTrailing": "spacing.20",
+          "paddingBottom": "spacing.40",
+          "children": [
+            {
+              "id": "button1",
+              "use": "Button",
+              "type": "Primary",
+              "size": "XL",
+              "label": "Enable notifications",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "enableNotifications"
+                }
+              }
+            },
+            {
+              "id": "button2",
+              "use": "Button",
+              "type": "Outline-Primary",
+              "size": "XL",
+              "label": "Later",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "later"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "schema": 1,
+  "screen": "onboarding/protection",
+  "state": "web-enabled",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Web Protection enabled",
+  "flow": "Onboarding",
+  "tags": [
+    "onboarding",
+    "protection",
+    "web",
+    "enabled"
+  ],
+  "source": {
+    "figma": "7908:233326",
+    "note": "Step 2: web protection enabled: Done. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "children": [
+            {
+              "id": "stepRow",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "noBack",
+                  "use": "Spacer",
+                  "size": 40
+                },
+                {
+                  "id": "s1",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "steps",
+                  "use": "StepDots",
+                  "count": 2,
+                  "current": 2
+                },
+                {
+                  "id": "s2",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "balance",
+                  "use": "Spacer",
+                  "size": 40
+                }
+              ]
+            },
+            {
+              "id": "enableBlock",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.40",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "enableHead",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "gap": "spacing.24",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "picture",
+                      "use": "Image",
+                      "src": "illustration/web-protection",
+                      "width": 140,
+                      "height": 140
+                    },
+                    {
+                      "id": "titles",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "gap": "spacing.8",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "title",
+                          "use": "RawText",
+                          "text": "Enable Web Protection",
+                          "style": "typography.subheading-m",
+                          "weight": "semibold",
+                          "color": "sem.text.primary",
+                          "align": "center",
+                          "wrap": true
+                        },
+                        {
+                          "id": "subtitle",
+                          "use": "RawText",
+                          "text": "Blocks **1,000,000** malware websites and viruses before they reach you",
+                          "style": "typography.caption-l",
+                          "color": "sem.text.secondary",
+                          "boldColor": "sem.text.primary",
+                          "align": "center",
+                          "wrap": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "rows",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": "spacing.12",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "rowCard1",
+                      "use": "SingleCard",
+                      "children": [
+                        {
+                          "id": "permission1",
+                          "use": "PermissionRow",
+                          "title": "Warning you when a website looks unsafe",
+                          "subtitle": "KinShield will ask for Safari Extension permission",
+                          "enabled": true,
+                          "on": {
+                            "enable": {
+                              "emit": "enable1"
+                            }
+                          }
+                        },
+                        {
+                          "id": "webTerms",
+                          "use": "RawText",
+                          "text": "By enabling this protection, you agree to our [[Terms and Conditions]]",
+                          "style": "typography.caption-s",
+                          "color": "sem.text.secondary",
+                          "linkColor": "sem.text.info",
+                          "wrap": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "sheetButtons",
+                "use": "Stack",
+                "axis": "vertical",
+                "gap": "spacing.12",
+                "paddingTop": "spacing.12",
+                "paddingLeading": "spacing.20",
+                "paddingTrailing": "spacing.20",
+                "paddingBottom": "spacing.40",
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "button1",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "XL",
+                    "label": "Done",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "done"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "PermissionRow",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "permissin_list"
+  },
+  "description": "A permission a protection needs: the title with Enabled or an Enable button, and what KinShield will ask for. Put it in a SingleCard.",
+  "props": {
+    "title": {
+      "type": "text"
+    },
+    "subtitle": {
+      "type": "text"
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "events": [
+    "enable"
+  ],
+  "children": false
+}

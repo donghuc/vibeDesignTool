@@ -96,13 +96,21 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
   - Button: `stroke<Type>` overrides (Outline-Primary in brand cyan).
   - Headless InputVerify: a focused boxed cell gets a 1.5 sem.border.active edge.
 
+  Device setup and the end of onboarding (10 more):
+  - device: name-empty, name-filled, plan, plan-selected;
+  - protection: call, call-enabled, web-enabled;
+  - setup: device-added, protected;
+  - permission: notifications.
+
+  New components: StepDots, SelectCard, PermissionRow, BulletList with check markers. Pictures: illustration/call-protection, web-protection, notifications-preview (cropped from a 3x export), mascot/notifications.
+
   Not built: the dimmed transition frames, the simulated-call demo (7582:44043 and others, all dimmed in Figma), resend email, the error and code-expired states, Apple/Google sign-in sheets, the T&C sheets, and the device-setup sheets (7908:*).
 
 ## Next (for a resumed session)
 
 Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tabs, Divider, Callout, Link, SectionTitle S). Not built yet, most useful first:
 
-1. **Onboarding, the rest**: device setup sheets (7908:*), resend email, errors, code expired.
+1. **Onboarding, the rest**: resend email, errors, code expired, Apple/Google sheets, T&C.
 2. **Statistic** (1709:52508) and **Device** (1709:134346): family management; BarChart and DeviceAvatar exist.
 3. **Paywall**: the Targeted paywalls (7493:74521 and others, with a hero picture) and the two-plan state (7863:157794).
 4. **Scam Check's other sections**: upgrade, no internet, T&C. **Alert detail**.

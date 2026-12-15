@@ -12,7 +12,7 @@ enum KinShield {
         "TopBar", "MascotBubble", "HeaderCard", "SingleCard", "DeviceAvatar", "DeviceAvatars",
         "IconBox", "Stat", "BarChart", "AlertItem", "AskBar",
         "PageSheet", "MascotTitle", "ChatBubble", "ScanResult", "RiskGauge", "StatusGlow",
-        "FilterChip", "PlanPrice", "PromoCard", "QuoteBox", "BulletList", "TextField", "Rings", "ChatColumn",
+        "FilterChip", "PlanPrice", "PromoCard", "QuoteBox", "BulletList", "TextField", "Rings", "ChatColumn", "StepDots", "SelectCard", "PermissionRow",
     ]
     /// Components that put "tap" on one part themselves.
     static let ownsTap: Set<String> = ["TopBar", "AskBar"]
@@ -214,7 +214,13 @@ struct KinShieldNode: View {
         case "QuoteBox":
             KSQuoteBox(title: context.string(node.props, "title"), text: context.string(node.props, "text") ?? "")
         case "BulletList":
-            KSBulletList(items: Self.lines(context.string(node.props, "items")))
+            KSBulletList(items: Self.lines(context.string(node.props, "items")), checks: context.string(node.props, "marker") == "check")
+        case "StepDots":
+            KSStepDots(count: Int(context.number(node.props, "count") ?? 2), current: Int(context.number(node.props, "current") ?? 1))
+        case "SelectCard":
+            KSSelectCard(picture: context.string(node.props, "picture") ?? "", title: context.string(node.props, "title") ?? "", subtitle: context.string(node.props, "subtitle") ?? "", selected: context.bool(node.props, "selected"))
+        case "PermissionRow":
+            KSPermissionRow(title: context.string(node.props, "title") ?? "", subtitle: context.string(node.props, "subtitle") ?? "", enabled: context.bool(node.props, "enabled"), event: node.events["enable"])
         case "TextField":
             KSTextField(
                 label: context.string(node.props, "label"),
@@ -1372,7 +1378,7 @@ struct KSPromoCard<Action: View>: View {
 
 /// content_inside_bubble: a white box (sem.surface.primary, a 0.5 sem.border.base edge, radius
 /// 8, 20 inside, 8 apart) quoting a message in a bubble: the sender in caption-l bold, the text
-/// in body-s.
+/// in body-s (**…** semibold).
 struct KSQuoteBox: View {
     let title: String?
     let text: String
@@ -1380,7 +1386,7 @@ struct KSQuoteBox: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let title, !title.isEmpty { KSLine(text: title, style: "caption-l", weight: .bold) }
-            Text(text)
+            richText(text, style: KinShield.style("body-s"), boldColor: nil)
                 .tokenParagraph(KinShield.style("body-s"), weight: .regular)
                 .foregroundStyle(KinShield.color("sem.text.primary"))
         }
@@ -1395,13 +1401,20 @@ struct KSQuoteBox: View {
 /// **…** semibold.
 struct KSBulletList: View {
     let items: [String]
+    /// "marker": "check" (the chat's "KinShield is ready to protect you"): a 24 ic-solid-check-circle
+    /// in sem.icon.info, 8 before each item, items 8 apart.
+    var checks = false
 
     var body: some View {
         let style = KinShield.style("body-m")
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: checks ? 8 : 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                HStack(alignment: .top, spacing: 0) {
-                    KSLine(text: "•", style: "body-m").frame(width: 16)
+                HStack(alignment: .top, spacing: checks ? 8 : 0) {
+                    if checks {
+                        IconView(name: "ic-solid-check-circle", size: 24).foregroundStyle(KinShield.color("sem.icon.info"))
+                    } else {
+                        KSLine(text: "•", style: "body-m").frame(width: 16)
+                    }
                     richText(item, style: style, boldColor: nil)
                         .tokenParagraph(style, weight: .regular)
                         .foregroundStyle(KinShield.color("sem.text.primary"))
@@ -1496,6 +1509,107 @@ struct KSChatColumn<Content: View>: View {
             Color.clear.overlay(alignment: .bottom) { column.fixedSize(horizontal: false, vertical: true) }.clipped()
         }
         .frame(width: 393, height: height)
+    }
+}
+
+/// Pyffe-process: the steps of a setup sheet. 24 circles 16 apart joined by a line: done ones
+/// sem.surface.info-alt with a white 14 check; the current one white with a 1 sem.border.info edge
+/// and its number in caption-s semibold sem.text.info; later ones with a 1 sem.border.base edge and
+/// the number in tertiary. Drawn from the frames (the parts were not read one by one).
+struct KSStepDots: View {
+    let count: Int
+    let current: Int
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(1...max(count, 1), id: \.self) { step in
+                if step > 1 {
+                    Rectangle().fill(KinShield.color(step <= current ? "sem.border.info" : "sem.border.base")).frame(width: 16, height: 1)
+                }
+                Group {
+                    if step < current {
+                        Circle().fill(KinShield.color("sem.surface.info-alt"))
+                            .overlay(IconView(name: "ic-line-check", size: 14).foregroundStyle(Color.white))
+                    } else {
+                        Circle().fill(Color.white)
+                            .overlay(Circle().strokeBorder(KinShield.color(step == current ? "sem.border.info" : "sem.border.base"), lineWidth: 1))
+                            .overlay(KSLine(text: String(step), style: "caption-s", weight: .semibold, color: step == current ? "sem.text.info" : "sem.text.tertiary"))
+                    }
+                }
+                .frame(width: 24, height: 24)
+            }
+        }
+    }
+}
+
+/// A protection to choose (KS_single_card with a list item): white at 80%, radius 20, 24 inside; an
+/// 80 picture, 8 to the title (body-m medium) and the subtitle (caption-m tertiary, 2 apart), and a
+/// 24 checkbox at the end (ds-checkbox M: chosen sem.icon.info, radius 6, a white check; not chosen
+/// white with a 1.5 sem.border.bolder edge). Chosen cards have a 1.5 sem.border.info edge.
+struct KSSelectCard: View {
+    let picture: String
+    let title: String
+    let subtitle: String
+    let selected: Bool
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        HStack(spacing: 16) {
+            HStack(spacing: 8) {
+                KSPicture(name: picture, size: 80)
+                VStack(alignment: .leading, spacing: 2) {
+                    KSLine(text: title, style: "body-m", weight: .medium)
+                    KSLine(text: subtitle, style: "caption-m", color: "sem.text.tertiary", lines: nil)
+                }
+            }
+            Spacer(minLength: 0)
+            Group {
+                if selected {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous).fill(KinShield.color("sem.icon.info"))
+                        .overlay(IconView(name: "ic-line-check", size: 16).foregroundStyle(Color.white))
+                } else {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.white)
+                        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(KinShield.color("sem.border.bolder"), lineWidth: 1.5))
+                }
+            }
+            .frame(width: 24, height: 24)
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(shape.fill(Color.white.opacity(0.8)))
+        .overlay(shape.strokeBorder(KinShield.color(selected ? "sem.border.info" : "sem.border.base"), lineWidth: selected ? 1.5 : 1))
+        .modifier(KSShadow(kind: "raised"))
+    }
+}
+
+/// permissin_list: a permission a protection needs. The title in body-m with, at its end,
+/// "Enabled" (caption-s sem.text.info) or an Enable button (Primary XS); the subtitle in caption-m
+/// tertiary, 2 under it. Put it in a SingleCard.
+struct KSPermissionRow: View {
+    let title: String
+    let subtitle: String
+    let enabled: Bool
+    let event: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .top, spacing: 4) {
+                KSLine(text: title, style: "body-m", lines: nil)
+                Spacer(minLength: 0)
+                if enabled {
+                    KSLine(text: "Enabled", style: "caption-s", color: "sem.text.info").fixedSize().padding(.top, 4)
+                } else {
+                    KSLine(text: "Enable", style: "action.xs", weight: .semibold, color: "comp.button.content")
+                        .fixedSize()
+                        .padding(.horizontal, 12)
+                        .frame(height: 24)
+                        .background(Capsule().fill(KinShield.color("comp.button.primary.fill")))
+                        .modifier(TapEmit(event: event))
+                }
+            }
+            KSLine(text: subtitle, style: "caption-m", color: "sem.text.tertiary", lines: nil)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

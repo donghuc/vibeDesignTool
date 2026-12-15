@@ -1,0 +1,24 @@
+{
+  "name": "StepDots",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "Pyffe-process"
+  },
+  "description": "The steps of a setup sheet: numbered circles joined by a line; done steps are blue with a check.",
+  "props": {
+    "count": {
+      "type": "number",
+      "default": 2
+    },
+    "current": {
+      "type": "number",
+      "default": 1
+    }
+  },
+  "events": [],
+  "children": false
+}

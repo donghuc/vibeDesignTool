@@ -1,0 +1,31 @@
+{
+  "name": "SelectCard",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "KS_single_card with ds-list-item and ds-checkbox (Select protection plan)"
+  },
+  "description": "A protection to choose: a picture, a title and a line under it, and a checkbox; the chosen card has a blue edge.",
+  "props": {
+    "picture": {
+      "type": "image"
+    },
+    "title": {
+      "type": "text"
+    },
+    "subtitle": {
+      "type": "text"
+    },
+    "selected": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "events": [
+    "tap"
+  ],
+  "children": false
+}

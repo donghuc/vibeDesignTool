@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "screen": "onboarding/device",
+  "state": "plan-selected",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Device setup \u00b7 Protection chosen",
+  "flow": "Onboarding",
+  "tags": [
+    "onboarding",
+    "device",
+    "protection",
+    "plan"
+  ],
+  "source": {
+    "figma": "7908:233873",
+    "note": "Both protections chosen: Done. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "children": [
+            {
+              "id": "stepRow",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "back",
+                  "use": "Button",
+                  "type": "White-Secondary",
+                  "size": "M",
+                  "iconOnly": true,
+                  "leadIcon": "ic-line-arrow-left",
+                  "on": {
+                    "tap": {
+                      "emit": "back"
+                    }
+                  }
+                },
+                {
+                  "id": "s1",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "steps",
+                  "use": "StepDots",
+                  "count": 2,
+                  "current": 2
+                },
+                {
+                  "id": "s2",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "balance",
+                  "use": "Spacer",
+                  "size": 40
+                }
+              ]
+            },
+            {
+              "id": "planBlock",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.40",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "titles",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "gap": "spacing.8",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "title",
+                      "use": "RawText",
+                      "text": "Select protection plan",
+                      "style": "typography.subheading-m",
+                      "weight": "semibold",
+                      "color": "sem.text.primary",
+                      "align": "center",
+                      "wrap": true
+                    },
+                    {
+                      "id": "subtitle",
+                      "use": "RawText",
+                      "text": "Based on who will use this device, you can select the right protection",
+                      "style": "typography.caption-l",
+                      "color": "sem.text.secondary",
+                      "boldColor": "sem.text.primary",
+                      "align": "center",
+                      "wrap": true
+                    }
+                  ]
+                },
+                {
+                  "id": "plans",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": "spacing.12",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "callPlan",
+                      "use": "SelectCard",
+                      "picture": "illustration/call-protection",
+                      "title": "Call Protection",
+                      "subtitle": "Detects scam signals from calls",
+                      "selected": true,
+                      "on": {
+                        "tap": {
+                          "emit": "toggleCall"
+                        }
+                      }
+                    },
+                    {
+                      "id": "webPlan",
+                      "use": "SelectCard",
+                      "picture": "illustration/web-protection",
+                      "title": "Web Protection",
+                      "subtitle": "Warns you about suspicious websites and links",
+                      "selected": true,
+                      "on": {
+                        "tap": {
+                          "emit": "toggleWeb"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "sheetButtons",
+                "use": "Stack",
+                "axis": "vertical",
+                "gap": "spacing.12",
+                "paddingTop": "spacing.12",
+                "paddingLeading": "spacing.20",
+                "paddingTrailing": "spacing.20",
+                "paddingBottom": "spacing.40",
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "button1",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "XL",
+                    "label": "Done",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "done"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

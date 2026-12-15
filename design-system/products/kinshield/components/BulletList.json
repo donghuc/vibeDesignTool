@@ -12,6 +12,14 @@
   "props": {
     "items": {
       "type": "text"
+    },
+    "marker": {
+      "type": "enum",
+      "values": [
+        "bullet",
+        "check"
+      ],
+      "default": "bullet"
     }
   },
   "events": [],

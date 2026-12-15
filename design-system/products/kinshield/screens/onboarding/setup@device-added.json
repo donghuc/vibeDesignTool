@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "screen": "onboarding/setup",
+  "state": "device-added",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Onboarding \u00b7 Device added",
+  "flow": "Onboarding",
+  "tags": [
+    "onboarding",
+    "setup",
+    "device",
+    "enable"
+  ],
+  "source": {
+    "figma": "2294:330002",
+    "note": "The device is added; enable its protection now or later. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {
+    "country": "Vietnam",
+    "family": "Tran family",
+    "device": "Mom\u2019s phone"
+  },
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "title": "Pyffe",
+      "slots": {
+        "lead": [
+          {
+            "id": "avatar",
+            "use": "Image",
+            "src": "mascot/protected",
+            "width": 40,
+            "height": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": "chat",
+      "use": "Free",
+      "children": [
+        {
+          "id": "conversation",
+          "use": "ChatColumn",
+          "x": 0,
+          "y": 116,
+          "height": 560,
+          "children": [
+            {
+              "id": "user1",
+              "use": "ChatBubble",
+              "role": "user",
+              "text": "Here is my family information",
+              "children": [
+                {
+                  "id": "box1",
+                  "use": "QuoteBox",
+                  "text": "Country: {country}\nName: {family}"
+                }
+              ]
+            },
+            {
+              "id": "app2",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "Your family is ready. Now **add a device** so it can be protected.",
+              "textColor": "primary"
+            },
+            {
+              "id": "user3",
+              "use": "ChatBubble",
+              "role": "user",
+              "text": "I added a device",
+              "children": [
+                {
+                  "id": "box3",
+                  "use": "QuoteBox",
+                  "text": "Device name: {device}\nProtection:\n**Call Protection**\n**Web Protection**"
+                }
+              ]
+            },
+            {
+              "id": "app4",
+              "use": "ChatBubble",
+              "role": "app",
+              "text": "You need to **enable protection** so KinShield can protect this device",
+              "textColor": "primary"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "dockButtons",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.12",
+          "width": 393,
+          "x": 0,
+          "bottom": 0,
+          "paddingTop": "spacing.12",
+          "paddingLeading": "spacing.20",
+          "paddingTrailing": "spacing.20",
+          "paddingBottom": "spacing.40",
+          "children": [
+            {
+              "id": "button1",
+              "use": "Button",
+              "type": "Primary",
+              "size": "XL",
+              "label": "Enable now",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "enableNow"
+                }
+              }
+            },
+            {
+              "id": "button2",
+              "use": "Button",
+              "type": "Outline-Primary",
+              "size": "XL",
+              "label": "Later",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "later"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
