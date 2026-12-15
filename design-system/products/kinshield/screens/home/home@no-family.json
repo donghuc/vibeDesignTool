@@ -1,0 +1,285 @@
+{
+  "schema": 1,
+  "screen": "home/home",
+  "state": "no-family",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Home \u00b7 Not in a family",
+  "flow": "Home MEMBER",
+  "tags": [
+    "home",
+    "member",
+    "no family",
+    "not protected"
+  ],
+  "source": {
+    "figma": "6603:207549",
+    "note": "A phone that is in no family: not protected until it joins one. Alerts show All clear. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {
+    "statLabel": "Protected last 7 days",
+    "statValue": "890",
+    "alerts": [
+      {
+        "initials": "AR",
+        "badge": "ic-solid-call",
+        "device": "A really long device name will show like this",
+        "time": "2m ago",
+        "where": "This device",
+        "message": "Blocked a scam call"
+      },
+      {
+        "initials": "TT",
+        "badge": "ic-solid-call",
+        "device": "Tien's iPhone",
+        "time": "1h ago",
+        "where": "This device",
+        "message": "Blocked a fake bank message"
+      },
+      {
+        "initials": "E",
+        "badge": "ic-solid-call",
+        "device": "Emma's iPad",
+        "time": "3h ago",
+        "where": "Family",
+        "message": "Blocked a suspicious link"
+      }
+    ],
+    "bubble": "This device **needs to join a\nfamily** to be protected!",
+    "familyLine": "Family: Tran family",
+    "week": "48/87, 154/146, 173/77, 173/48, 10/125, 67/106, 154/48",
+    "days": "1/10, 2/10, 3/10, 4/10, 5/10, 6/10, 7/10",
+    "tooltip": "Today, 230 time(s)"
+  },
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glow",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "slots": {
+        "lead": [
+          {
+            "id": "lockup",
+            "use": "Image",
+            "src": "brand/lockup",
+            "width": 140,
+            "height": 31
+          }
+        ],
+        "trail": [
+          {
+            "id": "settings",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-solid-settings-02",
+            "on": {
+              "tap": {
+                "emit": "openSettings"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "padding": "spacing.20",
+      "gap": "spacing.40",
+      "stretch": true,
+      "children": [
+        {
+          "id": "header",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": -20,
+          "stretch": true,
+          "children": [
+            {
+              "id": "mascot",
+              "use": "MascotBubble",
+              "text": "{bubble}",
+              "mascot": "mascot/not-protected",
+              "tone": "glow"
+            },
+            {
+              "id": "device",
+              "use": "HeaderCard",
+              "tone": "critical",
+              "icon": "ic-solid-alert-circle",
+              "children": [
+                {
+                  "id": "titles",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": "spacing.4",
+                  "children": [
+                    {
+                      "id": "title",
+                      "use": "RawText",
+                      "text": "This device",
+                      "style": "typography.subheading-m",
+                      "weight": "semibold",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "status",
+                      "use": "RawText",
+                      "text": "Not protected",
+                      "style": "typography.caption-m",
+                      "color": "sem.text.secondary"
+                    }
+                  ]
+                },
+                {
+                  "id": "join",
+                  "use": "Button",
+                  "type": "Primary",
+                  "size": "L",
+                  "label": "Join family to be protected",
+                  "fullWidth": true,
+                  "on": {
+                    "tap": {
+                      "emit": "joinFamily"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "alerts",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "alertsTitle",
+              "use": "RawText",
+              "text": "Alerts",
+              "style": "typography.body-l",
+              "weight": "medium",
+              "color": "sem.text.primary"
+            },
+            {
+              "id": "alertCard",
+              "use": "SingleCard",
+              "shadow": "soft",
+              "children": [
+                {
+                  "id": "clear",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "gap": "spacing.8",
+                  "paddingTop": "spacing.8",
+                  "paddingBottom": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "clearPicture",
+                      "use": "Image",
+                      "src": "mascot/all-clear",
+                      "width": 120,
+                      "height": 120
+                    },
+                    {
+                      "id": "clearTitle",
+                      "use": "RawText",
+                      "text": "All clear!",
+                      "style": "typography.body-l",
+                      "weight": "semibold",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "clearText",
+                      "use": "RawText",
+                      "text": "Scam alerts from the last 30 days will appear here when you have them",
+                      "style": "typography.caption-l",
+                      "color": "sem.text.tertiary",
+                      "align": "center",
+                      "wrap": true
+                    }
+                  ]
+                }
+              ],
+              "slots": {
+                "action": [
+                  {
+                    "id": "seeAll",
+                    "use": "Button",
+                    "type": "Secondary",
+                    "size": "L",
+                    "label": "See all",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "openAlerts"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "askRoom",
+          "use": "Spacer",
+          "size": 88
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "askRow",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 393,
+          "x": 0,
+          "bottom": 0,
+          "children": [
+            {
+              "id": "ask",
+              "use": "AskBar",
+              "placeholder": "Paste a link or message to check",
+              "on": {
+                "tap": {
+                  "emit": "openScamCheck"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

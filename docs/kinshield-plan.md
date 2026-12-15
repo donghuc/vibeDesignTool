@@ -293,6 +293,18 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
   - home@member-device (a member's home with the lockup and the mini stats).
   - Fixed: MiniStat's label was cut by a Spacer taking half the row.
 
+- Device page and Paywall OWNER, 2026-12-15: 13 screens:
+  - family/devices: remove-confirm, removed, remove-failed, leave-confirm, reactivated, upgraded;
+  - home: removed, no-family;
+  - family/statistic@family-picker;
+  - subscription/paywall: data-local, more-insight, more-devices.
+
+  Change: Dialog `icon` (a red alert tile) and `bullets` (check lines).
+
+  Pictures: illustration data-local, more-insight, more-devices.
+
+  Not built: the four dimmed targeted paywalls on the Paywall page (unsafe sites, auto-block, kids, chat apps); Figma greys them out, taken as not in scope yet.
+
 ## Next (for a resumed session)
 
 Built so far (2026-12-15):
@@ -302,13 +314,15 @@ Built so far (2026-12-15):
 
 Not built yet, most useful first:
 
-1. **Remove-device flow** (Device page 1709:134346) and the **Paywall OWNER page's own targeted paywalls** (7493:74521).
 2. **Settings, the rest**: About/T&C pages (About Us + T&C 1709:179266, Update T&C 4633:134033), the account delete flow (verify email, deleted), follow-ups after rating.
 3. **VPN page** states (9602:211098; most frames are the iOS VPN and profile system flow).
 4. **Android permission guides** (Mode and Permission, the Android column): the same Step pattern, with Android screenshots to crop.
 5. **Scam Check character-limit typing states** (200/200, 2000/2000 with Upgrade).
 6. **Dark mode**: tokens-dark.json exists, but no screen was compared in dark; the pictures (background, mascot) have no dark versions.
-7. Open design question for Hien: Figma draws Switch and Radio in blue; the Headless controls use the product accent (cyan).
+
+## Decided by Hien
+
+- 2026-12-15: Switch and Radio stay in KinShield's cyan (the Headless controls with the product accent), although Figma draws them blue.
 
 ## Decided without Hien
 

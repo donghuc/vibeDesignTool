@@ -161,7 +161,8 @@ struct KinShieldNode: View {
         case "CallAlert":
             KSCallAlert(eyebrow: context.string(node.props, "eyebrow") ?? "Detected by KinShield", title: context.string(node.props, "title") ?? "", note: context.string(node.props, "note") ?? "", mascot: context.string(node.props, "mascot") ?? "mascot/high-risk")
         case "Dialog":
-            KSDialog(title: context.string(node.props, "title") ?? "", text: context.string(node.props, "text") ?? "", picture: context.string(node.props, "picture"), center: context.bool(node.props, "center")) {
+            KSDialog(title: context.string(node.props, "title") ?? "", text: context.string(node.props, "text") ?? "", picture: context.string(node.props, "picture"), center: context.bool(node.props, "center"),
+                     icon: context.string(node.props, "icon"), bullets: (context.string(node.props, "bullets") ?? "").split(separator: "\n").map(String.init)) {
                 NodeList(nodes: node.slots["buttons"] ?? [], context: context, path: path + "/buttons")
             }
         case "ChoiceCard":
@@ -1864,6 +1865,11 @@ struct KSDialog<Buttons: View>: View {
     let picture: String?
     /// Centred title and text (the "proceed anyway?" warning on an unsafe site).
     var center = false
+    /// A 48 sem.surface.critical tile (radius 12, a 0.5 sem.border.critical edge) with this 24 icon in sem.icon.critical, centred above the
+    /// title, 16 apart (leaving the family, removing a device).
+    var icon: String? = nil
+    /// Lines under the text, each after a 16 check, caption-l secondary, 8 apart.
+    var bullets: [String] = []
     @ViewBuilder let buttons: Buttons
 
     var body: some View {
@@ -1871,8 +1877,27 @@ struct KSDialog<Buttons: View>: View {
             KinShield.color("sem.surface.scrim")
             VStack(spacing: 0) {
                 VStack(alignment: center ? .center : .leading, spacing: 8) {
+                    if let icon, !icon.isEmpty {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous).fill(KinShield.color("sem.surface.critical"))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(KinShield.color("sem.border.critical"), lineWidth: 0.5))
+                            .overlay(IconView(name: icon, size: 24).foregroundStyle(KinShield.color("sem.icon.critical")))
+                            .frame(width: 48, height: 48)
+                            .padding(.bottom, 8)
+                    }
                     Text(title).tokenParagraph(KinShield.style("subheading-m"), weight: .semibold).foregroundStyle(KinShield.color("sem.text.primary")).multilineTextAlignment(center ? .center : .leading)
                     Text(text).tokenParagraph(KinShield.style("body-m"), weight: .regular).foregroundStyle(KinShield.color("sem.text.tertiary")).multilineTextAlignment(center ? .center : .leading)
+                    if !bullets.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach(Array(bullets.enumerated()), id: \.offset) { _, line in
+                                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                    IconView(name: "ic-line-check", size: 16).foregroundStyle(KinShield.color("sem.icon.secondary"))
+                                    KSLine(text: line, style: "caption-l", color: "sem.text.secondary", lines: nil)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                }
+                            }
+                        }
+                        .padding(.top, 8)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: center ? .center : .leading)
                 .padding(EdgeInsets(top: 24, leading: 24, bottom: 0, trailing: 24))

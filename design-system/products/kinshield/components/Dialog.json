@@ -22,6 +22,14 @@
     "center": {
       "type": "boolean",
       "default": false
+    },
+    "icon": {
+      "type": "icon",
+      "description": "A red alert badge above the title."
+    },
+    "bullets": {
+      "type": "text",
+      "description": "Lines under the text, one per line, each after a check."
     }
   },
   "events": [],
