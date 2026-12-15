@@ -698,6 +698,7 @@ The only list of open questions and provisional decisions. Pending work is in `t
 ### Old DS repo (`donghuc/headless-design-system`)
 - Web only (HTML, CSS, JS). Outdated: lists KinSense as blue with Zalando Sans and has no Strazee mode.
 - Useful as a model for docs: each component has a `.d.ts` and a `.prompt.md`; `PROTOTYPING.md` holds the team's rules.
+- Since 2026-12-15 it is where this repo publishes specs (see the dated entry "headless-design-system gets the specs"). It now has the Strazee mode and KinSense 2.0.
 
 ### KinSense 2.0 screen "Map view - caregiver" (node 27673:113341)
 - Lime brand, Brygada 1918 headings, Hanken Grotesk body. About ten components.
@@ -2122,3 +2123,29 @@ The four review reports (app, Player, KChat, docs) were checked again against th
 - **2026-12-15, KinShield build finished.** 206 screens, 38 components. Left: the Android guides (no Android platform in the Player) and dark mode (KinShield's cards are hard-coded white; no dark design in Figma). See "Next" in `docs/kinshield-plan.md`.
 - **2026-12-15, KinShield on Android.** KinShield now lists Android; the Player draws Android's status bar for Android screens. 7 Android screens (5 permission guides, 2 enable sheets). 213 KinShield screens in all. Dark mode skipped (Hien).
 - **2026-12-15, greyed-out designs.** 4 targeted paywalls and 7 Android guides (DNS protection, Call Redirection). 224 KinShield screens, 14 of them Android.
+
+## 2026-12-15: headless-design-system gets the specs
+
+- **Decisions (Hien, 2026-12-15).** Plan: `docs/notes/headless-ds-migration-plan.md`.
+  - This repo holds the latest tokens and foundation and is upstream of headless-design-system.
+  - PMs get a plain spec per component, not React. The React components there are rebuilt from the specs later.
+  - KChat is out; headless-design-system keeps only its brand.
+  - Pyffe there is this repo's KinShield, and KinSense there is KinSense 2.0.
+- **Written here, in `design-system/specs/`.**
+  - 27 core component specs, `README.md` and `recipes.md`.
+  - `tokens/`, from `tools/token-generator/export-specs.py`. `generate.py` gained `--brand`/`--out` for the default, ShieldNet and SkyTrack brands; product output is byte-identical.
+  - `products/pyffe/`: 38 pattern specs, README, overrides, screen catalogue.
+  - `products/kinsense/`: MapPin, README, overrides, screen catalogue.
+- **The rules.**
+  - Format and rules: `docs/notes/component-spec-template.md`.
+  - Checker: `tools/specs/check.py`. 66 of 66 specs pass.
+  - Generated files: `tools/specs/overrides.py`, `tools/specs/screens-catalogue.py`.
+- **Published** with `tools/specs/publish.py`. It records what it copied in the checkout's `specs/.published.json` and stops if a published file was edited there. headless-design-system commit `d94d7bf`:
+  - Its `Py*` layer and KinSense 1 were retired.
+  - Its Pyffe, KinSense and KChat ramps were updated.
+  - SKILL.md, readme.md, PROTOTYPING.md and CHANGELOG were rewritten.
+- **Keep the specs in step.** When a component, pattern, product override or screen changes here, update its spec, run `check.py`, regenerate the catalogue or overrides, and publish.
+- **Found while writing the specs, not fixed yet.**
+  - Many Headless defaults in the Player are KinSense's values: the Button fills, the Badge, Chip, Radio and Switch colours, and Brygada as the Avatar initials font. Each core spec marks them. Fix: read those components in Headless Figma, then move KinSense's values into KinSense's overrides.
+  - KinShield bugs are listed in the plan, step 8.
+

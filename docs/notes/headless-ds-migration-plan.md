@@ -308,7 +308,16 @@ Most of the work is in this repo, because the specs are written from its manifes
    - Move `products/pyffe/` to `_to_delete/pyffe-retired-<date>/`, except the pictures and logos kept by C13.
    - Remove the Py* sections from `SKILL.md`, `readme.md` and `PROTOTYPING.md` (prompt examples, the Py* chrome rules), and point them to `products/pyffe/` specs.
    - `PyButton` and the other `Py*` names stop existing. The pattern spec names are this repo's (`TopBar`, `PageSheet`). Note in `CHANGELOG.md` that PMs' old prompts with `Py*` names need rewriting.
-10. **Product specs for KinSense 2.0, here** (decision 10): `README.md`, `MapPin.md`, `overrides.md`, `screens.md`, assets. Publish into `products/kinsense/`.
+10. **Product specs for KinSense 2.0, here** (decision 10): `README.md`, `MapPin.md`, `overrides.md`, `screens.md`, assets. Publish into `products/kinsense/`. **Done 2026-12-15.**
+
+**Steps 5, 6, 7, 9 and 11 done 2026-12-15.**
+- `tools/specs/publish.py` copied 316 files into headless-design-system. In that repo:
+  - The old Pyffe and KinSense 1 folders moved to its `_to_delete/`, which is not tracked. The old Pyffe pictures are kept in `products/pyffe/assets/extra/illus/` and its logos in `assets/logo/`.
+  - The Pyffe, KinSense and KChat ramps and KinSense's fonts were updated in `brand-modes.css` and `fonts.css`.
+  - The 8 icons were added and `icon-data.js` rebuilt.
+  - SKILL.md, readme.md, PROTOTYPING.md and CHANGELOG were rewritten, and the brand cards point at the KinSense 2.0 app icon.
+  - Commit `d94d7bf`, pushed.
+- Left: re-sync Claude Design (`PROTOTYPING.md` §7, DS owner). Then step 12, the React rebuild.
 11. **Record here.** A dated entry in `docs/context.md`: specs are generated from this repo, which is upstream, and headless-design-system is a published copy. Also update the "Old DS repo" finding, which now calls it outdated without saying what replaces it.
 
 12. **Later: rebuild the JSX from the specs** (decision 3), in headless-design-system:

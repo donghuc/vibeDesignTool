@@ -26,7 +26,7 @@ Written from the Figma file only. No product document was available; replace thi
 | Patterns | `components/` here, one spec each |
 | Values for core components | `overrides.md` here, and "Pyffe's choices" below |
 | Screens | `screens.md` here: 224 states in 20 flows, each with its Figma frame, the parts it is built from and its copy |
-| Pictures | `assets/`: mascot poses, illustrations, permission screenshots, app icons, the screen background, badges, the logo lockup |
+| Pictures | `assets/`: mascot poses, illustrations, permission screenshots, app icons, the screen background, badges, the logo lockup. Kept from the earlier layer: the vector logos in `assets/logo/` (brandmark, mono, app icons) and its 45 mascot and hero pictures in `assets/extra/illus/`. No screen here uses the extras; some are other renders of the poses in `assets/mascot/` |
 
 ## Patterns
 
