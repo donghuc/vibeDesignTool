@@ -146,7 +146,7 @@ All settled by decision 1 (this repo wins). The column says what the spec states
 | C7 | Divider | 0.5, `sem.border.base` | 1 px `black-a8` |
 | C8 | Tabs | Pills type | Underline only |
 | C9 | Names | InputVerify, InputTextarea, Sheet type modal/inline | CodeInput; no textarea; Sheet always modal |
-| C10 | Checkbox colour | chosen `sem.icon.info` (inside KinShield's SelectCard) | brand. **Still open (Q5):** a library value or a Pyffe one? |
+| C10 | Checkbox colour | chosen `sem.icon.info` (inside KinShield's SelectCard) | brand. **Still open (Q2):** a library value or a Pyffe one? |
 | C11 | Stale docs | — | `SKILL.md` "Not in the system yet" lists parts that exist; `_ds_manifest.json` lists retired parts; `readme.md` counts six modes, there are seven |
 
 C4 and C5 break a written rule: `SKILL.md` and `readme.md` call the pill on every badge and chip "the signature shape". The spec index states the real rule instead: pills on buttons, avatars and search fields; badges and square chips per their specs.
