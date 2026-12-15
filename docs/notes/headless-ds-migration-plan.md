@@ -247,11 +247,12 @@ The full rule applies here: a pattern spec when the part anchors a screen or rec
 
 Most of the work is in this repo, because the specs are written from its manifests and Swift. Only the copy step touches headless-design-system.
 
-1. **Template, here.** Add `docs/notes/component-spec-template.md` with the Sheet spec as its worked example. Review it with Hien before writing the other 26 and the 39 product specs; the format is the costly thing to change later.
+1. **Template, here.** Done 2026-12-15: `docs/notes/component-spec-template.md` (sections, rules, example notation, checks) and the first spec, `design-system/specs/components/Sheet.md`. Waiting for Hien's review before the other 26 and the 39 product specs; the format is the costly thing to change later.
 2. **Tokens, here.**
    - `generate.py`: a `--brand <file>` option, for default, shieldnet-360 and skytrack. Product runs stay byte-identical (check KinSense, KinShield and KChat output before and after).
    - New `tools/token-generator/export-specs.py`: writes `specs/tokens/*.json` and fills the README's tables.
    - Dark for strazee only if KinSense has a dark design (it has none today).
+   - Export the effect tokens too. Specs name shadows as `effect.shadow.up.200` and so on, but the generator does not output `effect.json` today (found while writing Sheet).
 3. **Specs, here,** in `design-system/specs/` (decision 4), most used first:
    1. Sheet, Modal, Button, ListItem, NavTop, ButtonDock
    2. Badge, Chip, Tabs, Callout, Divider, Card
