@@ -1,8 +1,8 @@
 # Migration plan: vibeDesignTool foundation and components → headless-design-system
 
-Written 2026-12-15, revised three times the same day after Hien's answers (section 0). A plan only: nothing in either repo was changed except this file.
+Written 2026-12-15, revised four times the same day after Hien's answers (section 0). A plan only: nothing in either repo was changed except this file.
 
-Goal: PMs can use what vibeDesignTool has built and measured in their own AI flows, through headless-design-system (`donghuc/headless-design-system`, local clone `~/Documents/Claude/Projects/KinShield/Headless Design System (KinShield)`). KChat stays out; it gets its own repo later. headless-design-system keeps only KChat's brand tokens.
+Goal: PMs can use what vibeDesignTool has built and measured in their own AI flows, through headless-design-system (`donghuc/headless-design-system`, local clone `~/Documents/Claude/Projects/KinShield/Headless Design System (KinShield)`). That covers the product-agnostic foundation and components, and (since decisions 9 and 10) the KinShield/Pyffe and KinSense 2.0 product layers. KChat stays out; it gets its own repo later. headless-design-system keeps only KChat's brand tokens.
 
 Read for this plan: this repo's `design-system/`, `docs/context.md`, `docs/formats.md`, `docs/notes/kchat-component-inventory.md`, `tools/token-generator/generate.py`, and the Swift that draws the Headless components (`player/Player/Player/Spike/Components.swift`), because most measured values are only written there. In headless-design-system: `SKILL.md`, `PROTOTYPING.md`, `readme.md`, `CHANGELOG.md`, `core/`, `products/`. The GitHub `main` (last commit 44b43e5, 2026-10-28) has the same files as the local clone.
 
@@ -16,10 +16,16 @@ Read for this plan: this repo's `design-system/`, `docs/context.md`, `docs/forma
 6. **headless-design-system's `products/kinsense` (KinSense 1, blue) is retired.** KinSense there means KinSense 2.0 from this repo, on the Strazee tokens.
 7. **The checked colour in KinShield's SelectCard (`sem.icon.info`) is Pyffe's choice, not the library's.** This repo is the reference: the colour belongs to the KinShield/Pyffe product layer, and the Checkbox spec does not take it.
 8. **Status bar, home indicator and keyboard are left to each AI tool.** No spec.
+9. **Pyffe is KinShield.** headless-design-system's Pyffe layer is replaced by this repo's KinShield foundation and design: its 38 components, product overrides, 224 screens, images and icons. The old `Py*` components, patterns, templates and UI kit there are retired.
+10. **KinSense 2.0 is the latest KinSense.** This repo's `products/kinsense` (Figma `9bZr7WmE3EjEGAye9R6ZdU`, Strazee brand) replaces the retired KinSense 1 layer.
+
+Folders in headless-design-system (my call, as asked):
+- **KinSense 2.0 → `products/kinsense/`.** The product's name did not change, so the folder keeps its name. KinSense 1 moves to `_to_delete/` first (step 7).
+- **This repo's `products/kinshield/` → `products/pyffe/`**, and the brand mode stays `data-mode="pyffe"`. The app's screens, its Figma file ("Pyffe") and its brand file (`pyffe-brand-tokens.json`) all say Pyffe; only this repo still says KinShield (`products/kinshield/context.md`, "Name"). PMs already write `Product: Pyffe`, and keeping the name avoids breaking that. The publish script maps `kinshield` → `pyffe`, and every product spec says "KinShield in vibeDesignTool" once. Renaming this repo's folder to `pyffe` would remove the mapping, but it touches the Player, the app and 224 screen files, so it is not part of this plan.
 
 What follows from them:
 - Conflicts C1–C9 (section 4) are settled in this repo's favour. What is left is writing the change down, plus fixing the headless-design-system rules that contradict it (the "pill on every badge and chip" rule).
-- The JSX work in the first version of this plan moves to the last phase (section 6, step 9). Specs go in a new top-level `specs/` folder in headless-design-system.
+- The JSX work in the first version of this plan moves to the last phase (section 6, step 12). Specs go in a new top-level `specs/` folder in headless-design-system.
 - The spec says plainly what was not measured. This repo's 28 Headless components are drafts that cover only the variants one product used, and the spec must not hide that.
 
 ## 1. Corrections to the brief (from the first version, still true)
@@ -28,7 +34,7 @@ What follows from them:
 2. **Checkbox is a poor example.** This repo has no Headless Checkbox; its only `Checkbox` is KChat Mobile's, which is excluded. The one Headless checkbox measured here sits inside KinShield's `SelectCard` (ds-checkbox M: 24, radius 6, chosen `sem.icon.info`, not chosen white with a 1.5 `sem.border.bolder` edge). Its size, radius and unchecked edge go into a partial Checkbox spec. The checked colour is Pyffe's (decision 7), so the spec lists it under "Not measured yet", to be read from `ds-checkbox` in Headless Figma.
 3. **Sheet and Badge are not new.** Both exist in headless-design-system; this repo adds measured values and variants.
 4. **"Pattern" in headless-design-system means a product-level screen block.** Product-agnostic work ends as a **component spec** or a **recipe**. The criterion "product-specific shape" cannot apply to it, so section 5 uses the other three.
-5. **The product-agnostic part is small:** 28 Headless component manifests (all `status: draft`), the foundation primitives, the Headless icon pack and the token pipeline. KinShield (38 components, 224 screens), KinSense (275 screens) and KChat Mobile (71 components, 100 screens) are product work.
+5. **The product-agnostic part is small:** 28 Headless component manifests (all `status: draft`), the foundation primitives, the Headless icon pack and the token pipeline. The bulk is product work: KinShield (38 components, 224 screens) and KinSense 2.0 (1 component, 273 screens plus 2 specimens), both migrated since decisions 9 and 10. KChat Mobile (71 components, 100 screens) stays out.
 
 ## 2. What is product-agnostic and what is KChat-specific
 
@@ -41,11 +47,26 @@ What follows from them:
 | `design-system/systems/headless/icons/svg/` | 3,145 SVGs from the Headless Assets file | The 9 SVGs headless-design-system lacks (section 3.3) |
 | `docs/formats.md` §2 (manifest prop types) | The vocabulary of props | The spec's prop table uses the same types, so a later script can check specs against manifests |
 
+### Product layers: migrated (decisions 9 and 10)
+
+| Here | Becomes in headless-design-system |
+|---|---|
+| `products/kinshield/context.md`, `product.json` | `products/pyffe/README.md`: what the product is, brand, fonts, platforms (iOS and Android), Figma files, voice |
+| `products/kinshield/components/*.json` (38) + `KinShield.swift` | `products/pyffe/components/<Name>.md`, one pattern spec each (section 5) |
+| `products/kinshield/overrides/components.json` | `products/pyffe/overrides.md`: Pyffe's values for core components (Button fills, ListItem gaps), plus the Checkbox checked colour (decision 7) |
+| `products/kinshield/screens/` (224, 20 flows) | `products/pyffe/screens.md`: a generated catalogue, the screen-level recipes (section 3.4) |
+| `products/kinshield/images/` (72 files, 7 MB), `icons/svg/` | `products/pyffe/assets/`, same subfolders |
+| `products/kinsense/context.md`, `product.json` | `products/kinsense/README.md` |
+| `products/kinsense/components/MapPin.json` | `products/kinsense/components/MapPin.md` |
+| `products/kinsense/overrides/components.json`, `tokens.json` | `products/kinsense/overrides.md` (the token overrides are already inside the exported tokens; listed for reference) |
+| `products/kinsense/screens/` (273, specimens left out) | `products/kinsense/screens.md` |
+| `products/kinsense/images/` (77 files, 12 MB), `icons/svg/` | `products/kinsense/assets/` |
+
 ### Product-agnostic: not migrated
 
 - `foundation/primitives.json` (Stack, RawText, Image, Icon, Shape, Spacer, Scroll, Free, Overlay, Keyboard): the Player's layout vocabulary, not design system parts. Any target (HTML, SwiftUI, Figma) has its own.
 - Status bar, home indicator and keyboard (decision 8). The Player draws them for iOS and Android; AI tools draw their own. `specs/README.md` says so in one line.
-- Screen and flow files, and Player-only props (`x`/`y`, `when`, `layoutFrom`, `scrollY` as a number, `overrides`).
+- Screen and flow JSON files themselves (the screens go over as a generated catalogue, 3.4), and Player-only props (`x`/`y`, `when`, `layoutFrom`, `scrollY` as a number, `overrides`).
 
 ### KChat-specific: excluded
 
@@ -135,6 +156,21 @@ KinSense's overrides (`strazee-override.json`, the per-heading letter spacing) a
 
 This repo's Headless SVGs are a superset of headless-design-system's 3,136, with 9 more files: `face-kid` and `list-x` in all four styles, and `asset-avatar-location-pointer.svg`. Copy those 9 into `core/assets/icons/svg/<style>/`. The SVGs are already plain, so no icon spec is needed beyond a README line on naming. `icons.json` and `colors.json` are the Player's format and stay here. Fix `ic-solid-2t-face-kid` (black fills, task P-10) in Figma first, or note it.
 
+### 3.4 Product layers
+
+A product spec folder has four parts:
+- **`README.md`**, written by hand from `context.md` and `product.json`.
+- **`components/<Name>.md`**, the same template as the core specs (3.1). Values come from `KinShield.swift` (or MapPin's view), with core component names where a pattern is built from one (AlertItem is a ListItem with a DeviceAvatar lead).
+- **`overrides.md`**, generated from `overrides/components.json`: one table of component, key and token, with the manifest's note as text.
+- **`screens.md`**, generated by a new script (`tools/specs/screens-catalogue.py`) from the screen files. One entry per screen state, grouped by `flow`, with:
+  - the title, the Figma node and `source.note`
+  - the component tree in short form, e.g. `PageSheet > MascotTitle, ChatColumn [ChatBubble ×3, ScanResult], AskBar`
+  - the sample `data` text that matters, such as headings and button labels
+
+  Generated, so it never drifts from the screens. These are the screen-level recipes: a PM asks for "Scam Check, high risk", and the catalogue says which patterns make it.
+
+KinSense's 273 screens have no `title` or `flow` (`docs/formats.md` says so). Its catalogue can group by folder (family, home, onboarding, places, pricing, settings) for now. Adding titles and flows is a separate task here, which makes the catalogue searchable.
+
 ## 4. Conflicts with headless-design-system
 
 All settled by decision 1 (this repo wins). The column says what the spec states and what in headless-design-system must change.
@@ -155,13 +191,23 @@ All settled by decision 1 (this repo wins). The column says what the spec states
 
 C4 and C5 break a written rule: `SKILL.md` and `readme.md` call the pill on every badge and chip "the signature shape". The spec index states the real rule instead: pills on buttons, avatars and search fields; badges and square chips per their specs.
 
-Product-layer collisions (out of scope): this repo's `kinshield` is headless-design-system's `pyffe`. Its 38 KinShield components and the 30-odd `Py*` components were measured on the same Figma file (`PBk4F1PFus8LNKwIQgOMdf`). Bringing KinShield over later means reconciling the two sets, not copying one.
+Product layers, settled by decisions 9 and 10:
+
+| # | Where | This repo (wins) | headless-design-system (retired) |
+|---|---|---|---|
+| C12 | Pyffe components | 38 KinShield components, measured on Figma `PBk4F1PFus8LNKwIQgOMdf` in 2026-12 | About 36 `Py*` components and 6 pattern files from the same file, 2026-10 |
+| C13 | Pyffe pictures | 19 mascot poses, 17 illustrations, 24 permission screenshots, backgrounds, app icons | 45 mascot and hero PNGs, 5 logo SVGs. About 25 have no file of the same name here. Some are the same picture under another name (`risk-detected` / `high-risk`), some are poses no screen here uses |
+| C14 | KinSense | 1 component (MapPin), 273 screens of KinSense 2.0 | 18 patterns of KinSense 1 |
+
+C13: before retiring, compare the 45 pictures by eye. Keep the ones this repo lacks in `products/pyffe/assets/extra/`, listed as "not on any screen here", so PMs still have the poses. Logos: the Pyffe SVG logos there are vectors and this repo has only `brand/lockup.png`, so keep the SVGs.
+
+**A risk in the core specs:** most Headless components here were first measured on KinSense screens. KinShield's overrides note says the Player's Button "otherwise draws KinSense's values". So some values in the core specs may be KinSense's, not the library's. Each spec says which product it was measured on, and Button's defaults get one read against `ds-button` in Headless Figma before its spec is final. A KinSense-only value found that way moves to `products/kinsense/overrides.md`.
 
 ## 5. Component spec or recipe
 
 A **spec** when the part carries states (variants, sizes, selection, focus, error), recurs, or anchors a screen layer (Sheet, Modal). Otherwise a **recipe**: a short entry in `specs/recipes.md` naming the specs and tokens to compose.
 
-### Specs (26: the 25 manifests that are not recipes, plus Checkbox)
+### Core specs (27: the 26 manifests that are not recipes, plus Checkbox)
 
 | Spec | Notes |
 |---|---|
@@ -181,19 +227,27 @@ A **spec** when the part carries states (variants, sizes, selection, focus, erro
 | SearchBar, InputInline, InputVerify, InputTextarea | Fields; each lists its unmeasured states |
 | SectionTitle, Link | Size S; size XS |
 | Tooltip | Type=Complex, arrow up, down, left |
+| AvatarImage | Image=Custom only. A spec, not a recipe: it is on 18 KinSense screens (the first version of this plan said "a few"; counted wrong) |
 
 ### Recipes (in `specs/recipes.md`)
 
-- **Avatar image with a fade** (AvatarImage): one variant, no states, a few KinSense screens. A picture with a bottom fade for text on top.
 - **System alert** (SystemAlert): by its own manifest note it is not a DS component; it shows where iOS asks for a permission.
 - **Text styles** (Text): the table of text styles and weights lives in `specs/tokens/README.md`. No component.
 - Recipes from the old KinShield `SKILL.md` that are product-agnostic, if they still hold: pull-to-refresh; consent and limit-reached dialogs as Modal.
+
+### Product patterns
+
+The full rule applies here: a pattern spec when the part anchors a screen or recurs on 2+ screens, has product-specific shape, or carries states. Screen counts, from this repo's screen files:
+
+- **KinShield: all 38 pass.** 34 are on 3 or more screens (SingleCard 114, TopBar and PageSheet 107, AskBar 45, ChatBubble 43, AlertItem 33 …). ProgressRing and SelectCard are on 2 and carry states. CallAlert (1 screen) has the product's own shape and states. Rings (1 screen, the onboarding Hello) is a product-specific shape with no states; it gets the shortest spec and goes last.
+- **KinSense: MapPin** (40 screens).
+- **Screens are recipes**, generated (3.4). No screen becomes a pattern.
 
 ## 6. Files and order of work
 
 Most of the work is in this repo, because the specs are written from its manifests and Swift. Only the copy step touches headless-design-system.
 
-1. **Template, here.** Add `docs/notes/component-spec-template.md` with the Sheet spec as its worked example. Review it with Hien before writing the other 25; the format is the costly thing to change later.
+1. **Template, here.** Add `docs/notes/component-spec-template.md` with the Sheet spec as its worked example. Review it with Hien before writing the other 26 and the 39 product specs; the format is the costly thing to change later.
 2. **Tokens, here.**
    - `generate.py`: a `--brand <file>` option, for default, shieldnet-360 and skytrack. Product runs stay byte-identical (check KinSense, KinShield and KChat output before and after).
    - New `tools/token-generator/export-specs.py`: writes `specs/tokens/*.json` and fills the README's tables.
@@ -204,9 +258,9 @@ Most of the work is in this repo, because the specs are written from its manifes
    3. the fields
    4. the rest
 4. **Checker, here.** A short script that reads each spec's Props table and compares it with the manifest's `props`. A manifest change then flags its spec. Without this, the specs drift the first time a component gains a prop.
-5. **Copy into headless-design-system** with a new `tools/specs/publish.mjs` (or `.py`): it copies `design-system/specs/` to the checkout's `specs/`, the 9 icon SVGs, and stops if a spec there was edited by hand since the last copy. What it copies:
+5. **Copy into headless-design-system** with a new `tools/specs/publish.mjs` (or `.py`): it copies `design-system/specs/` to the checkout's `specs/` (product specs under `specs/products/<p>/` go to `products/<p>/`, and the products' images and icons into `products/<p>/assets/`), plus the 9 icon SVGs. It stops if a file there was edited by hand since the last copy. What it copies:
    - `specs/README.md`: the index. It says what a spec is and lists the components, recipes and token modes, then states the rules: sentence case, tokens only, the corrected pill rule, and one product's parts never in another's screens.
-   - `specs/components/*.md` (26), `specs/recipes.md`, `specs/tokens/`
+   - `specs/components/*.md` (27), `specs/recipes.md`, `specs/tokens/`
    - the 9 icon SVGs and the regenerated `icon-data.js`
 6. **Docs there:**
    - `readme.md` and `SKILL.md` point to `specs/` as the current reference.
@@ -217,11 +271,22 @@ Most of the work is in this repo, because the specs are written from its manifes
    - Move `products/kinsense/` to `_to_delete/kinsense-retired-<date>/`.
    - Remove its patterns from `SKILL.md`, `readme.md` and `PROTOTYPING.md`. That includes the KinSense prompt examples and the KinSense-App Figma link `o2bnGtVcSTu3zZLfr2hY5t`.
    - The `kinsense` mode in `brand-modes.css` becomes the Strazee ramp and fonts (Brygada 1918, Hanken Grotesk) from `specs/tokens/`.
-   - Core components first built for KinSense 1 (AvatarLocation, AvatarStack, BadgeStatus, GridItem, Indicator, SettingsList, IntroLayout, PlanPicker, ProgressBar, Chart) stay in core. Several are in no spec yet; they wait for the JSX rebuild (step 9).
-   - Note in `CHANGELOG.md` that KinSense 2.0 has no product layer there yet; it comes with the product-layer migration.
-8. **Record here.** A dated entry in `docs/context.md`: specs are generated from this repo, which is upstream, and headless-design-system is a published copy. Also update the "Old DS repo" finding, which now calls it outdated without saying what replaces it.
+   - Core components first built for KinSense 1 (AvatarLocation, AvatarStack, BadgeStatus, GridItem, Indicator, SettingsList, IntroLayout, PlanPicker, ProgressBar, Chart) stay in core. Several are in no spec yet; they wait for the JSX rebuild (step 12).
+   - `CHANGELOG.md` notes that `products/kinsense/` now means KinSense 2.0 (step 10).
+8. **Product specs for Pyffe, here** (decision 9), in `design-system/specs/products/pyffe/`:
+   - `README.md` from `context.md`
+   - 38 pattern specs, most used first (SingleCard, TopBar, PageSheet, AskBar, ChatBubble, AlertItem, MascotTitle, Stat, IconBox, TextField …), Rings last
+   - `overrides.md`, generated
+   - `screens.md`, from the catalogue script (written once, used by both products)
+   - assets copied by the publish script
+9. **Retire the old Pyffe layer there:**
+   - Move `products/pyffe/` to `_to_delete/pyffe-retired-<date>/`, except the pictures and logos kept by C13.
+   - Remove the Py* sections from `SKILL.md`, `readme.md` and `PROTOTYPING.md` (prompt examples, the Py* chrome rules), and point them to `products/pyffe/` specs.
+   - `PyButton` and the other `Py*` names stop existing. The pattern spec names are this repo's (`TopBar`, `PageSheet`). Note in `CHANGELOG.md` that PMs' old prompts with `Py*` names need rewriting.
+10. **Product specs for KinSense 2.0, here** (decision 10): `README.md`, `MapPin.md`, `overrides.md`, `screens.md`, assets. Publish into `products/kinsense/`.
+11. **Record here.** A dated entry in `docs/context.md`: specs are generated from this repo, which is upstream, and headless-design-system is a published copy. Also update the "Old DS repo" finding, which now calls it outdated without saying what replaces it.
 
-9. **Later: rebuild the JSX from the specs** (decision 3), in headless-design-system:
+12. **Later: rebuild the JSX from the specs** (decision 3), in headless-design-system:
    - one `.jsx` / `.d.ts` / `.prompt.md` per spec, values only from `specs/tokens/`
    - CSS variables generated from `specs/tokens/*.json`, replacing `fig-tokens.css` and `brand-modes.css`
    - the cards regenerated
@@ -229,10 +294,12 @@ Most of the work is in this repo, because the specs are written from its manifes
 
    Components the old JSX has and no spec covers (BottomNav, StatCard, PlanPicker, IntroLayout, Chart and others) stay as they are until they get a spec. List them when this step starts.
 
-Rough size: the template and Sheet take one session. Then about 6 specs a session (each needs a Swift read), so about 4 sessions. Tokens, `--brand` and export take one session, and the publish script and docs another. The JSX rebuild (step 9) is sized when it starts.
+Rough size: the template and Sheet take one session. Then about 6 specs a session (each needs a Swift read), so about 4 sessions. Tokens, `--brand` and export take one session, and the publish script and docs another. Pyffe's 38 pattern specs take about 6 sessions (KinShield.swift is 2,259 lines to read); the catalogue script one; KinSense one. The JSX rebuild (step 12) is sized when it starts.
 
 ## 7. Open questions for Hien
 
-Answered 2026-12-15: the JSX layer (decision 3), where specs are written (4), the unused brands (5), the old KinSense folder (6), the checkbox colour (7), device chrome (8).
+Answered 2026-12-15: the JSX layer (decision 3), where specs are written (4), the unused brands (5), the old KinSense folder (6), the checkbox colour (7), device chrome (8), Pyffe (9), KinSense (10).
 
-1. **Product layers.** Is reconciling this repo's KinShield with headless-design-system's Pyffe a later phase? Do product specs, as opposed to component specs, also move there eventually? KinSense 2.0 has no product layer there once KinSense 1 is retired, so the same question now applies to it. Not blocking: nothing in sections 3 to 6 depends on it.
+None open. Two things to look at when they come up, not now:
+- C13: the Pyffe pictures to keep, by eye, before the old layer is retired.
+- Button's library values (the risk under section 4), at the Button spec.
