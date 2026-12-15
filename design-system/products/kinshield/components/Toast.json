@@ -2,7 +2,8 @@
   "name": "Toast",
   "product": "kinshield",
   "platforms": [
-    "ios"
+    "ios",
+    "android"
   ],
   "status": "draft",
   "figma": {

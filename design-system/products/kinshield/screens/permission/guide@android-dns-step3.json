@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "screen": "permission/guide",
+  "state": "android-dns-step3",
+  "product": "kinshield",
+  "platform": "android",
+  "mode": "system",
+  "title": "Permission guide (Android) \u00b7 DNS Protection, step 3",
+  "flow": "Mode and Permission",
+  "tags": [
+    "permission",
+    "guide",
+    "android",
+    "dns"
+  ],
+  "systemBars": "light",
+  "source": {
+    "figma": "1465:107103",
+    "note": "Step 3: set the Private DNS. Greyed out in Figma, built on request; the screenshot cards are cropped from Figma's export with its dark overlay divided out. Built 2026-12-15."
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "children": [
+            {
+              "id": "heading",
+              "use": "RawText",
+              "text": "How to enable DNS Protection permission",
+              "style": "typography.subheading-m",
+              "weight": "semibold",
+              "color": "sem.text.primary",
+              "wrap": true
+            },
+            {
+              "id": "stepTabs",
+              "use": "Tabs",
+              "size": "S",
+              "items": "Step 1, Step 2, Step 3",
+              "selected": 3,
+              "width": 353,
+              "on": {
+                "tap1": {
+                  "emit": "step1"
+                },
+                "tap2": {
+                  "emit": "step2"
+                },
+                "tap3": {
+                  "emit": "step3"
+                }
+              }
+            },
+            {
+              "id": "note",
+              "use": "RawText",
+              "text": "The screenshots are for reference only. Actual screens may vary depending on your Android device and version.",
+              "style": "typography.caption-s",
+              "color": "sem.text.secondary",
+              "wrap": true
+            },
+            {
+              "id": "steps",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.20",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "step1",
+                  "use": "Step",
+                  "number": "1",
+                  "text": "Copy the DNS below",
+                  "children": [
+                    {
+                      "id": "dnsRow",
+                      "use": "Stack",
+                      "axis": "horizontal",
+                      "align": "center",
+                      "gap": "spacing.8",
+                      "paddingTop": "spacing.8",
+                      "stretch": true,
+                      "children": [
+                        {
+                          "id": "dnsValue",
+                          "use": "RawText",
+                          "text": "208.67.220.22.208.67.220.22",
+                          "style": "typography.caption-l",
+                          "color": "sem.text.primary"
+                        },
+                        {
+                          "id": "dnsGap",
+                          "use": "Spacer"
+                        },
+                        {
+                          "id": "copy",
+                          "use": "Button",
+                          "type": "Outline-Primary",
+                          "size": "XS",
+                          "label": "Copy",
+                          "on": {
+                            "tap": {
+                              "emit": "copy"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "step2",
+                  "use": "Step",
+                  "number": "2",
+                  "text": "Open [[App settings]]"
+                },
+                {
+                  "id": "step3",
+                  "use": "Step",
+                  "number": "3",
+                  "text": "Search and enter [[\u201cPrivate DNS\u201d]]",
+                  "children": [
+                    {
+                      "id": "shot3",
+                      "use": "Image",
+                      "src": "permission/android-dns-private-1",
+                      "width": 313,
+                      "height": 179
+                    }
+                  ]
+                },
+                {
+                  "id": "step4",
+                  "use": "Step",
+                  "number": "4",
+                  "text": "Paste the DNS to the [[Private DNS provider hostname]] and save",
+                  "children": [
+                    {
+                      "id": "shot4",
+                      "use": "Image",
+                      "src": "permission/android-dns-private-2",
+                      "width": 313,
+                      "height": 179
+                    }
+                  ]
+                },
+                {
+                  "id": "step5",
+                  "use": "Step",
+                  "number": "5",
+                  "text": "Go back to KinShield"
+                }
+              ]
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "dock",
+                "use": "Stack",
+                "axis": "vertical",
+                "paddingTop": "spacing.12",
+                "paddingLeading": "spacing.20",
+                "paddingTrailing": "spacing.20",
+                "paddingBottom": "spacing.40",
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "open",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "XL",
+                    "label": "Open App settings",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "openSettings"
+                      }
+                    }
+                  },
+                  {
+                    "id": "done",
+                    "use": "Button",
+                    "type": "Outline-Primary",
+                    "size": "XL",
+                    "label": "I've done this",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "done"
+                      }
+                    }
+                  }
+                ],
+                "gap": "spacing.12"
+              }
+            ]
+          },
+          "align": "top"
+        }
+      ]
+    }
+  ]
+}

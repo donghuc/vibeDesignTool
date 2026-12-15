@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "screen": "permission/guide",
+  "state": "android-dns-step1",
+  "product": "kinshield",
+  "platform": "android",
+  "mode": "system",
+  "title": "Permission guide (Android) \u00b7 DNS Protection, step 1",
+  "flow": "Mode and Permission",
+  "tags": [
+    "permission",
+    "guide",
+    "android",
+    "dns"
+  ],
+  "systemBars": "light",
+  "source": {
+    "figma": "1465:106441",
+    "note": "Step 1 of setting up DNS protection on Android: download the profile. Greyed out in Figma, built on request; the screenshot cards are cropped from Figma's export with its dark overlay divided out. Built 2026-12-15."
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "children": [
+            {
+              "id": "heading",
+              "use": "RawText",
+              "text": "How to enable DNS Protection permission",
+              "style": "typography.subheading-m",
+              "weight": "semibold",
+              "color": "sem.text.primary",
+              "wrap": true
+            },
+            {
+              "id": "stepTabs",
+              "use": "Tabs",
+              "size": "S",
+              "items": "Step 1, Step 2, Step 3",
+              "selected": 1,
+              "width": 353,
+              "on": {
+                "tap1": {
+                  "emit": "step1"
+                },
+                "tap2": {
+                  "emit": "step2"
+                },
+                "tap3": {
+                  "emit": "step3"
+                }
+              }
+            },
+            {
+              "id": "downloadText",
+              "use": "RawText",
+              "text": "Download file [[\u201cKinShield_profile.pem\u201d]]",
+              "style": "typography.caption-l",
+              "color": "sem.text.primary",
+              "linkColor": "sem.text.link-active",
+              "wrap": true
+            },
+            {
+              "id": "fileCard",
+              "use": "SingleCard",
+              "paddingVertical": "spacing.20",
+              "children": [
+                {
+                  "id": "fileRow",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "gap": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "fileTile",
+                      "use": "Stack",
+                      "axis": "vertical",
+                      "align": "center",
+                      "width": 40,
+                      "height": 40,
+                      "radius": 20,
+                      "background": "sem.surface.info",
+                      "paddingTop": "spacing.8",
+                      "children": [
+                        {
+                          "id": "fileIcon",
+                          "use": "Icon",
+                          "name": "ic-line-file",
+                          "size": 24,
+                          "color": "sem.icon.info"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "fileName",
+                      "use": "RawText",
+                      "text": "KinShield_profile.pem",
+                      "style": "typography.body-m",
+                      "color": "sem.text.primary"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "dock",
+                "use": "Stack",
+                "axis": "vertical",
+                "paddingTop": "spacing.12",
+                "paddingLeading": "spacing.20",
+                "paddingTrailing": "spacing.20",
+                "paddingBottom": "spacing.40",
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "download",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "XL",
+                    "label": "Download",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "download"
+                      }
+                    }
+                  },
+                  {
+                    "id": "done",
+                    "use": "Button",
+                    "type": "Ghost-Secondary",
+                    "size": "XL",
+                    "label": "I've done this",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "done"
+                      }
+                    }
+                  }
+                ],
+                "gap": "spacing.12"
+              }
+            ]
+          },
+          "align": "top"
+        }
+      ]
+    }
+  ]
+}

@@ -362,14 +362,22 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
 
   KChat regression: 100 of 100 unchanged.
 
+- Greyed-out designs, built on Hien's request, 2026-12-15: 11 screens:
+  - subscription/paywall: unsafe-sites, auto-block, kids-safe, chat-apps;
+  - permission/guide (Android): android-dns-step1, android-dns-downloaded, android-dns-step2, android-dns-step2-unfinished, android-dns-step3, android-dns-copied, android-call-redirection.
+
+  Figma exports these frames under a black overlay (80% on the paywalls, 90% on the guides). The single-picture heroes come from Figma's raw images. The composite heroes (kids, chat apps) and the guide screenshots were recovered by dividing the overlay out, then making the sheet background transparent.
+
+  Android added to Headless Tabs and KinShield Toast.
+
+  Figma's "automanically" is written "automatically".
+
 ## Next (for a resumed session)
 
-Built (2026-12-15): 213 KinShield screens (7 of them Android). Every R2d page in the Figma file is covered.
+Built (2026-12-15): 224 KinShield screens (14 of them Android). Every R2d page in the Figma file is covered.
 
 Left out on purpose:
 - dark mode (Hien, 2026-12-15: skip);
-- the Android DNS and Call Redirection guides (greyed out in Figma);
-- the four dimmed targeted paywalls;
 - OS and third-party mock-ups (notifications, Apple/Google sign-in, App Store sheet, call-log dialog, the Vietjet site, splash repeats).
 
 ## Decided by Hien
