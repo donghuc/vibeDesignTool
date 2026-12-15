@@ -156,6 +156,14 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
 
   Not built: the VPN page's other 30 frames, the Safari steps in Safari's settings, Default browser's other states, the call log and the reported state. Those are mostly OS or third-party mock-ups: the Vietjet site, Android SMS and the share sheet.
 
+- Alert MEMBER, 2026-12-15: 5 screens:
+  - alerts: member, member-empty, member-expired, member-basic;
+  - home@member (This device with every protection on).
+
+  Change: Headless Callout style Critical (sem.surface.critical, the triangle in sem.icon.critical).
+
+  The page's other 2 frames repeat these.
+
 ## Next (for a resumed session)
 
 Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tabs, Divider, Callout, Link, SectionTitle S). Not built yet, most useful first:
@@ -166,7 +174,7 @@ Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tab
 4. **Scam Check's other sections**: upgrade, no internet, T&C. **Alert detail**.
 5. **Settings, the rest**: family Settings tab and blocklist (7102:129278), About/T&C pages, account delete flow, rating follow-ups.
 6. **Web and Call Protection**: the main screens are built; the remaining ones are VPN states and OS mock-ups.
-6b. **Not started**: Alert MEMBER (4458:71158), Subscription OWNER (7493:132103), Update App + AI version (10092:169879), Mode and Permission (1399:87104).
+6b. **Not started**: Subscription OWNER (7493:132103), Update App + AI version (10092:169879), Mode and Permission (1399:87104).
 7. **Dark mode**: tokens-dark.json exists, but no screen was compared in dark; the pictures (background, mascot) have no dark versions.
 
 ## Decided without Hien

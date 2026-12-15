@@ -2012,13 +2012,15 @@ struct DSDivider: View {
 struct DSCallout: View {
     let text: String
     let icon: String
-    /// "Warning": sem.surface.warning with the warning icon in sem.icon.warning.
+    /// "Warning": sem.surface.warning with the warning icon in sem.icon.warning. "Critical":
+    /// sem.surface.critical with the same icon in sem.icon.critical.
     var style = "Neutral"
 
     var body: some View {
-        let warning = style == "Warning"
+        let warning = style == "Warning" || style == "Critical"
+        let tone = style == "Critical" ? "critical" : "warning"
         HStack(alignment: .top, spacing: 8) {
-            IconView(name: warning ? "ic-line-alert-triangle" : icon, size: 20).foregroundStyle(KinShield.color(warning ? "sem.icon.warning" : "sem.icon.secondary"))
+            IconView(name: warning ? "ic-line-alert-triangle" : icon, size: 20).foregroundStyle(KinShield.color(warning ? "sem.icon.\(tone)" : "sem.icon.secondary"))
             KSLine(text: text, style: "caption-l", lines: nil)
             Spacer(minLength: 0)
         }
@@ -2026,7 +2028,7 @@ struct DSCallout: View {
         .padding(.vertical, 8)
         .padding(.horizontal, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(KinShield.color(warning ? "sem.surface.warning" : "sem.surface.alpha")))
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(KinShield.color(warning ? "sem.surface.\(tone)" : "sem.surface.alpha")))
     }
 }
 
