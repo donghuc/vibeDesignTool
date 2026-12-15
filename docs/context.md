@@ -2114,3 +2114,4 @@ The four review reports (app, Player, KChat, docs) were checked again against th
 - **2026-12-15, Targeted paywalls.** 3 KinShield paywalls opened from Scam Check limits, each with its own hero picture.
 - **2026-12-15, Alert OWNER plan states.** 8 KinShield screens (locked alerts, expired, Basic, plan ending, upgraded, family-alerts paywall). Fixed: snapshots (ImageRenderer) drew sideways-scrolling rows blank; the `isSnapshot` environment value now makes them draw at rest. Live rendering unchanged.
 - **2026-12-15, Onboarding states.** 9 KinShield screens (verify code errors and resend, email errors, connection code). Toast wraps; Headless InputVerify hint wraps (KChat unchanged).
+- **2026-12-15, two-plan paywall and member home.** 2 more KinShield screens; MiniStat label no longer cut. 165 KinShield screens in all; what is left is listed under "Next" in `docs/kinshield-plan.md`.

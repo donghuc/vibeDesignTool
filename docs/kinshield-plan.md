@@ -288,18 +288,27 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
   - the email template;
   - the T&C page (same as legal/privacy@policy).
 
+- Last two, 2026-12-15:
+  - subscription/paywall@two-plans (Standard and Premium side by side; Figma's Premium button says "Get Standard", written Get Premium);
+  - home@member-device (a member's home with the lockup and the mini stats).
+  - Fixed: MiniStat's label was cut by a Spacer taking half the row.
+
 ## Next (for a resumed session)
 
-Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tabs, Divider, Callout, Link, SectionTitle S). Not built yet, most useful first:
+Built so far (2026-12-15):
+- 165 KinShield screens;
+- 38 KinShield components;
+- the Headless additions listed in the log above.
 
-1. **Onboarding**: done except the Apple/Google OS sheets and the email template.
-2. **Family management, the rest**: remove-device flow, member home with the chart (1989:213829), family Settings tab (7102:129278).
-3. **Paywall**: the Scam Check targeted paywalls are built; the Paywall OWNER page's own targeted set (7493:74521) and the two-plan state (7863:157794) are not.
-4. **Scam Check / Alerts**: built except the character-limit typing states. Figma has no separate alert detail page.
-5. **Settings, the rest**: family Settings tab and blocklist (7102:129278), About/T&C pages, account delete flow, rating follow-ups.
-6. **Web and Call Protection**: the main screens are built; the remaining ones are VPN states and OS mock-ups.
-6b. **Not started**: Android permission guides (same Step pattern), VPN states.
-7. **Dark mode**: tokens-dark.json exists, but no screen was compared in dark; the pictures (background, mascot) have no dark versions.
+Not built yet, most useful first:
+
+1. **Remove-device flow** (Device page 1709:134346) and the **Paywall OWNER page's own targeted paywalls** (7493:74521).
+2. **Settings, the rest**: About/T&C pages (About Us + T&C 1709:179266, Update T&C 4633:134033), the account delete flow (verify email, deleted), follow-ups after rating.
+3. **VPN page** states (9602:211098; most frames are the iOS VPN and profile system flow).
+4. **Android permission guides** (Mode and Permission, the Android column): the same Step pattern, with Android screenshots to crop.
+5. **Scam Check character-limit typing states** (200/200, 2000/2000 with Upgrade).
+6. **Dark mode**: tokens-dark.json exists, but no screen was compared in dark; the pictures (background, mascot) have no dark versions.
+7. Open design question for Hien: Figma draws Switch and Radio in blue; the Headless controls use the product accent (cyan).
 
 ## Decided without Hien
 

@@ -1809,11 +1809,12 @@ struct KSMiniStat: View {
             Circle().fill(KinShield.color(tone == "indigo" ? "color.indigo.500" : "color.yellow.500"))
                 .overlay(IconView(name: icon, size: 12).foregroundStyle(Color.white))
                 .frame(width: 24, height: 24)
+            // The texts take the rest of the row (a Spacer beside them took half and cut the label).
             VStack(alignment: .leading, spacing: 0) {
                 KSLine(text: value, style: "body-m")
                 KSLine(text: label, style: "hint-m", color: "sem.text.tertiary")
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(16)
         .frame(maxWidth: .infinity)
