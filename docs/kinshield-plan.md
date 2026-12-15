@@ -274,11 +274,25 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
 
   There is no separate alert detail page in Figma; View details goes to the check result.
 
+- Onboarding, the rest, 2026-12-15: 9 screens:
+  - verify: incorrect, too-many, resent, limit, checking;
+  - login: email-invalid, email-short;
+  - connection-code: expired, refreshed.
+
+  Changes:
+  - Toast wraps to two lines.
+  - Headless InputVerify's hint wraps, centred (a long hint had widened the field). KChat regression: 100 of 100 unchanged.
+
+  Not built:
+  - the Apple and Google sign-in sheets (OS and third-party);
+  - the email template;
+  - the T&C page (same as legal/privacy@policy).
+
 ## Next (for a resumed session)
 
 Built so far: 19 screens, 20 KinShield components and 5 new Headless pieces (Tabs, Divider, Callout, Link, SectionTitle S). Not built yet, most useful first:
 
-1. **Onboarding, the rest**: resend email, errors, code expired, Apple/Google sheets, T&C.
+1. **Onboarding**: done except the Apple/Google OS sheets and the email template.
 2. **Family management, the rest**: remove-device flow, member home with the chart (1989:213829), family Settings tab (7102:129278).
 3. **Paywall**: the Scam Check targeted paywalls are built; the Paywall OWNER page's own targeted set (7493:74521) and the two-plan state (7863:157794) are not.
 4. **Scam Check / Alerts**: built except the character-limit typing states. Figma has no separate alert detail page.

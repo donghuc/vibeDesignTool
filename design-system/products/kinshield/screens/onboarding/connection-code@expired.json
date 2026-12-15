@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "screen": "onboarding/connection-code",
+  "state": "expired",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Connection code \u00b7 Expired",
+  "flow": "Onboarding",
+  "tags": [
+    "onboarding",
+    "member",
+    "join family",
+    "code",
+    "expired"
+  ],
+  "systemBars": "light",
+  "source": {
+    "figma": "7493:131426",
+    "note": "A member setting up their own phone shows this code to the owner; it has run out. Built 2026-12-15."
+  },
+  "data": {
+    "code": "316247"
+  },
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 470,
+          "mascot": "mascot/sheet",
+          "children": [
+            {
+              "id": "titles",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "gap": "spacing.4",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "title",
+                  "use": "RawText",
+                  "text": "Your connection code",
+                  "style": "typography.subheading-m",
+                  "weight": "semibold",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "subtitle",
+                  "use": "RawText",
+                  "text": "Share this code with the family owner\nto join their family",
+                  "style": "typography.caption-l",
+                  "color": "sem.text.secondary",
+                  "align": "center",
+                  "wrap": true
+                }
+              ]
+            },
+            {
+              "id": "codeCard",
+              "use": "SingleCard",
+              "children": [
+                {
+                  "id": "codeBlock",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "gap": "spacing.4",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "codeText",
+                      "use": "RawText",
+                      "text": "{code}",
+                      "style": "typography.heading-xl",
+                      "weight": "semibold",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "codeLine",
+                      "use": "RawText",
+                      "text": "Code expired",
+                      "style": "typography.caption-s",
+                      "color": "sem.text.critical"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "dock",
+                "use": "Stack",
+                "axis": "vertical",
+                "paddingTop": "spacing.12",
+                "paddingLeading": "spacing.20",
+                "paddingTrailing": "spacing.20",
+                "paddingBottom": "spacing.40",
+                "stretch": true,
+                "children": [
+                  {
+                    "id": "refresh",
+                    "use": "Button",
+                    "type": "Primary",
+                    "size": "XL",
+                    "label": "Refresh",
+                    "leadIcon": "ic-line-refresh",
+                    "fullWidth": true,
+                    "on": {
+                      "tap": {
+                        "emit": "refresh"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

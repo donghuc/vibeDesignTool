@@ -1,0 +1,173 @@
+{
+  "schema": 1,
+  "screen": "onboarding/verify",
+  "state": "checking",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Verify email \u00b7 Checking the code",
+  "flow": "Onboarding",
+  "tags": [
+    "code",
+    "keyboard",
+    "loading",
+    "login",
+    "verify"
+  ],
+  "source": {
+    "figma": "7595:110242",
+    "note": "The code is being checked. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {
+    "email": "abc***@email.com"
+  },
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 299,
+          "mascot": "mascot/sheet",
+          "children": [
+            {
+              "id": "verifyHeader",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "back",
+                  "use": "Button",
+                  "type": "White-Secondary",
+                  "size": "M",
+                  "iconOnly": true,
+                  "leadIcon": "ic-line-arrow-left",
+                  "on": {
+                    "tap": {
+                      "emit": "back"
+                    }
+                  }
+                },
+                {
+                  "id": "g1",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "verifyTitle",
+                  "use": "RawText",
+                  "text": "Verify your Email",
+                  "style": "typography.subheading-m",
+                  "weight": "semibold",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "g2",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "balance",
+                  "use": "Spacer",
+                  "size": 40
+                }
+              ]
+            },
+            {
+              "id": "verifyBody",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "gap": "spacing.24",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "sentTo",
+                  "use": "RawText",
+                  "text": "Enter the code we sent to {email}",
+                  "style": "typography.body-m",
+                  "color": "sem.text.secondary",
+                  "wrap": true,
+                  "align": "center"
+                },
+                {
+                  "id": "code",
+                  "use": "InputVerify",
+                  "value": "",
+                  "length": 6,
+                  "state": "Empty",
+                  "focus": true
+                },
+                {
+                  "id": "resend",
+                  "use": "Button",
+                  "type": "Ghost-Primary",
+                  "size": "XS",
+                  "label": "Resend in 0:30",
+                  "overrides": {
+                    "opacity": 0.3
+                  },
+                  "on": {
+                    "tap": {
+                      "emit": "resend"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "bottomInset": 292
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "use": "Keyboard",
+      "src": "system/keyboard-numeric",
+      "height": 292
+    },
+    {
+      "id": "waitLayer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "wait",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "gap": "spacing.4",
+          "x": 113,
+          "y": 337,
+          "width": 166,
+          "paddingTop": "spacing.24",
+          "paddingBottom": "spacing.24",
+          "background": "sem.surface.primary",
+          "radius": 16,
+          "shadow": "raised",
+          "children": [
+            {
+              "id": "waitPicture",
+              "use": "Image",
+              "src": "mascot/investigating",
+              "width": 96,
+              "height": 96
+            },
+            {
+              "id": "waitText",
+              "use": "RawText",
+              "text": "Checking",
+              "style": "typography.caption-l",
+              "color": "sem.text.tertiary"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

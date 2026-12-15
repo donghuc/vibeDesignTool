@@ -1835,10 +1835,14 @@ struct KSToast: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             HStack {
-                KSLine(text: text, style: "caption-l").padding(.leading, 64)
+                // Two lines when it needs them ("A new code has been sent, please check your email.").
+                KSLine(text: text, style: "caption-l", lines: nil)
+                    .padding(.leading, 64)
+                    .padding(.trailing, 16)
+                    .padding(.vertical, 8)
                 Spacer(minLength: 0)
             }
-            .frame(height: 48)
+            .frame(minHeight: 48)
             .background(Capsule().fill(KinShield.color("sem.surface.\(tone)")))
             .overlay(Capsule().strokeBorder(KinShield.color("sem.border.\(tone)"), lineWidth: 0.5))
             .padding(EdgeInsets(top: 64, leading: 20, bottom: 0, trailing: 20))

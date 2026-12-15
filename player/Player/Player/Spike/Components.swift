@@ -1145,8 +1145,10 @@ struct DSInputVerify: View {
                 }
             }
             if let hint {
+                // Wraps, centred: a long hint (KinShield's "wrong code 3 times") had widened the field.
                 Text(hint)
-                    .tokenText(TextStyles.captionS, weight: .regular)
+                    .tokenParagraph(TextStyles.captionS, weight: .regular)
+                    .multilineTextAlignment(.center)
                     .foregroundStyle(invalid ? SemColor.textCritical : SemColor.textTertiary)
                     .frame(maxWidth: .infinity)
             }

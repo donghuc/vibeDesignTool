@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "screen": "onboarding/login",
+  "state": "email-invalid",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Login \u00b7 Invalid email",
+  "flow": "Onboarding",
+  "tags": [
+    "email",
+    "error",
+    "keyboard",
+    "login"
+  ],
+  "source": {
+    "figma": "7595:108577",
+    "note": "The email is not valid: the field turns red and Continue stays off. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 113,
+          "mascot": "mascot/sheet",
+          "children": [
+            {
+              "id": "sheetTitle",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "sheetTitleText",
+                  "use": "RawText",
+                  "text": "Login / Signup",
+                  "style": "typography.subheading-m",
+                  "weight": "semibold",
+                  "color": "sem.text.primary"
+                }
+              ]
+            },
+            {
+              "id": "methods",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.24",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "social",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": "spacing.8",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "apple",
+                      "use": "Button",
+                      "type": "White-Secondary",
+                      "size": "XL",
+                      "label": "Continue with Apple",
+                      "leadIcon": "icc-brand-apple",
+                      "fullWidth": true,
+                      "on": {
+                        "tap": {
+                          "emit": "apple"
+                        }
+                      }
+                    },
+                    {
+                      "id": "google",
+                      "use": "Button",
+                      "type": "White-Secondary",
+                      "size": "XL",
+                      "label": "Continue with Google",
+                      "leadIcon": "icc-brand-google",
+                      "fullWidth": true,
+                      "on": {
+                        "tap": {
+                          "emit": "google"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "or",
+                  "use": "Stack",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "gap": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "orLine1",
+                      "use": "Divider"
+                    },
+                    {
+                      "id": "orText",
+                      "use": "RawText",
+                      "text": "Or continue with email",
+                      "style": "typography.caption-m",
+                      "color": "sem.text.secondary"
+                    },
+                    {
+                      "id": "orLine2",
+                      "use": "Divider"
+                    }
+                  ]
+                },
+                {
+                  "id": "emailBlock",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "email",
+                      "use": "TextField",
+                      "placeholder": "Enter your email",
+                      "value": "43",
+                      "focus": true,
+                      "error": true,
+                      "hint": "Invalid email address. Try again"
+                    },
+                    {
+                      "id": "button9",
+                      "use": "Button",
+                      "type": "Primary",
+                      "size": "XL",
+                      "label": "Continue with Email",
+                      "fullWidth": true,
+                      "on": {
+                        "tap": {
+                          "emit": "continueEmail"
+                        }
+                      },
+                      "overrides": {
+                        "opacity": 0.3
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "termsBox",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "align": "center",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "terms",
+                      "use": "RawText",
+                      "text": "By continuing, you agree to our\n[[Terms and Conditions]]",
+                      "style": "typography.caption-s",
+                      "color": "sem.text.secondary",
+                      "linkColor": "sem.text.info",
+                      "wrap": true,
+                      "align": "center"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "bottomInset": 336
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "use": "Keyboard",
+      "src": "system/keyboard-alphabetic",
+      "height": 336
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "screen": "onboarding/verify",
+  "state": "too-many",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Verify email \u00b7 Wrong code 3 times",
+  "flow": "Onboarding",
+  "tags": [
+    "code",
+    "error",
+    "keyboard",
+    "login",
+    "verify"
+  ],
+  "source": {
+    "figma": "7595:111945",
+    "note": "The third wrong code. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {
+    "email": "abc***@email.com"
+  },
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 262,
+          "mascot": "mascot/sheet",
+          "children": [
+            {
+              "id": "verifyHeader",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "back",
+                  "use": "Button",
+                  "type": "White-Secondary",
+                  "size": "M",
+                  "iconOnly": true,
+                  "leadIcon": "ic-line-arrow-left",
+                  "on": {
+                    "tap": {
+                      "emit": "back"
+                    }
+                  }
+                },
+                {
+                  "id": "g1",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "verifyTitle",
+                  "use": "RawText",
+                  "text": "Verify your Email",
+                  "style": "typography.subheading-m",
+                  "weight": "semibold",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "g2",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "balance",
+                  "use": "Spacer",
+                  "size": 40
+                }
+              ]
+            },
+            {
+              "id": "verifyBody",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "gap": "spacing.24",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "sentTo",
+                  "use": "RawText",
+                  "text": "Enter the code we sent to {email}",
+                  "style": "typography.body-m",
+                  "color": "sem.text.secondary",
+                  "wrap": true,
+                  "align": "center"
+                },
+                {
+                  "id": "code",
+                  "use": "InputVerify",
+                  "value": "",
+                  "length": 6,
+                  "state": "Invalid",
+                  "hint": "You've entered the wrong code 3 times. Please double-check your code or request a new one."
+                },
+                {
+                  "id": "resend",
+                  "use": "Button",
+                  "type": "Ghost-Primary",
+                  "size": "XS",
+                  "label": "Resend in 0:30",
+                  "overrides": {
+                    "opacity": 0.3
+                  },
+                  "on": {
+                    "tap": {
+                      "emit": "resend"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "bottomInset": 292
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "use": "Keyboard",
+      "src": "system/keyboard-numeric",
+      "height": 292
+    }
+  ]
+}
