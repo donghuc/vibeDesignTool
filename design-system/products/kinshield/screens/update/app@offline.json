@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "screen": "update/app",
+  "state": "offline",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "No internet on launch",
+  "flow": "Force Update App",
+  "tags": [
+    "update",
+    "offline",
+    "no internet",
+    "error"
+  ],
+  "source": {
+    "figma": "10367:191993",
+    "note": "Starting without internet. Figma's copy is Vietnamese (\"Please connect to the internet and try again\"); kept as in Figma. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glow",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "align": "center",
+      "gap": "spacing.24",
+      "paddingTop": 200,
+      "paddingLeading": "spacing.64",
+      "paddingTrailing": "spacing.64",
+      "stretch": true,
+      "children": [
+        {
+          "id": "picture",
+          "use": "Image",
+          "src": "mascot/no-internet",
+          "width": 104,
+          "height": 104
+        },
+        {
+          "id": "titles",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "gap": "spacing.4",
+          "stretch": true,
+          "children": [
+            {
+              "id": "text",
+              "use": "RawText",
+              "text": "Vui l\u00f2ng k\u1ebft n\u1ed1i internet c\u1ee7a b\u1ea1n v\u00e0 th\u1eed l\u1ea1i",
+              "style": "typography.caption-l",
+              "color": "sem.text.tertiary",
+              "align": "center",
+              "wrap": true
+            }
+          ]
+        },
+        {
+          "id": "retry",
+          "use": "Button",
+          "type": "Primary",
+          "size": "M",
+          "label": "Th\u1eed l\u1ea1i",
+          "on": {
+            "tap": {
+              "emit": "retry"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

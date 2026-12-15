@@ -1,0 +1,21 @@
+{
+  "name": "ProgressRing",
+  "product": "kinshield",
+  "platforms": [
+    "ios"
+  ],
+  "status": "draft",
+  "figma": {
+    "name": "update model progress (Ellipse arcs)"
+  },
+  "description": "The ring that fills while the scam check model downloads and verifies, with the percentage in the middle. 180 square.",
+  "props": {
+    "value": {
+      "type": "number",
+      "default": 0,
+      "description": "0 to 100."
+    }
+  },
+  "events": [],
+  "children": false
+}

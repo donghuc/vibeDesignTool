@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "screen": "update/model",
+  "state": "downloading",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Downloading the model",
+  "flow": "Update AI Model",
+  "tags": [
+    "update",
+    "ai model",
+    "progress"
+  ],
+  "source": {
+    "figma": "10092:169916",
+    "note": "Downloading the new model. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glow",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "align": "center",
+      "gap": "spacing.24",
+      "paddingTop": "spacing.120",
+      "paddingLeading": "spacing.40",
+      "paddingTrailing": "spacing.40",
+      "stretch": true,
+      "children": [
+        {
+          "id": "ring",
+          "use": "ProgressRing",
+          "value": 23
+        },
+        {
+          "id": "titles",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "gap": "spacing.4",
+          "stretch": true,
+          "children": [
+            {
+              "id": "heading",
+              "use": "RawText",
+              "text": "Downloading...",
+              "style": "typography.heading-s",
+              "weight": "semibold",
+              "color": "sem.text.primary",
+              "align": "center",
+              "wrap": true
+            },
+            {
+              "id": "text",
+              "use": "RawText",
+              "text": "Keep KinShield open until it\u2019s done. Your phone stays protected in the meantime.",
+              "style": "typography.body-m",
+              "color": "sem.text.tertiary",
+              "align": "center",
+              "wrap": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "buttons",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.12",
+          "x": 0,
+          "bottom": 0,
+          "width": 393,
+          "paddingTop": "spacing.12",
+          "paddingLeading": "spacing.20",
+          "paddingTrailing": "spacing.20",
+          "paddingBottom": "spacing.40",
+          "children": [
+            {
+              "id": "cancel",
+              "use": "Button",
+              "type": "Outline-Primary",
+              "size": "XL",
+              "label": "Cancel",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "cancel"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -12,7 +12,7 @@ enum KinShield {
         "TopBar", "MascotBubble", "HeaderCard", "SingleCard", "DeviceAvatar", "DeviceAvatars",
         "IconBox", "Stat", "BarChart", "AlertItem", "AskBar",
         "PageSheet", "MascotTitle", "ChatBubble", "ScanResult", "RiskGauge", "StatusGlow",
-        "FilterChip", "PlanPrice", "PromoCard", "QuoteBox", "BulletList", "TextField", "Rings", "ChatColumn", "StepDots", "SelectCard", "PermissionRow", "DeviceRow", "MiniStat", "Toast", "Dialog", "ChoiceCard", "Stars", "TagChip", "CallAlert",
+        "FilterChip", "PlanPrice", "PromoCard", "QuoteBox", "BulletList", "TextField", "Rings", "ChatColumn", "StepDots", "SelectCard", "PermissionRow", "DeviceRow", "MiniStat", "Toast", "Dialog", "ChoiceCard", "Stars", "TagChip", "CallAlert", "ProgressRing",
     ]
     /// Components that put "tap" on one part themselves.
     static let ownsTap: Set<String> = ["TopBar", "AskBar"]
@@ -99,7 +99,9 @@ struct KinShieldNode: View {
                 mascot: context.string(node.props, "mascot") ?? "mascot/protected",
                 tone: context.string(node.props, "tone") ?? "glow",
                 eyebrow: context.string(node.props, "eyebrow"),
-                chevron: context.bool(node.props, "chevron")
+                chevron: context.bool(node.props, "chevron"),
+                icon: context.string(node.props, "icon"),
+                iconColor: context.string(node.props, "iconColor") ?? "sem.icon.success"
             ) {
                 NodeList(nodes: node.slots["action"] ?? [], context: context, path: path + "/action")
             }
@@ -150,6 +152,8 @@ struct KinShieldNode: View {
             KSMiniStat(icon: context.string(node.props, "icon") ?? "ic-solid-call", tone: context.string(node.props, "tone") ?? "yellow", value: context.string(node.props, "value") ?? "", label: context.string(node.props, "label") ?? "")
         case "Toast":
             KSToast(text: context.string(node.props, "text") ?? "", mascot: context.string(node.props, "mascot") ?? "mascot/check", tone: context.string(node.props, "tone") ?? "success")
+        case "ProgressRing":
+            KSProgressRing(value: context.number(node.props, "value") ?? 0)
         case "CallAlert":
             KSCallAlert(eyebrow: context.string(node.props, "eyebrow") ?? "Detected by KinShield", title: context.string(node.props, "title") ?? "", note: context.string(node.props, "note") ?? "", mascot: context.string(node.props, "mascot") ?? "mascot/high-risk")
         case "Dialog":
@@ -366,6 +370,9 @@ struct KSMascotBubble<Action: View>: View {
     let tone: String
     var eyebrow: String? = nil
     var chevron = false
+    /// A 16 icon before the text, 4 apart (the model update: done in green, failed in red).
+    var icon: String? = nil
+    var iconColor = "sem.icon.success"
     @ViewBuilder let action: Action
     @Environment(\.productFolder) private var productFolder
 
@@ -379,9 +386,14 @@ struct KSMascotBubble<Action: View>: View {
                         if let eyebrow, !eyebrow.isEmpty {
                             KSLine(text: eyebrow, style: "caption-s", color: "sem.text.secondary")
                         }
-                        richText(text, style: style, boldColor: nil)
-                            .tokenParagraph(style, weight: .regular)
-                            .foregroundStyle(KinShield.color("sem.text.primary"))
+                        HStack(spacing: 4) {
+                            if let icon, !icon.isEmpty {
+                                IconView(name: icon, size: 16).foregroundStyle(KinShield.color(iconColor))
+                            }
+                            richText(text, style: style, boldColor: nil)
+                                .tokenParagraph(style, weight: .regular)
+                                .foregroundStyle(KinShield.color("sem.text.primary"))
+                        }
                     }
                     action
                 }
@@ -1942,6 +1954,28 @@ struct KSCallAlert: View {
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .fill(LinearGradient(colors: [KinShield.color("color.orange.500"), KinShield.color("color.orange.400")], startPoint: .top, endPoint: .bottom))
         )
+    }
+}
+
+/// The update progress ring (update model, Downloading / Verifying): 160 across in a 180 box; a
+/// white track (sem.surface.primary) 16 wide, and over it, from the top clockwise, the done part
+/// in sem.surface.brand, 11.7 wide and 2 in (Figma: arcs with inner radius 0.8 and 0.85). The
+/// percentage in body-l medium sem.text.secondary in the middle.
+struct KSProgressRing: View {
+    let value: Double
+
+    var body: some View {
+        let done = min(max(value, 0), 100) / 100
+        ZStack {
+            Circle().strokeBorder(KinShield.color("sem.surface.primary"), lineWidth: 16).frame(width: 160, height: 160)
+            Circle()
+                .trim(from: 0, to: done)
+                .stroke(KinShield.color("sem.surface.brand"), lineWidth: 11.7)
+                .rotationEffect(.degrees(-90))
+                .frame(width: 156 - 11.7, height: 156 - 11.7)
+            KSLine(text: "\(Int(value.rounded()))%", style: "body-l", weight: .medium, color: "sem.text.secondary")
+        }
+        .frame(width: 180, height: 180)
     }
 }
 

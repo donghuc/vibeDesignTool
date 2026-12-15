@@ -34,6 +34,14 @@
     "chevron": {
       "type": "boolean",
       "default": false
+    },
+    "icon": {
+      "type": "icon",
+      "description": "A 16 icon before the text."
+    },
+    "iconColor": {
+      "type": "token",
+      "default": "sem.icon.success"
     }
   },
   "events": [
@@ -43,7 +51,8 @@
   "slots": {
     "action": {
       "accepts": [
-        "Button"
+        "Button",
+        "Stack"
       ],
       "description": "Optional button under the text (Button Primary XS)."
     }

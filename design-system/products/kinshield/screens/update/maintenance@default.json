@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "screen": "update/maintenance",
+  "state": "default",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Maintenance mode",
+  "flow": "Maintenance Mode",
+  "tags": [
+    "maintenance",
+    "blocking",
+    "error"
+  ],
+  "source": {
+    "figma": "10311:179935",
+    "note": "The service is down for maintenance. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glow",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "align": "center",
+      "gap": "spacing.24",
+      "paddingTop": 256,
+      "paddingLeading": "spacing.40",
+      "paddingTrailing": "spacing.40",
+      "stretch": true,
+      "children": [
+        {
+          "id": "picture",
+          "use": "Image",
+          "src": "mascot/maintenance",
+          "width": 180,
+          "height": 180
+        },
+        {
+          "id": "titles",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "gap": "spacing.4",
+          "stretch": true,
+          "children": [
+            {
+              "id": "heading",
+              "use": "RawText",
+              "text": "Maintenance Mode",
+              "style": "typography.heading-s",
+              "weight": "semibold",
+              "color": "sem.text.primary",
+              "align": "center",
+              "wrap": true
+            },
+            {
+              "id": "text",
+              "use": "RawText",
+              "text": "We are updating our system. During this period, certain features will not work. This process should not take long. Please come back later",
+              "style": "typography.body-m",
+              "color": "sem.text.tertiary",
+              "align": "center",
+              "wrap": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
