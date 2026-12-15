@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "screen": "settings/rate",
+  "state": "thanks",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Rate our app \u00b7 Thank you",
+  "flow": "Settings",
+  "tags": [
+    "settings",
+    "rate",
+    "chat",
+    "thanks"
+  ],
+  "source": {
+    "figma": "9440:188981",
+    "note": "After rating with four stars. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "children": [
+            {
+              "id": "header",
+              "use": "MascotTitle",
+              "title": "Rate our app",
+              "mascot": "mascot/investigating"
+            },
+            {
+              "id": "how",
+              "use": "ChatBubble",
+              "role": "app",
+              "textColor": "primary",
+              "text": "How was your experience with us so far?"
+            },
+            {
+              "id": "stars",
+              "use": "ChatBubble",
+              "role": "app",
+              "textColor": "primary",
+              "text": "How many stars?"
+            },
+            {
+              "id": "given",
+              "use": "ChatBubble",
+              "role": "user",
+              "text": "I give you **4 stars**",
+              "children": [
+                {
+                  "id": "givenStars",
+                  "use": "Stars",
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "id": "thanks",
+              "use": "ChatBubble",
+              "role": "app",
+              "textColor": "primary",
+              "text": "Thank you for your rating"
+            }
+          ],
+          "slots": {
+            "bottom": []
+          }
+        }
+      ]
+    }
+  ]
+}

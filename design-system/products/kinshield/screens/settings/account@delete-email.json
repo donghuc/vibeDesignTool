@@ -1,0 +1,215 @@
+{
+  "schema": 1,
+  "screen": "settings/account",
+  "state": "delete-email",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Delete account \u00b7 Type your email",
+  "flow": "Settings",
+  "tags": [
+    "settings",
+    "account",
+    "delete",
+    "form"
+  ],
+  "source": {
+    "figma": "1490:98941",
+    "note": "The account signed in with email: type the email to confirm. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "title": "",
+      "slots": {
+        "trail": [
+          {
+            "id": "close",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-x-mark",
+            "on": {
+              "tap": {
+                "emit": "close"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.24",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "head",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "gap": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "trashBox",
+              "use": "IconBox",
+              "icon": "ic-solid-trash",
+              "tone": "critical"
+            },
+            {
+              "id": "titles",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "gap": "spacing.8",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "t",
+                  "use": "RawText",
+                  "text": "Confirm before delete",
+                  "style": "typography.heading-s",
+                  "weight": "semibold",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "d",
+                  "use": "RawText",
+                  "text": "Deleting your account will permanently remove your personal data. This cannot be undone.",
+                  "style": "typography.body-m",
+                  "color": "sem.text.tertiary",
+                  "align": "center",
+                  "wrap": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "after",
+          "use": "SingleCard",
+          "paddingVertical": "spacing.20",
+          "gap": "spacing.12",
+          "children": [
+            {
+              "id": "afterHead",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "center",
+              "gap": "spacing.8",
+              "children": [
+                {
+                  "id": "ai",
+                  "use": "Icon",
+                  "name": "ic-solid-info-circle",
+                  "size": 20
+                },
+                {
+                  "id": "at",
+                  "use": "RawText",
+                  "text": "After deleted:",
+                  "style": "typography.body-m",
+                  "weight": "medium",
+                  "color": "sem.text.primary"
+                }
+              ]
+            },
+            {
+              "id": "afterList",
+              "use": "RawText",
+              "text": "\u2022  Families you manage will be deleted\n\u2022  You\u2019ll be signed out on every device",
+              "style": "typography.caption-l",
+              "color": "sem.text.secondary",
+              "wrap": true
+            }
+          ]
+        },
+        {
+          "id": "typeIt",
+          "use": "RawText",
+          "text": "**If you still want to delete your account,** type the email you use to sign in to confirm",
+          "style": "typography.body-m",
+          "color": "sem.text.secondary",
+          "boldColor": "sem.text.primary",
+          "wrap": true
+        },
+        {
+          "id": "confirm",
+          "use": "TextField",
+          "placeholder": "Enter your email",
+          "label": "Email",
+          "required": true,
+          "hint": "Hint: abc***@email.com"
+        },
+        {
+          "id": "room",
+          "use": "Spacer",
+          "size": 88
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "dockButtons",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 393,
+          "x": 0,
+          "bottom": 0,
+          "paddingTop": "spacing.12",
+          "paddingLeading": "spacing.20",
+          "paddingTrailing": "spacing.20",
+          "paddingBottom": "spacing.40",
+          "children": [
+            {
+              "id": "deleteButton",
+              "use": "Button",
+              "type": "Critical",
+              "size": "XL",
+              "label": "Delete",
+              "fullWidth": true,
+              "overrides": {
+                "opacity": 0.3
+              },
+              "on": {
+                "tap": {
+                  "emit": "delete"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

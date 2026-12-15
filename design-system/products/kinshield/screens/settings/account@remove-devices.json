@@ -1,0 +1,211 @@
+{
+  "schema": 1,
+  "screen": "settings/account",
+  "state": "remove-devices",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Delete account \u00b7 Remove all devices",
+  "flow": "Settings",
+  "tags": [
+    "settings",
+    "account",
+    "delete",
+    "devices"
+  ],
+  "source": {
+    "figma": "1490:100693",
+    "note": "An owner whose family still has devices must remove them before deleting the account. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "title": "",
+      "slots": {
+        "trail": [
+          {
+            "id": "close",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-x-mark",
+            "on": {
+              "tap": {
+                "emit": "close"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.24",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "head",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "gap": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "trashBox",
+              "use": "IconBox",
+              "icon": "ic-solid-alert-circle",
+              "tone": "critical"
+            },
+            {
+              "id": "titles",
+              "use": "Stack",
+              "axis": "vertical",
+              "align": "center",
+              "gap": "spacing.8",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "t",
+                  "use": "RawText",
+                  "text": "Remove all devices\nto delete account",
+                  "style": "typography.heading-s",
+                  "weight": "semibold",
+                  "color": "sem.text.primary",
+                  "wrap": true,
+                  "align": "center"
+                },
+                {
+                  "id": "d",
+                  "use": "RawText",
+                  "text": "6 devices are still under your family protection",
+                  "style": "typography.body-m",
+                  "color": "sem.text.tertiary",
+                  "align": "center",
+                  "wrap": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "after",
+          "use": "SingleCard",
+          "paddingVertical": "spacing.20",
+          "gap": "spacing.12",
+          "children": [
+            {
+              "id": "afterHead",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "center",
+              "gap": "spacing.8",
+              "children": [
+                {
+                  "id": "ai",
+                  "use": "Icon",
+                  "name": "ic-solid-info-circle",
+                  "size": 20
+                },
+                {
+                  "id": "at",
+                  "use": "RawText",
+                  "text": "After removed:",
+                  "style": "typography.body-m",
+                  "weight": "medium",
+                  "color": "sem.text.primary"
+                }
+              ]
+            },
+            {
+              "id": "afterList",
+              "use": "RawText",
+              "text": "\u2022  Can not undo this action\n\u2022  These devices will no longer be protected",
+              "style": "typography.caption-l",
+              "color": "sem.text.secondary",
+              "wrap": true
+            }
+          ]
+        },
+        {
+          "id": "room",
+          "use": "Spacer",
+          "size": 88
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "dockButtons",
+          "use": "Stack",
+          "axis": "vertical",
+          "width": 393,
+          "x": 0,
+          "bottom": 0,
+          "paddingTop": "spacing.12",
+          "paddingLeading": "spacing.20",
+          "paddingTrailing": "spacing.20",
+          "paddingBottom": "spacing.40",
+          "children": [
+            {
+              "id": "removeAll",
+              "use": "Button",
+              "type": "Critical",
+              "size": "XL",
+              "label": "Remove 6 devices",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "removeAll"
+                }
+              }
+            },
+            {
+              "id": "cancel",
+              "use": "Button",
+              "type": "Secondary",
+              "size": "XL",
+              "label": "Cancel",
+              "fullWidth": true,
+              "on": {
+                "tap": {
+                  "emit": "cancel"
+                }
+              }
+            }
+          ],
+          "gap": "spacing.12"
+        }
+      ]
+    }
+  ]
+}

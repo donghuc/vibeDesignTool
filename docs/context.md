@@ -2116,3 +2116,4 @@ The four review reports (app, Player, KChat, docs) were checked again against th
 - **2026-12-15, Onboarding states.** 9 KinShield screens (verify code errors and resend, email errors, connection code). Toast wraps; Headless InputVerify hint wraps (KChat unchanged).
 - **2026-12-15, two-plan paywall and member home.** 2 more KinShield screens; MiniStat label no longer cut. 165 KinShield screens in all; what is left is listed under "Next" in `docs/kinshield-plan.md`.
 - **2026-12-15, Device page and Paywall OWNER.** 13 KinShield screens (remove and leave, removed notice, no family, family picker, three targeted paywalls). Dialog icon and bullets.
+- **2026-12-15, Settings, the rest.** 20 KinShield screens (About, the terms update, account deletion and sign out, rating follow-ups, plan details).

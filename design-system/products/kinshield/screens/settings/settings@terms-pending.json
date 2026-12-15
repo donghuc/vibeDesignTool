@@ -1,0 +1,541 @@
+{
+  "schema": 1,
+  "screen": "settings/settings",
+  "state": "terms-pending",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Settings \u00b7 Terms to agree",
+  "flow": "Update T&C",
+  "tags": [
+    "settings",
+    "terms",
+    "update"
+  ],
+  "source": {
+    "figma": "4642:152233",
+    "note": "The terms were not agreed yet (\"Later\"): a card at the top of Settings. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {
+    "email": "abc***@email.com",
+    "plan": "Free plan",
+    "version": "Version 2.4.0"
+  },
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "title": "Settings",
+      "slots": {
+        "lead": [
+          {
+            "id": "back",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-arrow-left",
+            "on": {
+              "tap": {
+                "emit": "back"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.24",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "account",
+          "use": "SingleCard",
+          "children": [
+            {
+              "id": "accountTitle",
+              "use": "SectionTitle",
+              "size": "S",
+              "title": "This account"
+            },
+            {
+              "id": "accountLine",
+              "use": "Divider"
+            },
+            {
+              "id": "accountRows",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.24",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "row1",
+                  "use": "ListItem",
+                  "title": "{email}",
+                  "padding": false,
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "icon1",
+                        "use": "Icon",
+                        "name": "ic-solid-user-circle",
+                        "size": 24
+                      }
+                    ],
+                    "trail": [
+                      {
+                        "id": "go1",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-right",
+                        "size": 24
+                      }
+                    ]
+                  },
+                  "on": {
+                    "tap": {
+                      "emit": "open1"
+                    }
+                  },
+                  "subtitle": "Manage your login account"
+                },
+                {
+                  "id": "planGroup",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": "spacing.16",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "row2",
+                      "use": "ListItem",
+                      "title": "{plan}",
+                      "padding": false,
+                      "slots": {
+                        "lead": [
+                          {
+                            "id": "icon2",
+                            "use": "Icon",
+                            "name": "ic-solid-stars",
+                            "size": 24
+                          }
+                        ],
+                        "trail": [
+                          {
+                            "id": "go2",
+                            "use": "Icon",
+                            "name": "ic-line-chevron-right",
+                            "size": 24
+                          }
+                        ]
+                      },
+                      "on": {
+                        "tap": {
+                          "emit": "open2"
+                        }
+                      },
+                      "subtitle": "Explore your exclusive benefits"
+                    },
+                    {
+                      "id": "upgrade",
+                      "use": "PromoCard",
+                      "eyebrow": "More device, stronger detection",
+                      "title": "Protect your whole family",
+                      "slots": {
+                        "action": [
+                          {
+                            "id": "upgradeButton",
+                            "use": "Button",
+                            "type": "Primary",
+                            "size": "XS",
+                            "label": "Upgrade",
+                            "on": {
+                              "tap": {
+                                "emit": "upgrade"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "paddingTop": "spacing.16"
+        },
+        {
+          "id": "termsCard",
+          "use": "SingleCard",
+          "paddingVertical": "spacing.20",
+          "children": [
+            {
+              "id": "termsRow",
+              "use": "ListItem",
+              "title": "Update Terms and Conditions",
+              "padding": false,
+              "on": {
+                "tap": {
+                  "emit": "openTerms"
+                }
+              },
+              "slots": {
+                "lead": [
+                  {
+                    "id": "termsIcon",
+                    "use": "Icon",
+                    "name": "ic-solid-file-alt",
+                    "size": 24
+                  }
+                ],
+                "trail": [
+                  {
+                    "id": "termsDot",
+                    "use": "Shape",
+                    "kind": "ellipse",
+                    "width": 8,
+                    "height": 8,
+                    "fill": "sem.surface.critical-alt"
+                  },
+                  {
+                    "id": "termsGo",
+                    "use": "Icon",
+                    "name": "ic-line-chevron-right",
+                    "size": 24
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "prefs",
+          "use": "SingleCard",
+          "children": [
+            {
+              "id": "prefsTitle",
+              "use": "SectionTitle",
+              "size": "S",
+              "title": "KinShield preferences"
+            },
+            {
+              "id": "prefsLine",
+              "use": "Divider"
+            },
+            {
+              "id": "prefsRows",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.24",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "row3",
+                  "use": "ListItem",
+                  "title": "Notification settings",
+                  "padding": false,
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "icon3",
+                        "use": "Icon",
+                        "name": "ic-solid-bell-notif",
+                        "size": 24
+                      }
+                    ],
+                    "trail": [
+                      {
+                        "id": "dot3",
+                        "use": "Shape",
+                        "kind": "ellipse",
+                        "width": 8,
+                        "height": 8,
+                        "fill": "sem.surface.critical-alt"
+                      },
+                      {
+                        "id": "go3",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-right",
+                        "size": 24
+                      }
+                    ]
+                  },
+                  "on": {
+                    "tap": {
+                      "emit": "open3"
+                    }
+                  },
+                  "subtitle": "Manage alerts from KinShield"
+                },
+                {
+                  "id": "row4",
+                  "use": "ListItem",
+                  "title": "Scam Detection",
+                  "padding": false,
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "icon4",
+                        "use": "Icon",
+                        "name": "ic-solid-scan-qr-code",
+                        "size": 24
+                      }
+                    ],
+                    "trail": [
+                      {
+                        "id": "dot4",
+                        "use": "Shape",
+                        "kind": "ellipse",
+                        "width": 8,
+                        "height": 8,
+                        "fill": "sem.surface.critical-alt"
+                      },
+                      {
+                        "id": "go4",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-right",
+                        "size": 24
+                      }
+                    ]
+                  },
+                  "on": {
+                    "tap": {
+                      "emit": "open4"
+                    }
+                  },
+                  "subtitle": "How KinShield scans for scams"
+                },
+                {
+                  "id": "row5",
+                  "use": "ListItem",
+                  "title": "Language",
+                  "padding": false,
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "icon5",
+                        "use": "Icon",
+                        "name": "ic-solid-globe",
+                        "size": 24
+                      }
+                    ],
+                    "trail": [
+                      {
+                        "id": "go5",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-right",
+                        "size": 24
+                      }
+                    ]
+                  },
+                  "on": {
+                    "tap": {
+                      "emit": "open5"
+                    }
+                  },
+                  "subtitle": "Language KinShield uses on this device"
+                }
+              ]
+            }
+          ],
+          "paddingTop": "spacing.16"
+        },
+        {
+          "id": "system",
+          "use": "SingleCard",
+          "children": [
+            {
+              "id": "systemRows",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.24",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "row6",
+                  "use": "ListItem",
+                  "title": "App feedback",
+                  "padding": false,
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "icon6",
+                        "use": "Icon",
+                        "name": "ic-solid-chat-bubble",
+                        "size": 24
+                      }
+                    ],
+                    "trail": [
+                      {
+                        "id": "go6",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-right",
+                        "size": 24
+                      }
+                    ]
+                  },
+                  "on": {
+                    "tap": {
+                      "emit": "open6"
+                    }
+                  }
+                },
+                {
+                  "id": "row7",
+                  "use": "ListItem",
+                  "title": "About us",
+                  "padding": false,
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "icon7",
+                        "use": "Icon",
+                        "name": "ic-solid-info-circle",
+                        "size": 24
+                      }
+                    ],
+                    "trail": [
+                      {
+                        "id": "go7",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-right",
+                        "size": 24
+                      }
+                    ]
+                  },
+                  "on": {
+                    "tap": {
+                      "emit": "open7"
+                    }
+                  }
+                },
+                {
+                  "id": "row8",
+                  "use": "ListItem",
+                  "title": "Legal and privacy",
+                  "padding": false,
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "icon8",
+                        "use": "Icon",
+                        "name": "ic-solid-file-alt",
+                        "size": 24
+                      }
+                    ],
+                    "trail": [
+                      {
+                        "id": "go8",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-right",
+                        "size": 24
+                      }
+                    ]
+                  },
+                  "on": {
+                    "tap": {
+                      "emit": "open8"
+                    }
+                  }
+                },
+                {
+                  "id": "row9",
+                  "use": "ListItem",
+                  "title": "Rate our app",
+                  "padding": false,
+                  "slots": {
+                    "lead": [
+                      {
+                        "id": "icon9",
+                        "use": "Icon",
+                        "name": "ic-solid-hand-thumb-up",
+                        "size": 24
+                      }
+                    ],
+                    "trail": [
+                      {
+                        "id": "go9",
+                        "use": "Icon",
+                        "name": "ic-line-chevron-right",
+                        "size": 24
+                      }
+                    ]
+                  },
+                  "on": {
+                    "tap": {
+                      "emit": "open9"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "footer",
+          "use": "Stack",
+          "axis": "vertical",
+          "align": "center",
+          "stretch": true,
+          "children": [
+            {
+              "id": "version",
+              "use": "RawText",
+              "text": "{version}",
+              "style": "typography.caption-s",
+              "color": "sem.text.tertiary"
+            },
+            {
+              "id": "rights",
+              "use": "RawText",
+              "text": "\u00a9 2026 KinShield. All rights are reserved.",
+              "style": "typography.caption-s",
+              "color": "sem.text.tertiary"
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "use": "Button",
+          "type": "Secondary",
+          "size": "XL",
+          "label": "Leave family",
+          "leadIcon": "ic-solid-home-out",
+          "fullWidth": true,
+          "overrides": {
+            "content": "sem.text.critical"
+          },
+          "on": {
+            "tap": {
+              "emit": "leaveFamily"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

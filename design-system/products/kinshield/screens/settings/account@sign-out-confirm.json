@@ -1,0 +1,257 @@
+{
+  "schema": 1,
+  "screen": "settings/account",
+  "state": "sign-out-confirm",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Account \u00b7 Sign out?",
+  "flow": "Settings",
+  "tags": [
+    "settings",
+    "account",
+    "sign out",
+    "dialog"
+  ],
+  "source": {
+    "figma": "3845:63625",
+    "note": "Signing out of an account that manages a family. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {
+    "email": "abc***@email.com",
+    "family": "Tien Tran"
+  },
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "title": "Account information",
+      "slots": {
+        "lead": [
+          {
+            "id": "back",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-arrow-left",
+            "on": {
+              "tap": {
+                "emit": "back"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.24",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "emailCard",
+          "use": "SingleCard",
+          "paddingVertical": "spacing.20",
+          "children": [
+            {
+              "id": "row1",
+              "use": "ListItem",
+              "title": "{email}",
+              "padding": false,
+              "slots": {
+                "lead": [
+                  {
+                    "id": "icon1",
+                    "use": "Icon",
+                    "name": "ic-solid-envelope",
+                    "size": 24
+                  }
+                ]
+              },
+              "subtitle": "Login email"
+            }
+          ]
+        },
+        {
+          "id": "famTitle",
+          "use": "RawText",
+          "text": "Your family",
+          "style": "typography.body-l",
+          "weight": "medium",
+          "color": "sem.text.primary"
+        },
+        {
+          "id": "familyCard",
+          "use": "SingleCard",
+          "paddingVertical": "spacing.20",
+          "gap": "spacing.20",
+          "children": [
+            {
+              "id": "famHead",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "famName",
+                  "use": "RawText",
+                  "text": "{family}",
+                  "style": "typography.body-m",
+                  "weight": "semibold",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "s",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "famGo",
+                  "use": "Icon",
+                  "name": "ic-line-chevron-right",
+                  "size": 24
+                }
+              ]
+            },
+            {
+              "id": "famStats",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "famStat",
+                  "use": "Stat",
+                  "label": "Protected last 7 days",
+                  "value": "220",
+                  "unit": "times",
+                  "chevron": false
+                },
+                {
+                  "id": "famDevices",
+                  "use": "DeviceAvatars",
+                  "initials": "HN, HN",
+                  "more": "+5",
+                  "size": "24"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "actions",
+          "use": "Stack",
+          "axis": "vertical",
+          "gap": "spacing.16",
+          "stretch": true,
+          "children": [
+            {
+              "id": "signOut",
+              "use": "Button",
+              "type": "Secondary",
+              "size": "XL",
+              "label": "Sign out",
+              "leadIcon": "ic-solid-logout",
+              "fullWidth": true,
+              "overrides": {
+                "content": "sem.text.critical"
+              },
+              "on": {
+                "tap": {
+                  "emit": "signOut"
+                }
+              }
+            },
+            {
+              "id": "delete",
+              "use": "Button",
+              "type": "Secondary",
+              "size": "XL",
+              "label": "Delete account",
+              "leadIcon": "ic-solid-trash",
+              "fullWidth": true,
+              "overrides": {
+                "content": "sem.text.critical"
+              },
+              "on": {
+                "tap": {
+                  "emit": "deleteAccount"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogLayer",
+      "use": "Free",
+      "over": true,
+      "children": [
+        {
+          "id": "dialog",
+          "use": "Dialog",
+          "x": 0,
+          "y": 0,
+          "center": true,
+          "title": "Are you sure you want to sign out of abc***@email.com?",
+          "text": "This account is managing protection of Family Tran family",
+          "slots": {
+            "buttons": [
+              {
+                "id": "signOut",
+                "use": "Button",
+                "type": "Critical",
+                "size": "XL",
+                "label": "Sign out",
+                "fullWidth": true,
+                "on": {
+                  "tap": {
+                    "emit": "signOut"
+                  }
+                }
+              },
+              {
+                "id": "cancel",
+                "use": "Button",
+                "type": "Secondary",
+                "size": "XL",
+                "label": "Cancel",
+                "fullWidth": true,
+                "on": {
+                  "tap": {
+                    "emit": "cancel"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

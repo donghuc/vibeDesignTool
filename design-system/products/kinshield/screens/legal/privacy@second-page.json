@@ -1,0 +1,174 @@
+{
+  "schema": 1,
+  "screen": "legal/privacy",
+  "state": "second-page",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Privacy Policy \u00b7 Page 2",
+  "flow": "Subscription OWNER",
+  "tags": [
+    "legal",
+    "privacy",
+    "reading",
+    "sheet"
+  ],
+  "systemBars": "light",
+  "source": {
+    "figma": "1709:182140",
+    "note": "The second page of the policy: both arrows on. Built 2026-12-15."
+  },
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 70,
+          "children": [
+            {
+              "id": "navRow",
+              "use": "Stack",
+              "axis": "horizontal",
+              "gap": "spacing.8",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "s",
+                  "use": "Spacer"
+                },
+                {
+                  "id": "prev",
+                  "use": "Button",
+                  "type": "White-Secondary",
+                  "size": "S",
+                  "iconOnly": true,
+                  "leadIcon": "ic-line-chevron-left",
+                  "on": {
+                    "tap": {
+                      "emit": "previous"
+                    }
+                  }
+                },
+                {
+                  "id": "next",
+                  "use": "Button",
+                  "type": "White-Secondary",
+                  "size": "S",
+                  "iconOnly": true,
+                  "leadIcon": "ic-line-chevron-right",
+                  "on": {
+                    "tap": {
+                      "emit": "next"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "doc",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.24",
+              "paddingTop": "spacing.24",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "docTitle",
+                  "use": "RawText",
+                  "text": "2nd page",
+                  "style": "typography.body-l",
+                  "weight": "semibold",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "section1",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": "spacing.12",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "h1",
+                      "use": "RawText",
+                      "text": "1. Condition of use",
+                      "style": "typography.body-m",
+                      "weight": "semibold",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "p1",
+                      "use": "RawText",
+                      "text": "Lorem ipsum dolor sit amet, [[second page something]] elit. Pellentesque rutrum consequat diam a ultrices. Donec tincidunt massa sed risus mattis scelerisque. Vestibulum vel est in odio feugiat rutrum id et neque. Cras risus velit, pellentesque vitae est sed, molestie ultrices nibh. Morbi a metus dolor. Phasellus dignissim tortor congue sodales convallis.",
+                      "style": "typography.caption-s",
+                      "color": "sem.text.secondary",
+                      "linkColor": "sem.text.info",
+                      "wrap": true
+                    }
+                  ]
+                },
+                {
+                  "id": "section2",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": "spacing.12",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "h2",
+                      "use": "RawText",
+                      "text": "2. Something something",
+                      "style": "typography.body-m",
+                      "weight": "semibold",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "p2",
+                      "use": "RawText",
+                      "text": "Lorem ipsum dolor sit amet, [[second page something]] elit. Pellentesque rutrum consequat diam a ultrices. Donec tincidunt massa sed risus mattis scelerisque. Vestibulum vel est in odio feugiat rutrum id et neque. Cras risus velit, pellentesque vitae est sed, molestie ultrices nibh. Morbi a metus dolor. Phasellus dignissim tortor congue sodales convallis.",
+                      "style": "typography.caption-s",
+                      "color": "sem.text.secondary",
+                      "linkColor": "sem.text.info",
+                      "wrap": true
+                    }
+                  ]
+                },
+                {
+                  "id": "section3",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": "spacing.12",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "h3",
+                      "use": "RawText",
+                      "text": "3. Something something",
+                      "style": "typography.body-m",
+                      "weight": "semibold",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "p3",
+                      "use": "RawText",
+                      "text": "Lorem ipsum dolor sit amet, [[second page something]] elit. Pellentesque rutrum consequat diam a ultrices. Donec tincidunt massa sed risus mattis scelerisque. Vestibulum vel est in odio feugiat rutrum id et neque. Cras risus velit, pellentesque vitae est sed, molestie ultrices nibh. Morbi a metus dolor. Phasellus dignissim tortor congue sodales convallis.",
+                      "style": "typography.caption-s",
+                      "color": "sem.text.secondary",
+                      "linkColor": "sem.text.info",
+                      "wrap": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

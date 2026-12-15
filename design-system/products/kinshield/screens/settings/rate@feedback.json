@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "screen": "settings/rate",
+  "state": "feedback",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Rate our app \u00b7 Tell us more",
+  "flow": "Settings",
+  "tags": [
+    "settings",
+    "rate",
+    "chat",
+    "feedback"
+  ],
+  "source": {
+    "figma": "7567:99114",
+    "note": "Three stars: what to improve, by topic. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "children": [
+            {
+              "id": "header",
+              "use": "MascotTitle",
+              "title": "Rate our app",
+              "mascot": "mascot/investigating"
+            },
+            {
+              "id": "how",
+              "use": "ChatBubble",
+              "role": "app",
+              "textColor": "primary",
+              "text": "How was your experience with us so far?"
+            },
+            {
+              "id": "stars",
+              "use": "ChatBubble",
+              "role": "app",
+              "textColor": "primary",
+              "text": "How many stars?"
+            },
+            {
+              "id": "given",
+              "use": "ChatBubble",
+              "role": "user",
+              "text": "I give you **3 stars**",
+              "children": [
+                {
+                  "id": "givenStars",
+                  "use": "Stars",
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "id": "what",
+              "use": "ChatBubble",
+              "role": "app",
+              "textColor": "primary",
+              "text": "What do you like/not like about KinShield?"
+            },
+            {
+              "id": "topics",
+              "use": "Stack",
+              "axis": "horizontal",
+              "wrap": true,
+              "gap": "spacing.8",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "topic0",
+                  "use": "TagChip",
+                  "label": "Suggestion",
+                  "selected": false
+                },
+                {
+                  "id": "topic1",
+                  "use": "TagChip",
+                  "label": "Bug Report",
+                  "selected": false
+                },
+                {
+                  "id": "topic2",
+                  "use": "TagChip",
+                  "label": "UI/UX",
+                  "selected": false
+                },
+                {
+                  "id": "topic3",
+                  "use": "TagChip",
+                  "label": "Scam Check Result",
+                  "selected": true
+                },
+                {
+                  "id": "topic4",
+                  "use": "TagChip",
+                  "label": "General feedback",
+                  "selected": false
+                }
+              ]
+            }
+          ],
+          "slots": {
+            "bottom": [
+              {
+                "id": "ask",
+                "use": "AskBar",
+                "state": "idle",
+                "placeholder": "Share your thought"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "screen": "settings/about",
+  "state": "us",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "About KinShield",
+  "flow": "Settings",
+  "tags": [
+    "settings",
+    "about",
+    "reading",
+    "sheet"
+  ],
+  "source": {
+    "figma": "1709:181883",
+    "note": "About us, opened from Settings. Figma's copy is lorem ipsum, kept as is. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "children": [
+            {
+              "id": "aboutTitle",
+              "use": "RawText",
+              "text": "About KinShield",
+              "style": "typography.body-l",
+              "weight": "semibold",
+              "color": "sem.text.primary"
+            },
+            {
+              "id": "aboutText",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.16",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "p1",
+                  "use": "RawText",
+                  "text": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "style": "typography.caption-l",
+                  "color": "sem.text.secondary",
+                  "wrap": true
+                },
+                {
+                  "id": "p2",
+                  "use": "RawText",
+                  "text": "Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas.",
+                  "style": "typography.caption-l",
+                  "color": "sem.text.secondary",
+                  "wrap": true
+                },
+                {
+                  "id": "p3",
+                  "use": "RawText",
+                  "text": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "style": "typography.body-l",
+                  "weight": "semibold",
+                  "color": "sem.text.primary",
+                  "wrap": true
+                },
+                {
+                  "id": "p4",
+                  "use": "RawText",
+                  "text": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas.",
+                  "style": "typography.caption-l",
+                  "color": "sem.text.secondary",
+                  "wrap": true
+                }
+              ]
+            }
+          ],
+          "align": "top"
+        }
+      ]
+    }
+  ]
+}

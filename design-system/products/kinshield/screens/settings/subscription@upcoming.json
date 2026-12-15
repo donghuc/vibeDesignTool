@@ -1,0 +1,260 @@
+{
+  "schema": 1,
+  "screen": "settings/subscription",
+  "state": "upcoming",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Subscription management \u00b7 Plan change coming",
+  "flow": "Settings",
+  "tags": [
+    "settings",
+    "subscription",
+    "plan"
+  ],
+  "source": {
+    "figma": "10253:178488",
+    "note": "Switching from annual to monthly: the annual plan ends, the monthly one starts after it. Built 2026-12-15."
+  },
+  "background": {
+    "top": "#f8ffff",
+    "bottom": "#f8ffff"
+  },
+  "data": {
+    "plan": "Standard"
+  },
+  "body": [
+    {
+      "id": "backdrop",
+      "use": "Free",
+      "children": [
+        {
+          "id": "glowPicture",
+          "use": "Image",
+          "src": "background/screen",
+          "x": 0,
+          "y": 0,
+          "width": 393,
+          "height": 852
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "use": "TopBar",
+      "title": "Subscription management",
+      "slots": {
+        "lead": [
+          {
+            "id": "back",
+            "use": "Button",
+            "type": "White-Secondary",
+            "size": "M",
+            "iconOnly": true,
+            "leadIcon": "ic-line-arrow-left",
+            "on": {
+              "tap": {
+                "emit": "back"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "use": "Stack",
+      "axis": "vertical",
+      "gap": "spacing.24",
+      "padding": "spacing.20",
+      "stretch": true,
+      "children": [
+        {
+          "id": "planCard",
+          "use": "SingleCard",
+          "paddingTop": "spacing.16",
+          "gap": "spacing.16",
+          "children": [
+            {
+              "id": "yourPlan",
+              "use": "SectionTitle",
+              "size": "S",
+              "title": "Current plan"
+            },
+            {
+              "id": "pline",
+              "use": "Divider"
+            },
+            {
+              "id": "ar1",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "ak1",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": "spacing.2",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "al1",
+                      "use": "RawText",
+                      "text": "Plan name",
+                      "style": "typography.body-m",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "av1",
+                      "use": "RawText",
+                      "text": "Standard Annual",
+                      "style": "typography.subheading-m",
+                      "weight": "semibold",
+                      "color": "sem.text.primary"
+                    }
+                  ]
+                },
+                {
+                  "id": "ac1",
+                  "use": "Icon",
+                  "name": "ic-line-chevron-right",
+                  "size": 24
+                }
+              ]
+            },
+            {
+              "id": "endNote",
+              "use": "Callout",
+              "icon": "ic-line-info-circle",
+              "text": "End on: 31/12/2027"
+            }
+          ]
+        },
+        {
+          "id": "upcoming",
+          "use": "SingleCard",
+          "paddingTop": "spacing.16",
+          "gap": "spacing.16",
+          "children": [
+            {
+              "id": "upTitle",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.2",
+              "children": [
+                {
+                  "id": "upT",
+                  "use": "RawText",
+                  "text": "Upcoming plan",
+                  "style": "typography.caption-m",
+                  "weight": "semibold",
+                  "color": "sem.text.secondary"
+                },
+                {
+                  "id": "upS",
+                  "use": "RawText",
+                  "text": "This plan will be active after the current plan ended",
+                  "style": "typography.hint-m",
+                  "color": "sem.text.tertiary"
+                }
+              ]
+            },
+            {
+              "id": "upLine",
+              "use": "Divider"
+            },
+            {
+              "id": "br1",
+              "use": "Stack",
+              "axis": "horizontal",
+              "align": "center",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "bk1",
+                  "use": "Stack",
+                  "axis": "vertical",
+                  "gap": "spacing.2",
+                  "stretch": true,
+                  "children": [
+                    {
+                      "id": "bl1",
+                      "use": "RawText",
+                      "text": "Plan name",
+                      "style": "typography.body-m",
+                      "color": "sem.text.primary"
+                    },
+                    {
+                      "id": "bv1",
+                      "use": "RawText",
+                      "text": "Standard Monthly",
+                      "style": "typography.subheading-m",
+                      "weight": "semibold",
+                      "color": "sem.text.primary"
+                    }
+                  ]
+                },
+                {
+                  "id": "bc1",
+                  "use": "Icon",
+                  "name": "ic-line-chevron-right",
+                  "size": 24
+                }
+              ]
+            },
+            {
+              "id": "bk2",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.2",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "bl2",
+                  "use": "RawText",
+                  "text": "Billing date",
+                  "style": "typography.body-m",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "bv2",
+                  "use": "RawText",
+                  "text": "01/01/2028",
+                  "style": "typography.caption-m",
+                  "weight": "regular",
+                  "color": "sem.text.tertiary"
+                }
+              ]
+            },
+            {
+              "id": "bk3",
+              "use": "Stack",
+              "axis": "vertical",
+              "gap": "spacing.2",
+              "stretch": true,
+              "children": [
+                {
+                  "id": "bl3",
+                  "use": "RawText",
+                  "text": "Plan price",
+                  "style": "typography.body-m",
+                  "color": "sem.text.primary"
+                },
+                {
+                  "id": "bv3",
+                  "use": "RawText",
+                  "text": "$4.99/month",
+                  "style": "typography.caption-m",
+                  "weight": "regular",
+                  "color": "sem.text.tertiary"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

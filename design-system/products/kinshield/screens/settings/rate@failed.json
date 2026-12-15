@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "screen": "settings/rate",
+  "state": "failed",
+  "product": "kinshield",
+  "platform": "ios",
+  "mode": "system",
+  "title": "Rate our app \u00b7 Sending failed",
+  "flow": "Settings",
+  "tags": [
+    "settings",
+    "rate",
+    "chat",
+    "failed"
+  ],
+  "source": {
+    "figma": "7567:125201",
+    "note": "Sending the rating failed. Built 2026-12-15."
+  },
+  "systemBars": "light",
+  "data": {},
+  "body": [
+    {
+      "id": "sheetLayer",
+      "use": "Free",
+      "children": [
+        {
+          "id": "sheet",
+          "use": "PageSheet",
+          "x": 0,
+          "y": 0,
+          "top": 80,
+          "children": [
+            {
+              "id": "header",
+              "use": "MascotTitle",
+              "title": "Rate our app",
+              "mascot": "mascot/investigating"
+            },
+            {
+              "id": "how",
+              "use": "ChatBubble",
+              "role": "app",
+              "textColor": "primary",
+              "text": "How was your experience with us so far?"
+            },
+            {
+              "id": "stars",
+              "use": "ChatBubble",
+              "role": "app",
+              "textColor": "primary",
+              "text": "How many stars?"
+            },
+            {
+              "id": "given",
+              "use": "ChatBubble",
+              "role": "user",
+              "text": "I give you **3 stars**",
+              "children": [
+                {
+                  "id": "givenStars",
+                  "use": "Stars",
+                  "value": 3
+                }
+              ],
+              "failed": "Something went wrong, try again!"
+            }
+          ],
+          "slots": {
+            "bottom": []
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -305,6 +305,23 @@ Status: [ ] not started, [~] in progress, [x] done, [-] dropped (with the reason
 
   Not built: the four dimmed targeted paywalls on the Paywall page (unsafe sites, auto-block, kids, chat apps); Figma greys them out, taken as not in scope yet.
 
+- Settings, the rest, 2026-12-15: 20 screens:
+  - settings/about@us;
+  - legal/privacy: second-page, terms-update;
+  - home: terms-update, terms-failed, signed-out;
+  - settings/settings@terms-pending;
+  - settings/account: delete-email, delete-email-wrong, delete-ready, remove-devices, remove-devices-confirm, delete-blocked, deleted, sign-out-confirm;
+  - settings/rate: thanks, failed, feedback;
+  - settings/subscription: plan, upcoming.
+
+  No new components.
+
+  Not built:
+  - the lock-screen notification (OS);
+  - the deletion code-verify states (the same InputVerify sheet as onboarding);
+  - the signed-out Settings (as settings@guest);
+  - repeats of built screens.
+
 ## Next (for a resumed session)
 
 Built so far (2026-12-15):
@@ -314,7 +331,6 @@ Built so far (2026-12-15):
 
 Not built yet, most useful first:
 
-2. **Settings, the rest**: About/T&C pages (About Us + T&C 1709:179266, Update T&C 4633:134033), the account delete flow (verify email, deleted), follow-ups after rating.
 3. **VPN page** states (9602:211098; most frames are the iOS VPN and profile system flow).
 4. **Android permission guides** (Mode and Permission, the Android column): the same Step pattern, with Android screenshots to crop.
 5. **Scam Check character-limit typing states** (200/200, 2000/2000 with Upgrade).
