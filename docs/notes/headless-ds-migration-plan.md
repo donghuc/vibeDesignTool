@@ -1,175 +1,226 @@
 # Migration plan: vibeDesignTool foundation and components → headless-design-system
 
-Written 2026-12-15. A plan only: nothing in either repo was changed except this file.
+Written 2026-12-15, revised the same day after Hien's answers (section 0). A plan only: nothing in either repo was changed except this file.
 
 Goal: PMs can use what vibeDesignTool has built and measured in their own AI flows, through headless-design-system (`donghuc/headless-design-system`, local clone `~/Documents/Claude/Projects/KinShield/Headless Design System (KinShield)`). KChat stays out; it gets its own repo later. headless-design-system keeps only KChat's brand tokens.
 
-Read for this plan: this repo's `design-system/`, `docs/context.md`, `docs/formats.md`, `docs/notes/kchat-component-inventory.md`, and the Swift that draws the Headless components (`player/Player/Player/Spike/Components.swift`), because most measured values are only written there. In headless-design-system: `SKILL.md`, `PROTOTYPING.md`, `readme.md`, `CHANGELOG.md`, `core/`, `products/`. The GitHub `main` (last commit 44b43e5, 2026-10-28) has the same files as the local clone.
+Read for this plan: this repo's `design-system/`, `docs/context.md`, `docs/formats.md`, `docs/notes/kchat-component-inventory.md`, `tools/token-generator/generate.py`, and the Swift that draws the Headless components (`player/Player/Player/Spike/Components.swift`), because most measured values are only written there. In headless-design-system: `SKILL.md`, `PROTOTYPING.md`, `readme.md`, `CHANGELOG.md`, `core/`, `products/`. The GitHub `main` (last commit 44b43e5, 2026-10-28) has the same files as the local clone.
 
-## 0. Corrections to the brief
+## 0. Decisions (Hien, 2026-12-15)
 
-Check these before you read the rest. Each one changes what the plan does.
+1. **This repo holds the latest tokens and foundation; headless-design-system is out of date.** Where the two differ, this repo wins. Tokens are exported from this repo's generator output (`products/<product>/generated/tokens-*.json`, which comes from the production token repo `DS Token repo/headless`). headless-design-system's `fig-tokens.css` and `brand-modes.css` are no longer the reference.
+2. **The deliverable is a plain spec per component**, not React. Each component gets one Markdown file: what it is, its props and states, every measured value as a token, the Figma node, what is not measured yet, and a usage example. Any AI tool can read it (Claude Design, Claude Code, ChatGPT, a PM's own prompt), and it is not tied to JSX.
 
-1. **headless-design-system has no `products/kinshield` and no recipes folder.** KinShield became `products/pyffe` on 2026-10-27, and the old layer is in `_to_delete/`. The rule "a pattern only if it anchors a tab, recurs, has product-specific shape or carries states" comes from `products/pyffe/PLAN.md`. Recipes used to be a section of `SKILL.md`. The Pyffe rewrite removed that section: `SKILL.md` no longer says "recipe" anywhere, and `products/pyffe/README.md` lists its recipes under "Not built — recipes or deprecated".
-2. **Two of the three named examples are not good examples.**
-   - **Checkbox.** This repo has no Headless Checkbox. Its only `Checkbox` is KChat Mobile's (`systems/kchat-mobile/components/Checkbox.json`), so it is excluded. The one Headless checkbox measured here sits inside KinShield's `SelectCard` (ds-checkbox M: 24, radius 6). headless-design-system's core `Checkbox` already uses radius 6. So for Checkbox there is nothing to migrate, only a value to check.
-   - **Sheet and Badge** exist in both repos. Their KChat versions are excluded. The Headless versions here are measurements that extend or correct components headless-design-system already has. Neither is new.
-3. **In headless-design-system, "pattern" means a product-level screen block** (`products/<product>/patterns/`). Product-agnostic work has two outcomes: a **core component** (`core/components/…`) or a **recipe** (a composition written in `SKILL.md`). One of the four pattern criteria, product-specific shape, can never apply to product-agnostic work. Section 4 applies the other three to decide between a core component and a recipe.
-4. **Most of what this repo built is product work** (KinShield: 38 components and 224 screens; KinSense: 275 screens), and KChat Mobile (71 components and 100 screens). The product-agnostic part is small: 28 Headless component manifests, the foundation primitives, the Headless icon pack and the token pipeline. All 28 manifests are `status: draft`, and most cover only the variants that one product's screens used. **This migration mostly corrects and extends specs. It does not bring in a library.**
+What follows from them:
+- Conflicts C1–C9 (section 4) are settled in this repo's favour. What is left is writing the change down, plus fixing the headless-design-system rules that contradict it (the "pill on every badge and chip" rule).
+- The JSX work in the first version of this plan is dropped. Specs go in a new top-level `specs/` folder in headless-design-system. What happens to the existing JSX, cards and Claude Design bundle is open (Q1).
+- The spec says plainly what was not measured. This repo's 28 Headless components are drafts that cover only the variants one product used, and the spec must not hide that.
 
-## 1. What is product-agnostic and what is KChat-specific
+## 1. Corrections to the brief (from the first version, still true)
 
-### Product-agnostic: candidates to migrate
+1. **headless-design-system has no `products/kinshield` and no recipes folder.** KinShield became `products/pyffe` on 2026-10-27 (old layer in `_to_delete/`). The rule "a pattern only if it anchors a tab, recurs, has product-specific shape or carries states" comes from `products/pyffe/PLAN.md`. Recipes were a section of `SKILL.md`, removed in the Pyffe rewrite.
+2. **Checkbox is a poor example.** This repo has no Headless Checkbox; its only `Checkbox` is KChat Mobile's, which is excluded. The one Headless checkbox measured here sits inside KinShield's `SelectCard` (ds-checkbox M: 24, radius 6, chosen `sem.icon.info`, not chosen white with a 1.5 `sem.border.bolder` edge). That is enough for a partial Checkbox spec, marked partial.
+3. **Sheet and Badge are not new.** Both exist in headless-design-system; this repo adds measured values and variants.
+4. **"Pattern" in headless-design-system means a product-level screen block.** Product-agnostic work ends as a **component spec** or a **recipe**. The criterion "product-specific shape" cannot apply to it, so section 5 uses the other three.
+5. **The product-agnostic part is small:** 28 Headless component manifests (all `status: draft`), the foundation primitives, the Headless icon pack and the token pipeline. KinShield (38 components, 224 screens), KinSense (275 screens) and KChat Mobile (71 components, 100 screens) are product work.
 
-| Here | What it is | Migrate? |
+## 2. What is product-agnostic and what is KChat-specific
+
+### Product-agnostic: migrated
+
+| Here | What it is | Becomes |
 |---|---|---|
-| `design-system/systems/headless/components/*.json` (28) | Headless DS components (`ds-*` in Figma `HopREkS8bhWTD5FZ9OH0cj`), measured on KinSense and KinShield screens; the values are in `Components.swift` | Yes, as spec changes (section 2) |
-| `design-system/systems/headless/icons/` | 3,145 SVGs from the Headless Assets file, plus `colors.json` | Only the 9 SVGs headless-design-system lacks |
-| `products/*/generated/tokens-*.json` (Headless products only) | Tokens from the production token repo (`DS Token repo/headless`) via `tools/token-generator/generate.py` | Only the names and values that are missing or wrong (section 2.1) |
-| `design-system/foundation/primitives.json` | Player layout vocabulary: Stack, RawText, Image, Icon, Shape, Spacer, Scroll, Free, Overlay, Keyboard | No: on the web this is CSS. The Keyboard and status bar are a separate question (section 6, Q7) |
-| `docs/formats.md` | The Player's screen, flow, manifest and icon-pack contracts | No: headless-design-system has its own contract (`.d.ts`, `.prompt.md`, `.card.html`, `data-mode`) |
-| Rules in `docs/context.md` ("Design system rules", the override-or-local-component test, the promotion rule) | Governance | Already the same in spirit as headless-design-system's promotion rule. Nothing to move |
+| `design-system/systems/headless/components/*.json` (28) + `Components.swift` | Headless DS components (`ds-*`, Figma `HopREkS8bhWTD5FZ9OH0cj`), measured on KinSense and KinShield screens | One spec each in `specs/components/`, or a recipe (section 5) |
+| `products/kinshield/generated/tokens-{light,dark}.json`, `products/kinsense/generated/tokens-light.json` | Resolved tokens: `sem`, `ramps`, `palette`, `comp`, `spacing`, `radius`, `textStyles` | `specs/tokens/` (section 3.2) |
+| `design-system/systems/headless/icons/svg/` | 3,145 SVGs from the Headless Assets file | The 9 SVGs headless-design-system lacks (section 3.3) |
+| `docs/formats.md` §2 (manifest prop types) | The vocabulary of props | The spec's prop table uses the same types, so a later script can check specs against manifests |
 
-Product layers: KinShield (Pyffe brand) and KinSense are not product-agnostic and are **not in this migration**. Section 3 lists where they collide with headless-design-system, because those collisions block token decisions.
+### Product-agnostic: not migrated
+
+- `foundation/primitives.json` (Stack, RawText, Image, Icon, Shape, Spacer, Scroll, Free, Overlay, Keyboard): the Player's layout vocabulary, not design system parts. Any target (HTML, SwiftUI, Figma) has its own.
+- Screen and flow files, and Player-only props (`x`/`y`, `when`, `layoutFrom`, `scrollY` as a number, `overrides`).
 
 ### KChat-specific: excluded
 
-- `design-system/systems/kchat-mobile/`: all 71 manifests, the README, and `KChatMobile.swift`. This includes the generic-looking ones (Checkbox, Badge, Sheet, Radio, Tabs, Tooltip, Skeleton, Hint, ProgressBar, Stepper, BottomDock, Toggle, Modal, SnackBar). They are built to the KChat Mobile Library on KChat's token files. `context.md` (2026-12-09) says KChat "does not extend Headless". If Headless wants a Skeleton or a Hint, build it from Headless Figma, not from these.
-- `design-system/products/kchat/`: 100 screens, icons, images, generated tokens beyond the brand ramp, `product.json`.
-- `docs/notes/kchat-component-inventory.md`, `docs/notes/kchat-ds-survey.md`, and the KChat entries in `docs/context.md`.
-- **Kept, already in headless-design-system:** `data-mode="kchat"`, a brand ramp and fonts in `core/tokens/brand-modes.css`. The ramp is wrong (section 3, C1).
+- `design-system/systems/kchat-mobile/` (all 71 manifests and the README) and `KChatMobile.swift`. This includes the generic-looking ones (Checkbox, Badge, Sheet, Radio, Tabs, Tooltip, Skeleton, Hint, ProgressBar, Stepper, BottomDock, Toggle, Modal, SnackBar): they are KChat Mobile Library specs on KChat's tokens, and KChat "does not extend Headless" (`context.md`, 2026-12-09).
+- `design-system/products/kchat/` (screens, icons, images, generated tokens), `docs/notes/kchat-component-inventory.md`, `docs/notes/kchat-ds-survey.md`, KChat entries in `docs/context.md`.
+- **Kept:** KChat's brand ramp and font, exported from `products/kchat/generated/tokens-light.json` (section 3.2). That replaces headless-design-system's current `kchat` ramp, which is wrong (C1).
 
-## 2. How each piece is translated
+## 3. Translation
 
-The two repos describe a component differently:
+### 3.1 Component spec format
 
-| vibeDesignTool (Player) | headless-design-system (web, Claude Design) |
-|---|---|
-| Manifest JSON: `props` with types text, number, boolean, enum, icon, image, token, length; `children`/`slots`; `events`; `overridable` | `.d.ts` (React props) + `.jsx` (inline styles on `var(--…)`) + `.prompt.md` (one usage example) + a `*.card.html` specimen |
-| Values measured in points, written in Swift comments and code | px with tokens: `calc(var(--spacing-md) * 1px)`; never a literal colour |
-| Token names with dots: `sem.surface.primary`, `spacing.12`, `radius.12`, `heading-m` | CSS variables: `--sem-surface-primary`, `--spacing-12` (unitless), `--unit-border-radius-12`, `--font-size-heading-m` / `--font-line-height-heading-m` |
-| Figma property names and spellings as enum values (`"Hug Content"`, `"Suplementary"`) | lower-case prop values (`height="hug"`), Figma names noted in the JSDoc |
-| Events (`tap`, `dismiss`, `tapScrim`) emitted to a flow file | React callbacks (`onClick`, `onClose`) |
-| Product overrides through `overridable` + `overrides/components.json` | Brand ramp per `data-mode`. A product that reshapes a component gets its own (`Py*`) |
-| Screen and flow JSON | Not translated. The nearest things are `templates/*.dc.html` and `ui_kit/`, both per product |
+One file per component: `specs/components/<Name>.md`. The name is this repo's manifest name. The sections are fixed, so an AI tool can rely on them:
 
-So for each component the translation is: read the manifest and the Swift view, list every measured value, compare it with the current `.jsx`, and change the `.jsx` / `.d.ts` / `.prompt.md` / card only where Figma backs the difference. **Merge into what is there. Never replace it.** The headless-design-system APIs are often wider than these drafts (for example, its Sheet already has `full` and fixed heights, which this repo never built).
+```markdown
+# Sheet
 
-### 2.1 Tokens
+Figma: ds-sheet, Headless DS HopREkS8bhWTD5FZ9OH0cj (key 18cf455e…). Status: draft.
+Measured on: KinSense Family details, Places, add-place form (2026-12-04 to 12-07).
 
-The two repos take tokens from different sources. headless-design-system reads Figma Variables (`fig-tokens.css`, 1,880 variables). This repo reads the production token repo. Its stated sync order is Figma → token repo → foundation (`context.md`, "Design system rules"). Whichever source wins (Q1), the work is:
+## What it is
+A bottom sheet with a handle and a content area. Use it for pickers, explainers and
+forms that keep the screen behind them. Use Modal for a short centred decision.
 
-- **Semantic colours.** 153 `sem` names here, 148 of them in headless-design-system. Missing: `sem-border-outer-base-alt`, `sem-effect-shadow`, `sem-icon-quaternary`, `sem-surface-base-alt`, `sem-text-quaternary`. Add them to `core/tokens/headless-additions.css`, light and dark, with values from Figma.
-- **Component colours.** 73 `comp` names here, 54 in headless-design-system. List the other 19 and add only the ones a migrated component uses.
-- **Text styles.** All 15 type styles (heading, subheading, body, caption, hint) exist as CSS variables. `action.*` (the button label styles) and `avatar.size-*` do not. The Button and Avatar work needs them, so add them as `--font-size-action-*` and similar.
-- **Spacing and radius.** Every name maps one to one (`spacing.12` → `--spacing-12`, `radius.24` → `--unit-border-radius-24`). Nothing to add.
-- **Not migrated:** `palette` (Figma primitives the screens bind directly; headless-design-system already has the primitives) and KinSense's overrides (`strazee-override.json`, the per-heading letter spacing), which belong to the product.
+## Props
+| Prop | Type | Values | Default | Figma property |
+|---|---|---|---|---|
+| type | enum | modal, inline | modal | Type (Modal, Suplementary) |
+| height | enum | hug, full | hug | Height (Hug Content, Full Screen) |
+| title | text | | | Header |
+| subtitle | text | | | |
+| titleSize | enum | S, M | S | |
+| headerLead | icon | | | |
+| buttons | slot | Button | | Button Dock |
 
-### 2.2 Icons
+## Anatomy and values (modal)
+- Scrim over the whole screen (sem.surface.scrim). Sheet: sem.surface.primary,
+  top corners radius.24, shadow up 200.
+- Handle: 52 × 4 pill, black at 10%, 8 above and below (a 20 row).
+- Header (with title): 56 high, title heading-s semibold, sem.text.primary, one line.
+  With subtitle: 70 high, subtitle caption-l sem.text.tertiary. titleSize M: heading-m.
+  With headerLead: a Ghost-Secondary M icon button, then the title in body-l semibold.
+- Content: 20 at the sides; 8 above under a header, 20 without; 20 below above a
+  button dock, 32 without. Children spacing.12 apart.
+- Button dock, then 20 for the home indicator.
+- height full: the sheet's top sits 40 below the screen's top.
 
-This repo's Headless icon SVGs are a superset of headless-design-system's 3,136: 9 more files. They are `face-kid` and `list-x` in all four styles, plus `asset-avatar-location-pointer.svg`. Copy those 9 into `core/assets/icons/svg/<style>/` and run `node core/assets/icons/build-icons.mjs`. Do not copy `icons.json` or `colors.json`: they are the Player's format. The `ic-solid-2t-face-kid` black-fill defect (`context.md`, task P-10) comes with the file, so fix it in Figma first or note it in CHANGELOG.
+## States
+modal hug, modal full, inline (resting), inline (pulled up: header stays, content scrolls).
 
-## 3. Conflicts and duplicates with what headless-design-system has
+## Not measured yet
+Fixed height, the scrollbar, the header's trail button.
 
-Duplicates: 22 of this repo's 28 Headless components already exist there. Two more have equivalents under another name (InputVerify ≈ `CodeInput`, SystemAlert ≈ `IntroLayout`'s `PermissionDialog`). Text has no component counterpart (CSS type styles cover it). That leaves three new components: AvatarImage, InputTextarea, Tooltip.
+## Example
+Sheet type=modal title="Choose a language" buttons=[Button "Save" Primary L fullWidth],
+content: ListItem type=Setting: Single-Select × 4.
+```
 
-Conflicts found while reading. Each needs Figma to decide; neither repo is right by default.
+Translation rules, from the Player manifest and Swift to the spec:
+- **Props** come from the manifest. Figma spellings become lower-case values, with the Figma name in the last column (`"Suplementary"` → `inline`). Events become one line: "Emits: dismiss, tapScrim".
+- **Values** come from `Components.swift`: the code and its comments, which say what was measured and where. Every colour, space, radius and text style is written as a token name from `specs/tokens/`. A literal is written only where the Swift uses one, and marked as a literal (the handle's 10% black above).
+- **`overridable`** becomes a line under Props: what a product may change. Product overrides themselves (KinShield's Button fills) go to the product layer, not the spec.
+- **`note`** ("Not built: …") becomes "Not measured yet".
+- Where headless-design-system's old JSX has a prop this repo never built (Sheet `height` as a number, SheetHeader trailing), it goes under "Not measured yet", not into Props, until it is read from Figma.
 
-| # | Where | vibeDesignTool says | headless-design-system says |
-|---|---|---|---|
-| C1 | KChat brand ramp | From KChat's token repo: brand-500 `#6549F2`, brand-600 `#553BD8`, brand-400 `#8578FF`; `sem.surface.brand` = `#553BD8` | brand-500 `#553BD8`, brand-400 `#7C68E3`, brand-600 `#4933B9`. Every step except 50 and 950 differs; it looks shifted by one step and re-interpolated |
-| C2 | Pyffe brand ramp | Pyffe brand file in the token repo | 5 steps differ slightly (150, 200, 250, 750, 850): e.g. 850 `#08576E` vs `#0D566E`. 400, 500 and 600 agree |
-| C3 | KinSense brand | KinSense 2.0: Strazee lime (`#B4E544` surface, `#91BF35` base), Brygada 1918 / Hanken Grotesk, Figma `9bZr7WmE3EjEGAye9R6ZdU` | KinSense blue `#4081F1`, Zalando Sans, Figma `o2bnGtVcSTu3zZLfr2hY5t`. These are two generations of the product. No Strazee mode exists there |
-| C4 | Pill rule vs Badge | ds-badge M and L at radius 4 (L: 26 high, 2 pt border) | "pill (9999) on every button, chip, badge"; `Badge.jsx` uses 9999 |
-| C5 | Pill rule vs Chip | ds-chip Square=True: 40 high, radius 8 (KinSense Feedback) | pill only; no `square` prop |
-| C6 | Callout | radius 8, styles Neutral, Warning, Critical | radius 12 |
-| C7 | Divider | 0.5 pt, `sem.border.base` | 1 px, `black-a8` |
-| C8 | Tabs | Pills (a grey track, white selected pill) | underline only (radius 2 indicator) |
-| C9 | Names | InputVerify (Figma `ds-input-verify`), InputTextarea, Sheet `type` Modal/Suplementary | `CodeInput`; no textarea; Sheet is always modal |
-| C10 | Checkbox colour | ds-checkbox inside KinShield `SelectCard`: chosen = `sem.icon.info` | brand. Could be a Pyffe choice, not the library's: check before changing core |
-| C11 | Stale docs there | — | `SKILL.md` "Not in the system yet" still lists OTP input, status badge, progress bar, grid item and link, which now exist. `_ds_manifest.json` still lists retired ToDoItem, ReportStatus, FloatingButton. `readme.md` row for `brand-modes.css` says "six" modes; there are seven |
+Token names in specs use this repo's dotted form (`sem.surface.primary`, `spacing.12`, `radius.24`, `heading-m`). `specs/tokens/README.md` gives the CSS spelling once (`--sem-surface-primary`), for anyone building HTML.
 
-Product-layer collisions, outside scope but worth knowing:
-- This repo names the product `kinshield` and uses the Pyffe brand. headless-design-system names it `pyffe`.
-- headless-design-system has 30+ `Py*` components for the same Figma file (`PBk4F1PFus8LNKwIQgOMdf`) that this repo's 38 KinShield components were measured on.
-- Bringing KinShield over later is a reconciliation, not a copy.
+### 3.2 Tokens
 
-## 4. Core component or recipe
+`specs/tokens/` holds:
+- `<mode>-light.json` and `<mode>-dark.json`, copied from this repo's generator output in its current shape (`sem`, `ramps`, `palette`, `comp`, `spacing`, `radius`, `textStyles`). Each is resolved: plain values, no references.
+- `README.md`: what each group is, how to name a token, which file to use per product, and that the files are generated here and never edited there.
 
-The criteria, adapted to product-agnostic work: a **core component** when it recurs, or carries states (variants, sizes, selection, focus, error). It also qualifies when it anchors a whole screen layer, as Sheet and Modal do. Otherwise it is a **recipe**: a few lines in `SKILL.md` naming the existing parts and tokens to compose.
+Which modes:
 
-### Extend an existing core component (they carry states)
-
-| Component | What this repo adds | Conflict to settle first |
+| Mode | Source here | Status |
 |---|---|---|
-| **Sheet** | `type="inline"` (Figma Suplementary: no scrim, sits on the screen, a pulled-up state keeps a header slot fixed while content scrolls). SheetHeader lead button (title then body-l semibold), `titleSize` M, subtitle 70-high header. Content padding: 20 at the sides; 8 under a header or 20 without; 20 above a dock or 32 without. Full screen starts 40 below the top. Grabber 52 × 4 and radius 24 agree | C9 |
-| **Badge** | `size` M and L, `square`. L: 13/18 semibold, 10 × 4 padding, 2 pt inside border | C4 |
-| **Tabs** | `variant="pills"` beside the current underline | C8 |
-| **Chip** | `square` (radius 8, 40 high), selected fill and border | C5 |
-| **Callout** | `tone` neutral, warning, critical | C6 |
-| **Divider** | thickness and colour | C7 |
-| **Button** | Compare variant lists: this repo built Primary, Secondary, Critical, White, Ghost and Outline families, XS–XL | `action.*` text styles (2.1) |
-| **Modal** | Dialog-Simple, stacked buttons, Loading type | — |
-| **ListItem** | Type "Setting: Single-Select" (a choice row with a check) | — |
-| **NavTop, ButtonDock, Snackbar, Switch, Radio, SearchBar, SectionTitle (S), Link (XS), InputInline (labelled form version), CodeInput, Card, Avatar, AvatarLocation, Scrim** | Value check only; change what Figma backs | — |
+| pyffe | `products/kinshield/generated/` light and dark | Ready |
+| strazee (KinSense 2.0) | `products/kinsense/generated/` light | Ready; no dark file yet |
+| kchat | `products/kchat/generated/` light and dark | Ship `ramps` (brand, brand-alt) and the font only |
+| default, shieldnet, skytrack | Brand files exist in `DS Token repo/headless/brand/`; no product here uses them | Needs a generator change (Q3) |
 
-### New core components
+The generator takes a product name, not a brand file. To export a brand no product uses, it needs a `--brand <file>` option (a small change in `tools/token-generator/generate.py`, in this repo). An export script (`tools/token-generator/export-specs.py`, new) copies the files into a headless-design-system checkout.
 
-| Component | Why a component |
+KinSense's overrides (`strazee-override.json`, the per-heading letter spacing) are already applied in its generated file. That is right for the strazee mode, but it means the file is KinSense's, not a clean Strazee brand. Say so in the README.
+
+### 3.3 Icons
+
+This repo's Headless SVGs are a superset of headless-design-system's 3,136, with 9 more files: `face-kid` and `list-x` in all four styles, and `asset-avatar-location-pointer.svg`. Copy those 9 into `core/assets/icons/svg/<style>/`. The SVGs are already plain, so no icon spec is needed beyond a README line on naming. `icons.json` and `colors.json` are the Player's format and stay here. Fix `ic-solid-2t-face-kid` (black fills, task P-10) in Figma first, or note it.
+
+## 4. Conflicts with headless-design-system
+
+All settled by decision 1 (this repo wins). The column says what the spec states and what in headless-design-system must change.
+
+| # | Where | Spec says (this repo) | Out of date in headless-design-system |
+|---|---|---|---|
+| C1 | KChat ramp | brand-500 `#6549F2`, brand-600 `#553BD8`, brand-400 `#8578FF` | `brand-modes.css` kchat: every step but 50 and 950 differs |
+| C2 | Pyffe ramp | Pyffe brand file | 5 steps off (150, 200, 250, 750, 850) |
+| C3 | KinSense | Strazee lime, Brygada 1918 / Hanken Grotesk, Figma `9bZr7WmE3EjEGAye9R6ZdU` | Blue `#4081F1`, Zalando Sans, Figma `o2bnGtVcSTu3zZLfr2hY5t` (KinSense 1) |
+| C4 | Badge | M and L at radius 4; L 26 high with a 2 pt border | Pill rule; `Badge.jsx` radius 9999 |
+| C5 | Chip | Square=True: 40 high, radius 8 | Pill only |
+| C6 | Callout | radius 8; Neutral, Warning, Critical | radius 12 |
+| C7 | Divider | 0.5, `sem.border.base` | 1 px `black-a8` |
+| C8 | Tabs | Pills type | Underline only |
+| C9 | Names | InputVerify, InputTextarea, Sheet type modal/inline | CodeInput; no textarea; Sheet always modal |
+| C10 | Checkbox colour | chosen `sem.icon.info` (inside KinShield's SelectCard) | brand. **Still open (Q5):** a library value or a Pyffe one? |
+| C11 | Stale docs | — | `SKILL.md` "Not in the system yet" lists parts that exist; `_ds_manifest.json` lists retired parts; `readme.md` counts six modes, there are seven |
+
+C4 and C5 break a written rule: `SKILL.md` and `readme.md` call the pill on every badge and chip "the signature shape". The spec index states the real rule instead: pills on buttons, avatars and search fields; badges and square chips per their specs.
+
+Product-layer collisions (out of scope): this repo's `kinshield` is headless-design-system's `pyffe`. Its 38 KinShield components and the 30-odd `Py*` components were measured on the same Figma file (`PBk4F1PFus8LNKwIQgOMdf`). Bringing KinShield over later means reconciling the two sets, not copying one.
+
+## 5. Component spec or recipe
+
+A **spec** when the part carries states (variants, sizes, selection, focus, error), recurs, or anchors a screen layer (Sheet, Modal). Otherwise a **recipe**: a short entry in `specs/recipes.md` naming the specs and tokens to compose.
+
+### Specs (26: the 25 manifests that are not recipes, plus Checkbox)
+
+| Spec | Notes |
 |---|---|
-| **Tooltip** (`core/components/feedback/Tooltip.*`) | Carries states: arrow up, down or left with an offset; step dots; buttons. Listed as missing in headless-design-system's `SKILL.md`. This repo built only Type=Complex: read Type=Simple and the right arrow from Figma before building |
-| **InputTextarea** (`core/components/forms/InputTextarea.*`) | A form control with states. This repo built only Size L, enabled, so read focus, invalid, disabled and the counter from Figma first. Listed as missing ("textarea") |
+| Sheet, Modal, Scrim, Snackbar | Screen layers; Sheet as in 3.1. Modal: Dialog, Dialog-Simple, stacked buttons, Loading |
+| Button | Primary, Secondary, Critical, White, Ghost, Outline families; XS–XL; `action.*` text styles |
+| ButtonDock, NavTop | Screen chrome |
+| Badge | M, L, square (C4) |
+| Chip | Square M, enabled and selected (C5) |
+| Tabs | Pills only so far (C8) |
+| Callout | Neutral, Warning, Critical (C6) |
+| Divider | Horizontal line (C7) |
+| Card | Alpha, Border, Shadow; selected via overrides |
+| ListItem | Default; Setting: Single-Select |
+| Avatar, AvatarLocation | Image, initials, icon; map pin (Count=1 only) |
+| Switch, Radio | Size L / M, on and off |
+| Checkbox | Partial, from SelectCard (C10) |
+| SearchBar, InputInline, InputVerify, InputTextarea | Fields; each lists its unmeasured states |
+| SectionTitle, Link | Size S; size XS |
+| Tooltip | Type=Complex, arrow up, down, left |
 
-### Recipes (add a "Recipes" section back to `SKILL.md`)
+### Recipes (in `specs/recipes.md`)
 
-- **Avatar image with a fade** (this repo's AvatarImage, `ds-avatar-image`): one variant (Image=Custom), no states, used on a few KinSense screens. An `<img>` with a bottom gradient to the scrim token.
-- **System alert** (this repo's SystemAlert): not a DS component, by its own manifest note. Point to `IntroLayout`'s `PermissionDialog`. Generalise that only if a second case appears.
-- **Text styles** (this repo's Text): write the style-to-variable mapping (`heading-m` → `--font-size-heading-m` + line height + tracking) instead of adding a component.
-- Restore the KinShield-era product-agnostic recipes that the Pyffe rewrite dropped from `SKILL.md`, if they still hold: pull-to-refresh, consent or limit-reached dialogs as Modal.
+- **Avatar image with a fade** (AvatarImage): one variant, no states, a few KinSense screens. A picture with a bottom fade for text on top.
+- **System alert** (SystemAlert): by its own manifest note it is not a DS component; it shows where iOS asks for a permission.
+- **Text styles** (Text): the table of text styles and weights lives in `specs/tokens/README.md`. No component.
+- Recipes from the old KinShield `SKILL.md` that are product-agnostic, if they still hold: pull-to-refresh; consent and limit-reached dialogs as Modal.
 
-### Not migrated
+## 6. Files and order of work
 
-Foundation primitives (CSS covers them), screen and flow files, Player-only props (`scrollY` as a number, `x`/`y` placement, `when`, `layoutFrom`), and everything KChat.
+Most of the work is in this repo, because the specs are written from its manifests and Swift. Only the copy step touches headless-design-system.
 
-## 5. Proposed files and order of work
+1. **Template, here.** Add `docs/notes/component-spec-template.md` with the Sheet spec as its worked example. Review it with Hien before writing the other 25; the format is the costly thing to change later.
+2. **Tokens, here.**
+   - `generate.py`: `--brand` option, for default, shieldnet and skytrack (if Q3 says yes).
+   - New `tools/token-generator/export-specs.py`: writes `specs/tokens/*.json` and fills the README's tables.
+   - Dark for strazee only if KinSense has a dark design (it has none today).
+3. **Specs, here, in a staging folder** `design-system/specs/` (or straight in headless-design-system, per Q2), most used first:
+   1. Sheet, Modal, Button, ListItem, NavTop, ButtonDock
+   2. Badge, Chip, Tabs, Callout, Divider, Card
+   3. the fields
+   4. the rest
+4. **Checker, here.** A short script that reads each spec's Props table and compares it with the manifest's `props`. A manifest change then flags its spec. Without this, the specs drift the first time a component gains a prop.
+5. **Copy into headless-design-system:**
+   - `specs/README.md`: the index. It says what a spec is and lists the components, recipes and token modes, then states the rules: sentence case, tokens only, the corrected pill rule, and one product's parts never in another's screens.
+   - `specs/components/*.md` (26), `specs/recipes.md`, `specs/tokens/`
+   - the 9 icon SVGs and the regenerated `icon-data.js`
+6. **Docs there:**
+   - `readme.md` and `SKILL.md` point to `specs/` as the current reference.
+   - Fix the stale lists (C11).
+   - Add a `CHANGELOG.md` entry naming this repo as the source.
+   - What happens to `core/components/*.jsx`, the cards and the bundle depends on Q1.
+7. **Record here.** A dated entry in `docs/context.md`: specs are generated from this repo, which is upstream, and headless-design-system is a published copy. Also update the "Old DS repo" finding, which now calls it outdated without saying what replaces it.
 
-Everything below is in headless-design-system. Nothing changes in this repo beyond this plan. Each step ends with its card rendered in `data-mode="default"`, `"pyffe"` and `"kinsense"`, light and dark, and compared with the Figma node.
+Rough size: the template and Sheet take one session. Then about 6 specs a session (each needs a Swift read), so about 4 sessions. Tokens and export take one session, and the copy and docs another.
 
-1. **Decisions.** Answers to section 6, Q1–Q4. Nothing is built until C1–C3 have a source of truth.
-2. **Tokens.**
-   - `core/tokens/brand-modes.css`: fix the `kchat` ramp (C1) and the Pyffe steps (C2); add a Strazee mode if Q3 says yes.
-   - `core/tokens/headless-additions.css`: the 5 semantic colours, the `action.*` and avatar text sizes, and the comp colours the components below need.
-   - Update `core/guidelines/colors-brand.card.html`.
-3. **Icons.** The 9 SVGs into `core/assets/icons/svg/`; regenerate `icon-data.js` with `build-icons.mjs`; update `icons.card.html`.
-4. **Extend core components**, most used first:
-   - Sheet and SheetHeader (`feedback/Sheet.*`, `feedback.card.html`)
-   - Badge (`core/Badge.*`, `badge-chip.card.html`)
-   - Tabs (`navigation/Tabs.*`, `navigation.card.html`)
-   - Chip
-   - Callout
-   - Divider
-   - Button
-   - Modal
-   - ListItem
-   - then the value-check list
-5. **New core components.** `feedback/Tooltip.{jsx,d.ts,prompt.md}`, `forms/InputTextarea.{jsx,d.ts,prompt.md}`, each shown in its group's card.
-6. **Docs.**
-   - `SKILL.md`: the component list, a restored Recipes section, and the stale "Not in the system yet" list fixed (C11).
-   - `readme.md`: index table and mode count.
-   - `CHANGELOG.md`: an entry naming this repo as the source of each measured value, with its Figma node.
-   - `PROTOTYPING.md`: only if PMs' flows need new instructions (Q5).
-7. **Sync.** Commit and push headless-design-system (Hien's call), then re-sync Claude Design with the prompt in `PROTOTYPING.md` §7. That rebuilds `_ds_bundle.js` and `_ds_manifest.json`. Do not hand-edit either; the manifest is already stale (C11).
-8. **Record here.** One dated entry in this repo's `docs/context.md`: what moved, and that this repo's Headless manifests stay the Player's contract. Without that entry, the two will drift.
+## 7. Open questions for Hien
 
-Rough size: steps 2–3 are about a session; step 4 is one or two sessions (about 10 components, each a Figma read plus a JSX change); steps 5–6 one session.
+1. **The existing JSX layer.** In headless-design-system, `core/components/*.jsx`, the cards, `_ds_bundle.js` and the Claude Design project are out of date once the specs land. The options:
+   - Delete them.
+   - Freeze them, marked legacy.
+   - Rebuild the JSX from the specs later.
 
-## 6. Open questions for Hien
-
-1. **Token source of truth.** Figma Variables, as headless-design-system does, or the production token repo, as this repo does? C1 and C2 come from this split. For KChat, whose numbers are right: brand-500 `#6549F2` (token repo) or `#553BD8` (headless-design-system and the token repo's `sem.surface.brand`)?
-2. **KChat's brand in headless-design-system.** Only the 15-step ramp and the font, as now? Or also the semantic and dark-mode values that differ from Headless (94 KChat-only colour-mode keys)? "Brand tokens only" suggests the ramp and font. Confirm.
-3. **KinSense generation.** headless-design-system documents KinSense 1 (blue, `o2bnGtVcSTu3zZLfr2hY5t`); this repo built KinSense 2.0 (Strazee lime). Does headless-design-system get a Strazee mode now, or does KinSense wait for its product-layer migration?
-4. **Badge, Chip and Callout shapes (C4–C6).** If Figma confirms radius 4 and 8 variants, the "pill on every badge and chip" rule in `SKILL.md` and `readme.md` must change. Is that acceptable for a rule PMs are told is the signature shape?
-5. **PMs' AI flows.** Claude Design with this skill, Claude Code with `SKILL.md`, or something else (another model, a non-React tool)? If not Claude Design, a plain spec per component (props, values, tokens, Figma node) may serve them better than JSX. That would be a different deliverable.
-6. **Product layers.** Is reconciling this repo's KinShield (38 components) with headless-design-system's Pyffe (`Py*`) a later phase, or is headless-design-system's Pyffe layer now legacy? `context.md` (2026-12-09) says the Claude Design setup and the old DS repo "stay untouched as legacy". This plan revives that repo, so that decision is reversed at least in part. Confirm.
-7. **Device chrome.** Status bar, home indicator and keyboard are product-agnostic and needed on every prototype. Pyffe has its own (`PyStatusBar`, `PyHomeIndicator`), and `SKILL.md` lists "status bar" as missing. Promote them to core, from Pyffe's or from this repo's Player (iOS and Android status bars)?
-8. **Checkbox colour (C10).** Is "chosen = `sem.icon.info`" the library's ds-checkbox, or a Pyffe override?
+   Freezing is cheapest, but Claude Design users would then see two answers for one component.
+2. **Where the specs are written.** In this repo, then copied (one upstream, matching decision 1)? Or directly in headless-design-system? I recommend this repo plus a copy script.
+3. **Brands nobody uses here.** headless-design-system has `default`, `shieldnet-360` and `skytrack` modes. Should they get token files from the token repo (needs `--brand`), or be dropped from headless-design-system?
+4. **KinSense in headless-design-system.** With this repo upstream, KinSense means 2.0 (Strazee). headless-design-system's `products/kinsense` (18 patterns for KinSense 1, blue) becomes wrong. Retire it now or leave it until the product-layer migration?
+5. **Checkbox colour (C10).** Is chosen = `sem.icon.info` the library's ds-checkbox, or a Pyffe choice?
+6. **Product layers.** Is reconciling this repo's KinShield with headless-design-system's Pyffe a later phase? Do product specs, as opposed to component specs, also move there eventually?
+7. **Device chrome.** Status bar, home indicator and keyboard (iOS and Android, drawn by the Player here) are product-agnostic and on every prototype. Spec them, or leave them to each AI tool?
